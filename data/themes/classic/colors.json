@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "theme": "classic",
+  "source": {
+    "legacyCommit": "05d1969f6d7c87c249b1cac7330eb9b7453916c5",
+    "legacyCsvSha256": "a925c8c0b47d8f17eb6fc476db38efb0570214138cad5df22bbfbb4fee88b939",
+    "generator": "tools/map-data/build-map.py"
+  },
+  "colors": [
+    {
+      "id": 1,
+      "key": "yellow",
+      "hex": "#FFD800"
+    },
+    {
+      "id": 2,
+      "key": "red",
+      "hex": "#C42B2B"
+    },
+    {
+      "id": 3,
+      "key": "green",
+      "hex": "#26BF00"
+    },
+    {
+      "id": 4,
+      "key": "blue",
+      "hex": "#0066ED"
+    },
+    {
+      "id": 5,
+      "key": "black",
+      "hex": "#000000"
+    },
+    {
+      "id": 6,
+      "key": "pink",
+      "hex": "#EF4CE7"
+    }
+  ],
+  "i18n": {
+    "de": {
+      "yellow": "gelb",
+      "red": "rot",
+      "green": "grün",
+      "blue": "blau",
+      "black": "schwarz",
+      "pink": "rosa"
+    }
+  }
+}
