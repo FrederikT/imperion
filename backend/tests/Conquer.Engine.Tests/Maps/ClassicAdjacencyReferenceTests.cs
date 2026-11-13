@@ -6,6 +6,9 @@ namespace Conquer.Engine.Tests.Maps;
 /// E-7: Alle Verbindungen der Classic-Karte gegen eine unabhängig gepflegte Referenzliste des klassischen
 /// Spielbretts (83 Kanten). Die Liste ist bewusst hier von Hand geführt und nicht aus <c>map.json</c> abgeleitet,
 /// damit ein Fehler im Generator oder in den Legacy-Daten auffällt (Konsistenz, Vollständigkeit, Bidirektionalität).
+/// Eine einseitige Legacy-Verbindung kann nur im Generator entstehen; sie fällt im exakten Abgleich
+/// <see cref="E7_MapEdgesMatchReferenceExactly"/> auf. Der Bidirektionalitätstest sichert die Symmetrie von
+/// <see cref="MapDefinition"/>.
 /// </summary>
 public class ClassicAdjacencyReferenceTests
 {
@@ -66,7 +69,9 @@ public class ClassicAdjacencyReferenceTests
         Assert.Equal(83, Reference.Length);
         Assert.Equal(83, ReferenceEdges().Count); // keine Duplikate, auch nicht in Gegenrichtung
         Assert.DoesNotContain(Reference, p => p.A == p.B);
-        Assert.All(Reference.SelectMany(p => new[] { p.A, p.B }), t => Assert.True(Map.ContainsTerritory(t), t));
+        Assert.Equal(
+            Map.Territories.Select(t => t.Id).Order(StringComparer.Ordinal),
+            Reference.SelectMany(p => new[] { p.A, p.B }).Distinct().Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -94,7 +99,7 @@ public class ClassicAdjacencyReferenceTests
     {
         var expected = Reference.SelectMany(p => new[] { p.A, p.B }).GroupBy(t => t).ToDictionary(g => g.Key, g => g.Count());
 
-        Assert.All(Map.Territories, t => Assert.Equal(expected[t.Id], Map.NeighborsOf(t.Id).Count));
+        Assert.All(Map.Territories, t => Assert.Equal(expected.GetValueOrDefault(t.Id), Map.NeighborsOf(t.Id).Count));
         Assert.All(Map.Territories, t => Assert.NotEmpty(Map.NeighborsOf(t.Id)));
     }
 
