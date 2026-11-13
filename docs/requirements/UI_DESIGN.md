@@ -29,5 +29,6 @@ Einstellungen, Credits.
 - Live-Region für Ereignisse (Würfelergebnis, Eroberung).
 
 ## 5. Grafiken
-Legacy-Grafiken aus `assets/legacy/` (nach E-9 Status `PRÜFEN`), Web-Varianten per Skript erzeugt.
+Legacy-Grafiken aus `assets/legacy/` als visuelle Grundlage (E-9; Lizenzstatus laut Manifest, `PRÜFEN` nur intern),
+Web-Varianten per Skript erzeugt. Die Engine kennt keine Grafiken (ADR-0003).
 Schrift: Roboto aus offizieller Quelle (OFL/Apache), nicht aus der Legacy-Historie.

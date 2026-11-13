@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.SignalR;
 namespace Conquer.Server.Hubs;
 
 /// <summary>
-/// SignalR-Hub für Partien. Wird ab Schritt 7.6 um Aktionen und Ereignisse erweitert (ADR-0002).
+/// SignalR-Hub für Partien. Wird ab Schritt 7.7 um Aktionen und Ereignisse erweitert (ADR-0002).
 /// </summary>
 internal sealed class GameHub : Hub
 {

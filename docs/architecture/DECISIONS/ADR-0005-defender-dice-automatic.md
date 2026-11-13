@@ -1,17 +1,25 @@
-# ADR-0005: Verteidigerwürfel automatisch maximal
+# ADR-0005: Verteidigerwürfel automatisch maximal, über eine Verteidigungsstrategie der Engine
 
-- Status: Vorgeschlagen (wird mit Entscheidung E-6 angenommen)
-- Datum: 2026-11-13
+- Status: Angenommen (E-6 entschieden am 14.11.2026)
+- Datum: 2026-11-13, aktualisiert 2026-11-14
 
 ## Kontext
 Legacy: Der Verteidiger wählt 1–2 Würfel, aber auf dem Bildschirm des Angreifers (M-3, L-20). Online würde eine
 manuelle Wahl jeden Angriff auf eine Eingabe des Verteidigers warten lassen (Timeouts, Abwesenheit).
+Der Projektinhaber verlangt zusätzlich, dass später manuelle Wahl und unterschiedliche KI-Strategien möglich sind.
 
 ## Entscheidung
-- Standard (`RuleSet.DefenderDice = AutomaticMax`): Der Verteidiger würfelt mit `min(2, Truppen im Land)`.
-- Die Option `Manual` bleibt im Modell vorgesehen, wird aber erst nach M1 implementiert (mit Timeout → Maximum).
+- Die Würfelzahl des Verteidigers bestimmt die Engine über eine **Verteidigungsstrategie** je Sitz
+  (`IDefenderDiceStrategy`: Zustand + angegriffenes Land + Angreiferwürfel → Würfelzahl im erlaubten Bereich).
+  Der Rückgabewert wird von der Engine gegen `1 … min(2, Einheiten)` validiert.
+- Standard (`RuleSet.DefenderDice = AutomaticMax`): `min(2, Einheiten im Land)`.
+- Der **angreifende Client** übermittelt nie eine Verteidigerwahl; ein entsprechendes Feld in einer Aktion
+  wird abgelehnt.
+- Vorgesehen, nicht in M1: `Manual` (eigene Zwischenphase `AwaitDefenderDice` mit Timeout → Maximum) und
+  KI-Strategien (`AI.md`).
 
 ## Konsequenzen
-- Ein Angriff ist eine einzige Aktion; keine Zwischenphase, die auf einen anderen Spieler wartet.
+- Ein Angriff ist in M1 eine einzige Aktion; keine Zwischenphase, die auf einen anderen Spieler wartet.
 - „Maximal verteidigen“ ist fast immer optimal; der Verlust an Spieltiefe ist gering.
-- Die Abweichung vom Legacy-Ist-Stand R-07 wird in `GAME_RULES.md` geführt.
+- Neue Strategien sind zusätzliche Implementierungen ohne Änderung des Kampfablaufs.
+- Die Abweichungen von Legacy (R-07) und Classic stehen in `GAME_RULES.md` (AB-08, KL-02).

@@ -13,7 +13,8 @@
 | NF-09 | Browser | Aktuelle Chrome, Firefox, Edge, Safari; Partie ab 1024 px Breite |
 | NF-10 | Barrierefreiheit | WCAG 2.2 AA als Ziel für Menüs und Lobby; Karte per Tastatur bedienbar |
 | NF-11 | Lokalisierung | Deutsch zuerst; Texte zentral (i18n-fähig), keine Strings im Engine-Code |
-| NF-12 | Lizenzen | Jedes Asset im Manifest mit Herkunft; Credits-Screen für CC BY |
+| NF-12 | Lizenzen | Jedes Asset im Manifest mit Herkunft, Lizenzstatus und Verwendungszweck; Credits-Screen für CC BY; Assets mit Status `PRÜFEN` nicht ungeprüft veröffentlichen (E-9) |
 | NF-13 | Betrieb | Ein Prozess (Server liefert Frontend aus), SQLite-Datei, Konfiguration über Umgebungsvariablen |
 | NF-14 | Logging | Strukturiertes Logging (`ILogger`), keine Tokens/Personendaten in Logs |
 | NF-15 | Aufbewahrung | Beendete Partien samt Ereignissen 30 Tage, verwaiste Lobbys 24 h, `ProcessedActions` bis Partieende; Chat nur im Speicher. Bereinigung per Hintergrunddienst (Gegenmittel zu Legacy-Befund D-4) |
+| NF-16 | Branding | Projektname „CONQUER“ vorläufig; keine offiziellen Risiko-Marken, Logos oder geschützten Gestaltungselemente in veröffentlichten Ständen ohne Prüfung (E-8) |
