@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Conquer.Engine.State;
 
 namespace Conquer.Engine.Events;
 
@@ -13,3 +14,24 @@ public sealed record TerritoryAssigned(string TerritoryId, int Owner, int Armies
 
 /// <summary>GR-G-04: Startkontingent und noch zu setzende Einheiten eines Spielers.</summary>
 public sealed record StartingArmiesGranted(int PlayerId, int StartingArmies, int ArmiesToPlace) : GameEvent;
+
+/// <summary>GR-G-05: Ein Spieler ist in der Setzrunde an der Reihe und setzt <paramref name="Quota"/> Einheiten.</summary>
+public sealed record PlacementTurnStarted(int PlayerId, int Quota) : GameEvent;
+
+/// <summary>Einheiten wurden gesetzt; <paramref name="ArmiesNow"/> ist der neue Bestand des Landes.</summary>
+public sealed record ArmiesPlaced(int PlayerId, string TerritoryId, int Count, int ArmiesNow) : GameEvent;
+
+/// <summary>GR-G-05: Alle Startkontingente sind gesetzt.</summary>
+public sealed record InitialPlacementCompleted : GameEvent;
+
+/// <summary>Ein Zug beginnt (Zugnummer ab 1).</summary>
+public sealed record TurnStarted(int PlayerId, int Turn) : GameEvent;
+
+/// <summary>Bonus eines vollständig besessenen Kontinents (GR-V-02).</summary>
+public sealed record ContinentBonus(string ContinentId, int Bonus);
+
+/// <summary>GR-V-01/GR-V-02: Verstärkung zu Zugbeginn mit Aufschlüsselung.</summary>
+public sealed record ReinforcementsGranted(int PlayerId, int Base, ImmutableArray<ContinentBonus> ContinentBonuses, int Total) : GameEvent;
+
+/// <summary>Phasenwechsel innerhalb eines Zuges.</summary>
+public sealed record PhaseChanged(int PlayerId, GamePhase From, GamePhase To) : GameEvent;

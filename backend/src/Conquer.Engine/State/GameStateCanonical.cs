@@ -11,7 +11,7 @@ namespace Conquer.Engine.State;
 public static class GameStateCanonical
 {
     /// <summary>Schemaversion der Textform; erhöhen, wenn sich das Format ändert.</summary>
-    public const int FormatVersion = 1;
+    public const int FormatVersion = 2;
 
     public static string ToCanonicalString(this GameState state)
     {
@@ -31,7 +31,9 @@ public static class GameStateCanonical
         }
 
         sb.Append(inv, $"order={string.Join(',', state.TurnOrder)}\n");
-        sb.Append(inv, $"turn={state.TurnIndex}\n");
+        sb.Append(inv, $"turnIndex={state.TurnIndex}\n");
+        sb.Append(inv, $"turn={state.Turn}\n");
+        sb.Append(inv, $"quota={state.PlacementQuota}\n");
         foreach (var (id, t) in state.Territories)
         {
             sb.Append(inv, $"territory={id},{t.Owner},{t.Armies}\n");

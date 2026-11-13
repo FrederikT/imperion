@@ -12,10 +12,17 @@ public enum SeatKind
     Neutral,
 }
 
-/// <summary>Phase der Partie (Zustandsmaschine, ARCHITECTURE §2.1). Weitere Phasen folgen mit den Schritten 7.2 ff.</summary>
+/// <summary>Phase der Partie (Zustandsmaschine, ARCHITECTURE §2.1). Weitere Phasen folgen mit den Schritten 7.3 ff.</summary>
 public enum GamePhase
 {
+    /// <summary>GR-G-05: reihum Einheiten aus dem Startkontingent setzen.</summary>
     InitialPlacement,
+
+    /// <summary>GR-V-01 … GR-V-04: Verstärkungen des aktiven Spielers setzen.</summary>
+    Reinforce,
+
+    /// <summary>GR-A-…: Angriffe (Aktionen folgen in Schritt 7.3).</summary>
+    Attack,
 }
 
 /// <summary>
@@ -24,7 +31,8 @@ public enum GamePhase
 /// </summary>
 /// <param name="ColorId">Farb-ID aus dem Theme (<c>data/themes/classic/colors.json</c>), 1 … 6.</param>
 /// <param name="StartingArmies">Startkontingent inklusive der beim Verteilen gesetzten Einheiten (GR-G-04).</param>
-/// <param name="ArmiesToPlace">Noch zu setzende Einheiten.</param>
+/// <param name="ArmiesToPlace">Noch zu setzende Einheiten: in der initialen Setzrunde der Rest des Startkontingents,
+/// im Zug die noch nicht gesetzten Verstärkungen.</param>
 public sealed record PlayerState(int Id, SeatKind Kind, int ColorId, int StartingArmies, int ArmiesToPlace);
 
 /// <summary>Besitz und Truppen eines Landes.</summary>
@@ -50,8 +58,17 @@ public sealed record GameState
     /// <summary>Spieler-IDs in Zugreihenfolge (GR-G-02).</summary>
     public required ImmutableArray<int> TurnOrder { get; init; }
 
-    /// <summary>Index in <see cref="TurnOrder"/> des Spielers, der am Zug ist.</summary>
+    /// <summary>Index in <see cref="TurnOrder"/> des Spielers, der am Zug ist (bzw. in der Setzrunde setzt).</summary>
     public required int TurnIndex { get; init; }
+
+    /// <summary>Zugnummer: 0 während der initialen Setzrunde, ab 1 für die Züge der Partie.</summary>
+    public required int Turn { get; init; }
+
+    /// <summary>
+    /// Einheiten, die der aktive Spieler im aktuellen Schritt noch setzen muss: in der Setzrunde
+    /// <c>min(InitialPlacementPerTurn, Rest)</c>, in der Verstärkungsphase die restlichen Verstärkungen, sonst 0.
+    /// </summary>
+    public required int PlacementQuota { get; init; }
 
     /// <summary>Länder ordinal nach ID sortiert, damit Iteration und Serialisierung deterministisch sind.</summary>
     public required ImmutableSortedDictionary<string, TerritoryState> Territories { get; init; }

@@ -104,11 +104,17 @@ public static class GameSetup
             Players = players,
             TurnOrder = turnOrder,
             TurnIndex = 0,
+            Turn = 0,
+            PlacementQuota = 0,
             Territories = territories.ToImmutable(),
             Random = random.State,
         };
 
-        return EngineResult<SetupOutcome>.Success(new SetupOutcome(state, events));
+        // GR-G-05: Die Setzrunde beginnt beim Ersten der Zugreihenfolge, der noch Einheiten hat.
+        var started = PlacementRules.BeginInitialPlacement(map, state, fromIndex: 0);
+        events.AddRange(started.Events);
+
+        return EngineResult<SetupOutcome>.Success(new SetupOutcome(started.State, events));
     }
 
     private static EngineError? Validate(MapDefinition map, IReadOnlyList<SeatDefinition> seats, RuleSet rules)
