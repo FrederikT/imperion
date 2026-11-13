@@ -1,6 +1,7 @@
 # Architektur
 
-> Status: **Entwurf zur Umsetzung freigegeben** (Technologie vom Projektinhaber vorläufig bestätigt, HANDOFF §3).
+> Status: **Entwurf, Arbeitsgrundlage** (Technologie vom Projektinhaber vorläufig bestätigt, HANDOFF §3;
+> eine Freigabe dieses Dokuments durch den Projektinhaber steht aus).
 > Begründungen verweisen auf Befunde in `docs/analysis/LEGACY_ANALYSIS.md` (M-x, S-x, T-x, P-x).
 
 ## 1. Zielbild
@@ -43,7 +44,16 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
   (`ArmiesPlaced`, `DiceRolled`, `TerritoryConquered`, `PlayerEliminated`, `GameWon`, …).
 - **Regelkern:** `GameRules.Apply(state, playerId, action) → Result<(newState, events)>`. Ungültige Aktionen
   liefern einen fachlichen Fehlercode, nie eine Exception (Gegenmittel zu F-1/F-4).
-- **Zustandsmaschine** statt Booleans (T-3): `Setup → InitialPlacement → Reinforce → Attack → (Occupy) → Fortify → EndTurn`.
+- **Zustandsmaschine** statt Booleans (T-3):
+  ```
+  Setup → InitialPlacement → [Turn:]
+    Reinforce(TradeCards? → Place) → Attack ⇄ Occupy
+                                      └─ nach Eliminierung mit ≥ 6 Karten: ForcedTrade → Place → Attack
+    → Fortify → EndTurn(Karte ziehen, falls erobert) → nächster Spieler
+  → GameOver
+  ```
+  Kartentausch (GR-V-03), Pflichttausch nach Eliminierung (GR-K-05) und Kartenziehen am Zugende (GR-A-07) sind
+  eigene Unterzustände bzw. Schritte (Regel-IDs siehe `GAME_RULES.md`).
 - **Zufall:** `IRandomSource` mit seedbarer Implementierung; der Zustand des Generators ist Teil des Spielzustands,
   damit Partien reproduzierbar und Wiederaufnahmen deterministisch sind (ADR-0001).
 - **Regeloptionen** (`RuleSet`): z. B. Bewegungsregel, Verteidigerwürfel, Kartentauschwerte (E-3, E-4, E-6).
@@ -59,8 +69,10 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
 ### 2.3 Conquer.Server
 - ASP.NET Core Minimal Hosting, `GameHub` (SignalR), Endpunkte für Kartendaten und Healthcheck.
 - EF Core mit SQLite (ADR-0004): Partien als Snapshot (JSON des `GameState`) plus Ereignisprotokoll.
-- Identität: anonymes Sitzungstoken je Sitz (zufällig, serverseitig), Grundlage für Reconnect (M-8) und
-  Zugberechtigung (M-2, S-4). Kein Client hat Datenbankzugriff (S-3).
+- Identität: anonymes Sitzungstoken je Sitz, erzeugt mit `System.Security.Cryptography.RandomNumberGenerator`
+  (nie über `IRandomSource`), Grundlage für Reconnect (M-8) und Zugberechtigung (M-2, S-4). Gespeichert wird nur
+  ein Hash. SignalR überträgt das Token bei WebSockets als Query-Parameter `access_token`; dieser wird im
+  Request-Logging maskiert (NF-14). Kein Client hat Datenbankzugriff (S-3).
 - Liefert in Produktion das gebaute Angular-Frontend als statische Dateien aus (ein Prozess, keine Kosten).
 
 ### 2.4 Frontend (Angular)
@@ -73,13 +85,19 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
 
 ## 3. Datenfluss einer Aktion
 
-1. Client sendet `SubmitAction(gameId, expectedVersion, actionId, action)`.
+1. Client sendet `SubmitAction(gameId, seat, actionId, expectedVersion, action)` (verbindliche Signatur:
+   `docs/requirements/MULTIPLAYER.md` §3).
 2. Hub authentifiziert Sitz und Partie, übergibt an `GameSession`.
 3. `GameSession` prüft `actionId` (bereits verarbeitet → gespeichertes Ergebnis zurück), `expectedVersion`
    (veraltet → Ablehnung mit aktueller Version), ruft `GameRules.Apply`.
 4. Neuer Zustand wird persistiert (Snapshot + Ereignisse in einer Transaktion), `Version` steigt um 1.
-5. Hub sendet `StateChanged(version, events, view)` an die Gruppe der Partie; verdeckte Informationen
-   (Handkarten, Missionen anderer Spieler) werden pro Empfänger gefiltert.
+5. Hub sendet `StateChanged(version, events, view)` an die Gruppe der Partie. `view` ist eine eigene
+   **Sicht-Projektion** (`PlayerView`), nie der `GameState` selbst:
+   - **nie enthalten:** Zustand des Zufallsgenerators, Reihenfolge von Nachziehstapel und Ablagestapel
+     (nur deren Anzahl), Seeds;
+   - **nur für den eigenen Sitz:** Handkarten, Mission;
+   - **öffentlich:** Besitz und Truppen, Phase, Kartenanzahl je Spieler, Würfelergebnisse.
+   Ein Test prüft, dass die serialisierte Sicht keines der „nie“-Felder enthält.
 
 ## 4. Repository-Struktur
 
