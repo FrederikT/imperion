@@ -63,8 +63,9 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
     ein Joker ist ein weiteres Symbol, das in `IsValidSet` jedes Symbol ersetzt.
   - `IDefenderDiceStrategy` je Sitz (E-6, ADR-0005): Standard `AutomaticMax`; manuelle Wahl und KI-Strategien vorgesehen.
     Die Engine ruft die Strategie auf und validiert das Ergebnis; Clients übermitteln keine Verteidigerwahl.
-  - Sitzarten `Human`, `Ai` und vorgesehen `Neutral` (E-5): Eine neutrale Armee ist ein Sitz ohne eigenen Zug, sodass
-    `TwoPlayer = NeutralArmy` nur Aufbau und Zugreihenfolge betrifft.
+  - Sitzarten `Human`, `Ai` und vorgesehen `Neutral` (E-5): Eine neutrale Armee ist ein Sitz ohne eigenen Zug. Für
+    `TwoPlayer = NeutralArmy` betrifft das Aufbau und Zugreihenfolge, zusätzlich ignoriert `IVictoryCondition` den
+    neutralen Sitz (er muss nicht eliminiert werden), und er verteidigt mit einer eigenen `IDefenderDiceStrategy`.
   - Siegbedingung `IVictoryCondition` (E-1): Standard Weltherrschaft; Missionen (Daten in `map.json`) vorgesehen.
 - **Kartendaten** sind von Geometrie und Grafiken getrennt: Die Engine liest nur `logic` (ADR-0003); SVG-Pfade und
   Legacy-Grafiken nutzt ausschließlich das Frontend (E-9).

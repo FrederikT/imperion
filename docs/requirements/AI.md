@@ -17,6 +17,8 @@
    `max(Würfelzahl der letzten Runde, Hälfte)` (Minimum nach GR-A-06).
 4. **Bewegen:** Einheiten aus Binnenländern an die Front.
 5. **Karten:** tauschen, sobald möglich.
+6. **Verteidigen:** Standard `AutomaticMax` der Engine (ADR-0005). Eigene KI-Verteidigungsstrategien sind als
+   `IDefenderDiceStrategy` möglich, aber für „Einfach“ nicht vorgesehen.
 
 ## Tests
 - KI spielt gegen KI 100 Partien mit festen Seeds ohne ungültige Aktion und ohne Endlosschleife (Zuglimit).

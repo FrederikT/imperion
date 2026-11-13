@@ -10,9 +10,13 @@
 > **Regel-IDs** haben das Präfix `GR-` (Regel) bzw. `AB-`/`KL-` (Abweichung), um Verwechslungen mit den
 > Legacy-Befund-IDs (A-1 … A-6, S-1 … S-6, D-1 … D-5 usw.) auszuschließen. Testnamen: `GR_A04_…`.
 >
-> **Referenz „klassisches Risiko“:** Hasbro „Risiko“, deutsche Classic-Ausgabe, auf die das Legacy-Spiel
-> verlinkt (R-24). Der Wortlaut der Anleitung liegt dem Repo nicht vor; die Regeln sind hier eigenständig
-> formuliert. Wo Ausgaben voneinander abweichen, ist das in §10 vermerkt.
+> **Referenz „klassisches Risiko“ (für §10):** die Grundregeln, die alle Hasbro-Classic-Ausgaben („Risiko“/„Risk“)
+> gemeinsam haben: Verstärkung `max(3, ⌊Länder/3⌋)` + Kontinentboni, Sets aus drei gleichen oder drei
+> verschiedenen Symbolen, +2 Einheiten für ein eigenes Land einer getauschten Karte, eine Karte je Zug mit Eroberung,
+> Tauschpflicht ab 5 Karten, Verteidiger mit bis zu 2 Würfeln, Gleichstand für den Verteidiger. Bei Punkten, in
+> denen sich die Ausgaben unterscheiden (Tauschwerte, Bewegung, Zwei-Spieler-Regel, Standard-Siegbedingung),
+> nennt §10 beide Varianten und die vom Projektinhaber gewählte (E-1 … E-9). Das Legacy-Spiel verlinkt auf die
+> deutsche Ausgabe (R-24). Der Wortlaut einer Anleitung liegt dem Repo nicht vor; die Regeln sind eigenständig formuliert.
 
 ## 1. Material
 
@@ -118,6 +122,6 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | KL-03 | 2 Spieler je nach Ausgabe mit neutraler Armee | 2 Spieler à 40 ohne Neutrale (GR-G-06) | Bewusste Abweichung (E-5), Legacy-Tabelle R-03. Option `TwoPlayer = NeutralArmy` vorgesehen |
 | KL-04 | Missionskarten der jeweiligen Auflage | Die 15 Missionen der Legacy-Daten (R-22) | Daten sind maßgeblich (E-1); Texte vor Veröffentlichung neu formulieren (E-9) |
 | KL-05 | Startaufstellung teils durch Länderwahl reihum | Zufällige Verteilung (GR-G-03) | Legacy-Verhalten L-12, zügiger Start |
-| KL-06 | Tauschwerte je nach Ausgabe fest oder steigend | Steigend 4, 6, 8, 10, 12, 15, +5 (GR-K-02), fest als Option | Entscheidung des Projektinhabers (E-4) |
+| KL-06 | Ausgabenabhängig: feste Werte je Kombination (deutsche Ausgabe, auf die R-24 verweist) oder partieweit steigende Werte (internationale Classic-Ausgaben) | Steigend 4, 6, 8, 10, 12, 15, +5 (GR-K-02), fest als Option | Entscheidung des Projektinhabers (E-4) |
 | KL-07 | Missionsmodus ist in der deutschen Ausgabe Standard | Weltherrschaft ist Standard, Missionen folgen als Option (M2) | E-1 |
-| KL-08 | Ältere Ausgaben: Bewegung nur in ein Nachbarland | Bewegung über eine verbundene Kette eigener Länder (GR-B-01) | E-3; entspricht neueren Ausgaben |
+| KL-08 | Ausgabenabhängig: Bewegung nur in ein Nachbarland (ältere Ausgaben) oder über verbundene eigene Länder (neuere Ausgaben) | Verbundene Kette eigener Länder (GR-B-01) | E-3 |

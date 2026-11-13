@@ -24,8 +24,8 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 | 7.2 | `feat/engine-reinforce` | Initiale Setzrunde, Verstärkung | GR-G-05, GR-V-01, GR-V-02, GR-V-04 |
 | 7.3 | `feat/engine-attack` | Würfel, Kampf, Eroberung, Nachrücken | GR-A-01 … GR-A-06 |
 | 7.4 | `feat/engine-fortify` | Truppenbewegung | GR-B-01 … GR-B-03 |
-| 7.5 | `feat/engine-cards` | Karte bei Eroberung, Tausch mit steigenden Werten, Tauschpflicht, +2-Bonus, Kartenübergabe bei Eliminierung (E-4) | GR-V-03, GR-A-07, GR-K-01 … GR-K-05 |
-| 7.6 | `feat/engine-turns` | Zugwechsel, Ausscheiden, Weltherrschaft | GR-S-01, GR-S-02 |
+| 7.5 | `feat/engine-turns` | Zugwechsel, Ausscheiden, Weltherrschaft | GR-S-01, GR-S-02 |
+| 7.6 | `feat/engine-cards` | Karte bei Eroberung am Zugende, Tausch mit steigenden Werten, Tauschpflicht, +2-Bonus, Kartenübergabe bei Eliminierung (E-4); baut auf Zugwechsel und Ausscheiden aus 7.5 auf | GR-V-03, GR-A-07, GR-K-01 … GR-K-05 |
 | 7.7 | `feat/server-local-game` | GameSession, SignalR-Hub, SQLite-Snapshot, eine lokale Partie | ADR-0002, ADR-0004 |
 | 7.8 | `feat/frontend-map` … `feat/frontend-battle` | Karte, Interaktion, Phasen, Kartentausch, Kampf-Overlay | UI_DESIGN |
 | 7.9 | `test/e2e-hotseat` | Playwright: verkürzte 3-Spieler-Partie mit festem Seed | – |
