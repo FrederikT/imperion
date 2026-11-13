@@ -7,7 +7,7 @@
 
 | Ebene | Werkzeug | Umfang | In CI |
 |---|---|---|---|
-| Engine-Unit | xUnit | jede Regel (G-, V-, A-, K-, B-, S-), Kartenvalidierung (MD-1 … MD-8) | ja |
+| Engine-Unit | xUnit | jede Regel (GR-G-, GR-V-, GR-A-, GR-K-, GR-B-, GR-S-), Kartenvalidierung (MD-1 … MD-9) | ja |
 | Engine-Property | xUnit + FsCheck (optional) | Invarianten: Truppensumme ≥ Länderzahl, kein Land ohne Besitzer, Version steigt um 1 | ja |
 | Architektur | xUnit (Reflection/NetArchTest) | Abhängigkeitsregeln der Schichten | ja |
 | Application | xUnit | Idempotenz, Versionen, Zugberechtigung, Lobby-Abläufe | ja |

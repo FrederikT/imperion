@@ -31,7 +31,7 @@ Die Classic-Formel ist bekannt, fair skalierend und nutzt die vorhandenen Bonusd
 
 **E-3.** Unbegrenzte Einzelschritte (R-10) machen Verteidigung trivial nachrüstbar und verlängern Züge.
 „Eine Bewegung in ein angrenzendes Land“ entspricht dem klassischen Regelwerk und bleibt nah am Legacy, das ebenfalls
-nur Nachbarn kannte. Die komfortablere Variante „verbunden“ (spätere US-Ausgaben, Empfehlung aus HANDOFF) ist als
+nur Nachbarn kannte. Die komfortablere Variante „verbunden“ (spätere US-Ausgaben) ist als
 Option vorgesehen. Alle drei Varianten sind einfach in der Engine abbildbar.
 
 **E-4.** Die Daten enthalten genau 42 Karten 14/14/14 ohne Joker (R-21). Ohne Joker sind feste Werte stabiler,

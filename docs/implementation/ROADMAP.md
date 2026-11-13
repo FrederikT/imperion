@@ -21,7 +21,7 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 | # | Branch | Inhalt | Regeln |
 |---|---|---|---|
 | 7.1 | `feat/engine-setup` | Spieler 2–6, Reihenfolge, Länderverteilung, Startkontingent | GR-G-01 … GR-G-04, GR-G-06 |
-| 7.2 | `feat/engine-reinforce` | Initiale Setzrunde, Verstärkung | GR-G-05, GR-V-01 … GR-V-04 |
+| 7.2 | `feat/engine-reinforce` | Initiale Setzrunde, Verstärkung | GR-G-05, GR-V-01, GR-V-02, GR-V-04 |
 | 7.3 | `feat/engine-attack` | Würfel, Kampf, Eroberung, Nachrücken | GR-A-01 … GR-A-06 |
 | 7.4 | `feat/engine-fortify` | Truppenbewegung | GR-B-01 … GR-B-03 |
 | 7.5 | `feat/engine-turns` | Zugwechsel, Ausscheiden, Weltherrschaft | GR-S-01, GR-S-02 |
@@ -35,7 +35,7 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 
 | MS | Inhalt |
 |---|---|
-| M2 | Karten (ziehen, tauschen, GR-K-01 … GR-K-05), Missionen (GR-S-03 … GR-S-06), Regeloptionen |
+| M2 | Karten (GR-V-03, GR-A-07, GR-K-01 … GR-K-05), Missionen (GR-S-03 … GR-S-06), Regeloptionen |
 | M3 | Einfache KI |
 | M4 | Online-Lobby, Chat, getrennte Geräte |
 | M5 | Reconnect, Wiederaufnahme, KI-Übernahme |
