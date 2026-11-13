@@ -1,55 +1,57 @@
 # Offene und getroffene Produktentscheidungen
 
 > Herkunft: `HANDOFF.md` §5 und `docs/analysis/LEGACY_ANALYSIS.md` §12.
-> **Status-Werte:** `ENTSCHIEDEN` (vom Projektinhaber bestätigt) · `VORSCHLAG` (begründete Standardentscheidung.
-> Der Projektinhaber hat am 13.11.2026 angeordnet, Vorschläge als Arbeitsgrundlage zu verwenden und nur bei
-> tatsächlicher Blockade zu unterbrechen. Die gebündelte Abfrage wurde am 13.11.2026 gestellt, Antwort steht aus)
-> · `OFFEN` (blockiert einen Schritt, Antwort nötig).
+> **Status-Werte:** `ENTSCHIEDEN` (vom Projektinhaber bestätigt) · `VORSCHLAG` (begründete Standardentscheidung als
+> Arbeitsgrundlage) · `OFFEN` (blockiert einen Schritt, Antwort nötig).
+>
+> **Quelle der Entscheidungen E-1 … E-9:** Vorgabe des Projektinhabers vom 14.11.2026, unverändert abgelegt unter
+> [`decisions/2026-11-14-E1-E9-UMSETZUNG.md`](decisions/2026-11-14-E1-E9-UMSETZUNG.md). Bei Abweichungen gilt diese Datei.
 >
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer
-> Entscheidung keinen Umbau erfordert.
+> Entscheidung keinen Umbau erfordert (`ARCHITECTURE.md` §2.1, `GAME_MODES.md`).
 
-| # | Thema | Status | Entscheidung | Blockiert |
+| # | Thema | Status | Entscheidung | Umsetzung |
 |---|---|---|---|---|
-| E-1 | Regelwerk | **ENTSCHIEDEN** (13.11.2026) | Vorhandene (implementierte + in den Daten beabsichtigte) Regeln, ergänzt um fehlende Regeln des klassischen Risiko, sodass ein vollständig spielbares Spiel entsteht. Jede Abweichung vom Legacy-Ist-Stand steht in `GAME_RULES.md` §9 | – |
-| E-2 | Verstärkung | VORSCHLAG | `max(3, ⌊Länder/3⌋)` + Kontinentboni + Kartentausch | Schritt 7.2 |
-| E-3 | Truppenbewegung | VORSCHLAG | Eine Bewegung pro Zug von einem eigenen Land in ein **angrenzendes** eigenes Land; mindestens 1 Einheit bleibt. Optionen `AdjacentOnce` (Standard), `ConnectedOnce`, `Unlimited` (Legacy) | Schritt 7.4 |
-| E-4 | Karten | VORSCHLAG | 42 Karten ohne Joker (Daten), feste Tauschwerte nach deutscher Classic-Ausgabe: 3× Infanterie = 4, 3× Kavallerie = 6, 3× Artillerie = 8, je eine = 10; +2 Einheiten, wenn ein getauschtes Kartenland dem Spieler gehört. Option `Escalating` (4, 6, 8, 10, 12, 15, +5) | nach M1 |
-| E-5 | 2 Spieler | VORSCHLAG | Wie Legacy: 2 Spieler à 40 Einheiten, ohne neutrale Armee. Neutrale als spätere Option | Schritt 7.1 (GR-G-06; Vorschlag reicht als Arbeitsgrundlage) |
-| E-6 | Verteidigerwürfel | VORSCHLAG | Automatisch `min(2, Truppen)`; manuelle Wahl als spätere Option (ADR-0005) | Schritt 7.3 |
-| E-7 | Einseitige Nachbarschaften | VORSCHLAG | Korrigieren (3↔13, 19↔17), per Skript und Test abgesichert (ADR-0003) | Schritt 6 |
-| E-8 | Name/Branding/Veröffentlichung | VORSCHLAG | Arbeitstitel „CONQUER“, Repo `conquer-rework` (Umbenennen auf GitHub jederzeit möglich). „Risiko“ wird nicht als Produktname verwendet. Keine Veröffentlichung ohne gesonderte Freigabe | Schritt 1 (nur Repo-Name) |
-| E-9 | Assets mit Status PRÜFEN | VORSCHLAG | Ins **private** Repo übernehmen, mit Herkunftsvermerk und Status `PRÜFEN` im Manifest. Vor jeder Veröffentlichung klären oder ersetzen | Schritt 6 (Asset-Teil) |
+| E-1 | Regelwerk | **ENTSCHIEDEN** (13./14.11.2026) | Legacy-Regeln sind Referenz, aber ohne deren Fehler und Lücken. Fehlendes nach klassischem Risiko ergänzen (Verstärkung, Kontinentboni, Karten, Siegbedingung, vollständige Phasen). Ziel zuerst: **vollständig spielbarer Classic-Modus mit Weltherrschaft**. Missionsdaten bleiben für einen späteren Missionsmodus erhalten. Abweichungen zu Legacy (`GAME_RULES.md` §9) und Classic (§10) dokumentieren | M1 (Schritte 7.1 … 7.9), Missionsmodus M2 |
+| E-2 | Verstärkung | **ENTSCHIEDEN** (14.11.2026) | `max(3, ⌊eigene Länder / 3⌋)` + Kontinentboni aus den Stammdaten (5/2/5/3/7/2, geprüft durch MD-2) | Schritt 7.2 (GR-V-01, GR-V-02) |
+| E-3 | Truppenbewegung | **ENTSCHIEDEN** (14.11.2026) | Eine freiwillige Bewegung am Zugende zwischen zwei eigenen Ländern über eine **durchgehend verbundene Kette eigener Länder**; im Ausgangsland bleibt mindestens 1 Einheit. Weitere Varianten über austauschbare Bewegungsregel, zunächst nicht implementiert | Schritt 7.4 (GR-B-01 … GR-B-03) |
+| E-4 | Karten | **ENTSCHIEDEN** (14.11.2026) | Zunächst ohne Joker (fehlen in den Daten). Klassische Kombinationen, **partieweit steigende Tauschwerte 4, 6, 8, 10, 12, 15, danach jeweils +5**. Karte bei Eroberung, Tauschpflicht bei zu vielen Karten, +2 für ein eigenes Land einer getauschten Karte (klassisch vorgesehen). Joker später ohne Umbau ergänzbar | Schritt 7.5 (GR-K-01 … GR-K-05, GR-V-03, GR-A-07) |
+| E-5 | 2 Spieler | **ENTSCHIEDEN** (14.11.2026) | Legacy-Variante: 40 Starteinheiten je Spieler, keine neutrale Armee; bewusst als Abweichung vom Classic dokumentiert (KL-03). Architektur erlaubt später eine Zwei-Spieler-Regel mit neutraler Armee | Schritt 7.1 (GR-G-04, GR-G-06) |
+| E-6 | Verteidigerwürfel | **ENTSCHIEDEN** (14.11.2026) | Standard: automatisch die maximal erlaubte Zahl, `min(2, Einheiten)`. Entscheidet die Engine über die Verteidigungsstrategie, **nie der angreifende Client**. Strategie erweiterbar (manuelle Wahl, KI-Strategien) | Schritt 7.3 (GR-A-03, ADR-0005) |
+| E-7 | Einseitige Nachbarschaften | **ENTSCHIEDEN** (14.11.2026) | Mittelamerika ↔ Venezuela und Ukraine ↔ Skandinavien korrigieren. Alle Verbindungen per Test auf Konsistenz, Vollständigkeit und Bidirektionalität prüfen | Schritt 6 (umgesetzt), Referenztest aller 83 Kanten |
+| E-8 | Name/Branding | **ENTSCHIEDEN** (14.11.2026) | Vorläufiger Projektname „CONQUER“, endgültiger Name folgt. Repo `conquer-rework` bleibt privat. Offizielle Risiko-Marken, Logos und geschütztes Branding nicht ungeprüft für eine Veröffentlichung verwenden | umgesetzt (README, NF-12, NF-16) |
+| E-9 | Assets | **ENTSCHIEDEN** (14.11.2026) | Vorhandene Assets möglichst vollständig erhalten. Manifest mit Herkunft, Lizenzstatus und Verwendungszweck. Ungeklärte Rechte bleiben markiert und werden nicht ungeprüft veröffentlicht. Keine Zugangsdaten/Secrets. Grafiken und SVG-Daten sind visuelle Grundlage, **nicht fest an die Engine gekoppelt** | Asset-PR (alle Ressourcen + relevante Historie), Engine liest nur `logic` (ADR-0003) |
 
-## Begründungen
+## Begründungen und Anmerkungen
 
-**E-1.** Vom Projektinhaber entschieden. Der reine Ist-Stand (Variante a) ergibt ein Spiel ohne Ende. Die Daten
-(Boni, Karten, Missionen) zeigen die beabsichtigten Regeln; fehlende Werte kommen aus den klassischen Regeln.
+**E-1.** Der reine Ist-Stand ergibt ein Spiel ohne Ende. Die Daten (Boni, Karten, Missionen) zeigen die
+beabsichtigten Regeln; fehlende Werte kommen aus den klassischen Regeln. Gegenüber dem Stand vom 13.11.2026
+neu: Karten gehören zum ersten spielbaren Stand (M1), der Missionsmodus folgt danach als Option.
 
-**E-2.** Die konstante 9 ist ein Platzhalter (LEGACY_ANALYSIS R-05) und macht Kontinentboni (R-20) bedeutungslos.
-Die Classic-Formel ist bekannt, fair skalierend und nutzt die vorhandenen Bonusdaten.
+**E-2.** Die konstante 9 im Legacy ist ein Platzhalter (R-05) und macht Kontinentboni (R-20) bedeutungslos.
+Die Bonuswerte der Stammdaten entsprechen dem klassischen Brett.
 
-**E-3.** Unbegrenzte Einzelschritte (R-10) machen Verteidigung trivial nachrüstbar und verlängern Züge.
-„Eine Bewegung in ein angrenzendes Land“ entspricht dem klassischen Regelwerk und bleibt nah am Legacy, das ebenfalls
-nur Nachbarn kannte. Die komfortablere Variante „verbunden“ (spätere US-Ausgaben) ist als
-Option vorgesehen. Alle drei Varianten sind einfach in der Engine abbildbar.
+**E-3.** Der Projektinhaber hat die Variante „verbundene Kette“ gewählt. Sie entspricht neueren Classic-Ausgaben;
+ältere Ausgaben erlauben nur den Zug in ein Nachbarland (KL-08). Der frühere Vorschlag `AdjacentOnce` ist damit
+ersetzt und bleibt nur als mögliche spätere Variante im Modell.
 
-**E-4.** Die Daten enthalten genau 42 Karten 14/14/14 ohne Joker (R-21). Ohne Joker sind feste Werte stabiler,
-und die deutsche Classic-Ausgabe (Regelbasis laut R-24) nutzt feste Werte. Eskalation bleibt als Option für Online-Partien.
+**E-4.** Der frühere Vorschlag „feste Werte“ ist ersetzt. Steigende Werte sind partieweit (ein gemeinsamer
+Zähler für alle Spieler). Die Tauschpflicht gilt ab 5 Handkarten zu Beginn der Verstärkung und nach einer
+Eliminierung ab 6 Karten (GR-V-03, GR-K-05).
 
-**E-5.** Legacy-Tabelle (R-03) sieht 40 für 2 Spieler vor. Neutrale Armeen erhöhen die Komplexität von KI und UI
-und werden erst nach M1 als Option ergänzt.
+**E-5.** Legacy-Tabelle (R-03) sieht 40 für 2 Spieler vor. Neutrale Armeen erhöhen die Komplexität von KI und UI.
 
 **E-6.** Siehe ADR-0005: Online würde jede manuelle Verteidigerwahl den Angriff blockieren.
 
 **E-7.** Beide Kanten sind in der Standardkarte beidseitig; einseitige Kanten sind Datenfehler.
 
-**E-8.** Rechtsfrage, keine technische. „CONQUER“ ist der Legacy-Titel (Logo A-31). Der Repo-Name ist nicht
-endgültig; GitHub leitet nach einer Umbenennung weiter.
+**E-8.** „CONQUER“ ist der Legacy-Titel (Logo A-31). GitHub leitet nach einer Umbenennung des Repos weiter.
 
-**E-9.** Für ein privates Repo unkritisch; Musik (CC BY 4.0) ist ohnehin frei mit Nennungspflicht (Credits-Screen).
-Ungeklärt sind Teamgrafiken und SVG-Geometrie; vor Veröffentlichung ist Klärung oder Neuzeichnung nötig. Gleiches gilt
-für die Missionstexte der Legacy-Daten, die vermutlich dem Original-Wortlaut folgen: vor Veröffentlichung neu formulieren.
+**E-9.** Für ein privates Repo unkritisch. Musik ist CC BY 4.0 (Credits-Screen Pflicht). Ungeklärt sind
+Teamgrafiken, Klänge und SVG-Geometrie (Status `PRÜFEN`); vor einer Veröffentlichung ist Klärung oder Neuzeichnung
+nötig. Gleiches gilt für die Missionstexte der Legacy-Daten: vor Veröffentlichung neu formulieren. Nicht übernommen
+werden Code und Binärbibliotheken (JDBC-Treiber, `style.css`, Javadoc) und die Schrift aus der Historie (frisch aus
+offizieller Quelle beziehen).
 
 ## Weitere offene Punkte (keine Produktentscheidung, aber gemeldet)
 
