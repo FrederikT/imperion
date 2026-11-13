@@ -1,0 +1,45 @@
+# Multiplayer
+
+> Es gibt **kein Legacy-Verhalten, das im Multiplayer bewahrt werden muss** (HANDOFF §2, M-1).
+> Technische Grundlage: ADR-0001, ADR-0002.
+
+## 1. Identität und Sitze
+- Kein Benutzerkonto. Beim Beitritt erhält der Client je Sitz ein zufälliges **Sitzungstoken** (256 Bit),
+  das im `localStorage` liegt. Der Server speichert nur einen Hash.
+- Ein Client darf mehrere Sitze halten (Hotseat). Aktionen werden nur für den Sitz angenommen, der am Zug ist
+  und dessen Token die Verbindung besitzt (Gegenmittel zu M-2, S-4).
+
+## 2. Lobby
+- Anlegen → Einladungscode (6 Zeichen, ohne verwechselbare Zeichen) und Lobby-Leiter.
+- Beitreten per Code oder aus der Liste offener Lobbys; max. 6 Sitze; Farbwahl atomar.
+- Leiter kann vor Start Sitze entfernen und KI-Sitze hinzufügen. Verlässt der Leiter die Lobby, übernimmt der
+  nächste Sitz.
+- Start durch den Leiter, sobald ≥ 2 Sitze besetzt sind und alle Menschen „bereit“ sind. Der **Server** erzeugt
+  die Startaufstellung (ein Zustand für alle, Gegenmittel zu M-5).
+
+## 3. Hub-Schnittstelle (Entwurf)
+
+| Richtung | Methode/Ereignis | Inhalt |
+|---|---|---|
+| C→S | `CreateGame(options)` | → `gameId`, Token(s) |
+| C→S | `JoinGame(code, name)` | → Token |
+| C→S | `Attach(gameId, tokens[])` | Verbindung an Sitze binden, → Snapshot |
+| C→S | `SubmitAction(gameId, seat, actionId, expectedVersion, action)` | → `Accepted(version)` oder `Rejected(code)` |
+| C→S | `GetSnapshot(gameId)` | → vollständige, gefilterte Sicht |
+| S→C | `StateChanged(version, events, view)` | an alle Sitze der Partie, je Empfänger gefiltert |
+| S→C | `LobbyChanged(lobby)` | Lobby-Änderungen |
+| S→C | `ChatMessage(…)` | Chat |
+
+## 4. Reconnect und Wiederaufnahme
+- SignalR-Auto-Reconnect; nach Wiederverbindung `Attach` + Snapshot.
+- Fehlt ein Mensch am Zug länger als ein konfigurierbares Limit (online), wird der Sitz für diesen Zug von der KI
+  gespielt (F-55). Rückkehr jederzeit.
+- Serverneustart: Partien werden aus dem letzten Snapshot geladen (F-54).
+
+## 5. Verdeckte Informationen
+Handkarten und Missionen anderer Spieler werden nie an fremde Sitze gesendet. Würfelergebnisse sind öffentlich.
+Der Zufallszustand wird nie an Clients übertragen.
+
+## 6. Missbrauchsschutz
+Serverseitige Validierung aller Eingaben, Längenlimits (Name 15, Chat 200 Zeichen), Rate-Limit je Verbindung,
+keine Datenbankzugriffe vom Client.
