@@ -20,7 +20,7 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 
 | # | Branch | Inhalt | Regeln | Stand |
 |---|---|---|---|---|
-| 7.1 | `feat/engine-setup` | Spieler 2–6, Reihenfolge, Länderverteilung, Startkontingent | GR-G-01 … GR-G-04, GR-G-06 | ◐ PR offen |
+| 7.1 | `feat/engine-setup` | Spieler 2–6, Reihenfolge, Länderverteilung, Startkontingent | GR-G-01 … GR-G-04, GR-G-06 | ☑ [#11](https://github.com/FrederikT/conquer-rework/pull/11) |
 | 7.2 | `feat/engine-reinforce` | Initiale Setzrunde, Verstärkung | GR-G-05, GR-V-01, GR-V-02, GR-V-04 | ☐ |
 | 7.3 | `feat/engine-attack` | Würfel, Kampf, Eroberung, Nachrücken | GR-A-01 … GR-A-06 | ☐ |
 | 7.4 | `feat/engine-fortify` | Truppenbewegung | GR-B-01 … GR-B-03 | ☐ |

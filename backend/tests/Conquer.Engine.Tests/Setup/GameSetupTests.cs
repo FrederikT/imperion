@@ -2,6 +2,7 @@ using Conquer.Engine.Events;
 using Conquer.Engine.Maps;
 using Conquer.Engine.Rules;
 using Conquer.Engine.Setup;
+using Conquer.Engine.Randomness;
 using Conquer.Engine.State;
 
 namespace Conquer.Engine.Tests.Setup;
@@ -246,7 +247,8 @@ public class GameSetupTests
         var b = Setup(3, 5);
 
         Assert.Equal(a.Random, b.Random);
-        Assert.NotEqual(Conquer.Engine.Randomness.RandomState.FromSeed(5), a.Random);
+        Assert.NotEqual(RandomState.FromSeed(5), a.Random);
+        Assert.True(a.ContentEquals(b));
     }
 
     [Fact]
@@ -267,17 +269,55 @@ public class GameSetupTests
     }
 
     [Fact]
+    public void GR_G03_DistributionDoesNotDependOnTerritoryOrderInMapFile()
+    {
+        var json = File.ReadAllText(TestData.Path("maps", "classic", "map.json"));
+        var reversed = ReverseTerritories(json);
+
+        var a = GameSetup.Create(Map, Seats(4), RuleSet.Classic, 9).Value.State;
+        var b = GameSetup.Create(MapLoader.Parse(reversed), Seats(4), RuleSet.Classic, 9).Value.State;
+
+        Assert.NotEqual(Map.Territories[0].Id, MapLoader.Parse(reversed).Territories[0].Id);
+        Assert.True(a.ContentEquals(b));
+    }
+
+    private static string ReverseTerritories(string json)
+    {
+        var node = System.Text.Json.Nodes.JsonNode.Parse(json)!;
+        var list = node["logic"]!["territories"]!.AsArray();
+        var items = list.Select(n => n!.DeepClone()).Reverse().ToList();
+        list.Clear();
+        foreach (var item in items)
+        {
+            list.Add(item);
+        }
+
+        return node.ToJsonString();
+    }
+
+    [Fact]
+    public void State_CanonicalStringDetectsAnyContentChange()
+    {
+        var state = Setup(3, 5);
+        var changed = state with { Territories = state.Territories.SetItem("alaska", state.Territories["alaska"] with { Armies = 2 }) };
+
+        Assert.False(state.ContentEquals(changed));
+        Assert.False(state.ContentEquals(state with { Random = new RandomState(1, 2, 3, 4) }));
+        Assert.True(state.ContentEquals(state with { }));
+    }
+
+    [Fact]
     public void Golden_SetupForSeed42IsStable()
     {
         // Golden Master (TEST_STRATEGY §2): ändert sich der Wert, hat sich der Aufbau-Algorithmus geändert.
-        var state = Setup(3, 42);
-        var fingerprint = string.Join(";", state.TurnOrder) + "|" +
-                          string.Join(";", state.Territories.Select(kv => $"{kv.Key}={kv.Value.Owner}"));
+        // Kanonische Form enthält Spieler, Kontingente, Truppen und den Folgezustand des Zufallsgenerators.
+        var fingerprint = Setup(3, 42).ToCanonicalString();
 
         var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(fingerprint)));
 
         Assert.Equal(GoldenSeed42, hash[..16]);
     }
 
-    private const string GoldenSeed42 = "B759DC3C61CB7663";
+    // Geändert in #11 (Review): Länder vor dem Mischen sortiert, Fingerprint über die vollständige kanonische Form.
+    private const string GoldenSeed42 = "5D087356D8B29AD1";
 }

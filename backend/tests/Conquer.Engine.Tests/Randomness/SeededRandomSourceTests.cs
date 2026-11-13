@@ -71,6 +71,47 @@ public class SeededRandomSourceTests
     }
 
     [Fact]
+    public void NextInt_UsesHighWordAndRejectsBelowThreshold()
+    {
+        // Lemire: Ergebnis = oberes 64-Bit-Wort von x * n; verworfen wird, wenn das untere Wort < 2^64 mod n ist.
+        // Zustand {1,2,3,4}: der zweite Rohwert ist 0 (unteres Wort 0 < 616) und wird verworfen. Erwartung unabhängig
+        // in Python nachgerechnet; Modulo oder das untere Wort ergäben eine andere Folge.
+        var random = new SeededRandomSource(new RandomState(1, 2, 3, 4));
+
+        Assert.Equal(
+            [0, 0, 65, 65, 32, 876, 459, 574, 157, 784, 68, 708, 584, 896, 841, 87, 221, 0, 652, 638],
+            Enumerable.Range(0, 20).Select(_ => random.NextInt(1000)));
+    }
+
+    [Fact]
+    public void NextInt_ReferenceSequenceForSeed()
+    {
+        // Regressionsanker: ändert sich die Folge, ändern sich alle Partien zu einem Seed.
+        var random = new SeededRandomSource(2026);
+
+        Assert.Equal(ReferenceSeed2026, Enumerable.Range(0, 12).Select(_ => random.NextInt(6)));
+    }
+
+    private static readonly int[] ReferenceSeed2026 = [3, 1, 4, 5, 4, 4, 5, 4, 5, 1, 5, 1]; // unabhängig in Python nachgerechnet
+
+    [Fact]
+    public void Shuffle_ProducesAllPermutationsUniformly()
+    {
+        var random = new SeededRandomSource(31);
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        const int rounds = 60_000;
+
+        for (var i = 0; i < rounds; i++)
+        {
+            var key = string.Join(",", random.Shuffle([0, 1, 2]));
+            counts[key] = counts.GetValueOrDefault(key) + 1;
+        }
+
+        Assert.Equal(6, counts.Count);
+        Assert.All(counts.Values, c => Assert.InRange(c, 9_500, 10_500));
+    }
+
+    [Fact]
     public void NextInt_OfOneIsAlwaysZero()
     {
         var random = new SeededRandomSource(3);

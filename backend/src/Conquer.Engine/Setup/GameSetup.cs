@@ -50,8 +50,11 @@ public static class GameSetup
     public static EngineResult<SetupOutcome> Create(MapDefinition map, IReadOnlyList<SeatDefinition> seats, RuleSet rules, ulong seed) =>
         Create(map, seats, rules, new SeededRandomSource(seed));
 
-    /// <summary>Baut eine Partie mit einer gegebenen seedbaren Quelle auf (z. B. zur Fortsetzung einer Folge).</summary>
-    public static EngineResult<SetupOutcome> Create(MapDefinition map, IReadOnlyList<SeatDefinition> seats, RuleSet rules, SeededRandomSource random)
+    /// <summary>
+    /// Kern des Aufbaus. Muster für alle Engine-Operationen: Zustand → frische Quelle → Folgezustand
+    /// (<see cref="SeededRandomSource.State"/>). Intern, damit Aufrufer keine Quelle teilen und verändern.
+    /// </summary>
+    internal static EngineResult<SetupOutcome> Create(MapDefinition map, IReadOnlyList<SeatDefinition> seats, RuleSet rules, SeededRandomSource random)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(seats);
@@ -71,7 +74,8 @@ public static class GameSetup
         events.Add(new TurnOrderDetermined(turnOrder));
 
         // GR-G-03: Länder mischen und reihum in Zugreihenfolge austeilen; je Land 1 Einheit.
-        var shuffled = random.Shuffle(map.Territories.Select(t => t.Id));
+        // Vor dem Mischen ordinal sortieren, damit das Ergebnis nicht von der Reihenfolge in map.json abhängt.
+        var shuffled = random.Shuffle(map.Territories.Select(t => t.Id).Order(StringComparer.Ordinal));
         var territories = ImmutableSortedDictionary.CreateBuilder<string, TerritoryState>(StringComparer.Ordinal);
         for (var i = 0; i < shuffled.Count; i++)
         {
