@@ -10,7 +10,7 @@
 |---|---|---|
 | **CC BY 4.0, Nennung Pflicht** | Herkunft belegt, Lizenz bekannt | Darf übernommen werden. Credits-Eintrag ist Pflicht (§5) |
 | **frei (Teamarbeit)** | Code/Text des Projektteams | Nur als Referenz, nicht kopieren |
-| **PRÜFEN** | Herkunft nicht belegt | Laut Projektauftrag **Rücksprache mit dem Projektinhaber**, bevor die Datei ins neue Repo gelangt. Bis dahin nur im lokalen Arbeitsverzeichnis oder über Verweis auf das Legacy-Repo nutzen |
+| **PRÜFEN** | Herkunft nicht belegt | Laut Projektauftrag **Rücksprache mit dem Projektinhaber**, bevor die Datei ins neue Repo gelangt. Bis dahin nur im lokalen Arbeitsverzeichnis oder über Verweis auf das Legacy-Repo nutzen. **Überholt durch E-9 (14.11.2026):** Übernahme ins private Repo, im Manifest markiert, keine ungeprüfte Veröffentlichung |
 | **nicht übernehmen** | Drittanbieter-Binärdatei ohne Nutzen im neuen Stack | Ausschließen |
 
 > **Hinweis zum Projektkontext:** Das Legacy-Projekt ist eine Gruppenarbeit von über 20 Personen (bib Paderborn, 2018/19). Für **selbst erstellte** Grafiken des Teams liegt keine Lizenz- oder Nutzungsvereinbarung im Repo. Für ein privates Repo ist das unkritisch. Vor einer Veröffentlichung muss es geklärt werden. Das ist keine technische Entscheidung, siehe `LEGACY_ANALYSIS.md` E-8.
