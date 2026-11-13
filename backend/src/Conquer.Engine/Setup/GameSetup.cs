@@ -1,0 +1,161 @@
+using System.Collections.Immutable;
+using Conquer.Engine.Events;
+using Conquer.Engine.Maps;
+using Conquer.Engine.Randomness;
+using Conquer.Engine.Rules;
+using Conquer.Engine.State;
+
+namespace Conquer.Engine.Setup;
+
+/// <summary>Sitz beim Partiestart. Namen und Tokens gehören zur Anwendungsschicht, nicht zur Engine.</summary>
+/// <param name="ColorId">Farb-ID aus dem Theme, 1 … <see cref="GameSetup.ColorCount"/>.</param>
+public sealed record SeatDefinition(SeatKind Kind, int ColorId);
+
+/// <summary>Stabile Fehlercodes des Aufbaus.</summary>
+public static class SetupErrors
+{
+    public const string PlayerCount = "setup.playerCount";
+    public const string Color = "setup.color";
+    public const string SeatKind = "setup.seatKind";
+    public const string UnsupportedRule = "setup.unsupportedRule";
+    public const string InitialPlacement = "setup.initialPlacement";
+    public const string MapTooSmall = "setup.mapTooSmall";
+}
+
+/// <summary>Ergebnis des Aufbaus: Startzustand (Version 0) und die öffentlichen Ereignisse.</summary>
+public sealed record SetupOutcome(GameState State, IReadOnlyList<GameEvent> Events);
+
+/// <summary>
+/// Partieaufbau (Schritt 7.1): GR-G-01 Spielerzahl, GR-G-02 Zugreihenfolge, GR-G-03 Länderverteilung,
+/// GR-G-04 Startkontingent, GR-G-06 zwei Spieler ohne neutrale Armee.
+/// </summary>
+public static class GameSetup
+{
+    public const int MinPlayers = 2;
+    public const int MaxPlayers = 6;
+    public const int ColorCount = 6;
+
+    /// <summary>GR-G-04: Startkontingent je Spielerzahl, inklusive der beim Verteilen gesetzten Einheiten.</summary>
+    public static int StartingArmies(int playerCount) => playerCount switch
+    {
+        2 => 40,
+        3 => 35,
+        4 => 30,
+        5 => 25,
+        6 => 20,
+        _ => throw new ArgumentOutOfRangeException(nameof(playerCount), playerCount, "Erlaubt sind 2 bis 6 Spieler."),
+    };
+
+    /// <summary>Baut eine Partie mit dem Seed auf; der Generatorzustand danach liegt im Zustand.</summary>
+    public static EngineResult<SetupOutcome> Create(MapDefinition map, IReadOnlyList<SeatDefinition> seats, RuleSet rules, ulong seed) =>
+        Create(map, seats, rules, new SeededRandomSource(seed));
+
+    /// <summary>Baut eine Partie mit einer gegebenen seedbaren Quelle auf (z. B. zur Fortsetzung einer Folge).</summary>
+    public static EngineResult<SetupOutcome> Create(MapDefinition map, IReadOnlyList<SeatDefinition> seats, RuleSet rules, SeededRandomSource random)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(seats);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(random);
+
+        var error = Validate(map, seats, rules);
+        if (error is not null)
+        {
+            return EngineResult<SetupOutcome>.Failure(error.Code, error.Message);
+        }
+
+        var events = new List<GameEvent>();
+
+        // GR-G-02: zufällige Reihenfolge, der Erste beginnt.
+        var turnOrder = random.Shuffle(Enumerable.Range(0, seats.Count)).ToImmutableArray();
+        events.Add(new TurnOrderDetermined(turnOrder));
+
+        // GR-G-03: Länder mischen und reihum in Zugreihenfolge austeilen; je Land 1 Einheit.
+        var shuffled = random.Shuffle(map.Territories.Select(t => t.Id));
+        var territories = ImmutableSortedDictionary.CreateBuilder<string, TerritoryState>(StringComparer.Ordinal);
+        for (var i = 0; i < shuffled.Count; i++)
+        {
+            var owner = turnOrder[i % turnOrder.Length];
+            territories.Add(shuffled[i], new TerritoryState(owner, 1));
+            events.Add(new TerritoryAssigned(shuffled[i], owner, 1));
+        }
+
+        // GR-G-04 / GR-G-06: Startkontingent inklusive gesetzter Einheiten; bei 2 Spielern 40, keine Neutralen.
+        var starting = StartingArmies(seats.Count);
+        var players = seats
+            .Select((s, id) =>
+            {
+                var owned = territories.Values.Count(t => t.Owner == id);
+                return new PlayerState(id, s.Kind, s.ColorId, starting, starting - owned);
+            })
+            .ToImmutableArray();
+        events.AddRange(players.Select(p => new StartingArmiesGranted(p.Id, p.StartingArmies, p.ArmiesToPlace)));
+
+        var state = new GameState
+        {
+            Version = 0,
+            MapId = map.Id,
+            Rules = rules,
+            Phase = GamePhase.InitialPlacement,
+            Players = players,
+            TurnOrder = turnOrder,
+            TurnIndex = 0,
+            Territories = territories.ToImmutable(),
+            Random = random.State,
+        };
+
+        return EngineResult<SetupOutcome>.Success(new SetupOutcome(state, events));
+    }
+
+    private static EngineError? Validate(MapDefinition map, IReadOnlyList<SeatDefinition> seats, RuleSet rules)
+    {
+        // GR-G-01
+        if (seats.Count is < MinPlayers or > MaxPlayers)
+        {
+            return new EngineError(SetupErrors.PlayerCount, $"Erlaubt sind {MinPlayers} bis {MaxPlayers} Spieler, angegeben: {seats.Count}.");
+        }
+
+        if (seats.Any(s => s is null))
+        {
+            return new EngineError(SetupErrors.SeatKind, "Sitz fehlt.");
+        }
+
+        // Neutrale Sitze entstehen nur über TwoPlayer = NeutralArmy (E-5), nie als gewählter Sitz.
+        if (seats.Any(s => s.Kind is not (SeatKind.Human or SeatKind.Ai)))
+        {
+            return new EngineError(SetupErrors.SeatKind, "Sitze müssen Mensch oder KI sein.");
+        }
+
+        // §1: sechs Farben, jede höchstens einmal je Partie.
+        if (seats.Any(s => s.ColorId is < 1 or > ColorCount))
+        {
+            return new EngineError(SetupErrors.Color, $"Farb-IDs müssen zwischen 1 und {ColorCount} liegen.");
+        }
+
+        if (seats.Select(s => s.ColorId).Distinct().Count() != seats.Count)
+        {
+            return new EngineError(SetupErrors.Color, "Jede Farbe darf nur einmal vergeben werden.");
+        }
+
+        var unsupported = rules.Unsupported();
+        if (unsupported.Count > 0)
+        {
+            return new EngineError(SetupErrors.UnsupportedRule, "Noch nicht implementierte Regeloption: " + string.Join(", ", unsupported));
+        }
+
+        if (rules.InitialPlacementPerTurn is < RuleSet.MinInitialPlacementPerTurn or > RuleSet.MaxInitialPlacementPerTurn)
+        {
+            return new EngineError(SetupErrors.InitialPlacement,
+                $"InitialPlacementPerTurn muss zwischen {RuleSet.MinInitialPlacementPerTurn} und {RuleSet.MaxInitialPlacementPerTurn} liegen.");
+        }
+
+        // Jeder Spieler braucht mindestens ein Land, und das Kontingent muss für die verteilten Länder reichen.
+        var maxOwned = (map.Territories.Count + seats.Count - 1) / seats.Count;
+        if (map.Territories.Count < seats.Count || maxOwned > StartingArmies(seats.Count))
+        {
+            return new EngineError(SetupErrors.MapTooSmall, $"Karte '{map.Id}' passt nicht zu {seats.Count} Spielern.");
+        }
+
+        return null;
+    }
+}
