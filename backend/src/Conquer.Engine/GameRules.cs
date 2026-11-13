@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Conquer.Engine.Actions;
 using Conquer.Engine.Events;
 using Conquer.Engine.Maps;
+using Conquer.Engine.Randomness;
 using Conquer.Engine.Rules;
 using Conquer.Engine.State;
 
@@ -21,6 +22,10 @@ public static class ActionErrors
     public const string UnknownTerritory = "action.unknownTerritory";
     public const string NotOwner = "action.notOwner";
     public const string InvalidCount = "action.invalidCount";
+    public const string OwnTarget = "action.ownTarget";
+    public const string NotAdjacent = "action.notAdjacent";
+    public const string TooFewArmies = "action.tooFewArmies";
+    public const string InvalidDice = "action.invalidDice";
 }
 
 /// <summary>
@@ -29,7 +34,25 @@ public static class ActionErrors
 /// </summary>
 public static class GameRules
 {
+    /// <summary>
+    /// Wendet die Aktion an. Zufall entsteht aus <see cref="GameState.Random"/>; der Folgezustand des Generators wird
+    /// im neuen Zustand gespeichert (Muster: Zustand → frische Quelle → Folgezustand).
+    /// </summary>
     public static EngineResult<ActionOutcome> Apply(MapDefinition map, GameState state, int playerId, GameAction action)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        var random = new SeededRandomSource(state.Random);
+        var result = Apply(map, state, playerId, action, random);
+        return result.IsSuccess
+            ? EngineResult<ActionOutcome>.Success(result.Value with { State = result.Value.State with { Random = random.State } })
+            : result;
+    }
+
+    /// <summary>
+    /// Wie <see cref="Apply(MapDefinition, GameState, int, GameAction)"/>, aber mit eingespeister Quelle (Tests mit
+    /// festgelegten Würfeln). Der Zufallszustand im Ergebnis bleibt der der Eingabe.
+    /// </summary>
+    internal static EngineResult<ActionOutcome> Apply(MapDefinition map, GameState state, int playerId, GameAction action, IRandomSource random)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
@@ -48,6 +71,9 @@ public static class GameRules
         var result = action switch
         {
             PlaceArmies place => PlacementRules.Place(map, state, playerId, place),
+            Attack attack => AttackRules.Attack(map, state, playerId, attack, random),
+            Occupy occupy => AttackRules.Occupy(state, playerId, occupy),
+            EndAttack => AttackRules.EndAttack(state, playerId),
             _ => Fail(ActionErrors.UnknownAction, $"Unbekannte Aktion {action.GetType().Name}."),
         };
 

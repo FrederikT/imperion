@@ -1,3 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <!-- Tests speisen Würfel über eine interne Überladung von GameRules.Apply ein (TEST_STRATEGY §2) -->
+    <InternalsVisibleTo Include="Conquer.Engine.Tests" />
+  </ItemGroup>
+
 </Project>

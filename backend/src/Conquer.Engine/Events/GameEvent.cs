@@ -35,3 +35,13 @@ public sealed record ReinforcementsGranted(int PlayerId, int Base, ImmutableArra
 
 /// <summary>Phasenwechsel innerhalb eines Zuges.</summary>
 public sealed record PhaseChanged(int PlayerId, GamePhase From, GamePhase To) : GameEvent;
+
+/// <summary>GR-A-04: Kampfrunde; Würfel absteigend sortiert, öffentlich.</summary>
+public sealed record DiceRolled(int AttackerId, int DefenderId, string From, string To,
+    ImmutableArray<int> AttackerDice, ImmutableArray<int> DefenderDice, int AttackerLosses, int DefenderLosses) : GameEvent;
+
+/// <summary>GR-A-06: Land erobert; <paramref name="MinArmies"/> Einheiten sind bereits nachgerückt.</summary>
+public sealed record TerritoryConquered(int AttackerId, int DefenderId, string From, string To, int MinArmies, int MaxArmies) : GameEvent;
+
+/// <summary>Einheiten von einem eigenen Land in ein anderes bewegt (Nachrücken, später Truppenbewegung).</summary>
+public sealed record ArmiesMoved(int PlayerId, string From, string To, int TotalArmies) : GameEvent;
