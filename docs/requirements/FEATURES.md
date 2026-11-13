@@ -26,11 +26,11 @@
 | F-14 | L-14 | Initiale Setzrunde | TEIL | IN ARBEIT | M1 | GR-G-05; Engine fertig (Schritt 7.2), UI folgt |
 | F-15 | L-15 | Verstärkung pro Zug | DEFEKT | IN ARBEIT | M1 | GR-V-01, GR-V-04; Engine fertig (Schritt 7.2), Kartentausch GR-V-03 mit 7.6 |
 | F-16 | L-16 | Kontinentbonus | FEHLT | IN ARBEIT | M1 | GR-V-02; Engine fertig (Schritt 7.2), UI folgt |
-| F-17 | L-17 | Phasensteuerung | TEIL | IN ARBEIT | M1 | Zustandsmaschine; Setzrunde → Verstärken → Angreifen umgesetzt (7.2), weitere Phasen ab 7.3 |
-| F-18 | L-18 | Angriff auf Nachbarland | OK | GEPLANT | M1 | GR-A-01 |
-| F-19 | L-19 | Würfelkampf | OK | GEPLANT | M1 | GR-A-02 … GR-A-04, seedbar |
-| F-20 | L-20 | Angriffs-/Verteidigungsstärke wählen | TEIL | GEPLANT | M1 | Angreifer wählt Würfel, Verteidiger über Strategie der Engine (E-6) |
-| F-21 | L-21 | Eroberung und Nachrücken | TEIL | GEPLANT | M1 | GR-A-06 |
+| F-17 | L-17 | Phasensteuerung | TEIL | IN ARBEIT | M1 | Zustandsmaschine; Setzrunde → Verstärken → Angreifen ⇄ Nachrücken → Bewegen umgesetzt (7.2/7.3), Bewegen und Zugende ab 7.4 |
+| F-18 | L-18 | Angriff auf Nachbarland | OK | IN ARBEIT | M1 | GR-A-01, GR-A-05; Engine fertig (7.3), UI folgt |
+| F-19 | L-19 | Würfelkampf | OK | IN ARBEIT | M1 | GR-A-02 … GR-A-04, seedbar (AB-15); Engine fertig (7.3), Kampf-Overlay folgt |
+| F-20 | L-20 | Angriffs-/Verteidigungsstärke wählen | TEIL | IN ARBEIT | M1 | Angreifer wählt Würfel je Runde, Verteidiger über Strategie der Engine (E-6, AB-08); Engine fertig (7.3) |
+| F-21 | L-21 | Eroberung und Nachrücken | TEIL | IN ARBEIT | M1 | GR-A-06, freie Wahl ab Mindestzahl (AB-09); Engine fertig (7.3) |
 | F-22 | L-22 | Truppenbewegung | TEIL | GEPLANT | M1 | GR-B-01: verbundene Kette eigener Länder (E-3) |
 | F-23 | L-23 | Spielerwechsel | TEIL | GEPLANT | M1 | Ausgeschiedene übersprungen |
 | F-24 | L-24 | Karten ziehen und tauschen | FEHLT | GEPLANT | M1 | `GAME_RULES.md` §6, steigende Werte (E-4) |
