@@ -19,3 +19,8 @@
 *.ai    binary
 *.pdf   binary
 *.zip   binary
+
+# Legacy-Assets byte-genau ablegen (Hashes im Manifest, z. B. CSV mit CRLF)
+assets/legacy/** binary
+assets/legacy/MANIFEST.json text eol=lf
+assets/legacy/CREDITS.md text eol=lf
