@@ -12,7 +12,7 @@
 | 3 Architektur | `docs/architecture` | `ARCHITECTURE.md`, ADR-0001 … 0005 | ☑ [#5](https://github.com/FrederikT/conquer-rework/pull/5) (ersetzt [#2](https://github.com/FrederikT/conquer-rework/pull/2)) |
 | 4 Anforderungen | `docs/requirements` | `docs/requirements/*`, `docs/implementation/*`, E-1 … E-9 | ☑ [#3](https://github.com/FrederikT/conquer-rework/pull/3) |
 | 5 Lösungsgerüst + CI | `feat/solution-skeleton` | .NET-Solution, Angular-Workspace, GitHub Actions grün | ☑ [#4](https://github.com/FrederikT/conquer-rework/pull/4) |
-| 6 Kartendaten | `feat/map-data` | `data/maps/classic/map.json` per Skript, Invarianten-Tests, `assets/legacy/` + Manifest | ◐ PR offen; PRÜFEN-Assets warten auf E-9 |
+| 6 Kartendaten | `feat/map-data` | `data/maps/classic/map.json` per Skript, Invarianten-Tests, `assets/legacy/` + Manifest | ☑ [#7](https://github.com/FrederikT/conquer-rework/pull/7); übrige Assets nach E-9 in eigenem PR |
 
 ## M1 – Hotseat spielbar
 
@@ -25,17 +25,19 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 | 7.3 | `feat/engine-attack` | Würfel, Kampf, Eroberung, Nachrücken | GR-A-01 … GR-A-06 |
 | 7.4 | `feat/engine-fortify` | Truppenbewegung | GR-B-01 … GR-B-03 |
 | 7.5 | `feat/engine-turns` | Zugwechsel, Ausscheiden, Weltherrschaft | GR-S-01, GR-S-02 |
-| 7.6 | `feat/server-local-game` | GameSession, SignalR-Hub, SQLite-Snapshot, eine lokale Partie | ADR-0002, ADR-0004 |
-| 7.7 | `feat/frontend-map` … `feat/frontend-battle` | Karte, Interaktion, Phasen, Kampf-Overlay | UI_DESIGN |
-| 7.8 | `test/e2e-hotseat` | Playwright: verkürzte 3-Spieler-Partie mit festem Seed | – |
+| 7.6 | `feat/engine-cards` | Karte bei Eroberung am Zugende, Tausch mit steigenden Werten, Tauschpflicht, +2-Bonus, Kartenübergabe bei Eliminierung (E-4); baut auf Zugwechsel und Ausscheiden aus 7.5 auf | GR-V-03, GR-A-07, GR-K-01 … GR-K-05 |
+| 7.7 | `feat/server-local-game` | GameSession, SignalR-Hub, SQLite-Snapshot, eine lokale Partie | ADR-0002, ADR-0004 |
+| 7.8 | `feat/frontend-map` … `feat/frontend-battle` | Karte, Interaktion, Phasen, Kartentausch, Kampf-Overlay | UI_DESIGN |
+| 7.9 | `test/e2e-hotseat` | Playwright: verkürzte 3-Spieler-Partie mit festem Seed | – |
 
-**M1 erreicht:** 3-Spieler-Hotseat im Browser vom Aufbau bis zum Sieg, E2E-Test grün.
+**M1 erreicht:** vollständig spielbarer Classic-Modus (E-1): 3-Spieler-Hotseat im Browser vom Aufbau bis zum Sieg
+durch Weltherrschaft, inklusive Karten, E2E-Test grün. Für M1 wird je Regeloption nur der Standard implementiert.
 
 ## Danach
 
 | MS | Inhalt |
 |---|---|
-| M2 | Karten (GR-V-03, GR-A-07, GR-K-01 … GR-K-05), Missionen (GR-S-03 … GR-S-06), Regeloptionen |
+| M2 | Missionsmodus (GR-S-03 … GR-S-06), weitere Regeloptionen (`GAME_MODES.md`: feste Tauschwerte, Joker, Neutrale, manuelle Verteidigung) |
 | M3 | Einfache KI |
 | M4 | Online-Lobby, Chat, getrennte Geräte |
 | M5 | Reconnect, Wiederaufnahme, KI-Übernahme |

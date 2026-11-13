@@ -1,6 +1,6 @@
 # ADR-0003: Kartenmodell – Logik getrennt von Geometrie und Theme; Korrektur einseitiger Kanten
 
-- Status: Vorgeschlagen (Datenkorrektur hängt an E-7; Trennung Logik/Geometrie ist unabhängig davon umsetzbar)
+- Status: Angenommen (E-7 und E-9 entschieden am 14.11.2026; umgesetzt in PR #7)
 - Datum: 2026-11-13
 
 ## Kontext

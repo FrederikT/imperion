@@ -3,7 +3,7 @@
 > Jede Legacy-Funktion `L-xx` (`LEGACY_ANALYSIS.md` §3) ist einem Feature `F-xx` zugeordnet.
 > **Legacy-Status:** OK · TEIL · DEFEKT · FEHLT · TOT (wie in der Analyse).
 > **Neu-Status:** `GEPLANT` · `IN ARBEIT` · `FERTIG` · `VERWORFEN` (mit Begründung).
-> **Meilenstein:** M1 Hotseat spielbar · M2 Karten/Missionen · M3 KI · M4 Online · M5 Reconnect/Wiederaufnahme · M6 Politur.
+> **Meilenstein:** M1 Hotseat spielbar (Classic inkl. Karten) · M2 Missionen/Regeloptionen · M3 KI · M4 Online · M5 Reconnect/Wiederaufnahme · M6 Politur.
 > Der Status wird in jedem PR aktualisiert, der ein Feature berührt.
 
 ## 1. Übernommene Legacy-Funktionen
@@ -29,13 +29,13 @@
 | F-17 | L-17 | Phasensteuerung | TEIL | GEPLANT | M1 | Zustandsmaschine |
 | F-18 | L-18 | Angriff auf Nachbarland | OK | GEPLANT | M1 | GR-A-01 |
 | F-19 | L-19 | Würfelkampf | OK | GEPLANT | M1 | GR-A-02 … GR-A-04, seedbar |
-| F-20 | L-20 | Angriffs-/Verteidigungsstärke wählen | TEIL | GEPLANT | M1 | Angreifer wählt Würfel, Verteidiger automatisch |
+| F-20 | L-20 | Angriffs-/Verteidigungsstärke wählen | TEIL | GEPLANT | M1 | Angreifer wählt Würfel, Verteidiger über Strategie der Engine (E-6) |
 | F-21 | L-21 | Eroberung und Nachrücken | TEIL | GEPLANT | M1 | GR-A-06 |
-| F-22 | L-22 | Truppenbewegung | TEIL | GEPLANT | M1 | GR-B-01 |
+| F-22 | L-22 | Truppenbewegung | TEIL | GEPLANT | M1 | GR-B-01: verbundene Kette eigener Länder (E-3) |
 | F-23 | L-23 | Spielerwechsel | TEIL | GEPLANT | M1 | Ausgeschiedene übersprungen |
-| F-24 | L-24 | Karten ziehen und tauschen | FEHLT | GEPLANT | M2 | §6 |
+| F-24 | L-24 | Karten ziehen und tauschen | FEHLT | GEPLANT | M1 | `GAME_RULES.md` §6, steigende Werte (E-4) |
 | F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-06 |
-| F-26 | L-26 | Siegbedingung | FEHLT | GEPLANT | M1 | Weltherrschaft in M1, Missionen in M2 |
+| F-26 | L-26 | Siegbedingung | FEHLT | GEPLANT | M1 | Weltherrschaft als Standard (E-1), Missionen als Option in M2 |
 | F-27 | L-27 | Ausscheiden | FEHLT | GEPLANT | M1 | GR-S-01 |
 | F-28 | L-28 | Online-Synchronisierung | DEFEKT | GEPLANT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub |
 | F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | GEPLANT | M1 | Auch per Tastaturfokus |
@@ -61,6 +61,6 @@
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |
 | F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
 | F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | GEPLANT | M1 (Basis) / M6 | `UI_DESIGN.md` §4 |
-| F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Modus) | GEPLANT | M2 | `RuleSet` |
+| F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | GEPLANT | M2 | `RuleSet`, Erweiterungsstellen ab M1 (`ARCHITECTURE.md` §2.1) |
 | F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | GEPLANT | M1 | Ersetzt fehlendes Feedback |
 | F-60 | Zug-Timer (online, optional) | GEPLANT | M4 | – |

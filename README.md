@@ -3,8 +3,9 @@
 Neuentwicklung des Schulprojekts **VPR „CONQUER | All risk all fun“** als Browser-Strategiespiel
 mit Angular (Frontend), ASP.NET Core + SignalR (Server) und einer eigenständigen .NET-Spiel-Engine.
 
-> „CONQUER“ ist ein Arbeitstitel. Name und Branding sind offen (Entscheidung E-8).
-> „Risiko“ ist eine Marke von Hasbro und wird nicht als Produktname verwendet.
+> „CONQUER“ ist der vorläufige Projektname; der endgültige Name folgt (Entscheidung E-8). Das Repository bleibt privat.
+> „Risiko“ ist eine Marke von Hasbro und wird nicht als Produktname verwendet. Offizielle Risiko-Marken, Logos und
+> geschütztes Branding werden nicht ungeprüft für eine Veröffentlichung verwendet (NF-16).
 
 ## Legacy-Referenz
 

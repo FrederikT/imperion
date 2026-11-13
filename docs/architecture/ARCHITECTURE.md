@@ -56,7 +56,19 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
   eigene Unterzustände bzw. Schritte (Regel-IDs siehe `GAME_RULES.md`).
 - **Zufall:** `IRandomSource` mit seedbarer Implementierung; der Zustand des Generators ist Teil des Spielzustands,
   damit Partien reproduzierbar und Wiederaufnahmen deterministisch sind (ADR-0001).
-- **Regeloptionen** (`RuleSet`): z. B. Bewegungsregel, Verteidigerwürfel, Kartentauschwerte (E-3, E-4, E-6).
+- **Regeloptionen** (`RuleSet`, `GAME_MODES.md`): Jede Option wählt eine austauschbare Regel. Erweiterungsstellen,
+  damit spätere Varianten ohne Umbau hinzukommen (Entscheidungen E-3 … E-6):
+  - `IFortifyRule` (E-3): Standard `ConnectedOnce` (Breitensuche über eigene Länder); `AdjacentOnce`/`Unlimited` vorgesehen.
+  - `ICardValueRule` (E-4): Standard `Escalating`; `Fixed` vorgesehen. Kartensymbole sind ein offener Wertebereich,
+    ein Joker ist ein weiteres Symbol, das in `IsValidSet` jedes Symbol ersetzt.
+  - `IDefenderDiceStrategy` je Sitz (E-6, ADR-0005): Standard `AutomaticMax`; manuelle Wahl und KI-Strategien vorgesehen.
+    Die Engine ruft die Strategie auf und validiert das Ergebnis; Clients übermitteln keine Verteidigerwahl.
+  - Sitzarten `Human`, `Ai` und vorgesehen `Neutral` (E-5): Eine neutrale Armee ist ein Sitz ohne eigenen Zug. Für
+    `TwoPlayer = NeutralArmy` betrifft das Aufbau und Zugreihenfolge, zusätzlich ignoriert `IVictoryCondition` den
+    neutralen Sitz (er muss nicht eliminiert werden), und er verteidigt mit einer eigenen `IDefenderDiceStrategy`.
+  - Siegbedingung `IVictoryCondition` (E-1): Standard Weltherrschaft; Missionen (Daten in `map.json`) vorgesehen.
+- **Kartendaten** sind von Geometrie und Grafiken getrennt: Die Engine liest nur `logic` (ADR-0003); SVG-Pfade und
+  Legacy-Grafiken nutzt ausschließlich das Frontend (E-9).
 
 ### 2.2 Conquer.Application
 - `GameSession`: hält den aktuellen Zustand einer Partie, serialisiert Aktionen pro Partie (ein Schreiber,

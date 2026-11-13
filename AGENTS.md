@@ -24,7 +24,8 @@
    der Server validiert und verteilt Ereignisse.
 7. **Assets mit Herkunft.** Jede Datei unter `assets/` hat einen Eintrag in `assets/legacy/MANIFEST.json`
    (Quelle, Legacy-Commit, SHA-256, Lizenzstatus). Konvertierte Dateien entstehen per Skript.
-   Dateien mit Lizenzstatus `PRÜFEN` werden erst nach Freigabe durch den Projektinhaber eingecheckt (E-9).
+   Dateien mit Lizenzstatus `PRÜFEN` dürfen ins private Repo (E-9, entschieden 14.11.2026). Sie bleiben im Manifest
+   markiert und werden nicht ungeprüft veröffentlicht (kein öffentliches Deployment, keine öffentlichen Builds).
 
 ## 2. Branches und Commits
 
