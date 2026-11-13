@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "conquer.application": {
+        "type": "Project",
+        "dependencies": {
+          "Conquer.Engine": "[1.0.0, )"
+        }
+      },
+      "conquer.engine": {
+        "type": "Project"
+      }
+    }
+  }
+}

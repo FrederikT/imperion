@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Conquer.Application/Conquer.Application.csproj" />
+    <Project Path="src/Conquer.Engine/Conquer.Engine.csproj" />
+    <Project Path="src/Conquer.Server/Conquer.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Conquer.Application.Tests/Conquer.Application.Tests.csproj" />
+    <Project Path="tests/Conquer.Architecture.Tests/Conquer.Architecture.Tests.csproj" />
+    <Project Path="tests/Conquer.Engine.Tests/Conquer.Engine.Tests.csproj" />
+    <Project Path="tests/Conquer.Server.Tests/Conquer.Server.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Conquer.Engine\Conquer.Engine.csproj" />
+  </ItemGroup>
+
+</Project>
