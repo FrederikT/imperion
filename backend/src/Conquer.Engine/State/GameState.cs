@@ -12,7 +12,7 @@ public enum SeatKind
     Neutral,
 }
 
-/// <summary>Phase der Partie (Zustandsmaschine, ARCHITECTURE §2.1). Weitere Phasen folgen mit den Schritten 7.3 ff.</summary>
+/// <summary>Phase der Partie (Zustandsmaschine, ARCHITECTURE §2.1). Weitere Phasen folgen mit den Schritten 7.4 ff.</summary>
 public enum GamePhase
 {
     /// <summary>GR-G-05: reihum Einheiten aus dem Startkontingent setzen.</summary>
@@ -21,9 +21,23 @@ public enum GamePhase
     /// <summary>GR-V-01 … GR-V-04: Verstärkungen des aktiven Spielers setzen.</summary>
     Reinforce,
 
-    /// <summary>GR-A-…: Angriffe (Aktionen folgen in Schritt 7.3).</summary>
+    /// <summary>GR-A-01 … GR-A-05: Angriffe, beliebig oft, oder Ende der Angriffsphase.</summary>
     Attack,
+
+    /// <summary>GR-A-06: Nach einer Eroberung muss nachgerückt werden; keine andere Aktion möglich.</summary>
+    Occupy,
+
+    /// <summary>GR-B-…: Truppenbewegung (Aktionen folgen in Schritt 7.4).</summary>
+    Fortify,
 }
+
+/// <summary>
+/// GR-A-06: offenes Nachrücken nach einer Eroberung. <paramref name="MinArmies"/> Einheiten stehen bereits im
+/// eroberten Land; <see cref="Actions.Occupy"/> legt die Gesamtzahl im Bereich Min … Max fest.
+/// </summary>
+/// <param name="MinArmies">Würfel der letzten Kampfrunde (Mindestzahl).</param>
+/// <param name="MaxArmies">Einheiten im Quellland vor dem Nachrücken minus 1.</param>
+public sealed record PendingOccupation(string From, string To, int MinArmies, int MaxArmies);
 
 /// <summary>
 /// Spieler einer Partie. <see cref="Id"/> ist der Index in <see cref="GameState.Players"/> und entspricht der Sitzreihenfolge
@@ -75,6 +89,12 @@ public sealed record GameState
 
     /// <summary>Länder ordinal nach ID sortiert, damit Iteration und Serialisierung deterministisch sind.</summary>
     public required ImmutableSortedDictionary<string, TerritoryState> Territories { get; init; }
+
+    /// <summary>Nur in Phase <see cref="GamePhase.Occupy"/> gesetzt.</summary>
+    public PendingOccupation? Occupation { get; init; }
+
+    /// <summary>Ob der aktive Spieler in diesem Zug mindestens ein Land erobert hat (für GR-A-07, Schritt 7.6).</summary>
+    public bool ConqueredThisTurn { get; init; }
 
     public required RandomState Random { get; init; }
 

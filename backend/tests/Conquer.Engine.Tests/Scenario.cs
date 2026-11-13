@@ -51,4 +51,29 @@ internal static class Scenario
         };
 
     public static IEnumerable<string> Continent(string continentId) => Map.TerritoriesOf(continentId).Select(t => t.Id);
+
+    /// <summary>Setzrunde und Verstärkung des ersten Zuges erledigt; der erste Spieler steht in der Angriffsphase.</summary>
+    public static GameState InAttackPhase(int players, ulong seed = 42)
+    {
+        var state = CompleteInitialPlacement(NewGame(players, seed));
+        var p = state.CurrentPlayer;
+        return Apply(state, p, new PlaceArmies(FirstOwned(state, p), state.PlacementQuota)).State;
+    }
+
+    /// <summary>Setzt Besitzer und Truppen einzelner Länder (für Kampfszenarien).</summary>
+    public static GameState Arrange(GameState state, params (string Id, int Owner, int Armies)[] territories) =>
+        state with
+        {
+            Territories = territories.Aggregate(state.Territories, (acc, t) => acc.SetItem(t.Id, new TerritoryState(t.Owner, t.Armies))),
+        };
+
+    /// <summary>Wendet eine Aktion mit festgelegten Würfeln an und erwartet Erfolg; alle Skriptwerte müssen verbraucht sein.</summary>
+    public static ActionOutcome ApplyWithDice(GameState state, int player, GameAction action, params int[] faces)
+    {
+        var dice = ScriptedRandomSource.Dice(faces);
+        var result = GameRules.Apply(Map, state, player, action, dice);
+        Assert.True(result.IsSuccess, result.Error?.Code + ": " + result.Error?.Message);
+        Assert.Equal(0, dice.Remaining);
+        return result.Value;
+    }
 }
