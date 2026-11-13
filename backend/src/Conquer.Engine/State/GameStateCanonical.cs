@@ -1,0 +1,52 @@
+using System.Globalization;
+using System.Text;
+
+namespace Conquer.Engine.State;
+
+/// <summary>
+/// Kanonische Textform eines <see cref="GameState"/>: vollständig, deterministisch und plattformunabhängig.
+/// Grundlage für Inhaltsvergleiche (die Record-Gleichheit vergleicht <c>ImmutableArray</c> nur per Referenz),
+/// Golden-Master-Tests und Prüfsummen von Snapshots. Enthält den Zufallszustand und ist daher serverintern.
+/// </summary>
+public static class GameStateCanonical
+{
+    /// <summary>Schemaversion der Textform; erhöhen, wenn sich das Format ändert.</summary>
+    public const int FormatVersion = 1;
+
+    public static string ToCanonicalString(this GameState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        var inv = CultureInfo.InvariantCulture;
+        var sb = new StringBuilder();
+        sb.Append(inv, $"format={FormatVersion}\n");
+        sb.Append(inv, $"version={state.Version}\n");
+        sb.Append(inv, $"map={state.MapId}\n");
+        var r = state.Rules;
+        sb.Append(inv, $"rules={r.Victory},{r.Fortify},{r.CardValues},{r.Jokers},{r.DefenderDice},{r.TwoPlayer},{r.InitialPlacementPerTurn}\n");
+        sb.Append(inv, $"phase={state.Phase}\n");
+        foreach (var p in state.Players)
+        {
+            sb.Append(inv, $"player={p.Id},{p.Kind},{p.ColorId},{p.StartingArmies},{p.ArmiesToPlace}\n");
+        }
+
+        sb.Append(inv, $"order={string.Join(',', state.TurnOrder)}\n");
+        sb.Append(inv, $"turn={state.TurnIndex}\n");
+        foreach (var (id, t) in state.Territories)
+        {
+            sb.Append(inv, $"territory={id},{t.Owner},{t.Armies}\n");
+        }
+
+        var rnd = state.Random;
+        sb.Append(inv, $"random={rnd.S0:X16},{rnd.S1:X16},{rnd.S2:X16},{rnd.S3:X16}\n");
+        return sb.ToString();
+    }
+
+    /// <summary>Inhaltsgleichheit zweier Zustände über die kanonische Form.</summary>
+    public static bool ContentEquals(this GameState state, GameState other)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(other);
+        return string.Equals(state.ToCanonicalString(), other.ToCanonicalString(), StringComparison.Ordinal);
+    }
+}
