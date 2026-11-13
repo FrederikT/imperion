@@ -7,11 +7,11 @@
 
 | Schritt | Branch | Ergebnis | Status |
 |---|---|---|---|
-| 1 Bootstrap | `main` (einzige Direkt-Ausnahme) | Privates Repo, Hook aktiv | ☑ Hook-Testpush abgewiesen |
-| 2 Agent-Regeln | `docs/agents` | `AGENTS.md`, PR-Vorlage | ☑ #1 |
-| 3 Architektur | `docs/architecture` | `ARCHITECTURE.md`, ADR-0001 … 0005 | ☑ #5 (ersetzt #2) |
-| 4 Anforderungen | `docs/requirements` | `docs/requirements/*`, `docs/implementation/*`, E-1 … E-9 | ☑ #3 |
-| 5 Lösungsgerüst + CI | `feat/solution-skeleton` | .NET-Solution, Angular-Workspace, GitHub Actions grün | ☑ #4 |
+| 1 Bootstrap | `main` (einzige Direkt-Ausnahme) | Privates Repo, Hook aktiv | ☑ Bootstrap-Commit `adb5e28`, Hook-Testpush abgewiesen |
+| 2 Agent-Regeln | `docs/agents` | `AGENTS.md`, PR-Vorlage | ☑ [#1](https://github.com/FrederikT/conquer-rework/pull/1) |
+| 3 Architektur | `docs/architecture` | `ARCHITECTURE.md`, ADR-0001 … 0005 | ☑ [#5](https://github.com/FrederikT/conquer-rework/pull/5) (ersetzt [#2](https://github.com/FrederikT/conquer-rework/pull/2)) |
+| 4 Anforderungen | `docs/requirements` | `docs/requirements/*`, `docs/implementation/*`, E-1 … E-9 | ☑ [#3](https://github.com/FrederikT/conquer-rework/pull/3) |
+| 5 Lösungsgerüst + CI | `feat/solution-skeleton` | .NET-Solution, Angular-Workspace, GitHub Actions grün | ☑ [#4](https://github.com/FrederikT/conquer-rework/pull/4) |
 | 6 Kartendaten | `feat/map-data` | `data/maps/classic/map.json` per Skript, Invarianten-Tests, `assets/legacy/` + Manifest | ☐ |
 
 ## M1 – Hotseat spielbar
