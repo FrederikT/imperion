@@ -20,7 +20,7 @@
 *.pdf   binary
 *.zip   binary
 
-# Legacy-Assets byte-genau ablegen (Hashes im Manifest, z. B. CSV mit CRLF)
+# Legacy-Assets byte-genau ablegen (Hashes im Manifest; Schutz vor Zeilenenden-Normalisierung, z. B. der CSV)
 assets/legacy/** binary
-assets/legacy/MANIFEST.json text eol=lf
-assets/legacy/CREDITS.md text eol=lf
+assets/legacy/MANIFEST.json text eol=lf diff
+assets/legacy/CREDITS.md text eol=lf diff

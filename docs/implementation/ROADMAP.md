@@ -12,7 +12,7 @@
 | 3 Architektur | `docs/architecture` | `ARCHITECTURE.md`, ADR-0001 … 0005 | ☑ [#5](https://github.com/FrederikT/conquer-rework/pull/5) (ersetzt [#2](https://github.com/FrederikT/conquer-rework/pull/2)) |
 | 4 Anforderungen | `docs/requirements` | `docs/requirements/*`, `docs/implementation/*`, E-1 … E-9 | ☑ [#3](https://github.com/FrederikT/conquer-rework/pull/3) |
 | 5 Lösungsgerüst + CI | `feat/solution-skeleton` | .NET-Solution, Angular-Workspace, GitHub Actions grün | ☑ [#4](https://github.com/FrederikT/conquer-rework/pull/4) |
-| 6 Kartendaten | `feat/map-data` | `data/maps/classic/map.json` per Skript, Invarianten-Tests, `assets/legacy/` + Manifest | ☑ [#7](https://github.com/FrederikT/conquer-rework/pull/7); übrige Assets (E-9) im Folge-PR `feat/legacy-assets-e9` |
+| 6 Kartendaten | `feat/map-data` | `data/maps/classic/map.json` per Skript, Invarianten-Tests, `assets/legacy/` + Manifest | ☑ [#7](https://github.com/FrederikT/conquer-rework/pull/7); übrige Assets (E-9) in [#10](https://github.com/FrederikT/conquer-rework/pull/10) |
 
 ## M1 – Hotseat spielbar
 

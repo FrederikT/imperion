@@ -91,6 +91,15 @@ HISTORIC = [
      "purpose": "Weiterer Musiktitel „Black Vortex“ (im Referenz-Commit nicht mehr verwendet)",
      "origin": "Kevin MacLeod laut ID3-Tag (Titel, Künstler, Album „Royalty Free“, 2013)",
      "licenseStatus": "PRÜFEN (laut Inventar CC BY 4.0, Lizenz aber nicht im ID3-Tag belegt)"},
+    # Im Inventar §4 nicht aufgeführt, im Review zu #10 gefunden; in 9f02734 gelöscht, daher Stand des Elterncommits
+    {"id": "H-14", "legacyPath": "src/resources/blue_button_pressed.png", "legacyCommit": "2e186e1400558cf4ddbebee7b8de372d2e46f25c",
+     "sha256": "9fe632c0117a57c0fa4b94a94530a6b301ea3be381b2df245b4b748e4ae0e65f", "path": "assets/legacy/ui/blue_button_pressed.png",
+     "purpose": "Früher Button-Prototyp, gedrückt (190×45 px)",
+     "origin": "vermutlich Kenney UI Pack (CC0): Name und Maße passen, Herkunft nicht belegt", "licenseStatus": "PRÜFEN"},
+    {"id": "H-15", "legacyPath": "src/resources/blue_button_released.png", "legacyCommit": "2e186e1400558cf4ddbebee7b8de372d2e46f25c",
+     "sha256": "0d0c8f3754309171cb31c32b9fc41054fea81b224357f6875d3fb47eb69bc165", "path": "assets/legacy/ui/blue_button_released.png",
+     "purpose": "Früher Button-Prototyp, nicht gedrückt (190×49 px)",
+     "origin": "vermutlich Kenney UI Pack (CC0): Name und Maße passen, Herkunft nicht belegt", "licenseStatus": "PRÜFEN"},
 ]
 
 # Bewusst nicht aus der Historie übernommen (Inventar §4)
@@ -99,8 +108,12 @@ HISTORIC_EXCLUDED = [
      "reason": "byte-identisch mit A-30 (lobby_player_name.png)"},
     {"id": "H-X2", "legacyPath": "src/resources/Roboto-Regular.ttf", "legacyCommit": "7726837b9f97b11bbfa4d8d8a71f8b689fa63cf5",
      "reason": "Schrift wird frisch aus offizieller Quelle bezogen (Apache 2.0/OFL), nicht aus der Historie"},
-    {"id": "H-X3", "legacyPath": "doc/**, bin/**, *.class, Prototyp-Ordner, Übungsdateien", "legacyCommit": "diverse",
-     "reason": "generierte Doku, Build-Artefakte und Code (Inventar §4)"},
+    {"id": "H-X3", "legacyPath": "doc/**, bin/**, *.class, Prototyp-Ordner (img/**, VPR_GUI/** u. a.), Übungsdateien",
+     "legacyCommit": "diverse", "reason": "generierte Doku, Build-Artefakte, Code und Prototyp-Kopien (Inventar §4)"},
+    {"id": "H-X4", "legacyPath": "src/resources/FinalBattleoftheDarkWizards.mp3", "legacyCommit": "c975902884eb6fb1427b83225608fad6a1542e1a",
+     "reason": "byte-identisch mit A-22 (gameBackgroundMusic.mp3)"},
+    {"id": "H-X5", "legacyPath": "src/resources/Mechanolith.mp3", "legacyCommit": "c975902884eb6fb1427b83225608fad6a1542e1a",
+     "reason": "byte-identisch mit A-32 (menuBackgroundMusic.mp3)"},
 ]
 
 
@@ -171,7 +184,11 @@ def dump(obj) -> str:
 
 
 def git_show(legacy: Path, commit: str, path: str) -> bytes:
-    return subprocess.run(["git", "-C", str(legacy), "show", f"{commit}:{path}"], check=True, capture_output=True).stdout
+    res = subprocess.run(["git", "-C", str(legacy), "show", f"{commit}:{path}"], capture_output=True)
+    if res.returncode != 0:
+        raise SystemExit(f"Abbruch: {commit[:8]}:{path} nicht im Legacy-Repo {legacy} lesbar "
+                         f"({res.stderr.decode(errors='replace').strip()})")
+    return res.stdout
 
 
 def check() -> int:
@@ -232,7 +249,12 @@ def write(path: str, data: bytes) -> None:
 def main(argv: list[str]) -> int:
     if "--check" in argv:
         return check()
-    legacy = Path(argv[argv.index("--legacy") + 1]) if "--legacy" in argv else ROOT.parent / "VPR"
+    legacy = ROOT.parent / "VPR"
+    if "--legacy" in argv:
+        i = argv.index("--legacy")
+        if i + 1 >= len(argv):
+            raise SystemExit("Abbruch: --legacy erwartet einen Pfad")
+        legacy = Path(argv[i + 1])
     return import_all(legacy)
 
 

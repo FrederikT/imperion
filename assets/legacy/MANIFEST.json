@@ -779,6 +779,32 @@
       "publishable": false
     },
     {
+      "id": "H-14",
+      "legacyPath": "src/resources/blue_button_pressed.png",
+      "legacyCommit": "2e186e1400558cf4ddbebee7b8de372d2e46f25c",
+      "purpose": "Früher Button-Prototyp, gedrückt (190×45 px)",
+      "origin": "vermutlich Kenney UI Pack (CC0): Name und Maße passen, Herkunft nicht belegt",
+      "licenseStatus": "PRÜFEN",
+      "included": true,
+      "path": "assets/legacy/ui/blue_button_pressed.png",
+      "sha256": "9fe632c0117a57c0fa4b94a94530a6b301ea3be381b2df245b4b748e4ae0e65f",
+      "conversion": "unverändert",
+      "publishable": false
+    },
+    {
+      "id": "H-15",
+      "legacyPath": "src/resources/blue_button_released.png",
+      "legacyCommit": "2e186e1400558cf4ddbebee7b8de372d2e46f25c",
+      "purpose": "Früher Button-Prototyp, nicht gedrückt (190×49 px)",
+      "origin": "vermutlich Kenney UI Pack (CC0): Name und Maße passen, Herkunft nicht belegt",
+      "licenseStatus": "PRÜFEN",
+      "included": true,
+      "path": "assets/legacy/ui/blue_button_released.png",
+      "sha256": "0d0c8f3754309171cb31c32b9fc41054fea81b224357f6875d3fb47eb69bc165",
+      "conversion": "unverändert",
+      "publishable": false
+    },
+    {
       "id": "H-X1",
       "legacyPath": "src/resources/lobby_player_name_full.png",
       "legacyCommit": "8f84e8379e5cdbce277bfebf185e9e2906c47990",
@@ -794,9 +820,23 @@
     },
     {
       "id": "H-X3",
-      "legacyPath": "doc/**, bin/**, *.class, Prototyp-Ordner, Übungsdateien",
+      "legacyPath": "doc/**, bin/**, *.class, Prototyp-Ordner (img/**, VPR_GUI/** u. a.), Übungsdateien",
       "legacyCommit": "diverse",
-      "reason": "generierte Doku, Build-Artefakte und Code (Inventar §4)",
+      "reason": "generierte Doku, Build-Artefakte, Code und Prototyp-Kopien (Inventar §4)",
+      "included": false
+    },
+    {
+      "id": "H-X4",
+      "legacyPath": "src/resources/FinalBattleoftheDarkWizards.mp3",
+      "legacyCommit": "c975902884eb6fb1427b83225608fad6a1542e1a",
+      "reason": "byte-identisch mit A-22 (gameBackgroundMusic.mp3)",
+      "included": false
+    },
+    {
+      "id": "H-X5",
+      "legacyPath": "src/resources/Mechanolith.mp3",
+      "legacyCommit": "c975902884eb6fb1427b83225608fad6a1542e1a",
+      "reason": "byte-identisch mit A-32 (menuBackgroundMusic.mp3)",
       "included": false
     }
   ]
