@@ -236,6 +236,8 @@ public class GameSetupTests
 
         Assert.Equal(0, state.Version);
         Assert.Equal(GamePhase.InitialPlacement, state.Phase);
+        Assert.Equal(0, state.Turn);
+        Assert.Equal(1, state.PlacementQuota);
         Assert.Equal("classic", state.MapId);
         Assert.Same(RuleSet.Classic, state.Rules);
     }
@@ -318,6 +320,7 @@ public class GameSetupTests
         Assert.Equal(GoldenSeed42, hash[..16]);
     }
 
-    // Geändert in #11 (Review): Länder vor dem Mischen sortiert, Fingerprint über die vollständige kanonische Form.
-    private const string GoldenSeed42 = "5D087356D8B29AD1";
+    // Änderungen: #11 Länder vor dem Mischen sortiert, vollständige kanonische Form; #12 Format 2 (Zug, Kontingent
+    // des Schritts) und Beginn der Setzrunde im Aufbau. Die Verteilung selbst ist seit #11 unverändert.
+    private const string GoldenSeed42 = "3A3CAB01CD0541BA";
 }

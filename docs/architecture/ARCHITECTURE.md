@@ -42,7 +42,7 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
   `Version`, Phase, aktiven Spieler, Besitz/Truppen je Land, Hände, Missionen, Zufallszustand.
 - **Aktionen** (`PlaceArmies`, `Attack`, `Occupy`, `Fortify`, `TradeCards`, `EndPhase`, …) und **Ereignisse**
   (`ArmiesPlaced`, `DiceRolled`, `TerritoryConquered`, `PlayerEliminated`, `GameWon`, …).
-- **Regelkern:** `GameRules.Apply(state, playerId, action) → Result<(newState, events)>`. Ungültige Aktionen
+- **Regelkern:** `GameRules.Apply(map, state, playerId, action) → Result<(newState, events)>`. Ungültige Aktionen
   liefern einen fachlichen Fehlercode, nie eine Exception (Gegenmittel zu F-1/F-4).
 - **Zustandsmaschine** statt Booleans (T-3):
   ```
