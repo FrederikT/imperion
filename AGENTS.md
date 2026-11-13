@@ -34,7 +34,7 @@
 | Branch-Namen | `feat/<thema>`, `fix/<thema>`, `docs/<thema>`, `chore/<thema>`, `test/<thema>`, `refactor/<thema>` |
 | Umfang | Ein Branch = ein Thema = ein PR. Lieber mehrere kleine PRs als einen großen |
 | Commits | Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`, `ci:`), deutsch oder englisch, aussagekräftige Zwischen-Commits |
-| Gestapelte Branches | Erlaubt, wenn ein Schritt auf dem vorigen aufbaut. Der PR nennt die Basis. Nach dem Squash-Merge der Basis: `git rebase --onto origin/main <alter-basis-branch> <branch>`, dann `gh pr edit <nr> --base main` und `git push --force-with-lease` (nur auf den eigenen Feature-Branch) |
+| Gestapelte Branches | Erlaubt, wenn ein Schritt auf dem vorigen aufbaut. Der PR nennt die Basis. Vor dem Merge der Basis deren SHA notieren (`BASE=$(git rev-parse <basis-branch>)`), weil `--delete-branch` den Branch löscht. Nach dem Squash-Merge: `git fetch && git rebase --onto origin/main $BASE <branch>`, `git push --force-with-lease` (nur auf den eigenen Feature-Branch). GitHub stellt die Basis des Folge-PRs meist selbst auf `main` um; `gh pr edit <nr> --base main` ist die Absicherung |
 
 ## 3. Ersatz für die fehlende Branch Protection
 
@@ -58,7 +58,7 @@ GitHub Free erzwingt für private Repos keine Branch-Regeln. Deshalb gilt:
 ## 4. Pull Requests
 
 - Jeder PR nutzt `.github/pull_request_template.md` und füllt **alle** Abschnitte aus
-  (Ziel, Features, Änderungen, Testnachweise, ADRs, Einschränkungen, Review-Ergebnis).
+  (Ziel, Basis, Features, Änderungen, Testnachweise, ADRs, Regeländerungen, Einschränkungen, Review-Ergebnis).
 - Feature-IDs aus `docs/requirements/FEATURES.md` (`F-xx`) und Legacy-IDs (`L-xx`) werden referenziert.
 - Regeländerungen gegenüber `docs/requirements/GAME_RULES.md` brauchen eine Freigabe des Projektinhabers.
 - Architekturentscheidungen bekommen ein ADR unter `docs/architecture/DECISIONS/`.
