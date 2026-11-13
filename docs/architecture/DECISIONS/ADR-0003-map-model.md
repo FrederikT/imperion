@@ -1,6 +1,6 @@
 # ADR-0003: Kartenmodell – Logik getrennt von Geometrie und Theme; Korrektur einseitiger Kanten
 
-- Status: Angenommen (Korrektur entspricht der Standardentscheidung zu E-7)
+- Status: Vorgeschlagen (Datenkorrektur hängt an E-7; Trennung Logik/Geometrie ist unabhängig davon umsetzbar)
 - Datum: 2026-11-13
 
 ## Kontext
@@ -16,8 +16,9 @@ Die Nachbarschaft ist gerichtet und enthält zwei einseitige Kanten (3→13 Mitt
 - Anzeigenamen und Farben gehören zu Themes/Lokalisierung, nicht zur Logik.
 - Die Datei wird **per versioniertem Skript** aus `docs/analysis/data/classic-map.legacy.json` erzeugt.
   Das Skript symmetrisiert die Kanten und protokolliert die Korrekturen (Feld `corrections`).
-- Die Engine validiert beim Laden: Symmetrie, keine Selbstkanten, Zusammenhang, gültige Kontinent-Zuordnung,
-  14/14/14 Karten, Bonuswerte.
+- Die Engine validiert beim Laden **kartenunabhängig**: Symmetrie, keine Selbstkanten, Zusammenhang, gültige
+  Kontinent-Zuordnung, jedes Land genau eine Karte. Eigenschaften der Classic-Karte (42 Länder, 14/14/14,
+  Bonuswerte) prüfen die Tests der Classic-Karte (`MAP_DATA.md` MD-1 … MD-8).
 
 ## Konsequenzen
 - Weitere Karten/Themes ohne Engine-Änderung möglich.

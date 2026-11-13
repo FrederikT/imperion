@@ -15,6 +15,8 @@ nicht reproduzierbar (L-19). Regeln sind dadurch weder testbar noch fair.
 - Zufall nur über `IRandomSource`; die Standardimplementierung ist ein seedbarer PRNG (z. B. PCG32/xoshiro),
   dessen interner Zustand Teil von `GameState` ist. Kein `System.Random.Shared`, kein `Guid` als Zufall.
 - Nur der Server führt die Engine aus. Clients senden Aktionen und erhalten Ereignisse und gefilterte Sichten.
+- Der Zufallszustand und die Reihenfolge der Kartenstapel verlassen den Server nie. Clients erhalten eine eigene
+  Sicht-Projektion (`PlayerView`, ARCHITECTURE §3), sonst wären Würfe und Kartenziehungen vorhersagbar.
 
 ## Konsequenzen
 - Deterministische Unit-Tests mit festem Seed sind für jede Regel möglich (statt T-1, LEGACY_ANALYSIS §10.4).
