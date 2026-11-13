@@ -1,4 +1,5 @@
 using Conquer.Engine.Actions;
+using Conquer.Engine.Events;
 using Conquer.Engine.Rules;
 using Conquer.Engine.State;
 using static Conquer.Engine.Tests.Scenario;
@@ -48,6 +49,64 @@ public class StateInvariantTests
         Assert.Equal(expectedBoard, state.Territories.Values.Sum(t => t.Armies));
     }
 
+    [Theory]
+    [InlineData(2, 11UL)]
+    [InlineData(3, 12UL)]
+    [InlineData(4, 13UL)]
+    [InlineData(6, 14UL)]
+    public void Invariants_HoldThroughAnAttackPhaseWithRealDice(int players, ulong seed)
+    {
+        // Einfacher Bot: greift aus dem stärksten Land das schwächste fremde Nachbarland an, rückt mit dem Maximum nach,
+        // höchstens 40 Aktionen, dann Ende der Angriffsphase.
+        var state = InAttackPhase(players, seed);
+        var p = state.CurrentPlayer;
+        var armiesBefore = state.Territories.Values.Sum(t => t.Armies);
+        var lost = 0;
+        AssertInvariants(state);
+
+        for (var i = 0; i < 40 && state.Phase is GamePhase.Attack or GamePhase.Occupy; i++)
+        {
+            ActionOutcome outcome;
+            if (state.Phase == GamePhase.Occupy)
+            {
+                outcome = Apply(state, p, new Occupy(state.Occupation!.MaxArmies));
+            }
+            else
+            {
+                var options = state.Territories
+                    .Where(kv => kv.Value.Owner == p && kv.Value.Armies >= 2)
+                    .SelectMany(kv => Map.NeighborsOf(kv.Key).Where(n => state.Territories[n].Owner != p).Select(n => (From: kv.Key, To: n)))
+                    .OrderByDescending(o => state.Territories[o.From].Armies)
+                    .ThenBy(o => state.Territories[o.To].Armies)
+                    .ThenBy(o => o.From, StringComparer.Ordinal)
+                    .ThenBy(o => o.To, StringComparer.Ordinal)
+                    .ToList();
+                if (options.Count == 0)
+                {
+                    break;
+                }
+
+                var (from, to) = options[0];
+                outcome = Apply(state, p, new Attack(from, to, Combat.MaxAttackDice(state.Territories[from].Armies)));
+                lost += outcome.Events.OfType<DiceRolled>().Sum(d => d.AttackerLosses + d.DefenderLosses);
+            }
+
+            Assert.Equal(state.Version + 1, outcome.State.Version);
+            state = outcome.State;
+            AssertInvariants(state);
+            Assert.Equal(armiesBefore - lost, state.Territories.Values.Sum(t => t.Armies)); // Einheiten entstehen nicht neu
+        }
+
+        if (state.Phase == GamePhase.Occupy)
+        {
+            state = Apply(state, p, new Occupy(state.Occupation!.MinArmies)).State;
+        }
+
+        state = Apply(state, p, new EndAttack()).State;
+        Assert.Equal(GamePhase.Fortify, state.Phase);
+        AssertInvariants(state);
+    }
+
     private static void AssertInvariants(GameState s)
     {
         // Jedes Land hat einen gültigen Besitzer und mindestens 1 Einheit
@@ -71,7 +130,16 @@ public class StateInvariantTests
                 Assert.Equal(s.PlacementQuota, active.ArmiesToPlace);
                 Assert.All(s.Players.Where(p => p.Id != active.Id), p => Assert.Equal(0, p.ArmiesToPlace));
                 break;
+            case GamePhase.Occupy:
+                var o = Assert.IsType<PendingOccupation>(s.Occupation);
+                Assert.True(s.ConqueredThisTurn);
+                Assert.Equal(s.CurrentPlayer, s.Territories[o.To].Owner);
+                Assert.Equal(s.CurrentPlayer, s.Territories[o.From].Owner);
+                Assert.InRange(o.MinArmies, 1, o.MaxArmies);
+                Assert.Equal(0, s.PlacementQuota);
+                break;
             default:
+                Assert.Null(s.Occupation);
                 Assert.Equal(0, s.PlacementQuota);
                 Assert.All(s.Players, p => Assert.Equal(0, p.ArmiesToPlace));
                 break;

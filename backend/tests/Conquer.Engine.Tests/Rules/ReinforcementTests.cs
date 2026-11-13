@@ -170,5 +170,6 @@ public class ReinforcementTests
         Assert.Equal(GoldenSeed42, hash[..16]);
     }
 
-    private const string GoldenSeed42 = "7DE586A932863802";
+    // 7.3: nur Format 3 (Zeilen occupation/conquered), Ablauf unverändert.
+    private const string GoldenSeed42 = "020F6661A1843179";
 }
