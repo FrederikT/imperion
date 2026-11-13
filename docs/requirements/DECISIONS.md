@@ -1,23 +1,25 @@
 # Offene und getroffene Produktentscheidungen
 
 > Herkunft: `HANDOFF.md` §5 und `docs/analysis/LEGACY_ANALYSIS.md` §12.
-> **Status-Werte:** `ENTSCHIEDEN` (vom Projektinhaber bestätigt) · `STANDARD` (begründeter Vorschlag, gilt als
-> Arbeitsgrundlage, bis der Projektinhaber widerspricht) · `OFFEN` (blockiert einen Schritt, Antwort nötig).
+> **Status-Werte:** `ENTSCHIEDEN` (vom Projektinhaber bestätigt) · `VORSCHLAG` (begründete Standardentscheidung.
+> Der Projektinhaber hat am 13.11.2026 angeordnet, Vorschläge als Arbeitsgrundlage zu verwenden und nur bei
+> tatsächlicher Blockade zu unterbrechen. Die gebündelte Abfrage wurde am 13.11.2026 gestellt, Antwort steht aus)
+> · `OFFEN` (blockiert einen Schritt, Antwort nötig).
 >
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer
-> STANDARD-Entscheidung keinen Umbau erfordert.
+> Entscheidung keinen Umbau erfordert.
 
 | # | Thema | Status | Entscheidung | Blockiert |
 |---|---|---|---|---|
 | E-1 | Regelwerk | **ENTSCHIEDEN** (13.11.2026) | Vorhandene (implementierte + in den Daten beabsichtigte) Regeln, ergänzt um fehlende Regeln des klassischen Risiko, sodass ein vollständig spielbares Spiel entsteht. Jede Abweichung vom Legacy-Ist-Stand steht in `GAME_RULES.md` §9 | – |
-| E-2 | Verstärkung | STANDARD | `max(3, ⌊Länder/3⌋)` + Kontinentboni + Kartentausch | Schritt 7.2 |
-| E-3 | Truppenbewegung | STANDARD | Eine Bewegung pro Zug von einem eigenen Land in ein anderes, über eine Kette eigener Länder verbundenes Land; mindestens 1 Einheit bleibt. Optionen `AdjacentOnce`, `ConnectedOnce` (Standard), `Unlimited` (Legacy) | Schritt 7.4 |
-| E-4 | Karten | STANDARD | 42 Karten ohne Joker (Daten), feste Tauschwerte nach deutscher Classic-Ausgabe: 3× Infanterie = 4, 3× Kavallerie = 6, 3× Artillerie = 8, je eine = 10; +2 Einheiten, wenn ein getauschtes Kartenland dem Spieler gehört. Option `Escalating` (4, 6, 8, 10, 12, 15, +5) | nach M1 |
-| E-5 | 2 Spieler | STANDARD | Wie Legacy: 2 Spieler à 40 Einheiten, ohne neutrale Armee. Neutrale als spätere Option | – (Standard reicht für 7.1) |
-| E-6 | Verteidigerwürfel | STANDARD | Automatisch `min(2, Truppen)`; manuelle Wahl als spätere Option (ADR-0005) | Schritt 7.3 |
-| E-7 | Einseitige Nachbarschaften | STANDARD | Korrigieren (3↔13, 19↔17), per Skript und Test abgesichert (ADR-0003) | Schritt 6 |
-| E-8 | Name/Branding/Veröffentlichung | STANDARD | Arbeitstitel „CONQUER“, Repo `conquer-rework` (Umbenennen auf GitHub jederzeit möglich). „Risiko“ wird nicht als Produktname verwendet. Keine Veröffentlichung ohne gesonderte Freigabe | Schritt 1 (nur Repo-Name) |
-| E-9 | Assets mit Status PRÜFEN | STANDARD | Ins **private** Repo übernehmen, mit Herkunftsvermerk und Status `PRÜFEN` im Manifest. Vor jeder Veröffentlichung klären oder ersetzen | Schritt 6 (Asset-Teil) |
+| E-2 | Verstärkung | VORSCHLAG | `max(3, ⌊Länder/3⌋)` + Kontinentboni + Kartentausch | Schritt 7.2 |
+| E-3 | Truppenbewegung | VORSCHLAG | Eine Bewegung pro Zug von einem eigenen Land in ein **angrenzendes** eigenes Land; mindestens 1 Einheit bleibt. Optionen `AdjacentOnce` (Standard), `ConnectedOnce`, `Unlimited` (Legacy) | Schritt 7.4 |
+| E-4 | Karten | VORSCHLAG | 42 Karten ohne Joker (Daten), feste Tauschwerte nach deutscher Classic-Ausgabe: 3× Infanterie = 4, 3× Kavallerie = 6, 3× Artillerie = 8, je eine = 10; +2 Einheiten, wenn ein getauschtes Kartenland dem Spieler gehört. Option `Escalating` (4, 6, 8, 10, 12, 15, +5) | nach M1 |
+| E-5 | 2 Spieler | VORSCHLAG | Wie Legacy: 2 Spieler à 40 Einheiten, ohne neutrale Armee. Neutrale als spätere Option | Schritt 7.1 (GR-G-06; Vorschlag reicht als Arbeitsgrundlage) |
+| E-6 | Verteidigerwürfel | VORSCHLAG | Automatisch `min(2, Truppen)`; manuelle Wahl als spätere Option (ADR-0005) | Schritt 7.3 |
+| E-7 | Einseitige Nachbarschaften | VORSCHLAG | Korrigieren (3↔13, 19↔17), per Skript und Test abgesichert (ADR-0003) | Schritt 6 |
+| E-8 | Name/Branding/Veröffentlichung | VORSCHLAG | Arbeitstitel „CONQUER“, Repo `conquer-rework` (Umbenennen auf GitHub jederzeit möglich). „Risiko“ wird nicht als Produktname verwendet. Keine Veröffentlichung ohne gesonderte Freigabe | Schritt 1 (nur Repo-Name) |
+| E-9 | Assets mit Status PRÜFEN | VORSCHLAG | Ins **private** Repo übernehmen, mit Herkunftsvermerk und Status `PRÜFEN` im Manifest. Vor jeder Veröffentlichung klären oder ersetzen | Schritt 6 (Asset-Teil) |
 
 ## Begründungen
 
@@ -28,8 +30,9 @@
 Die Classic-Formel ist bekannt, fair skalierend und nutzt die vorhandenen Bonusdaten.
 
 **E-3.** Unbegrenzte Einzelschritte (R-10) machen Verteidigung trivial nachrüstbar und verlängern Züge.
-Die Variante „verbunden“ ist komfortabler als „nur Nachbarland“ und verhindert Klickorgien. Alle drei Varianten
-sind einfach in der Engine abbildbar; daher als Option.
+„Eine Bewegung in ein angrenzendes Land“ entspricht dem klassischen Regelwerk und bleibt nah am Legacy, das ebenfalls
+nur Nachbarn kannte. Die komfortablere Variante „verbunden“ (spätere US-Ausgaben, Empfehlung aus HANDOFF) ist als
+Option vorgesehen. Alle drei Varianten sind einfach in der Engine abbildbar.
 
 **E-4.** Die Daten enthalten genau 42 Karten 14/14/14 ohne Joker (R-21). Ohne Joker sind feste Werte stabiler,
 und die deutsche Classic-Ausgabe (Regelbasis laut R-24) nutzt feste Werte. Eskalation bleibt als Option für Online-Partien.
@@ -45,7 +48,8 @@ und werden erst nach M1 als Option ergänzt.
 endgültig; GitHub leitet nach einer Umbenennung weiter.
 
 **E-9.** Für ein privates Repo unkritisch; Musik (CC BY 4.0) ist ohnehin frei mit Nennungspflicht (Credits-Screen).
-Ungeklärt sind Teamgrafiken und SVG-Geometrie; vor Veröffentlichung ist Klärung oder Neuzeichnung nötig.
+Ungeklärt sind Teamgrafiken und SVG-Geometrie; vor Veröffentlichung ist Klärung oder Neuzeichnung nötig. Gleiches gilt
+für die Missionstexte der Legacy-Daten, die vermutlich dem Original-Wortlaut folgen: vor Veröffentlichung neu formulieren.
 
 ## Weitere offene Punkte (keine Produktentscheidung, aber gemeldet)
 

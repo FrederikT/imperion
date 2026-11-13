@@ -13,7 +13,8 @@
 1. **Verstärken:** Länder mit fremden Nachbarn priorisieren, besonders in Kontinenten, die zu ≥ 50 % besessen sind.
 2. **Angreifen:** Angriff, wenn eigene Einheiten ≥ Ziel + 2; bevorzugt Ziele, die einen Kontinent vervollständigen
    oder einen fremden Kontinentbonus brechen. Abbruch, wenn die Quote ungünstig wird.
-3. **Nachrücken:** alles bis auf 1, wenn das Quellland danach keine fremden Nachbarn hat, sonst die Hälfte.
+3. **Nachrücken:** alles bis auf 1, wenn das Quellland danach keine fremden Nachbarn hat, sonst
+   `max(Würfelzahl der letzten Runde, Hälfte)` (Minimum nach GR-A-06).
 4. **Bewegen:** Einheiten aus Binnenländern an die Front.
 5. **Karten:** tauschen, sobald möglich.
 

@@ -20,23 +20,23 @@
 | F-08 | L-08 | Spieler entfernen | DEFEKT | GEPLANT | M4 | Nur Lobby-Leiter, nur vor Spielstart |
 | F-09 | L-09 | Lobby verlassen | DEFEKT | GEPLANT | M4 | Sauberes Verlassen, Leiterwechsel |
 | F-10 | L-10 | Chat (Lobby, Partie) | TEIL | GEPLANT | M4 | SignalR, Längenlimit, Rate-Limit, nur neue Nachrichten |
-| F-11 | L-11 | Gemeinsamer Spielstart | TEIL | GEPLANT | M1/M4 | Server startet, sobald alle bereit und ≥ 2 Sitze |
-| F-12 | L-12 | Länderverteilung | OK | GEPLANT | M1 | G-03 |
-| F-13 | L-13 | Startkontingent | DEFEKT | GEPLANT | M1 | G-04 |
-| F-14 | L-14 | Initiale Setzrunde | TEIL | GEPLANT | M1 | G-05 |
-| F-15 | L-15 | Verstärkung pro Zug | DEFEKT | GEPLANT | M1 | V-01 |
-| F-16 | L-16 | Kontinentbonus | FEHLT | GEPLANT | M1 | V-02 |
+| F-11 | L-11 | Gemeinsamer Spielstart | TEIL | GEPLANT | M1/M4 | Leiter startet; der Server lässt den Start nur zu, wenn alle bereit sind und ≥ 2 Sitze besetzt sind, und erzeugt die Aufstellung |
+| F-12 | L-12 | Länderverteilung | OK | GEPLANT | M1 | GR-G-03 |
+| F-13 | L-13 | Startkontingent | DEFEKT | GEPLANT | M1 | GR-G-04 |
+| F-14 | L-14 | Initiale Setzrunde | TEIL | GEPLANT | M1 | GR-G-05 |
+| F-15 | L-15 | Verstärkung pro Zug | DEFEKT | GEPLANT | M1 | GR-V-01 |
+| F-16 | L-16 | Kontinentbonus | FEHLT | GEPLANT | M1 | GR-V-02 |
 | F-17 | L-17 | Phasensteuerung | TEIL | GEPLANT | M1 | Zustandsmaschine |
-| F-18 | L-18 | Angriff auf Nachbarland | OK | GEPLANT | M1 | A-01 |
-| F-19 | L-19 | Würfelkampf | OK | GEPLANT | M1 | A-02 … A-04, seedbar |
+| F-18 | L-18 | Angriff auf Nachbarland | OK | GEPLANT | M1 | GR-A-01 |
+| F-19 | L-19 | Würfelkampf | OK | GEPLANT | M1 | GR-A-02 … GR-A-04, seedbar |
 | F-20 | L-20 | Angriffs-/Verteidigungsstärke wählen | TEIL | GEPLANT | M1 | Angreifer wählt Würfel, Verteidiger automatisch |
-| F-21 | L-21 | Eroberung und Nachrücken | TEIL | GEPLANT | M1 | A-06 |
-| F-22 | L-22 | Truppenbewegung | TEIL | GEPLANT | M1 | B-01 |
+| F-21 | L-21 | Eroberung und Nachrücken | TEIL | GEPLANT | M1 | GR-A-06 |
+| F-22 | L-22 | Truppenbewegung | TEIL | GEPLANT | M1 | GR-B-01 |
 | F-23 | L-23 | Spielerwechsel | TEIL | GEPLANT | M1 | Ausgeschiedene übersprungen |
 | F-24 | L-24 | Karten ziehen und tauschen | FEHLT | GEPLANT | M2 | §6 |
-| F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | S-03 … S-06 |
+| F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-06 |
 | F-26 | L-26 | Siegbedingung | FEHLT | GEPLANT | M1 | Weltherrschaft in M1, Missionen in M2 |
-| F-27 | L-27 | Ausscheiden | FEHLT | GEPLANT | M1 | S-01 |
+| F-27 | L-27 | Ausscheiden | FEHLT | GEPLANT | M1 | GR-S-01 |
 | F-28 | L-28 | Online-Synchronisierung | DEFEKT | GEPLANT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub |
 | F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | GEPLANT | M1 | Auch per Tastaturfokus |
 | F-30 | L-30 | Einheitenanzeige, Seewege | OK | GEPLANT | M1 | Aus `map.json` |
@@ -47,7 +47,7 @@
 | F-35 | L-35 | Skalierung | OK | GEPLANT | M1 | Responsive SVG, Mindestbreite 1024 px für die Partie |
 | F-36 | L-36 | Einstellungen | FEHLT | GEPLANT | M6 | Audio, Animationen, Sprache |
 | F-37 | L-37 | Persistenz/Wiederaufnahme | FEHLT | GEPLANT | M5 | Snapshot in SQLite |
-| F-38 | L-38 | DB-Reset/Stammdatenimport | OK | VERWORFEN | – | Ersetzt durch `map.json` + Skript und EF-Migrationen (D-5) |
+| F-38 | L-38 | DB-Reset/Stammdatenimport | OK | VERWORFEN | – | Ersetzt durch `map.json` + Skript und EF-Migrationen (Legacy-Befund D-5) |
 
 ## 2. Neue Features
 
@@ -59,7 +59,7 @@
 | F-53 | Reconnect nach Verbindungsabbruch | GEPLANT | M5 | Sitzungstoken |
 | F-54 | Wiederaufnahme nach Serverneustart | GEPLANT | M5 | Snapshot + Ereignisse |
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |
-| F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M1 | Sobald Musik eingebunden ist, spätestens M6 |
+| F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33) |
 | F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | GEPLANT | M1 (Basis) / M6 | `UI_DESIGN.md` §4 |
 | F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Modus) | GEPLANT | M2 | `RuleSet` |
 | F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | GEPLANT | M1 | Ersetzt fehlendes Feedback |

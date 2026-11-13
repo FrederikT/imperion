@@ -14,7 +14,7 @@ Einstellungen, Credits.
 - **Rechts:** Ereignisprotokoll (F-59), online zusätzlich Chat.
 - **Unten mittig:** Info zum fokussierten/überfahrenen Land.
 - **Kampf-Overlay:** Länderfarben links/rechts, Würfelwahl des Angreifers, Würfel mit Animation, danach
-  Nachrück-Schieberegler (A-06).
+  Nachrück-Schieberegler (GR-A-06).
 
 ## 3. Interaktion
 - Klick auf eigenes Land → Auswahl; gültige Ziele werden hervorgehoben (Nachbarn bzw. erreichbare Länder).

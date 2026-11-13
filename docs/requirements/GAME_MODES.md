@@ -10,8 +10,8 @@
 
 | Variante | Beschreibung | Meilenstein |
 |---|---|---|
-| Weltherrschaft | Alle 42 Länder besitzen (S-02) | M1 |
-| Missionen | Geheime Mission erfüllen (S-03 … S-06) | M2 |
+| Weltherrschaft | Alle 42 Länder besitzen (GR-S-02) | M1 |
+| Missionen | Geheime Mission erfüllen (GR-S-03 … GR-S-06) | M2 |
 
 Nach Fertigstellung von M2 ist der Standard für neue Partien **Missionen** (deutsche Classic-Ausgabe),
 Weltherrschaft bleibt wählbar.
@@ -21,7 +21,7 @@ Weltherrschaft bleibt wählbar.
 | Option | Werte | Standard |
 |---|---|---|
 | `Victory` | `WorldDomination`, `Missions` | `WorldDomination` (bis M2), dann `Missions` |
-| `Fortify` | `ConnectedOnce`, `AdjacentOnce`, `Unlimited` | `ConnectedOnce` |
+| `Fortify` | `AdjacentOnce`, `ConnectedOnce`, `Unlimited` | `AdjacentOnce` |
 | `CardValues` | `Fixed`, `Escalating` | `Fixed` |
 | `DefenderDice` | `AutomaticMax`, `Manual` | `AutomaticMax` |
 | `InitialPlacementPerTurn` | 1 … 5 | 1 |

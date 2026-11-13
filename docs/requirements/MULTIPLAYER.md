@@ -38,7 +38,12 @@
 
 ## 5. Verdeckte Informationen
 Handkarten und Missionen anderer Spieler werden nie an fremde Sitze gesendet. Würfelergebnisse sind öffentlich.
-Der Zufallszustand wird nie an Clients übertragen.
+Der Zufallszustand und die Reihenfolge von Nachzieh- und Ablagestapel werden nie übertragen (nur Anzahlen).
+
+**Hotseat:** Eine Verbindung hält dort alle Sitze. Der Server sendet trotzdem nur die Sicht des **aktiven** Sitzes;
+verdeckte Daten der übrigen Sitze erreichen den Browser nicht. Zwischen den Zügen zeigt die UI einen
+Übergabebildschirm. Das schützt vor versehentlichem Mitlesen, nicht vor Mitspielern, die am selben Gerät auf den
+Bildschirm schauen (akzeptiert).
 
 ## 6. Missbrauchsschutz
 Serverseitige Validierung aller Eingaben, Längenlimits (Name 15, Chat 200 Zeichen), Rate-Limit je Verbindung,

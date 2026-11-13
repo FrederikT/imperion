@@ -22,9 +22,14 @@
     "missions": [ { "id": 1, "type": "continents", "continents": ["europe", "australia"], "plusAnyContinent": true } ]
   },
   "geometry": {
-    "renderTransform": { "canvas": [1920, 1080], "scale": 0.9, "relocate": [304, 108] },
+    // 1:1 aus der Quelle: Ländergruppe wird um ihren Mittelpunkt skaliert und verschoben;
+    // Label-Positionen und Seewege sind absolute Canvas-Koordinaten und werden NICHT skaliert.
+    "legacyRenderTransform": { "canvas": [1920, 1080], "mapGroupScale": 0.9, "mapGroupRelocate": [304, 108],
+                               "unitLabelSize": [40, 40], "seaRouteOffset": 20 },
     "territories": { "alaska": { "svgPath": "M…", "labelPosition": [x, y] } },
-    "seaRoutes": [ { "from": "alaska", "to": "kamchatka", "points": [[x1, y1], [x2, y2]] } ]
+    // from/to leitet das Skript über die nächstgelegenen Länder je Linienende ab und prüft sie gegen die
+    // Kantenliste (jede Route muss eine Kante sein). Alaska–Kamtschatka hat keine Linie (Kartenrand).
+    "seaRoutes": [ { "from": "brazil", "to": "north-africa", "points": [[x1, y1], [x2, y2]] } ]
   },
   "i18n": { "de": { "alaska": "Alaska", "north-america": "Nordamerika" } }
 }
@@ -41,9 +46,10 @@ Missionen werden **strukturiert** abgelegt (Typ + Parameter), der Legacy-Text bl
 | MD-3 | Kanten symmetrisch, keine Selbstkanten, keine Duplikate |
 | MD-4 | Graph zusammenhängend |
 | MD-5 | Karten 14/14/14, eine je Land |
-| MD-6 | 15 Missionen, jede referenziert existierende Kontinente/Farben |
+| MD-6 | 15 Missionen, jede referenziert existierende Kontinente bzw. Farb-IDs 1–6 aus `data/themes/classic/colors.json` (Farben sind Theme, nicht Logik) |
 | MD-7 | Kanten 3↔13 und 19↔17 vorhanden (Regressionstest für die Korrektur) |
 | MD-8 | Jede Länder-ID hat Geometrie und Label-Position |
+| MD-9 | 17 Seewege, jeder entspricht einer Kante |
 
 ## 4. Stabile IDs
 

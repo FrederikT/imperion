@@ -20,11 +20,11 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 
 | # | Branch | Inhalt | Regeln |
 |---|---|---|---|
-| 7.1 | `feat/engine-setup` | Spieler 2–6, Reihenfolge, Länderverteilung, Startkontingent | G-01 … G-06 |
-| 7.2 | `feat/engine-reinforce` | Initiale Setzrunde, Verstärkung | G-05, V-01 … V-04 |
-| 7.3 | `feat/engine-attack` | Würfel, Kampf, Eroberung, Nachrücken | A-01 … A-06 |
-| 7.4 | `feat/engine-fortify` | Truppenbewegung | B-01 … B-03 |
-| 7.5 | `feat/engine-turns` | Zugwechsel, Ausscheiden, Weltherrschaft | S-01, S-02 |
+| 7.1 | `feat/engine-setup` | Spieler 2–6, Reihenfolge, Länderverteilung, Startkontingent | GR-G-01 … GR-G-04, GR-G-06 |
+| 7.2 | `feat/engine-reinforce` | Initiale Setzrunde, Verstärkung | GR-G-05, GR-V-01 … GR-V-04 |
+| 7.3 | `feat/engine-attack` | Würfel, Kampf, Eroberung, Nachrücken | GR-A-01 … GR-A-06 |
+| 7.4 | `feat/engine-fortify` | Truppenbewegung | GR-B-01 … GR-B-03 |
+| 7.5 | `feat/engine-turns` | Zugwechsel, Ausscheiden, Weltherrschaft | GR-S-01, GR-S-02 |
 | 7.6 | `feat/server-local-game` | GameSession, SignalR-Hub, SQLite-Snapshot, eine lokale Partie | ADR-0002, ADR-0004 |
 | 7.7 | `feat/frontend-map` … `feat/frontend-battle` | Karte, Interaktion, Phasen, Kampf-Overlay | UI_DESIGN |
 | 7.8 | `test/e2e-hotseat` | Playwright: verkürzte 3-Spieler-Partie mit festem Seed | – |
@@ -35,7 +35,7 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 
 | MS | Inhalt |
 |---|---|
-| M2 | Karten (ziehen, tauschen, K-01 … K-05), Missionen (S-03 … S-06), Regeloptionen |
+| M2 | Karten (ziehen, tauschen, GR-K-01 … GR-K-05), Missionen (GR-S-03 … GR-S-06), Regeloptionen |
 | M3 | Einfache KI |
 | M4 | Online-Lobby, Chat, getrennte Geräte |
 | M5 | Reconnect, Wiederaufnahme, KI-Übernahme |
