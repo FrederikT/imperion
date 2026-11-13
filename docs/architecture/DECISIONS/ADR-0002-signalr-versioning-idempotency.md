@@ -1,0 +1,27 @@
+# ADR-0002: SignalR mit Versionsnummer pro Spielzustand und Idempotenzschlüssel pro Aktion
+
+- Status: Angenommen
+- Datum: 2026-11-13
+
+## Kontext
+Legacy synchronisiert über `last_change`-Polling mit Read-Modify-Write (P-4), erzeugt Rückkopplungen (M-4),
+wendet doppelte Klicks doppelt an (M-9) und kennt keinen Reconnect (M-8).
+
+## Entscheidung
+- Transport: ASP.NET Core SignalR, eine Gruppe pro Partie.
+- Jede Client-Aktion trägt `actionId` (UUID, vom Client erzeugt) und `expectedVersion`.
+- Der Server verarbeitet Aktionen einer Partie strikt seriell. Bereits gesehene `actionId` → das gespeicherte
+  Ergebnis wird erneut geliefert, ohne erneute Anwendung. `expectedVersion != Version` → Ablehnung `StaleVersion`
+  mit aktueller Version.
+- Jede Zustandsänderung erhöht `Version` um genau 1 und wird als `StateChanged(version, events, view)` gepusht.
+- Clients wenden Nachrichten nur in Versionsreihenfolge an; bei einer Lücke fordern sie `GetSnapshot(gameId)` an.
+- Reconnect: Client verbindet sich mit Sitzungstoken neu und erhält den aktuellen Snapshot.
+
+## Konsequenzen
+- Exakt-einmal-Semantik aus Sicht der Spielregeln, auch bei Netzwiederholungen.
+- Idempotenzschlüssel werden je Partie begrenzt aufbewahrt (z. B. die letzten 256 oder bis Partieende).
+- Keine Rückkopplung: Clients schreiben nie Zustand, sie senden nur Absichten.
+
+## Alternativen
+- Optimistische Client-Updates mit Rollback: unnötig bei einem rundenbasierten Spiel.
+- Reine Snapshots ohne Ereignisse: einfacher, aber Animationen (Würfel, Eroberung) brauchen Ereignisse.
