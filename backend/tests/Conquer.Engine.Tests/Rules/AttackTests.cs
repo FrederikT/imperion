@@ -348,6 +348,21 @@ public class AttackTests
     }
 
     [Fact]
+    public void Random_ValidationHappensBeforeAnyDieIsRolled()
+    {
+        // Leeres Skript: würfelt die Engine vor der Prüfung, wirft die Quelle und der Test scheitert.
+        var (s, p, q) = Duel(5, 3);
+        s = Arrange(s, ("alberta", p, 2), ("greenland", q, 2), ("northwest-territory", p, 1));
+
+        Assert.Equal(ActionErrors.InvalidDice, Rejected(s, p, new Attack(Source, Target, 4), ScriptedRandomSource.Dice()));
+        Assert.Equal(ActionErrors.NotAdjacent, Rejected(s, p, new Attack(Source, "greenland", 1), ScriptedRandomSource.Dice()));
+        Assert.Equal(ActionErrors.OwnTarget, Rejected(s, p, new Attack(Source, "alberta", 1), ScriptedRandomSource.Dice()));
+        Assert.Equal(ActionErrors.TooFewArmies, Rejected(s, p, new Attack("northwest-territory", "greenland", 1), ScriptedRandomSource.Dice()));
+        Assert.Equal(ActionErrors.NotOwner, Rejected(s, p, new Attack(Target, Source, 1), ScriptedRandomSource.Dice()));
+        Assert.Equal(ActionErrors.NotYourTurn, Rejected(s, q, new Attack(Target, Source, 1), ScriptedRandomSource.Dice()));
+    }
+
+    [Fact]
     public void Random_RejectedActionDoesNotConsumeRandomness()
     {
         var (s, p, _) = Duel(5, 3);

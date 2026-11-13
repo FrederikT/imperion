@@ -23,7 +23,7 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 | 7.1 | `feat/engine-setup` | Spieler 2–6, Reihenfolge, Länderverteilung, Startkontingent | GR-G-01 … GR-G-04, GR-G-06 | ☑ [#11](https://github.com/FrederikT/conquer-rework/pull/11) |
 | 7.2 | `feat/engine-reinforce` | Initiale Setzrunde, Verstärkung | GR-G-05, GR-V-01, GR-V-02, GR-V-04 | ☑ [#12](https://github.com/FrederikT/conquer-rework/pull/12) |
 | 7.3 | `feat/engine-attack` | Würfel, Kampf, Eroberung, Nachrücken | GR-A-01 … GR-A-06 | ☑ [#13](https://github.com/FrederikT/conquer-rework/pull/13) |
-| 7.4 | `feat/engine-fortify` | Truppenbewegung | GR-B-01 … GR-B-03 | ☐ |
+| 7.4 | `feat/engine-fortify` | Truppenbewegung, Zugende; Regressionstest: `ConqueredThisTurn`/`Occupation` sind zu Beginn des Folgezugs zurückgesetzt | GR-B-01 … GR-B-03 | ☐ |
 | 7.5 | `feat/engine-turns` | Zugwechsel (überspringt Ausgeschiedene und künftig neutrale Sitze, auch in der Setzrunde), Ausscheiden, Weltherrschaft | GR-S-01, GR-S-02 | ☐ |
 | 7.6 | `feat/engine-cards` | Karte bei Eroberung am Zugende, Tausch mit steigenden Werten, Tauschpflicht, +2-Bonus, Kartenübergabe bei Eliminierung (E-4); baut auf Zugwechsel und Ausscheiden aus 7.5 auf | GR-V-03, GR-A-07, GR-K-01 … GR-K-05 | ☐ |
 | 7.7 | `feat/server-local-game` | GameSession, SignalR-Hub, SQLite-Snapshot, eine lokale Partie | ADR-0002, ADR-0004 | ☐ |

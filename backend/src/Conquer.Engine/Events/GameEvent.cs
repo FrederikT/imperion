@@ -43,5 +43,10 @@ public sealed record DiceRolled(int AttackerId, int DefenderId, string From, str
 /// <summary>GR-A-06: Land erobert; <paramref name="MinArmies"/> Einheiten sind bereits nachgerückt.</summary>
 public sealed record TerritoryConquered(int AttackerId, int DefenderId, string From, string To, int MinArmies, int MaxArmies) : GameEvent;
 
-/// <summary>Einheiten von einem eigenen Land in ein anderes bewegt (Nachrücken, später Truppenbewegung).</summary>
+/// <summary>
+/// Einheiten von einem eigenen Land in ein anderes bewegt (Nachrücken, später Truppenbewegung).
+/// <paramref name="TotalArmies"/> ist beim Nachrücken die <b>Gesamtzahl</b> im eroberten Land, kein Delta: die
+/// Mindestzahl aus <see cref="TerritoryConquered"/> ist darin enthalten. Clients übernehmen Bestände aus der Sicht,
+/// nicht durch Aufsummieren von Ereignissen.
+/// </summary>
 public sealed record ArmiesMoved(int PlayerId, string From, string To, int TotalArmies) : GameEvent;

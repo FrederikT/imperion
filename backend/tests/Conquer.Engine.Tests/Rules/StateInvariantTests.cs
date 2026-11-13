@@ -62,6 +62,8 @@ public class StateInvariantTests
         var p = state.CurrentPlayer;
         var armiesBefore = state.Territories.Values.Sum(t => t.Armies);
         var lost = 0;
+        var rounds = 0;
+        var conquests = 0;
         AssertInvariants(state);
 
         for (var i = 0; i < 40 && state.Phase is GamePhase.Attack or GamePhase.Occupy; i++)
@@ -89,6 +91,8 @@ public class StateInvariantTests
                 var (from, to) = options[0];
                 outcome = Apply(state, p, new Attack(from, to, Combat.MaxAttackDice(state.Territories[from].Armies)));
                 lost += outcome.Events.OfType<DiceRolled>().Sum(d => d.AttackerLosses + d.DefenderLosses);
+                rounds += outcome.Events.OfType<DiceRolled>().Count();
+                conquests += outcome.Events.OfType<TerritoryConquered>().Count();
             }
 
             Assert.Equal(state.Version + 1, outcome.State.Version);
@@ -101,6 +105,10 @@ public class StateInvariantTests
         {
             state = Apply(state, p, new Occupy(state.Occupation!.MinArmies)).State;
         }
+
+        // Der Test ist nur aussagekräftig, wenn wirklich gewürfelt und erobert wurde (Occupy-Zweig abgedeckt).
+        Assert.True(rounds > 0, "Bot hat nicht angegriffen");
+        Assert.True(conquests > 0, "Bot hat nichts erobert");
 
         state = Apply(state, p, new EndAttack()).State;
         Assert.Equal(GamePhase.Fortify, state.Phase);
