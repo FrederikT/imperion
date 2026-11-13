@@ -146,6 +146,30 @@ public class InitialPlacementTests
     }
 
     [Fact]
+    public void GR_G05_PerTurnOptionEndsCorrectlyWithUnequalRemainders()
+    {
+        // 4 Spieler mit Rest 19/19/20/20 und 3 je Runde: nach 6 Runden (18) bleiben 1/1/2/2,
+        // die letzte Runde setzt genau diese Reste; danach beginnt Zug 1.
+        var state = NewGame(4, rules: RuleSet.Classic with { InitialPlacementPerTurn = 3 });
+        var order = state.TurnOrder;
+        for (var i = 0; i < 6 * 4; i++)
+        {
+            state = Apply(state, state.CurrentPlayer, new PlaceArmies(FirstOwned(state, state.CurrentPlayer), 3)).State;
+        }
+
+        var quotas = new List<int>();
+        while (state.Phase == GamePhase.InitialPlacement)
+        {
+            quotas.Add(state.PlacementQuota);
+            state = Apply(state, state.CurrentPlayer, new PlaceArmies(FirstOwned(state, state.CurrentPlayer), state.PlacementQuota)).State;
+        }
+
+        Assert.Equal([1, 1, 2, 2], quotas);
+        Assert.Equal(GamePhase.Reinforce, state.Phase);
+        Assert.Equal(order[0], state.CurrentPlayer);
+    }
+
+    [Fact]
     public void GR_G05_FullPlacementIsDeterministic()
     {
         var a = CompleteInitialPlacement(NewGame(4, 99));

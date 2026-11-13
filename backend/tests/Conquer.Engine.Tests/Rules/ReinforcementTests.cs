@@ -28,6 +28,17 @@ public class ReinforcementTests
     }
 
     [Fact]
+    public void Calculate_RejectsWrongMapOrPlayerAsProgrammingError()
+    {
+        var state = NewGame(3);
+        var other = Conquer.Engine.Maps.MapLoader.Parse(File.ReadAllText(TestData.Path("maps", "classic", "map.json")).Replace("\"id\": \"classic\"", "\"id\": \"other\"", StringComparison.Ordinal));
+
+        Assert.Throws<ArgumentException>(() => Reinforcement.Calculate(other, state, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Reinforcement.Calculate(Map, state, 3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Reinforcement.Calculate(Map, state, -1));
+    }
+
+    [Fact]
     public void GR_V01_NegativeTerritoryCountIsAProgrammingError()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Reinforcement.Base(-1));

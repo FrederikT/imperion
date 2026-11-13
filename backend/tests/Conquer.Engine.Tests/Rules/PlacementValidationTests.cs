@@ -69,6 +69,18 @@ public class PlacementValidationTests
     }
 
     [Fact]
+    public void NotYourTurnIsReportedBeforeWrongPhase()
+    {
+        var state = CompleteInitialPlacement(NewGame(3));
+        var p = state.CurrentPlayer;
+        state = Apply(state, p, new PlaceArmies(FirstOwned(state, p), state.PlacementQuota)).State;
+        var other = state.TurnOrder.First(x => x != p);
+
+        AssertRejected(state, other, new PlaceArmies(FirstOwned(state, other), 1), ActionErrors.NotYourTurn);
+        AssertRejected(state, p, new PlaceArmies(FirstOwned(state, p), 1), ActionErrors.WrongPhase);
+    }
+
+    [Fact]
     public void RejectsUnknownPlayer()
     {
         var state = NewGame(3);

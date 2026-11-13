@@ -10,7 +10,8 @@ nicht reproduzierbar (L-19). Regeln sind dadurch weder testbar noch fair.
 
 ## Entscheidung
 - Alle Regeln liegen in `Conquer.Engine`, einer .NET-Klassenbibliothek **ohne** Framework-Abhängigkeiten.
-- Die Engine ist eine reine Funktion: `Apply(GameState, PlayerId, GameAction) → Result<(GameState, IReadOnlyList<GameEvent>)>`.
+- Die Engine ist eine reine Funktion: `Apply(MapDefinition, GameState, PlayerId, GameAction) → Result<(GameState, IReadOnlyList<GameEvent>)>`.
+  Die Karte wird übergeben, weil der Zustand nur die `MapId` hält (Nachtrag 14.11.2026, umgesetzt in #12).
 - `GameState` ist unveränderlich und enthält eine monoton steigende `Version`.
 - Zufall nur über `IRandomSource`; die Standardimplementierung ist ein seedbarer PRNG (z. B. PCG32/xoshiro),
   dessen interner Zustand Teil von `GameState` ist. Kein `System.Random.Shared`, kein `Guid` als Zufall.

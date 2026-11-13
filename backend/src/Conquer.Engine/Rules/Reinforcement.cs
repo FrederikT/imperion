@@ -32,6 +32,13 @@ public static class Reinforcement
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
+        if (!string.Equals(map.Id, state.MapId, StringComparison.Ordinal))
+        {
+            throw new ArgumentException($"Karte '{map.Id}' passt nicht zur Partie ('{state.MapId}').", nameof(map));
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(playerId);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(playerId, state.Players.Length);
 
         var bonuses = map.Continents
             .Where(c => map.TerritoriesOf(c.Id).All(t => state.Territories[t.Id].Owner == playerId))

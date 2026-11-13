@@ -67,6 +67,9 @@ public sealed record GameState
     /// <summary>
     /// Einheiten, die der aktive Spieler im aktuellen Schritt noch setzen muss: in der Setzrunde
     /// <c>min(InitialPlacementPerTurn, Rest)</c>, in der Verstärkungsphase die restlichen Verstärkungen, sonst 0.
+    /// <para>Invarianten (geprüft in <c>StateInvariantTests</c>): Setzrunde: 1 ≤ Quote ≤ ArmiesToPlace des Aktiven;
+    /// Verstärken: Quote == ArmiesToPlace des Aktiven ≥ 1; sonst Quote == 0. Andere Spieler haben außerhalb der
+    /// Setzrunde ArmiesToPlace == 0. Wer die Verstärkung später erhöht (Kartentausch GR-V-03), ändert beide Werte.</para>
     /// </summary>
     public required int PlacementQuota { get; init; }
 

@@ -14,14 +14,15 @@ internal static class PlacementRules
 {
     public static EngineResult<ActionOutcome> Place(MapDefinition map, GameState state, int playerId, PlaceArmies action)
     {
-        if (state.Phase is not (GamePhase.InitialPlacement or GamePhase.Reinforce))
-        {
-            return GameRules.Fail(ActionErrors.WrongPhase, $"Setzen ist in Phase {state.Phase} nicht erlaubt.");
-        }
-
+        // Reihenfolge: zuerst „nicht am Zug“ (für Clients die nützlichste Meldung), dann die Phase.
         if (playerId != state.CurrentPlayer)
         {
             return GameRules.Fail(ActionErrors.NotYourTurn, $"Spieler {state.CurrentPlayer} ist an der Reihe, nicht {playerId}.");
+        }
+
+        if (state.Phase is not (GamePhase.InitialPlacement or GamePhase.Reinforce))
+        {
+            return GameRules.Fail(ActionErrors.WrongPhase, $"Setzen ist in Phase {state.Phase} nicht erlaubt.");
         }
 
         if (action.TerritoryId is null || !state.Territories.TryGetValue(action.TerritoryId, out var territory))
@@ -92,6 +93,11 @@ internal static class PlacementRules
     }
 
     /// <summary>Zugbeginn: Phase Verstärken mit berechneter Verstärkung (GR-V-01/GR-V-02).</summary>
+    /// <remarks>
+    /// Offen für 7.5 (Zugwechsel): Ausgeschiedene Spieler (ohne Länder, GR-S-01) und neutrale Sitze (E-5) dürfen hier
+    /// nie ankommen; der Zugwechsel überspringt sie. Verstärkung ist wegen GR-V-01 immer ≥ 3, eine Quote 0 kommt
+    /// daher nicht vor. Neutrale Sitze würden auch in <see cref="BeginInitialPlacement"/> übersprungen werden müssen.
+    /// </remarks>
     public static (GameState State, ImmutableArray<GameEvent> Events) StartTurn(MapDefinition map, GameState state, int turnIndex, int turn)
     {
         var playerId = state.TurnOrder[turnIndex];
