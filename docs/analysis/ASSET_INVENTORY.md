@@ -10,7 +10,7 @@
 |---|---|---|
 | **CC BY 4.0, Nennung Pflicht** | Herkunft belegt, Lizenz bekannt | Darf übernommen werden. Credits-Eintrag ist Pflicht (§5) |
 | **frei (Teamarbeit)** | Code/Text des Projektteams | Nur als Referenz, nicht kopieren |
-| **PRÜFEN** | Herkunft nicht belegt | Laut Projektauftrag **Rücksprache mit dem Projektinhaber**, bevor die Datei ins neue Repo gelangt. Bis dahin nur im lokalen Arbeitsverzeichnis oder über Verweis auf das Legacy-Repo nutzen |
+| **PRÜFEN** | Herkunft nicht belegt | Laut Projektauftrag **Rücksprache mit dem Projektinhaber**, bevor die Datei ins neue Repo gelangt. Bis dahin nur im lokalen Arbeitsverzeichnis oder über Verweis auf das Legacy-Repo nutzen. **Überholt durch E-9 (14.11.2026):** Übernahme ins private Repo, im Manifest markiert, keine ungeprüfte Veröffentlichung |
 | **nicht übernehmen** | Drittanbieter-Binärdatei ohne Nutzen im neuen Stack | Ausschließen |
 
 > **Hinweis zum Projektkontext:** Das Legacy-Projekt ist eine Gruppenarbeit von über 20 Personen (bib Paderborn, 2018/19). Für **selbst erstellte** Grafiken des Teams liegt keine Lizenz- oder Nutzungsvereinbarung im Repo. Für ein privates Repo ist das unkritisch. Vor einer Veröffentlichung muss es geklärt werden. Das ist keine technische Entscheidung, siehe `LEGACY_ANALYSIS.md` E-8.
@@ -130,6 +130,7 @@ Alle Dateien sind unverändert wiederherstellbar mit `git show <commit>:<pfad> >
 | `src/resources/btn_bereit_hover.png`, `btn_bereit_empty.png`, `btn_close_hover.png`, `btn_confirm_hover.png` | `8f84e83` | 2–6 KB | Hover- und Disabled-Zustände | Wiederherstellen |
 | `src/resources/lobby_player_name_empty.png`, `lobby_player_name_full.png`, `lobby_player_color_empty.png` | `8f84e83` | 1–95 KB | Leere und belegte Lobby-Slots | Wiederherstellen (`lobby_player_name_full.png` hat denselben Hash wie das aktuelle `lobby_player_name.png`) |
 | `src/resources/Roboto-Regular.ttf` | `7726837` | 142 KB | Schrift laut TODO | Nicht aus der Historie übernehmen. Roboto steht unter Apache 2.0 bzw. OFL und ist frisch aus offizieller Quelle zu beziehen |
+| `src/resources/blue_button_pressed.png`, `blue_button_released.png` | `2e186e1` (gelöscht in `9f02734`) | < 1 KB | Frühe Button-Prototypen, vermutlich Kenney UI Pack (CC0); nachgetragen am 14.11.2026 | Übernommen als H-14/H-15 (PRÜFEN) |
 | `src/resources/Black_Vortex.mp3` | `c975902` | 6,5 MB | Weiterer Musiktitel „Black Vortex“, Kevin MacLeod laut ID3-Tag | Optional, CC BY 4.0 mit Nennung |
 | `doc/**` (Javadoc-HTML) | `4253d76` | — | Generierte API-Doku | Nicht übernehmen |
 | `bin/**`, `*.class`, `VPR_GUI/`, `VPR_Network/`, `VPR_Datenbanken/`, `datenbanken/` | diverse | — | Build-Artefakte und frühe Prototypen | Nicht übernehmen |

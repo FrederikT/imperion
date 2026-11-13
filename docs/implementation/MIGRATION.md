@@ -20,7 +20,10 @@ Java-Quellen, `JDBC-8.0.13.jar`, `SqlHelper.java` (Zugangsdaten), Eclipse-Dateie
 - Lesen ausschließlich über `git -C ../VPR show <commit>:<pfad>` (binärtreu, unabhängig von `core.autocrlf`).
 - Abbruch, wenn `../VPR` nicht den Referenz-Commit enthält oder ein Hash nicht zum Inventar passt.
 - Dateinamen unverändert; konvertierte Web-Varianten entstehen in einem zweiten Skript aus `assets/legacy/`.
-- `MANIFEST.json` je Datei: `path`, `legacyPath`, `legacyCommit`, `sha256`, `license`, `status` (`OK`/`PRÜFEN`), `notes`.
+- `MANIFEST.json` (Schema 2) je Eintrag: `id` (A-xx aus dem Inventar, H-xx aus der Historie), `legacyPath`,
+  `legacyCommit`, `purpose` (Verwendungszweck), `usedInLegacy`, `origin`, `licenseStatus`, `included`; bei
+  übernommenen Dateien zusätzlich `path`, `sha256` (voll), `sha256Prefix` (Inventar), `conversion`, `publishable`
+  und ggf. `attribution`; bei nicht übernommenen `reason`. `publishable = false` heißt: nicht ungeprüft veröffentlichen (E-9).
 
 ## 4. Legacy-Zustand prüfen
 
