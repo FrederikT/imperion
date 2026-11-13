@@ -1,0 +1,43 @@
+# Lokale Übergabe-Originale und Archive
+.handoff-original/
+*.zip
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+TestResults/
+coverage/
+*.coverage
+*.trx
+artifacts/
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+out-tsc/
+npm-debug.log*
+yarn-error.log*
+playwright-report/
+test-results/
+
+# IDEs / OS
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+!.env.example
+appsettings.*.local.json

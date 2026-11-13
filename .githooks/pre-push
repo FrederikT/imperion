@@ -1,0 +1,12 @@
+#!/bin/sh
+# Ersatz für die auf GitHub Free (privat) fehlende Branch Protection.
+# Verweigert jeden Push, der refs/heads/main auf dem Remote verändert.
+# Aktivieren: git config core.hooksPath .githooks
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: Direkte Pushes auf 'main' sind verboten (siehe AGENTS.md)." >&2
+    echo "pre-push: Arbeite über einen Feature-Branch und einen Pull Request." >&2
+    exit 1
+  fi
+done
+exit 0
