@@ -2,6 +2,10 @@
 
 <!-- Was soll dieser PR erreichen? Bezug auf Roadmap-Schritt/Meilenstein. -->
 
+## Basis
+
+<!-- Basis-Branch (main oder bei gestapelten PRs der vorherige Branch + PR-Nummer). -->
+
 ## Features
 
 <!-- Betroffene Feature-IDs aus docs/requirements/FEATURES.md (F-xx) und Legacy-IDs (L-xx). -->
@@ -17,6 +21,10 @@
 ## ADRs
 
 <!-- Neue oder betroffene Architekturentscheidungen (docs/architecture/DECISIONS/ADR-xxxx). Sonst „keine“. -->
+
+## Regeländerungen
+
+<!-- Ändert der PR GAME_RULES.md? Falls ja: Freigabe des Projektinhabers (Datum/Quelle). Sonst „keine“. -->
 
 ## Einschränkungen
 

@@ -4,9 +4,10 @@
 > „VPR Rework – Projektauftrag für autonome Coding-Agents“. Bei Widersprüchen gilt der Auftrag;
 > der Widerspruch wird im PR gemeldet.
 >
-> **Hinweis:** Der Projektauftrag liegt diesem Repo nicht bei. Diese Datei wurde aus `HANDOFF.md`
-> §3–§4 und den Vorgaben des Projektinhabers abgeleitet. Sobald der Auftrag vorliegt, wird sie
-> gegen dessen §6 und §8 abgeglichen (offener Punkt, siehe `docs/requirements/DECISIONS.md`).
+> **Status: VORLÄUFIG.** Der Projektauftrag liegt diesem Repo nicht bei. Diese Datei wurde aus
+> `HANDOFF.md` §3–§4 und den Vorgaben des Projektinhabers abgeleitet. Sobald der Auftrag vorliegt, wird
+> sie gegen dessen §6 und §8 abgeglichen (offener Punkt X-1 in `docs/requirements/DECISIONS.md`,
+> entsteht mit dem Anforderungs-PR).
 
 ## 1. Grundsätze
 
@@ -23,6 +24,7 @@
    der Server validiert und verteilt Ereignisse.
 7. **Assets mit Herkunft.** Jede Datei unter `assets/` hat einen Eintrag in `assets/legacy/MANIFEST.json`
    (Quelle, Legacy-Commit, SHA-256, Lizenzstatus). Konvertierte Dateien entstehen per Skript.
+   Dateien mit Lizenzstatus `PRÜFEN` werden erst nach Freigabe durch den Projektinhaber eingecheckt (E-9).
 
 ## 2. Branches und Commits
 
@@ -32,7 +34,7 @@
 | Branch-Namen | `feat/<thema>`, `fix/<thema>`, `docs/<thema>`, `chore/<thema>`, `test/<thema>`, `refactor/<thema>` |
 | Umfang | Ein Branch = ein Thema = ein PR. Lieber mehrere kleine PRs als einen großen |
 | Commits | Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`, `ci:`), deutsch oder englisch, aussagekräftige Zwischen-Commits |
-| Gestapelte Branches | Erlaubt, wenn ein Schritt auf dem vorigen aufbaut. Der PR nennt die Basis; nach dem Merge der Basis wird auf `main` rebased |
+| Gestapelte Branches | Erlaubt, wenn ein Schritt auf dem vorigen aufbaut. Der PR nennt die Basis. Nach dem Squash-Merge der Basis: `git rebase --onto origin/main <alter-basis-branch> <branch>`, dann `gh pr edit <nr> --base main` und `git push --force-with-lease` (nur auf den eigenen Feature-Branch) |
 
 ## 3. Ersatz für die fehlende Branch Protection
 
@@ -40,12 +42,16 @@ GitHub Free erzwingt für private Repos keine Branch-Regeln. Deshalb gilt:
 
 1. **Lokaler Schutz.** Nach jedem Klon: `git config core.hooksPath .githooks`. Der Hook
    `.githooks/pre-push` verweigert Pushes auf `refs/heads/main`. Er wird nie mit `--no-verify` umgangen.
+   Reihenfolge beim Bootstrap: (a) Bootstrap-Commit auf `main` pushen, (b) erst danach den Hook aktivieren,
+   (c) als Nachweis einen Testpush auf `main` ausführen, der abgewiesen werden muss.
 2. **Merge nur per Befehlsfolge** (nie `--admin`, nie lokal mergen und pushen):
    ```bash
    gh pr checks <nr> --watch --fail-fast   # muss mit Exit-Code 0 enden
    gh pr merge <nr> --squash --delete-branch
    ```
    Alternativ `tools/scripts/merge-pr.sh <nr>`, sobald vorhanden.
+   Der Workflow `security` (gitleaks) läuft ohne Pfadfilter für **jeden** PR. Damit hat jeder PR mindestens
+   einen Check, und `gh pr checks --watch` endet nie mit „no checks reported“.
 3. **CI auf `main` nach jedem Merge.** Schlägt sie fehl, hat ein Fix-PR Vorrang vor jeder neuen Arbeit.
 4. **Review-Nachweis im PR.** Siehe §5.
 
