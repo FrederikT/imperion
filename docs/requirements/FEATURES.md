@@ -23,10 +23,10 @@
 | F-11 | L-11 | Gemeinsamer Spielstart | TEIL | GEPLANT | M1/M4 | Leiter startet; der Server lässt den Start nur zu, wenn alle bereit sind und ≥ 2 Sitze besetzt sind, und erzeugt die Aufstellung |
 | F-12 | L-12 | Länderverteilung | OK | IN ARBEIT | M1 | GR-G-02, GR-G-03; Engine fertig (Schritt 7.1), UI folgt |
 | F-13 | L-13 | Startkontingent | DEFEKT | IN ARBEIT | M1 | GR-G-04, GR-G-06; Engine fertig (Schritt 7.1), UI folgt |
-| F-14 | L-14 | Initiale Setzrunde | TEIL | GEPLANT | M1 | GR-G-05 |
-| F-15 | L-15 | Verstärkung pro Zug | DEFEKT | GEPLANT | M1 | GR-V-01 |
-| F-16 | L-16 | Kontinentbonus | FEHLT | GEPLANT | M1 | GR-V-02 |
-| F-17 | L-17 | Phasensteuerung | TEIL | GEPLANT | M1 | Zustandsmaschine |
+| F-14 | L-14 | Initiale Setzrunde | TEIL | IN ARBEIT | M1 | GR-G-05; Engine fertig (Schritt 7.2), UI folgt |
+| F-15 | L-15 | Verstärkung pro Zug | DEFEKT | IN ARBEIT | M1 | GR-V-01, GR-V-04; Engine fertig (Schritt 7.2), Kartentausch GR-V-03 mit 7.6 |
+| F-16 | L-16 | Kontinentbonus | FEHLT | IN ARBEIT | M1 | GR-V-02; Engine fertig (Schritt 7.2), UI folgt |
+| F-17 | L-17 | Phasensteuerung | TEIL | IN ARBEIT | M1 | Zustandsmaschine; Setzrunde → Verstärken → Angreifen umgesetzt (7.2), weitere Phasen ab 7.3 |
 | F-18 | L-18 | Angriff auf Nachbarland | OK | GEPLANT | M1 | GR-A-01 |
 | F-19 | L-19 | Würfelkampf | OK | GEPLANT | M1 | GR-A-02 … GR-A-04, seedbar |
 | F-20 | L-20 | Angriffs-/Verteidigungsstärke wählen | TEIL | GEPLANT | M1 | Angreifer wählt Würfel, Verteidiger über Strategie der Engine (E-6) |
