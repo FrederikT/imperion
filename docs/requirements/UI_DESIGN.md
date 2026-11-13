@@ -1,0 +1,33 @@
+# UI-Design
+
+> Grundaufbau nach Legacy (LEGACY_ANALYSIS §8), umgesetzt als Web-UI. Legacy-CSS (`style.css`) nur als Referenz.
+
+## 1. Screens
+Titel → (Neue Partie: Hotseat-Setup | Online: Lobby erstellen/beitreten → Lobby) → Partie → Ergebnis. Dazu Regeln,
+Einstellungen, Credits.
+
+## 2. Partie-Layout (Basis 1920×1080, proportional skaliert)
+- **Karte** zentral: 42 SVG-Länder in Spielerfarbe, Einheiten-Badges, Seewege als gestrichelte Linien.
+- **Oben links:** aktiver Spieler (Name, Farbe, Symbol), Phase.
+- **Links:** Inventar – unverteilte Einheiten, Länderzahl, Karten je Symbol, Missions-Panel (aufklappbar).
+- **Oben rechts:** Phasen-Buttons Verstärken / Angreifen / Bewegen / Zug beenden; nur aktiv, wenn erlaubt.
+- **Rechts:** Ereignisprotokoll (F-59), online zusätzlich Chat.
+- **Unten mittig:** Info zum fokussierten/überfahrenen Land.
+- **Kampf-Overlay:** Länderfarben links/rechts, Würfelwahl des Angreifers, Würfel mit Animation, danach
+  Nachrück-Schieberegler (GR-A-06).
+
+## 3. Interaktion
+- Klick auf eigenes Land → Auswahl; gültige Ziele werden hervorgehoben (Nachbarn bzw. erreichbare Länder).
+- Zahlenwahl über Stepper/Schieberegler statt freier Texteingabe (vermeidet F-4).
+- Hotseat: Übergabebildschirm zwischen Zügen menschlicher Spieler, damit Karten/Missionen verdeckt bleiben.
+
+## 4. Barrierefreiheit (Anforderung, kein Legacy)
+- Karte per Tastatur bedienbar: Tab/Pfeiltasten zwischen Ländern (Nachbarschaftsnavigation), Enter wählt.
+- Jedes Land hat einen zugänglichen Namen: „Alaska, Spieler Rot, 5 Einheiten“.
+- Spieler zusätzlich zur Farbe per Symbol/Muster unterscheidbar; Kontrast WCAG 2.2 AA für Texte.
+- `prefers-reduced-motion` reduziert Animationen; alle Animationen überspringbar.
+- Live-Region für Ereignisse (Würfelergebnis, Eroberung).
+
+## 5. Grafiken
+Legacy-Grafiken aus `assets/legacy/` (nach E-9 Status `PRÜFEN`), Web-Varianten per Skript erzeugt.
+Schrift: Roboto aus offizieller Quelle (OFL/Apache), nicht aus der Legacy-Historie.

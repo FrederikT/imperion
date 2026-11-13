@@ -1,0 +1,121 @@
+# Spielregeln
+
+> **Status: ENTWURF.** E-1 ist entschieden; E-2 … E-7 sind Vorschläge (siehe `DECISIONS.md`), die als
+> Arbeitsgrundlage dienen. Die Datei wird auf `FREIGEGEBEN` gesetzt, sobald der Projektinhaber die Vorschläge
+> bestätigt oder ändert. Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**.
+>
+> Grundlage: `LEGACY_ANALYSIS.md` §4 (R-01 … R-24), ergänzt um klassische Regeln (E-1).
+> Jede Abweichung vom Legacy-Ist-Stand steht in §9, jede Abweichung vom klassischen Regelwerk in §10.
+> **Regel-IDs** haben das Präfix `GR-` (Regel) bzw. `AB-`/`KL-` (Abweichung), um Verwechslungen mit den
+> Legacy-Befund-IDs (A-1 … A-6, S-1 … S-6, D-1 … D-5 usw.) auszuschließen. Testnamen: `GR_A04_…`.
+>
+> **Referenz „klassisches Risiko“:** Hasbro „Risiko“, deutsche Classic-Ausgabe, auf die das Legacy-Spiel
+> verlinkt (R-24). Der Wortlaut der Anleitung liegt dem Repo nicht vor; die Regeln sind hier eigenständig
+> formuliert. Wo Ausgaben voneinander abweichen, ist das in §10 vermerkt.
+
+## 1. Material
+
+- Karte `classic`: 42 Länder, 6 Kontinente mit Bonus Nordamerika 5, Südamerika 2, Europa 5, Afrika 3, Asien 7, Australien 2.
+  Nachbarschaft ungerichtet (`MAP_DATA.md`).
+- 42 Länderkarten, je Land eine, Symbol Infanterie/Kavallerie/Artillerie (14/14/14), **keine Joker**.
+- 15 Missionen (Missionsmodus, §8).
+- 6 Spielerfarben: gelb, rot, grün, blau, schwarz, rosa. Jede Farbe höchstens einmal je Partie.
+
+## 2. Spieler und Aufbau
+
+| Regel | Inhalt |
+|---|---|
+| GR-G-01 | 2 bis 6 Spieler (Mensch oder KI). Der Start ist erst ab 2 Sitzen möglich |
+| GR-G-02 | Die Reihenfolge der Spieler wird zufällig (seedbar) bestimmt; der erste Spieler der Reihenfolge beginnt |
+| GR-G-03 | Die 42 Länder werden zufällig und gleichmäßig reihum verteilt (Abweichung höchstens 1). Jedes Land erhält 1 Einheit |
+| GR-G-04 | Startkontingent je Spieler inklusive der bereits verteilten Einheiten: 2→40, 3→35, 4→30, 5→25, 6→20 |
+| GR-G-05 | Initiale Setzrunde: reihum setzt jeder Spieler [**1**] Einheit auf ein eigenes Land, bis alle Kontingente verbraucht sind. Spieler ohne Restkontingent werden übersprungen |
+| GR-G-06 | 2 Spieler: keine neutrale Armee (E-5) |
+
+## 3. Zugablauf
+
+Ein Zug besteht aus den Phasen **Verstärken → Angreifen → Bewegen**. Phasen werden in dieser Reihenfolge
+durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
+
+## 4. Verstärken
+
+| Regel | Inhalt |
+|---|---|
+| GR-V-01 | Grundverstärkung `max(3, ⌊eigene Länder / 3⌋)` (E-2) |
+| GR-V-02 | Für jeden vollständig besessenen Kontinent dessen Bonus |
+| GR-V-03 | Kartentausch (§6) zu Beginn der Phase; bei 5 oder mehr Handkarten ist ein Tausch Pflicht |
+| GR-V-04 | Alle Verstärkungen müssen auf eigene Länder gesetzt werden, bevor die Angriffsphase beginnt |
+
+## 5. Angreifen
+
+| Regel | Inhalt |
+|---|---|
+| GR-A-01 | Angriff von einem eigenen Land mit mindestens 2 Einheiten auf ein benachbartes fremdes Land |
+| GR-A-02 | Der Angreifer wählt je Kampfrunde 1 bis `min(3, Einheiten − 1)` Würfel |
+| GR-A-03 | Der Verteidiger würfelt [**automatisch `min(2, Einheiten)`** / manuell] (E-6) |
+| GR-A-04 | Würfel werden absteigend sortiert und paarweise verglichen; höhere Zahl gewinnt, **Gleichstand gewinnt der Verteidiger**. Je verlorenem Vergleich verliert die Seite 1 Einheit |
+| GR-A-05 | Angriffe dürfen beliebig oft wiederholt werden, auch auf verschiedene Ziele |
+| GR-A-06 | Fällt das Ziel auf 0 Einheiten, ist es erobert. Der Angreifer muss mindestens so viele Einheiten nachziehen, wie er in der letzten Kampfrunde Würfel geworfen hat, und darf bis zu `Einheiten im Quellland − 1` nachziehen (freie Wahl). Bis das Nachziehen abgeschlossen ist, ist keine andere Aktion möglich |
+| GR-A-07 | Wer in seinem Zug mindestens ein Land erobert hat, zieht am Zugende **eine** Karte (sofern der Stapel nicht leer ist; abgelegte Karten werden gemischt und bilden einen neuen Stapel) |
+
+## 6. Karten
+
+| Regel | Inhalt |
+|---|---|
+| GR-K-01 | Tauschbar sind 3 Karten mit gleichem Symbol oder 3 Karten mit drei verschiedenen Symbolen |
+| GR-K-02 | Tauschwerte [**fest** / eskalierend] (E-4): 3× Infanterie = 4, 3× Kavallerie = 6, 3× Artillerie = 8, je eine = 10 |
+| GR-K-03 | Eskalierend (Option): 4, 6, 8, 10, 12, 15, danach jeweils +5, partieweit gezählt |
+| GR-K-04 | Gehört dem Spieler ein Land einer getauschten Karte, erhält er auf genau eines dieser Länder 2 zusätzliche Einheiten (höchstens einmal je Zug, auch wenn im Zug mehrfach getauscht wird) |
+| GR-K-05 | Ein Spieler, der einen anderen eliminiert, erhält dessen Handkarten. Hat er danach 6 oder mehr Karten, muss er sofort tauschen, bis er weniger als 5 hat, und setzt die Einheiten sofort |
+
+## 7. Bewegen
+
+| Regel | Inhalt |
+|---|---|
+| GR-B-01 | [**eine Bewegung von einem eigenen Land in ein angrenzendes eigenes Land** / eine Bewegung über eine Kette verbundener eigener Länder / beliebig viele Einzelschritte (Legacy)] (E-3) |
+| GR-B-02 | Im Quellland bleibt mindestens 1 Einheit |
+| GR-B-03 | Mit der Bewegung (oder dem Verzicht) endet der Zug |
+
+## 8. Spielende
+
+| Regel | Inhalt |
+|---|---|
+| GR-S-01 | Ein Spieler ohne Länder scheidet aus und wird aus der Zugreihenfolge entfernt |
+| GR-S-02 | **Modus Weltherrschaft** (Standard bis Missionen implementiert sind): Sieger ist, wer alle 42 Länder besitzt |
+| GR-S-03 | **Modus Missionen**: Jeder Spieler erhält verdeckt eine Mission. Sieger ist, wer seine Mission erfüllt; geprüft wird nach jeder Aktion des aktiven Spielers |
+| GR-S-04 | Missionen 1–3: Der „Kontinent nach Wahl“ ist erfüllt, sobald irgendein dritter Kontinent vollständig besessen wird |
+| GR-S-05 | Missionen 10–15 („Farbe X vernichten“): Ist die Farbe nicht im Spiel, ist es die eigene Farbe oder wird sie von einem anderen Spieler eliminiert, gilt der Ersatzauftrag „24 Länder“ |
+| GR-S-06 | Mission 9: mindestens 18 Länder mit jeweils mindestens 2 Einheiten |
+| GR-S-07 | Ein Mensch, der die Partie verlässt, kann zurückkehren (Reconnect); bleibt er weg, kann der Sitz an eine KI übergeben werden (`MULTIPLAYER.md`) |
+
+## 9. Abweichungen vom Legacy-Ist-Stand (AB)
+
+| # | Legacy (Ist) | Neu | Begründung |
+|---|---|---|---|
+| AB-01 | R-01: auch 1 Spieler startbar | Mindestens 2 (GR-G-01) | Partie ohne Gegner sinnlos; E-1 |
+| AB-02 | L-12: Startspieler ist der Letzte der Liste, Reihenfolge = Beitrittsreihenfolge | Zufällige Reihenfolge (GR-G-02) | Fairness, Classic |
+| AB-03 | R-03: Startkontingent auf 1 überschrieben (Testwert, Legacy-Befund A-4) | Tabelle 40/35/30/25/20 aktiv (GR-G-04) | Testwert war ein Fehler |
+| AB-04 | L-14: Setzrunde ohne Prüfung des Restkontingents | Prüfung, Überspringen (GR-G-05) | Fehlerkorrektur |
+| AB-05 | R-05: Verstärkung konstant 9 | Formel + Boni + Karten (GR-V-01 … GR-V-03) | E-2 |
+| AB-06 | L-16: Kontinentbonus fehlt | Aktiv (GR-V-02) | Daten R-20 |
+| AB-07 | L-17: Angriff mit unverteilten Einheiten möglich | Erst alle Verstärkungen setzen (GR-V-04) | Classic |
+| AB-08 | R-07/L-20: Angreifer legt einmalig 1…(n−1) Einheiten fest, Verteidiger tippt auf Angreifer-Bildschirm | Würfelwahl je Kampfrunde (GR-A-02), Verteidiger automatisch (GR-A-03) | E-6, M-3 |
+| AB-09 | R-09/L-21: Nachrücken automatisch = überlebende Würfel + Überschuss | Freie Wahl ab Mindestanzahl (GR-A-06) | Classic |
+| AB-10 | L-24: keine Karten | Ziehen und Tauschen (§6) | Daten R-21, E-4 |
+| AB-11 | R-10/L-22: beliebig viele Einzelschritte zu Nachbarn | Eine Bewegung in ein angrenzendes Land (GR-B-01) | E-3 |
+| AB-12 | R-11: gerichtete Nachbarschaft, 2 einseitige Kanten | Ungerichtet, korrigiert | E-7, ADR-0003 |
+| AB-13 | L-23/L-27: kein Ausscheiden | Ausscheiden (GR-S-01), Kartenübergabe (GR-K-05) | Classic |
+| AB-14 | L-25/L-26: keine Missionen, kein Spielende | Weltherrschaft und Missionen (GR-S-02 … GR-S-06) | Daten R-22, E-1 |
+| AB-15 | L-19: `Math.random` | Seedbarer Zufall auf dem Server | ADR-0001 |
+
+## 10. Abweichungen vom klassischen Regelwerk (KL)
+
+| # | Klassisch | Hier | Begründung |
+|---|---|---|---|
+| KL-01 | 44 Karten inkl. 2 Joker | 42 Karten ohne Joker (§1, GR-K-01) | Legacy-Daten R-21 enthalten keine Joker; E-4 |
+| KL-02 | Verteidiger wählt 1 oder 2 Würfel | Automatisch `min(2, Einheiten)` (GR-A-03) | Online sonst Wartezeit bei jedem Angriff; E-6, ADR-0005 |
+| KL-03 | 2 Spieler je nach Ausgabe mit neutraler Armee | 2 Spieler à 40 ohne Neutrale (GR-G-06) | Legacy-Tabelle R-03; E-5 |
+| KL-04 | Missionskarten der jeweiligen Auflage | Die 15 Missionen der Legacy-Daten (R-22) | Daten sind maßgeblich (E-1); Texte vor Veröffentlichung neu formulieren (E-9) |
+| KL-05 | Startaufstellung teils durch Länderwahl reihum | Zufällige Verteilung (GR-G-03) | Legacy-Verhalten L-12, zügiger Start |
+| KL-06 | Tauschwerte je nach Ausgabe fest oder steigend | Fest (GR-K-02), steigend als Option | Deutsche Classic-Ausgabe nutzt feste Werte; ohne Joker stabiler; E-4 |
+| KL-07 | Missionsmodus ist in der deutschen Ausgabe Standard | Weltherrschaft bis M2, danach Missionen als Standard | Schrittweise Umsetzung (ROADMAP) |

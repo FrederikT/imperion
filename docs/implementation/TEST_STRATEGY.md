@@ -1,0 +1,32 @@
+# Teststrategie
+
+> Legacy hat keine Tests und ist nicht per Characterization Test absicherbar (LEGACY_ANALYSIS §10.4).
+> Referenz für erwartetes Verhalten ist `GAME_RULES.md`; jede Regel-ID bekommt Tests.
+
+## 1. Pyramide
+
+| Ebene | Werkzeug | Umfang | In CI |
+|---|---|---|---|
+| Engine-Unit | xUnit | jede Regel (GR-G-, GR-V-, GR-A-, GR-K-, GR-B-, GR-S-), Kartenvalidierung (MD-1 … MD-9) | ja |
+| Engine-Property | xUnit + FsCheck (optional) | Invarianten: Truppensumme ≥ Länderzahl, kein Land ohne Besitzer, Version steigt um 1 | ja |
+| Architektur | xUnit (Reflection/NetArchTest) | Abhängigkeitsregeln der Schichten | ja |
+| Application | xUnit | Idempotenz, Versionen, Zugberechtigung, Lobby-Abläufe | ja |
+| Server-Integration | xUnit + `WebApplicationFactory` + SignalR-Client, SQLite In-Memory | Hub-Abläufe Ende-zu-Ende ohne Browser | ja |
+| Frontend-Unit | Angular-Test-Runner | Komponenten, `GameClient` (Versionslücken, Reconnect) | ja |
+| E2E | Playwright (Chromium) | verkürzte Hotseat-Partie mit festem Seed | ab M1, nur bei Änderungen an `frontend/`, `backend/src/` oder `data/` |
+| KI-Simulation | xUnit | 100 KI-Partien mit festen Seeds | ab M3, nightly oder manuell (Actions-Minuten) |
+
+## 2. Konventionen
+- Testnamen enthalten die Regel-ID: `GR_A04_TieGoesToDefender`.
+- Kein echter Zufall: `SeededRandomSource(seed)` oder `ScriptedRandomSource([6,5,3, 6,2])` für exakte Würfel.
+- Szenarien über einen `GameStateBuilder` statt über lange Aktionsfolgen.
+- Golden-Master für deterministische Gesamtpartien: Seed + Aktionsliste → Hash des Endzustands.
+
+## 3. CI-Ablauf (Schritt 5)
+- Workflows mit Pfadfiltern: `backend/**`, `frontend/**`, `data/**`, `docs/**` (nur Linkcheck optional).
+- Backend: `dotnet restore` (Cache), `dotnet build -warnaserror`, `dotnet test`, `dotnet format --verify-no-changes`,
+  `dotnet list package --vulnerable --include-transitive` (Ausgabe wird ausgewertet, weil der Befehl auch bei
+  Funden mit Exit-Code 0 endet).
+- Frontend: `npm ci` (Cache), `prettier --check`, `ng lint`, `ng test --watch=false`, `ng build`, `npm audit --audit-level=high`.
+- Immer (ohne Pfadfilter, damit jeder PR einen Check hat): gitleaks.
+- CodeQL/Dependency-Review: erfordern für private Repos GitHub Advanced Security → nicht eingeplant (vor Nutzung prüfen).
