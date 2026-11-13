@@ -10,7 +10,8 @@ on:
 
 concurrency:
   group: frontend-${{ github.ref }}
-  cancel-in-progress: true
+  # Läufe auf main nie abbrechen: jeder Merge-Commit braucht einen eigenen Nachweis (AGENTS §3.3)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

@@ -3,14 +3,15 @@ name: backend
 on:
   push:
     branches: [main]
-    paths: ['backend/**', 'data/**', '.github/workflows/backend.yml']
+    paths: ['backend/**', 'data/**', '.editorconfig', '.github/workflows/backend.yml']
   pull_request:
-    paths: ['backend/**', 'data/**', '.github/workflows/backend.yml']
+    paths: ['backend/**', 'data/**', '.editorconfig', '.github/workflows/backend.yml']
   workflow_dispatch:
 
 concurrency:
   group: backend-${{ github.ref }}
-  cancel-in-progress: true
+  # Läufe auf main nie abbrechen: jeder Merge-Commit braucht einen eigenen Nachweis (AGENTS §3.3)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -48,7 +49,9 @@ jobs:
         run: dotnet format --no-restore --verify-no-changes
 
       - name: Vulnerable packages
+        shell: bash
         run: |
+          set -euo pipefail
           dotnet list package --vulnerable --include-transitive | tee vulnerable.txt
           if grep -q -i "has the following vulnerable packages" vulnerable.txt; then
             echo "::error::Vulnerable NuGet packages found"

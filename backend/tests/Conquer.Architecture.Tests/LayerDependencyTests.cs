@@ -54,6 +54,19 @@ public class LayerDependencyTests
         Assert.DoesNotContain("FrameworkReference", content, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Engine_LockFileHasNoDependencies()
+    {
+        // Fängt auch Pakete ab, die über Directory.Build.props/.targets oder transitiv hereinkämen.
+        var lockFile = File.ReadAllText(FindRepoFile(Path.Combine("backend", "src", "Conquer.Engine", "packages.lock.json")));
+        using var json = System.Text.Json.JsonDocument.Parse(lockFile);
+
+        var frameworks = json.RootElement.GetProperty("dependencies").EnumerateObject().ToList();
+
+        Assert.NotEmpty(frameworks);
+        Assert.All(frameworks, f => Assert.Empty(f.Value.EnumerateObject()));
+    }
+
     private static bool IsFramework(string name) =>
         FrameworkPrefixes.Any(p => name.StartsWith(p, StringComparison.Ordinal));
 
