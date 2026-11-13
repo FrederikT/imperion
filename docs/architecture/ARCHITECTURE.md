@@ -109,6 +109,7 @@ backend/
 frontend/                 # Angular-Workspace
 e2e/                      # Playwright (ab M1)
 data/maps/classic/        # abgeleitetes Kartenmodell (Skript in tools/map-data/)
+data/themes/classic/      # Darstellung: Farben, Namen je Sprache (nicht Teil der Engine-Logik)
 assets/legacy/            # 1:1-Kopien mit MANIFEST.json
 docs/                     # analysis, architecture, requirements, implementation
 tools/                    # Skripte (Analyse, Kartendaten, Assets, Merge)

@@ -18,7 +18,7 @@ Die Nachbarschaft ist gerichtet und enthält zwei einseitige Kanten (3→13 Mitt
   Das Skript symmetrisiert die Kanten und protokolliert die Korrekturen (Feld `corrections`).
 - Die Engine validiert beim Laden **kartenunabhängig**: Symmetrie, keine Selbstkanten, Zusammenhang, gültige
   Kontinent-Zuordnung, jedes Land genau eine Karte. Eigenschaften der Classic-Karte (42 Länder, 14/14/14,
-  Bonuswerte) prüfen die Tests der Classic-Karte (`MAP_DATA.md` MD-1 … MD-8).
+  Bonuswerte) prüfen die Tests der Classic-Karte (`MAP_DATA.md` MD-1 … MD-9).
 
 ## Konsequenzen
 - Weitere Karten/Themes ohne Engine-Änderung möglich.
