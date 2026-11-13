@@ -11,4 +11,5 @@ Web-Client für CONQUER (Arbeitstitel). Enthält **keine Spielregeln**; alle Reg
 | `npm run test:ci`      | Unit-Tests (Vitest) einmalig          |
 | `npm run build`        | Produktions-Build nach `dist/`        |
 
-Das Favicon ist noch die Angular-Vorgabe und wird mit den Legacy-Assets ersetzt (Schritt 6).
+Das Favicon ist noch die Angular-Vorgabe. Der Legacy-Kandidat (`btn_lobby_host.ico`, A-11) hat Lizenzstatus
+PRÜFEN und wird erst nach Freigabe (E-9) übernommen.
