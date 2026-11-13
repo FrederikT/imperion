@@ -7,11 +7,11 @@
 
 | Schritt | Branch | Ergebnis | Status |
 |---|---|---|---|
-| 1 Bootstrap | `main` (einzige Direkt-Ausnahme) | Privates Repo, Hook aktiv | ◐ lokal fertig, Push blockiert (X-4) |
-| 2 Agent-Regeln | `docs/agents` | `AGENTS.md`, PR-Vorlage | ◐ lokal fertig |
-| 3 Architektur | `docs/architecture` | `ARCHITECTURE.md`, ADR-0001 … 0005 | ◐ lokal fertig |
-| 4 Anforderungen | `docs/requirements` | `docs/requirements/*`, `docs/implementation/*`, E-1 … E-9 | ◐ lokal fertig |
-| 5 Lösungsgerüst + CI | `feat/solution-skeleton` | .NET-Solution, Angular-Workspace, GitHub Actions grün | ☐ |
+| 1 Bootstrap | `main` (einzige Direkt-Ausnahme) | Privates Repo, Hook aktiv | ☑ Hook-Testpush abgewiesen |
+| 2 Agent-Regeln | `docs/agents` | `AGENTS.md`, PR-Vorlage | ☑ #1 |
+| 3 Architektur | `docs/architecture` | `ARCHITECTURE.md`, ADR-0001 … 0005 | ☑ #5 (ersetzt #2) |
+| 4 Anforderungen | `docs/requirements` | `docs/requirements/*`, `docs/implementation/*`, E-1 … E-9 | ☑ #3 |
+| 5 Lösungsgerüst + CI | `feat/solution-skeleton` | .NET-Solution, Angular-Workspace, GitHub Actions grün | ☑ #4 |
 | 6 Kartendaten | `feat/map-data` | `data/maps/classic/map.json` per Skript, Invarianten-Tests, `assets/legacy/` + Manifest | ☐ |
 
 ## M1 – Hotseat spielbar
