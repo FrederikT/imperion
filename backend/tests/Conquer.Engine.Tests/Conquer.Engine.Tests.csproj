@@ -15,4 +15,9 @@
     <ProjectReference Include="..\..\src\Conquer.Engine\Conquer.Engine.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Kartendaten aus data/ (generiert durch tools/map-data/build-map.py) -->
+    <None Include="..\..\..\data\**\*.json" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -39,7 +39,7 @@
 | F-27 | L-27 | Ausscheiden | FEHLT | GEPLANT | M1 | GR-S-01 |
 | F-28 | L-28 | Online-Synchronisierung | DEFEKT | GEPLANT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub |
 | F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | GEPLANT | M1 | Auch per Tastaturfokus |
-| F-30 | L-30 | Einheitenanzeige, Seewege | OK | GEPLANT | M1 | Aus `map.json` |
+| F-30 | L-30 | Einheitenanzeige, Seewege | OK | IN ARBEIT | M1 | Daten fertig (`map.json`: Label-Positionen, 17 Seewege), Darstellung folgt |
 | F-31 | L-31 | Kampf-Animation | OK | GEPLANT | M1 | Zeitbasiert, überspringbar, `prefers-reduced-motion` |
 | F-32 | L-32 | Bildschirmübergänge | OK | GEPLANT | M6 | CSS/Angular Animations |
 | F-33 | L-33 | Musik und Klänge | OK | GEPLANT | M6 | Erst nach Nutzerinteraktion (Autoplay-Regeln) |
@@ -59,7 +59,7 @@
 | F-53 | Reconnect nach Verbindungsabbruch | GEPLANT | M5 | Sitzungstoken |
 | F-54 | Wiederaufnahme nach Serverneustart | GEPLANT | M5 | Snapshot + Ereignisse |
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |
-| F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33) |
+| F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
 | F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | GEPLANT | M1 (Basis) / M6 | `UI_DESIGN.md` §4 |
 | F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Modus) | GEPLANT | M2 | `RuleSet` |
 | F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | GEPLANT | M1 | Ersetzt fehlendes Feedback |

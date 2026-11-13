@@ -1,0 +1,35 @@
+name: data
+
+# Prüft, dass generierte Kartendaten und das Asset-Manifest aktuell sind (MAP_DATA.md §1, AGENTS.md §1.7).
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', 'assets/**', 'tools/map-data/**', 'tools/assets/**', 'docs/analysis/**', '.github/workflows/data.yml']
+  pull_request:
+    paths: ['data/**', 'assets/**', 'tools/map-data/**', 'tools/assets/**', 'docs/analysis/**', '.github/workflows/data.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: data-${{ github.ref }}
+  # Läufe auf main nie abbrechen: jeder Merge-Commit braucht einen eigenen Nachweis (AGENTS §3.3)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  generated-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Kartendaten sind aktuell (idempotenter Generator)
+        run: python -I tools/map-data/build-map.py --check
+
+      - name: Asset-Manifest vollständig, Hashes stimmen
+        run: python -I tools/assets/import-legacy-assets.py --check

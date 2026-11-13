@@ -4,8 +4,12 @@
 
 - Quelle: `docs/analysis/data/classic-map.legacy.json` (extrahiert aus `stammdaten4.csv` und `MatchFX.java`,
   Legacy-Commit `05d1969f`, CSV-SHA-256 `a925c8c0…`).
-- Ziel: `data/maps/classic/map.json`, erzeugt durch `tools/map-data/build-map.(py|mjs)`. **Nie per Hand ändern.**
-- Das Skript ist idempotent; die CI prüft, dass ein erneuter Lauf keine Änderung erzeugt.
+- Ziel: `data/maps/classic/map.json` und `data/themes/classic/colors.json`, erzeugt durch
+  `python -I tools/map-data/build-map.py` (nur Standardbibliothek). **Nie per Hand ändern.**
+- Das Skript ist idempotent; der Workflow `data` prüft mit `--check`, dass ein erneuter Lauf keine Änderung erzeugt.
+- Die Geometrie stammt aus `stammdaten4.csv` (Lizenzstatus PRÜFEN, ASSET_INVENTORY A-38). Sie liegt bereits seit
+  dem Bootstrap über die Analyse-JSON im Repo; `map.json` vermerkt das in `source.geometryLicenseStatus`.
+  Vor einer Veröffentlichung ist sie zu klären oder zu ersetzen (E-9).
 
 ## 2. Format `map.json` (Version 1)
 
@@ -14,26 +18,43 @@
   "schemaVersion": 1,
   "id": "classic",
   "source": { "legacyCommit": "05d1969f…", "legacyCsvSha256": "a925c8c0…" },
-  "corrections": [ { "type": "symmetrizeEdge", "from": 3, "to": 13 }, { "type": "symmetrizeEdge", "from": 19, "to": 17 } ],
+  "corrections": [ { "type": "symmetrizeEdge", "from": "central-america", "to": "venezuela", "legacyFrom": 3, "legacyTo": 13, "decision": "E-7" }, … ],
   "logic": {
     "continents": [ { "id": "north-america", "legacyId": 1, "bonus": 5 } ],
     "territories": [ { "id": "alaska", "legacyId": 1, "continent": "north-america", "card": "infantry" } ],
     "edges": [ ["alaska", "northwest-territory"] ],          // ungerichtet, sortiert, eindeutig
-    "missions": [ { "id": 1, "type": "continents", "continents": ["europe", "australia"], "plusAnyContinent": true } ]
+    "missions": [
+      { "id": 1, "type": "continents", "continents": ["europe", "australia"], "plusAnyContinent": true },
+      { "id": 9, "type": "territories", "count": 18, "minArmiesEach": 2 },
+      { "id": 10, "type": "eliminateColor", "colorId": 2,
+        "fallback": { "type": "territories", "count": 24, "minArmiesEach": 1 } }
+    ]
   },
   "geometry": {
     // 1:1 aus der Quelle: Ländergruppe wird um ihren Mittelpunkt skaliert und verschoben;
     // Label-Positionen und Seewege sind absolute Canvas-Koordinaten und werden NICHT skaliert.
     "legacyRenderTransform": { "canvas": [1920, 1080], "mapGroupScale": 0.9, "mapGroupRelocate": [304, 108],
                                "unitLabelSize": [40, 40], "seaRouteOffset": 20 },
+    // abgeleitet: Bounding Box der Pfade und resultierende Transformation (Canvas = translate + scale * Pfad)
+    "derivedMapGroupTransform": { "pathBounds": [x0, y0, x1, y1], "translate": [tx, ty], "scale": 0.9 },
+    // Prüfwert: Labels, deren Mittelpunkt nicht im eigenen Land liegt (erwartet: peru, great-britain,
+    // western-europe, indonesia; Küstenlinie, vgl. tools/legacy-analysis/README.md)
+    "labelsOutsideTerritory": ["peru", …],
     "territories": { "alaska": { "svgPath": "M…", "labelPosition": [x, y] } },
     // from/to leitet das Skript über die nächstgelegenen Länder je Linienende ab und prüft sie gegen die
     // Kantenliste (jede Route muss eine Kante sein). Alaska–Kamtschatka hat keine Linie (Kartenrand).
     "seaRoutes": [ { "from": "brazil", "to": "north-africa", "points": [[x1, y1], [x2, y2]] } ]
   },
-  "i18n": { "de": { "alaska": "Alaska", "north-america": "Nordamerika" } }
+  "i18n": { "de": { "continents": { "north-america": "Nordamerika" }, "territories": { "alaska": "Alaska" },
+                    "missions": { "1": "<Legacy-Text>" } } }
 }
 ```
+
+`data/themes/classic/colors.json`: `{ "colors": [ { "id": 1, "key": "yellow", "hex": "#FFD800" }, … ], "i18n": { "de": { "yellow": "gelb" } } }`.
+Die Farb-IDs 1–6 entsprechen den Legacy-IDs; Missionen 10–15 verweisen darauf.
+
+Die Engine liest nur `logic` (`Conquer.Engine.Maps.MapLoader.Parse`) und validiert kartenunabhängig (ADR-0003).
+Seeweg-Punkte sind Legacy-Koordinaten ohne `seaRouteOffset`; `from`/`to` sind ordinal sortiert.
 
 Missionen werden **strukturiert** abgelegt (Typ + Parameter), der Legacy-Text bleibt im `i18n`-Teil.
 
