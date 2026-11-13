@@ -1,0 +1,121 @@
+# AGENTS.md – Arbeitsregeln für Coding-Agents und Menschen
+
+> Gilt für jede Änderung in diesem Repository. Übergeordnete Quelle ist der Projektauftrag
+> „VPR Rework – Projektauftrag für autonome Coding-Agents“. Bei Widersprüchen gilt der Auftrag;
+> der Widerspruch wird im PR gemeldet.
+>
+> **Status: VORLÄUFIG.** Der Projektauftrag liegt diesem Repo nicht bei. Diese Datei wurde aus
+> `HANDOFF.md` §3–§4 und den Vorgaben des Projektinhabers abgeleitet. Sobald der Auftrag vorliegt, wird
+> sie gegen dessen §6 und §8 abgeglichen (offener Punkt X-1 in `docs/requirements/DECISIONS.md`,
+> entsteht mit dem Anforderungs-PR).
+
+## 1. Grundsätze
+
+1. **Legacy bleibt unverändert.** Das Repo `pbDS2h17a/VPR` und der lokale Ordner `../VPR` werden nur gelesen.
+2. **Kein Legacy-Code.** Java-Quellen werden weder kopiert noch übersetzt eingefügt. Referenz sind
+   `docs/analysis/*` und die Kartendaten. Legacy-Dateien werden immer aus dem Git-Objekt gelesen
+   (`git -C ../VPR show 05d1969f:<pfad>`), nie aus dem Arbeitsverzeichnis (Windows-`autocrlf` verändert
+   dort die Zeilenenden und damit die Hashes).
+3. **Keine Secrets.** Keine Zugangsdaten, Tokens oder Verbindungszeichenfolgen mit Passwort im Repo.
+   Konfiguration über Umgebungsvariablen oder User Secrets. gitleaks läuft in der CI.
+4. **Keine Sichtbarkeitsänderung.** Das Repo bleibt privat. Kein Workaround für fehlende GitHub-Funktionen.
+5. **Keine kostenpflichtige Infrastruktur.** CI schlank halten (Pfadfilter, Caching, keine Matrix ohne Grund).
+6. **Server-autoritativ.** Spielregeln laufen ausschließlich in `Conquer.Engine`. Clients senden Aktionen,
+   der Server validiert und verteilt Ereignisse.
+7. **Assets mit Herkunft.** Jede Datei unter `assets/` hat einen Eintrag in `assets/legacy/MANIFEST.json`
+   (Quelle, Legacy-Commit, SHA-256, Lizenzstatus). Konvertierte Dateien entstehen per Skript.
+   Dateien mit Lizenzstatus `PRÜFEN` werden erst nach Freigabe durch den Projektinhaber eingecheckt (E-9).
+
+## 2. Branches und Commits
+
+| Regel | Inhalt |
+|---|---|
+| `main` | Immer grün und lauffähig. **Keine direkten Pushes** (einzige Ausnahme: Bootstrap-Commit) |
+| Branch-Namen | `feat/<thema>`, `fix/<thema>`, `docs/<thema>`, `chore/<thema>`, `test/<thema>`, `refactor/<thema>` |
+| Umfang | Ein Branch = ein Thema = ein PR. Lieber mehrere kleine PRs als einen großen |
+| Commits | Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`, `ci:`), deutsch oder englisch, aussagekräftige Zwischen-Commits |
+| Gestapelte Branches | Erlaubt, wenn ein Schritt auf dem vorigen aufbaut. Der PR nennt die Basis. Vor dem Merge der Basis deren SHA notieren (`BASE=$(git rev-parse <basis-branch>)`), weil `--delete-branch` den Branch löscht. Nach dem Squash-Merge: `git fetch && git rebase --onto origin/main $BASE <branch>`, `git push --force-with-lease` (nur auf den eigenen Feature-Branch). GitHub stellt die Basis des Folge-PRs meist selbst auf `main` um; `gh pr edit <nr> --base main` ist die Absicherung |
+
+## 3. Ersatz für die fehlende Branch Protection
+
+GitHub Free erzwingt für private Repos keine Branch-Regeln. Deshalb gilt:
+
+1. **Lokaler Schutz.** Nach jedem Klon: `git config core.hooksPath .githooks`. Der Hook
+   `.githooks/pre-push` verweigert Pushes auf `refs/heads/main`. Er wird nie mit `--no-verify` umgangen.
+   Reihenfolge beim Bootstrap: (a) Bootstrap-Commit auf `main` pushen, (b) erst danach den Hook aktivieren,
+   (c) als Nachweis einen Testpush auf `main` ausführen, der abgewiesen werden muss.
+2. **Merge nur per Befehlsfolge** (nie `--admin`, nie lokal mergen und pushen):
+   ```bash
+   gh pr checks <nr> --watch --fail-fast   # muss mit Exit-Code 0 enden
+   gh pr merge <nr> --squash --delete-branch
+   ```
+   Alternativ `tools/scripts/merge-pr.sh <nr>`, sobald vorhanden.
+   Der Workflow `security` (gitleaks) läuft ohne Pfadfilter für **jeden** PR. Damit hat jeder PR mindestens
+   einen Check, und `gh pr checks --watch` endet nie mit „no checks reported“.
+3. **CI auf `main` nach jedem Merge.** Schlägt sie fehl, hat ein Fix-PR Vorrang vor jeder neuen Arbeit.
+4. **Review-Nachweis im PR.** Siehe §5.
+
+## 4. Pull Requests
+
+- Jeder PR nutzt `.github/pull_request_template.md` und füllt **alle** Abschnitte aus
+  (Ziel, Basis, Features, Änderungen, Testnachweise, ADRs, Regeländerungen, Einschränkungen, Review-Ergebnis).
+- Feature-IDs aus `docs/requirements/FEATURES.md` (`F-xx`) und Legacy-IDs (`L-xx`) werden referenziert.
+- Regeländerungen gegenüber `docs/requirements/GAME_RULES.md` brauchen eine Freigabe des Projektinhabers.
+- Architekturentscheidungen bekommen ein ADR unter `docs/architecture/DECISIONS/`.
+
+## 5. Review-Ablauf
+
+1. Der implementierende Agent öffnet den PR und wartet auf grüne CI.
+2. Ein **anderer Agent** (Subagent mit frischem Kontext, ohne Kenntnis der Implementierungsgespräche)
+   prüft den Diff gegen Ziel, Regeln, Tests und diese Datei.
+3. Das Ergebnis wird als **PR-Kommentar** veröffentlicht, Format:
+   ```
+   ## Review (unabhängiger Agent)
+   Ergebnis: FREIGABE | ÄNDERUNGEN NÖTIG
+   | # | Schwere | Datei:Zeile | Befund | Empfehlung |
+   ```
+   Schweregrade: **KRITISCH** (blockiert Merge), **HOCH** (vor Merge beheben oder begründet zurückstellen),
+   **MITTEL**, **NIEDRIG**, **HINWEIS**.
+4. Findings KRITISCH/HOCH werden behoben; danach erneutes Review (mindestens der geänderten Stellen).
+5. Ein Review durch denselben Agenten, der implementiert hat, wird **nie** als unabhängig ausgegeben.
+6. Es gibt kein verpflichtendes GitHub-Approval und kein Bot-Konto.
+
+## 6. Merge-Bedingungen
+
+Gemergt wird (vom Agenten selbst) nur, wenn **alle** gelten:
+
+- alle CI-Checks grün,
+- keine offenen KRITISCH-Findings, HOCH-Findings behoben oder mit Begründung als Issue erfasst,
+- PR-Vorlage vollständig ausgefüllt,
+- Definition of Done (§7) erfüllt.
+
+Danach: `gh pr merge <nr> --squash --delete-branch`, lokal `git switch main && git pull --ff-only`.
+
+## 7. Definition of Done
+
+- [ ] Code kompiliert ohne Warnungen (`TreatWarningsAsErrors` im Backend, `strict` im Frontend)
+- [ ] Neue Regeln/Logik mit deterministischen Unit-Tests (fester Seed), Bugfixes mit Regressionstest
+- [ ] `dotnet format --verify-no-changes`, ESLint und Prettier ohne Befund
+- [ ] Architekturtest grün (`Conquer.Engine` ohne Abhängigkeit auf ASP.NET, SignalR, EF Core)
+- [ ] Doku aktualisiert: `FEATURES.md` (Status), ggf. `GAME_RULES.md`, ADR, `ROADMAP.md`
+- [ ] Keine Secrets, keine Assets ohne Manifest-Eintrag, kein Legacy-Code
+- [ ] Unabhängiges Review dokumentiert, keine offenen KRITISCH-Findings
+- [ ] UI-Änderungen: per Tastatur bedienbar, nicht nur über Farbe unterscheidbar
+
+## 8. Tests
+
+| Ebene | Werkzeug | Ort |
+|---|---|---|
+| Engine-Unit | xUnit | `backend/tests/Conquer.Engine.Tests` |
+| Architektur | xUnit + Reflection/NetArchTest | `backend/tests/Conquer.Architecture.Tests` |
+| Server/Integration | xUnit + `WebApplicationFactory` | `backend/tests/Conquer.Server.Tests` |
+| Frontend-Unit | Angular-Test-Runner | `frontend/` |
+| E2E | Playwright | `e2e/` (ab M1) |
+
+Zufall nur über die injizierbare Zufallsquelle der Engine; Tests verwenden feste Seeds.
+
+## 9. Blockaden
+
+Fehlen Rechte, Werkzeuge oder Entscheidungen: **dokumentieren und stoppen**, nicht umgehen.
+Offene Produktentscheidungen stehen in `docs/requirements/DECISIONS.md`. Nur Entscheidungen, die den
+aktuellen Schritt tatsächlich blockieren, unterbrechen die Arbeit.
