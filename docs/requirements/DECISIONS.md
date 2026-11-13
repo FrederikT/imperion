@@ -58,4 +58,4 @@ für die Missionstexte der Legacy-Daten, die vermutlich dem Original-Wortlaut fo
 | X-1 | Der übergeordnete Projektauftrag („VPR Rework – Projektauftrag für autonome Coding-Agents“, zitiert als §5–§8) liegt nicht im Übergabepaket. `AGENTS.md` wurde aus `HANDOFF.md` abgeleitet und muss gegen §6/§8 abgeglichen werden | OFFEN |
 | X-2 | Arbeitsordner heißt `RisikoRework`, nicht `Risiko-Rework` wie in HANDOFF §3 | dokumentiert, keine Auswirkung |
 | X-3 | Legacy-Ordner `../VPR` steht auf `05d1969f`, identisch mit dem Referenz-Commit. Arbeitskopie hat `core.autocrlf=true`: Dateien immer per `git show` lesen (CSV-Hash weicht im Arbeitsverzeichnis ab, im Git-Objekt stimmt er) | geprüft |
-| X-4 | GitHub CLI `gh` ist auf dem Arbeitsrechner nicht installiert bzw. nicht angemeldet → Schritt 1 (Repo anlegen, Push) blockiert | OFFEN |
+| X-4 | GitHub CLI `gh` ist auf dem Arbeitsrechner nicht installiert bzw. nicht angemeldet → Schritt 1 (Repo anlegen, Push) blockiert | GELÖST 13.11.2026: `gh` 2.104.0 per winget installiert, Projektinhaber angemeldet; privates Repo `conquer-rework` angelegt |
