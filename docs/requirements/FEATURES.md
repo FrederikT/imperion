@@ -16,13 +16,13 @@
 | F-04 | L-04 | Lobby-Liste | TEIL | GEPLANT | M4 | Nur offene Lobbys, Live-Aktualisierung |
 | F-05 | L-05 | Lobby beitreten | TEIL | GEPLANT | M4 | Prüfung auf laufende Partie und volle Lobby |
 | F-06 | L-06 | Spielername (max. 15 Zeichen) | TEIL | GEPLANT | M1 | Serverseitig validiert, kein Injection-Risiko |
-| F-07 | L-07 | Spielerfarbe (6, eindeutig) | TEIL | GEPLANT | M1 | Atomar serverseitig, zusätzlich Muster/Symbol je Spieler (Barrierefreiheit) |
+| F-07 | L-07 | Spielerfarbe (6, eindeutig) | TEIL | IN ARBEIT | M1 | Eindeutigkeit prüft die Engine beim Aufbau (7.1); atomar serverseitig, zusätzlich Muster/Symbol je Spieler (Barrierefreiheit) |
 | F-08 | L-08 | Spieler entfernen | DEFEKT | GEPLANT | M4 | Nur Lobby-Leiter, nur vor Spielstart |
 | F-09 | L-09 | Lobby verlassen | DEFEKT | GEPLANT | M4 | Sauberes Verlassen, Leiterwechsel |
 | F-10 | L-10 | Chat (Lobby, Partie) | TEIL | GEPLANT | M4 | SignalR, Längenlimit, Rate-Limit, nur neue Nachrichten |
 | F-11 | L-11 | Gemeinsamer Spielstart | TEIL | GEPLANT | M1/M4 | Leiter startet; der Server lässt den Start nur zu, wenn alle bereit sind und ≥ 2 Sitze besetzt sind, und erzeugt die Aufstellung |
-| F-12 | L-12 | Länderverteilung | OK | GEPLANT | M1 | GR-G-03 |
-| F-13 | L-13 | Startkontingent | DEFEKT | GEPLANT | M1 | GR-G-04 |
+| F-12 | L-12 | Länderverteilung | OK | IN ARBEIT | M1 | GR-G-02, GR-G-03; Engine fertig (Schritt 7.1), UI folgt |
+| F-13 | L-13 | Startkontingent | DEFEKT | IN ARBEIT | M1 | GR-G-04, GR-G-06; Engine fertig (Schritt 7.1), UI folgt |
 | F-14 | L-14 | Initiale Setzrunde | TEIL | GEPLANT | M1 | GR-G-05 |
 | F-15 | L-15 | Verstärkung pro Zug | DEFEKT | GEPLANT | M1 | GR-V-01 |
 | F-16 | L-16 | Kontinentbonus | FEHLT | GEPLANT | M1 | GR-V-02 |

@@ -20,7 +20,13 @@
 - Testnamen enthalten die Regel-ID: `GR_A04_TieGoesToDefender`.
 - Kein echter Zufall: `SeededRandomSource(seed)` oder `ScriptedRandomSource([6,5,3, 6,2])` für exakte Würfel.
 - Szenarien über einen `GameStateBuilder` statt über lange Aktionsfolgen.
-- Golden-Master für deterministische Gesamtpartien: Seed + Aktionsliste → Hash des Endzustands.
+- Golden-Master für deterministische Gesamtpartien: Seed + Aktionsliste → Hash des Endzustands (erstes Beispiel:
+  `GameSetupTests.Golden_SetupForSeed42IsStable`). Ändert sich ein Golden-Wert, ist das eine Regeländerung und
+  wird im PR begründet.
+- `GameState` ist ein Record mit `ImmutableArray`-Feldern; deren Gleichheit ist eine Referenzgleichheit. Tests
+  vergleichen deshalb Inhalte (`ToArray()`, Fingerprint), nicht ganze Zustände per `Equals`.
+- Architekturtest `EngineDeterminismTests`: keine nichtdeterministischen APIs (`System.Random`, `Guid.NewGuid`,
+  Uhrzeit, `RandomNumberGenerator`) im Engine-Quelltext.
 
 ## 3. CI-Ablauf (Schritt 5)
 - Workflows mit Pfadfiltern: `backend/**`, `frontend/**`, `data/**`, `docs/**` (nur Linkcheck optional).
