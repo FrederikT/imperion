@@ -47,6 +47,9 @@ export default defineConfig({
       ASPNETCORE_URLS: baseURL,
       Conquer__WebRoot: resolve(__dirname, '../frontend/dist/frontend/browser'),
       Conquer__AllowFixedSeed: 'true',
+      // Der Bot sendet Tausende Aufrufe in Sekunden; die Begrenzung selbst prüfen die Servertests (Issue #19)
+      Conquer__CallsPerSecond: '100000',
+      Conquer__CreateGamesPerMinute: '1000',
       ConnectionStrings__Conquer: `Data Source=${database}`,
     },
   },

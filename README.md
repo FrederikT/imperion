@@ -55,7 +55,9 @@ npm --prefix frontend run build
 dotnet run --project backend/src/Conquer.Server --launch-profile http --Conquer:WebRoot=../../../frontend/dist/frontend/browser
 ```
 
-Ohne `Conquer:WebRoot` ist der Server reine API. Die SQLite-Datei steht unter `ConnectionStrings:Conquer`
+Ohne `Conquer:WebRoot` ist der Server reine API. Weitere Einstellungen (Abschnitt `Conquer`, auch als
+Umgebungsvariable `Conquer__…`): `CreateGamesPerMinute` (10), `CallsPerSecond` (20), `SessionIdleMinutes` (30),
+`FinishedGameRetentionDays` (30), `MaintenanceIntervalMinutes` (60). Die SQLite-Datei steht unter `ConnectionStrings:Conquer`
 (Standard `conquer.db` im Arbeitsverzeichnis).
 
 ## E2E-Test

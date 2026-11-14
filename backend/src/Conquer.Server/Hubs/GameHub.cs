@@ -17,6 +17,26 @@ public sealed class ConquerOptions
 {
     /// <summary>Erlaubt einen festen Seed beim Anlegen (nur Entwicklung/E2E-Tests, nie produktiv).</summary>
     public bool AllowFixedSeed { get; set; }
+
+    /// <summary>Issue #19: neue Partien je IP-Adresse und Minute.</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    public int CreateGamesPerMinute { get; set; } = 10;
+
+    /// <summary>Issue #19: Hub-Aufrufe je Verbindung und Sekunde (kurzer Stoß bis zum Doppelten erlaubt).</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    public int CallsPerSecond { get; set; } = 20;
+
+    /// <summary>Issue #19: Sitzungen ohne Zugriff so lange im Speicher halten.</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    public int SessionIdleMinutes { get; set; } = 30;
+
+    /// <summary>NF-15: beendete Partien samt Ereignissen so lange aufbewahren.</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    public int FinishedGameRetentionDays { get; set; } = 30;
+
+    /// <summary>Abstand der Wartungsdurchläufe.</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    public int MaintenanceIntervalMinutes { get; set; } = 60;
 }
 
 public sealed record SeatRequestDto(string Name, SeatKind Kind, int ColorId);

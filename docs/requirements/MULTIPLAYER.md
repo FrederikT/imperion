@@ -47,4 +47,6 @@ Bildschirm schauen (akzeptiert).
 
 ## 6. Missbrauchsschutz
 Serverseitige Validierung aller Eingaben, Längenlimits (Name 15, Chat 200 Zeichen), Rate-Limit je Verbindung,
-keine Datenbankzugriffe vom Client.
+keine Datenbankzugriffe vom Client. Umgesetzt (Issue #19): Hub-Filter mit `Conquer:CreateGamesPerMinute` (je IP-Adresse,
+Standard 10) und `Conquer:CallsPerSecond` (je Verbindung, Standard 20, Stoß bis zum Doppelten); Überschreitung →
+`HubException` mit `rate.limited`, nichts wird verarbeitet.

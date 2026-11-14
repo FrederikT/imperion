@@ -20,6 +20,12 @@ public interface IGameRepository
 
     /// <summary>Lädt Zustand und Sitze einer Partie oder <c>null</c>.</summary>
     Task<(GameState State, ImmutableArray<SeatInfo> Seats)?> LoadAsync(Guid gameId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// NF-15: löscht beendete Partien, die zuletzt vor <paramref name="cutoff"/> geändert wurden, samt Sitzen, Ereignissen
+    /// und Idempotenzschlüsseln. Liefert die gelöschten IDs.
+    /// </summary>
+    Task<IReadOnlyList<Guid>> DeleteFinishedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken);
 }
 
 /// <summary>Sitzwunsch beim Anlegen einer Partie.</summary>
@@ -32,11 +38,39 @@ public sealed record CreatedGame(Guid GameId, ImmutableArray<string> Tokens);
 /// Verwaltung der Partien eines Servers (ARCHITECTURE §2.2): Anlegen (lokale Hotseat-Partie = gleicher Code-Pfad wie
 /// online), Sitzungstokens, Autorisierung, Laden nach Neustart.
 /// </summary>
-public sealed class GameService(MapDefinition map, IGameRepository repository)
+public sealed class GameService(MapDefinition map, IGameRepository repository, TimeProvider? clock = null)
 {
     public const int MaxNameLength = 15;
 
     private readonly ConcurrentDictionary<Guid, GameSession> _sessions = new();
+    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
+
+    /// <summary>Anzahl der Sitzungen im Speicher (Diagnose, Tests).</summary>
+    public int CachedSessions => _sessions.Count;
+
+    /// <summary>
+    /// Issue #19: entlässt Sitzungen, die länger als <paramref name="idle"/> nicht benutzt wurden und gerade nicht
+    /// schreiben. Sie werden beim nächsten Zugriff aus der Persistenz geladen. Liefert die Anzahl.
+    /// </summary>
+    public int EvictIdle(TimeSpan idle)
+    {
+        var cutoff = _clock.GetUtcNow() - idle;
+        var evicted = 0;
+        foreach (var (id, session) in _sessions)
+        {
+            // Nicht verwerfen (Dispose): ein Aufrufer könnte die Referenz noch halten. Die optimistische Versionsprüfung
+            // der Persistenz verhindert, dass eine alte und eine neu geladene Sitzung sich überschreiben.
+            if (session.LastUsed < cutoff && !session.IsBusy && _sessions.TryRemove(new KeyValuePair<Guid, GameSession>(id, session)))
+            {
+                evicted++;
+            }
+        }
+
+        return evicted;
+    }
+
+    /// <summary>Entfernt eine (gelöschte) Partie aus dem Speicher.</summary>
+    public void Forget(Guid gameId) => _sessions.TryRemove(gameId, out _);
 
     public MapDefinition Map { get; } = map ?? throw new ArgumentNullException(nameof(map));
 
@@ -61,7 +95,7 @@ public sealed class GameService(MapDefinition map, IGameRepository repository)
         var seatInfos = seats.Select((s, i) => new SeatInfo(i, s.Name.Trim(), s.Kind, s.ColorId, HashToken(tokens[i]))).ToImmutableArray();
         var gameId = Guid.NewGuid();
         await repository.CreateAsync(gameId, setup.Value.State, seatInfos, cancellationToken).ConfigureAwait(false);
-        _sessions[gameId] = new GameSession(gameId, Map, setup.Value.State, seatInfos, repository);
+        _sessions[gameId] = new GameSession(gameId, Map, setup.Value.State, seatInfos, repository) { LastUsed = _clock.GetUtcNow() };
         return Conquer.Engine.EngineResult<CreatedGame>.Success(new CreatedGame(gameId, tokens));
     }
 
@@ -72,6 +106,7 @@ public sealed class GameService(MapDefinition map, IGameRepository repository)
         {
             if (!session.Faulted)
             {
+                session.LastUsed = _clock.GetUtcNow();
                 return session;
             }
 
@@ -86,7 +121,7 @@ public sealed class GameService(MapDefinition map, IGameRepository repository)
             return null;
         }
 
-        var restored = new GameSession(gameId, Map, l.State, l.Seats, repository);
+        var restored = new GameSession(gameId, Map, l.State, l.Seats, repository) { LastUsed = _clock.GetUtcNow() };
         var winner = _sessions.GetOrAdd(gameId, restored);
         if (!ReferenceEquals(winner, restored))
         {
@@ -129,21 +164,37 @@ public sealed class GameService(MapDefinition map, IGameRepository repository)
 /// <summary>Speicher-Implementierung für Tests und Entwicklung.</summary>
 public sealed class InMemoryGameRepository : IGameRepository
 {
-    private readonly ConcurrentDictionary<Guid, (string Snapshot, ImmutableArray<SeatInfo> Seats)> _games = new();
+    private readonly ConcurrentDictionary<Guid, (string Snapshot, ImmutableArray<SeatInfo> Seats, DateTimeOffset UpdatedAt, bool Finished)> _games = new();
 
     public int SaveCount { get; private set; }
 
+    /// <summary>Uhr für Zeitstempel (Tests setzen eine eigene).</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
     public Task CreateAsync(Guid gameId, GameState state, ImmutableArray<SeatInfo> seats, CancellationToken cancellationToken)
     {
-        _games[gameId] = (Protocol.GameJson.SerializeSnapshot(state), seats);
+        ArgumentNullException.ThrowIfNull(state);
+        _games[gameId] = (Protocol.GameJson.SerializeSnapshot(state), seats, Clock.GetUtcNow(), state.Phase == GamePhase.GameOver);
         return Task.CompletedTask;
     }
 
     public Task SaveAsync(Guid gameId, GameState state, IReadOnlyList<Conquer.Engine.Events.GameEvent> events, Guid actionId, CancellationToken cancellationToken)
     {
-        _games[gameId] = (Protocol.GameJson.SerializeSnapshot(state), _games[gameId].Seats);
+        ArgumentNullException.ThrowIfNull(state);
+        _games[gameId] = (Protocol.GameJson.SerializeSnapshot(state), _games[gameId].Seats, Clock.GetUtcNow(), state.Phase == GamePhase.GameOver);
         SaveCount++;
         return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<Guid>> DeleteFinishedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken)
+    {
+        var ids = _games.Where(g => g.Value.Finished && g.Value.UpdatedAt < cutoff).Select(g => g.Key).ToList();
+        foreach (var id in ids)
+        {
+            _games.TryRemove(id, out _);
+        }
+
+        return Task.FromResult<IReadOnlyList<Guid>>(ids);
     }
 
     public Task<(GameState State, ImmutableArray<SeatInfo> Seats)?> LoadAsync(Guid gameId, CancellationToken cancellationToken) =>

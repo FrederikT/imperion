@@ -93,6 +93,12 @@ public sealed class GameSession : IDisposable
     /// <summary>Speichern ist fehlgeschlagen; die Sitzung darf nicht weiterverwendet werden.</summary>
     public bool Faulted { get; private set; }
 
+    /// <summary>Letzter Zugriff über den <see cref="GameService"/> (für die Verdrängung inaktiver Sitzungen, Issue #19).</summary>
+    public DateTimeOffset LastUsed { get; set; }
+
+    /// <summary>Ob gerade eine Aktion verarbeitet wird.</summary>
+    public bool IsBusy => _lock.CurrentCount == 0;
+
     public IReadOnlyList<string> Names => [.. Seats.Select(s => s.Name)];
 
     public async Task<SubmitResult> SubmitAsync(int seat, Guid actionId, long expectedVersion, GameAction action,

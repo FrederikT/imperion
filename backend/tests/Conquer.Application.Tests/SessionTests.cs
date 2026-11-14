@@ -289,6 +289,9 @@ public class SessionTests
 
         public Task<(GameState State, System.Collections.Immutable.ImmutableArray<SeatInfo> Seats)?> LoadAsync(Guid gameId, CancellationToken cancellationToken) =>
             inner.LoadAsync(gameId, cancellationToken);
+
+        public Task<IReadOnlyList<Guid>> DeleteFinishedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken) =>
+            inner.DeleteFinishedBeforeAsync(cutoff, cancellationToken);
     }
 
     [Fact]

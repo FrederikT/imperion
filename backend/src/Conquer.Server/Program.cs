@@ -4,13 +4,15 @@ using Conquer.Application.Games;
 using Conquer.Application.Protocol;
 using Conquer.Engine.Maps;
 using Conquer.Server.Hubs;
+using Conquer.Server.Maintenance;
 using Conquer.Server.Persistence;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.Configure<ConquerOptions>(builder.Configuration.GetSection("Conquer"));
+builder.Services.AddOptions<ConquerOptions>().Bind(builder.Configuration.GetSection("Conquer")).ValidateDataAnnotations().ValidateOnStart();
 
 // Kartendaten aus data/ (ins Ausgabeverzeichnis kopiert, ADR-0003); die Engine liest nur den logic-Teil.
 var dataDirectory = Path.GetFullPath(builder.Configuration["Conquer:DataDirectory"] ?? Path.Combine(AppContext.BaseDirectory, "data"));
@@ -25,9 +27,16 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IGameRepository, EfGameRepository>();
 builder.Services.AddSingleton<GameService>();
 builder.Services.AddSingleton<ConnectionRegistry>();
+builder.Services.AddSingleton<RateLimitHubFilter>();
+builder.Services.AddSingleton<MaintenanceService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<MaintenanceService>());
 
 builder.Services
-    .AddSignalR(o => o.MaximumReceiveMessageSize = 32 * 1024) // Missbrauchsschutz (MULTIPLAYER §6)
+    .AddSignalR(o =>
+    {
+        o.MaximumReceiveMessageSize = 32 * 1024; // Missbrauchsschutz (MULTIPLAYER §6)
+        o.AddFilter<RateLimitHubFilter>(); // Issue #19
+    })
     .AddJsonProtocol(o => o.PayloadSerializerOptions = new JsonSerializerOptions(GameJson.Options));
 
 var app = builder.Build();
