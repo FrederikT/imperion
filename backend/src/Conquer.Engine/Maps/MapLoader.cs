@@ -153,6 +153,12 @@ public static class MapLoader
     {
         Duplicates(continents.Select(c => c.Id), "Kontinent-ID", errors);
         Duplicates(territories.Select(t => t.Id), "Land-ID", errors);
+        // GR-K-07: Joker-IDs sind reserviert, unabhängig davon, ob eine Partie Joker nutzt (Review #28)
+        foreach (var t in territories.Where(t => Rules.CardDeck.IsJoker(t.Id)))
+        {
+            errors.Add($"Land '{t.Id}': ID ist für Joker reserviert");
+        }
+
         Duplicates(missions.Select(m => m.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)), "Missions-ID", errors);
 
         var continentIds = continents.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);

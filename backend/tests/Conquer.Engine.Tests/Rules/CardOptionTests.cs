@@ -148,6 +148,10 @@ public class CardOptionTests
         var bonus = Assert.Single(outcome.Events.OfType<TradeBonusPlaced>());
         Assert.Equal(Infantry[0], bonus.TerritoryId);
 
+        // Ausdrücklich gewählter Joker als Bonusland wird abgelehnt, obwohl ein Bonus möglich wäre
+        Assert.Equal(ActionErrors.InvalidBonusTerritory,
+            GameRules.Apply(Map, s, p, new TradeCards(Joker1, Joker2, Infantry[0], BonusTerritory: Joker1)).Error!.Code);
+
         var (s2, p2) = Reinforcing(Jokers, Joker1, Joker2, Infantry[1]);
         Assert.Equal(ActionErrors.InvalidBonusTerritory,
             GameRules.Apply(Map, s2, p2, new TradeCards(Joker1, Joker2, Infantry[1], BonusTerritory: Joker1)).Error!.Code);
@@ -196,11 +200,14 @@ public class CardOptionTests
         foreach (var seed in Enumerable.Range(30, 6))
         {
             var state = NewGame(3, (ulong)seed, Jokers);
+            var actions = 0;
             while (state.Phase != GamePhase.GameOver)
             {
+                Assert.True(actions++ < 200_000, $"Partie endet nicht (Seed {seed})");
                 var outcome = Apply(state, state.CurrentPlayer, SimpleBot.NextAction(state));
                 jokerTrades += outcome.Events.OfType<CardsTraded>().Count(t => t.Cards.Any(CardDeck.IsJoker));
                 state = outcome.State;
+                AssertCardsConserved(state);
             }
         }
 

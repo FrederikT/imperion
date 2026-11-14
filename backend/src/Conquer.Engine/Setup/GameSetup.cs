@@ -173,12 +173,6 @@ public static class GameSetup
                 $"InitialPlacementPerTurn muss zwischen {RuleSet.MinInitialPlacementPerTurn} und {RuleSet.MaxInitialPlacementPerTurn} liegen.");
         }
 
-        // GR-K-07: Joker-IDs dürfen keine Land-IDs sein
-        if (rules.Jokers == JokerRule.Classic && map.Territories.Any(t => CardDeck.IsJoker(t.Id)))
-        {
-            return new EngineError(SetupErrors.MapTooSmall, $"Karte '{map.Id}' verwendet eine Joker-ID als Land.");
-        }
-
         // GR-S-08: jeder Sitz braucht eine eigene Mission
         if (rules.Victory == VictoryRule.Missions && map.Missions.Count(m => MissionRules.IsAvailable(m, seats.Count)) < seats.Count)
         {

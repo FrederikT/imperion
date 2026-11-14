@@ -45,6 +45,7 @@ public class MapLoaderTests
     [InlineData("\"continent\": \"c2\"", "\"continent\": \"c9\"", "unbekannter Kontinent 'c9'")]
     [InlineData("\"card\": \"artillery\"", "\"card\": \"joker\"", "unbekannter Kartentyp 'joker'")]
     [InlineData("\"id\": \"b\"", "\"id\": \"a\"", "Doppelte Land-ID 'a'")]
+    [InlineData("\"id\": \"c\"", "\"id\": \"joker-1\"", "Land 'joker-1': ID ist für Joker reserviert")]
     [InlineData("\"continents\": [\"c1\"]", "\"continents\": [\"c7\"]", "Mission 1: unbekannter Kontinent 'c7'")]
     public void Parse_RejectsInvalidLogic(string find, string replace, string expectedError)
     {
