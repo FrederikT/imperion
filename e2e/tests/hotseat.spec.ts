@@ -117,7 +117,9 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
   expect(placements).toBe(63);
   await expect(page.locator('.log')).toContainText('setzt 1 auf');
 
-  // --- Erste Runde: jeder Spieler verstärkt, greift an und beendet den Zug über die Oberfläche
+  // --- Erste Runde: jeder Spieler verstärkt, greift an, bewegt und beendet den Zug über die Oberfläche
+  let conquests = 0;
+  let moves = 0;
   for (let round = 0; round < 3; round++) {
     // Übergabe zu Beginn jedes Zuges: Karten und Aktionen bleiben verdeckt, bis der Spieler bestätigt
     const dialog = page.getByRole('dialog');
@@ -160,12 +162,38 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
     if ((await game.phase()) === 'Nachrücken') {
       await game.act(() => game.button('Nachrücken').click());
       expect((await game.lands()).get(target.id)!.owner).toBe(me);
+      conquests++;
     }
     await game.act(() => game.button('Angriff beenden').click());
     await expect.poll(() => game.phase()).toBe('Bewegen');
-    await game.act(() => game.button('Zug beenden').click());
+
+    // Bewegen: von einem eigenen Land mit mindestens 2 Einheiten zu einem eigenen Nachbarn (beendet den Zug)
+    lands = await game.lands();
+    const mover = [...lands.values()]
+      .filter((l) => l.owner === me && l.armies >= 2)
+      .sort((a, b) => b.armies - a.armies || a.id.localeCompare(b.id))
+      .find((l) => neighbors.get(l.id)!.some((n) => lands.get(n)!.owner === me));
+    if (mover) {
+      const to = neighbors
+        .get(mover.id)!
+        .filter((n) => lands.get(n)!.owner === me)
+        .sort()[0];
+      await game.choose(mover.id);
+      await game.choose(to);
+      await game.act(() => game.button('Bewegen und Zug beenden').click());
+      lands = await game.lands();
+      expect(lands.get(mover.id)!.armies).toBe(1);
+      moves++;
+    } else {
+      await game.act(() => game.button('Zug beenden').click());
+    }
   }
+  // Der feste Seed liefert mindestens eine Eroberung und eine Bewegung; ändert sich der Zufall, fällt das hier auf
+  expect(conquests).toBeGreaterThan(0);
+  expect(moves).toBeGreaterThan(0);
   await expect(page.locator('.log')).toContainText('greift');
+  await expect(page.locator('.log')).toContainText('erobert');
+  await expect(page.locator('.log')).toContainText('zieht');
 
   // --- Rest der Partie: deterministischer Bot über den Hub, der Browser bleibt verbunden
   const tokens = await page.evaluate(

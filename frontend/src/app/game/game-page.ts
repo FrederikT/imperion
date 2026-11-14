@@ -72,6 +72,11 @@ export const ERROR_TEXTS: Record<string, string> = {
   'session.unknownSeat': 'Unbekannter Sitz.',
   'session.unknownGame': 'Partie nicht gefunden.',
   'session.actionIdReused': 'Diese Aktion wurde bereits gesendet.',
+  'session.invalidAction': 'Ungültige Aktion.',
+  'action.unknownTerritory': 'Unbekanntes Land.',
+  'action.unknownAction': 'Unbekannte Aktion.',
+  'action.unknownPlayer': 'Unbekannter Spieler.',
+  'action.mapMismatch': 'Die Karte passt nicht zur Partie.',
   'session.staleVersion': 'Der Spielstand hat sich geändert; bitte erneut versuchen.',
   'connection.lost': 'Keine Verbindung zum Server.',
 };

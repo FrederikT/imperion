@@ -25,7 +25,7 @@
 | F-13 | L-13 | Startkontingent | DEFEKT | FERTIG | M1 | GR-G-04, GR-G-06; Engine fertig (Schritt 7.1), Anzeige in der Partie (7.8b/c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-14 | L-14 | Initiale Setzrunde | TEIL | FERTIG | M1 | GR-G-05; Engine fertig (Schritt 7.2), UI (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-15 | L-15 | Verstärkung pro Zug | DEFEKT | FERTIG | M1 | GR-V-01, GR-V-04; Engine fertig (Schritt 7.2), Kartentausch GR-V-03 mit 7.6, UI (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
-| F-16 | L-16 | Kontinentbonus | FEHLT | FERTIG | M1 | GR-V-02; Engine fertig (Schritt 7.2), UI (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
+| F-16 | L-16 | Kontinentbonus | FEHLT | FERTIG | M1 | GR-V-02; Engine fertig (Schritt 7.2), UI (7.8c); im E2E-Test über den Hub (Bot) durchlaufen, UI per Komponententest (7.9) |
 | F-17 | L-17 | Phasensteuerung | TEIL | FERTIG | M1 | Zustandsmaschine; Setzrunde → Verstärken → Angreifen ⇄ Nachrücken → Bewegen → Zugende → Spielende umgesetzt (7.2–7.5); Engine fertig; im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-18 | L-18 | Angriff auf Nachbarland | OK | FERTIG | M1 | GR-A-01, GR-A-05; Engine fertig (7.3), UI (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-19 | L-19 | Würfelkampf | OK | FERTIG | M1 | GR-A-02 … GR-A-04, seedbar (AB-15); Engine fertig (7.3), Würfelanzeige je Runde (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
@@ -33,7 +33,7 @@
 | F-21 | L-21 | Eroberung und Nachrücken | TEIL | FERTIG | M1 | GR-A-06, freie Wahl ab Mindestzahl (AB-09); Engine fertig (7.3), Nachrück-Stepper (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-22 | L-22 | Truppenbewegung | TEIL | FERTIG | M1 | GR-B-01 … GR-B-03: verbundene Kette eigener Länder (E-3, AB-11); Engine fertig (7.4), UI mit Hervorhebung verbundener Ziele (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-23 | L-23 | Spielerwechsel | TEIL | FERTIG | M1 | Zugwechsel reihum, Ausgeschiedene übersprungen; Engine fertig (7.4/7.5), Übergabebildschirm (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
-| F-24 | L-24 | Karten ziehen und tauschen | FEHLT | FERTIG | M1 | `GAME_RULES.md` §6, steigende Werte (E-4, AB-10); Engine fertig (7.6), Hand und Tausch in der Partie (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
+| F-24 | L-24 | Karten ziehen und tauschen | FEHLT | FERTIG | M1 | `GAME_RULES.md` §6, steigende Werte (E-4, AB-10); Engine fertig (7.6), Hand und Tausch in der Partie (7.8c); im E2E-Test über den Hub (Bot) durchlaufen, UI per Komponententest (7.9) |
 | F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-06 |
 | F-26 | L-26 | Siegbedingung | FEHLT | FERTIG | M1 | Weltherrschaft als Standard (E-1), Engine fertig (7.5); Missionen als Option in M2; Sieger-Anzeige (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-27 | L-27 | Ausscheiden | FEHLT | FERTIG | M1 | GR-S-01, Kartenübergabe GR-K-05; Engine fertig (7.5/7.6); im E2E-Test der ganzen Partie geprüft (7.9) |

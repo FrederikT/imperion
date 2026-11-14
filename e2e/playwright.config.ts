@@ -9,10 +9,13 @@ import { join, resolve } from 'node:path';
  */
 const port = Number(process.env['E2E_PORT'] ?? 5099);
 const baseURL = `http://127.0.0.1:${port}`;
-const database = join(mkdtempSync(join(tmpdir(), 'conquer-e2e-')), 'conquer.db');
+// Einmal je Lauf: die Konfiguration wird auch in jedem Worker geladen, die Umgebungsvariable erben sie.
+process.env['CONQUER_E2E_DIR'] ??= mkdtempSync(join(tmpdir(), 'conquer-e2e-'));
+const database = join(process.env['CONQUER_E2E_DIR'], 'conquer.db');
 
 export default defineConfig({
   testDir: './tests',
+  globalTeardown: './global-teardown.ts',
   timeout: 300_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
@@ -32,7 +35,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'dotnet run --project ../backend/src/Conquer.Server --no-launch-profile',
+    // Aus dem Projektordner starten (findet global.json); in der CI ist der Server schon gebaut
+    command: `dotnet run --no-launch-profile${process.env['CI'] ? ' --no-build' : ''}`,
+    cwd: resolve(__dirname, '../backend/src/Conquer.Server'),
     url: `${baseURL}/health`,
     timeout: 180_000,
     reuseExistingServer: false,

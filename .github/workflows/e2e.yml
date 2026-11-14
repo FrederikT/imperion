@@ -63,7 +63,7 @@ jobs:
 
       - name: Check E2E sources
         run: |
-          frontend/node_modules/.bin/prettier --check e2e/tests e2e/playwright.config.ts
+          frontend/node_modules/.bin/prettier --check e2e/tests e2e/playwright.config.ts e2e/global-teardown.ts
           npm --prefix e2e run typecheck
 
       - name: Test
