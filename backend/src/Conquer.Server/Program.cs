@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<ConquerOptions>(builder.Configuration.GetSection("Conquer"));
 
 // Kartendaten aus data/ (ins Ausgabeverzeichnis kopiert, ADR-0003); die Engine liest nur den logic-Teil.
-var dataDirectory = builder.Configuration["Conquer:DataDirectory"] ?? Path.Combine(AppContext.BaseDirectory, "data");
+var dataDirectory = Path.GetFullPath(builder.Configuration["Conquer:DataDirectory"] ?? Path.Combine(AppContext.BaseDirectory, "data"));
 var mapPath = Path.Combine(dataDirectory, "maps", "classic", "map.json");
 var map = MapLoader.Parse(await File.ReadAllTextAsync(mapPath).ConfigureAwait(false));
 builder.Services.AddSingleton(map);
@@ -42,11 +42,13 @@ await using (var scope = app.Services.CreateAsyncScope())
 app.MapGet("/health", () => Results.Ok(new HealthResponse("ok", ApplicationInfo.RulesModelVersion)));
 
 // Stammdaten für das Frontend: Karte (inkl. Geometrie) und Farbtheme, unverändert aus data/.
+// Nur die bekannte ID wird ausgeliefert (kein Pfad aus der Anfrage); absolute Pfade über PhysicalFile.
+var colorsPath = Path.Combine(dataDirectory, "themes", "classic", "colors.json");
 app.MapGet("/api/maps/{id}", (string id) => id == "classic"
     ? Results.File(mapPath, "application/json")
     : Results.NotFound());
 app.MapGet("/api/themes/{id}/colors", (string id) => id == "classic"
-    ? Results.File(Path.Combine(dataDirectory, "themes", "classic", "colors.json"), "application/json")
+    ? Results.File(colorsPath, "application/json")
     : Results.NotFound());
 
 app.MapHub<GameHub>("/hubs/game");

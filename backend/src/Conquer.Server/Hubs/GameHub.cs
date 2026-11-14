@@ -53,7 +53,7 @@ public sealed class ConnectionRegistry
 /// verteilt je Verbindung gefilterte Sichten. Hotseat: Hält eine Verbindung mehrere Sitze, sieht sie die Sicht des
 /// aktiven Sitzes (MULTIPLAYER §5).
 /// </summary>
-internal sealed class GameHub(GameService games, ConnectionRegistry connections, IOptions<ConquerOptions> options) : Hub
+internal sealed partial class GameHub(GameService games, ConnectionRegistry connections, IOptions<ConquerOptions> options, ILogger<GameHub> logger) : Hub
 {
     public const string StateChanged = "StateChanged";
 
@@ -94,8 +94,8 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
             return new AttachResponse(false, [], null, SessionErrors.NotAuthorized);
         }
 
+        // Verteilt wird über die Registry je Verbindung (eigene Sicht), nicht über SignalR-Gruppen (ADR-0002, Nachtrag 7.7b).
         connections.Attach(Context.ConnectionId, gameId, safeTokens, seats);
-        await Groups.AddToGroupAsync(Context.ConnectionId, gameId.ToString(), Context.ConnectionAborted).ConfigureAwait(false);
         return new AttachResponse(true, seats, View(session, seats), null);
     }
 
@@ -120,12 +120,8 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
         }
 
         var tokens = connections.Get(Context.ConnectionId)!.Value.Tokens;
-        var result = await GameService.SubmitAsync(session, tokens, seat, actionId, expectedVersion, parsed, Context.ConnectionAborted)
-            .ConfigureAwait(false);
-        if (result.Accepted)
-        {
-            await BroadcastAsync(session, result).ConfigureAwait(false);
-        }
+        var result = await GameService.SubmitAsync(session, tokens, seat, actionId, expectedVersion, parsed,
+            (accepted, state) => BroadcastAsync(session, accepted, state), Context.ConnectionAborted).ConfigureAwait(false);
 
         return new SubmitResponse(result.Accepted, result.Version, result.ErrorCode, result.Message);
     }
@@ -154,15 +150,28 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
         return (await games.GetAsync(gameId, Context.ConnectionAborted).ConfigureAwait(false), a.Seats);
     }
 
-    private async Task BroadcastAsync(GameSession session, SubmitResult result)
+    /// <summary>
+    /// Läuft innerhalb der Sitzungssperre (Versionsreihenfolge je Partie) mit genau dem Folgezustand der Aktion.
+    /// Gesendet wird ohne Abbruch durch den Einreicher; ein Fehler bei einem Empfänger hält die anderen nicht auf.
+    /// </summary>
+    private async Task BroadcastAsync(GameSession session, SubmitResult result, GameState state)
     {
-        var state = session.State;
         foreach (var (connectionId, seats) in connections.ForGame(session.Id))
         {
             var viewer = ViewerFor(state, seats);
             var message = new StateChangedMessage(result.Version, ViewFactory.EventsFor(result.Events, viewer),
                 ViewFactory.Create(session.Id, session.Map, state, session.Names, viewer));
-            await Clients.Client(connectionId).SendAsync(StateChanged, message, Context.ConnectionAborted).ConfigureAwait(false);
+            try
+            {
+                await Clients.Client(connectionId).SendAsync(StateChanged, message, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or OperationCanceledException)
+            {
+                LogSendFailed(logger, ex, session.Id, result.Version);
+            }
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "StateChanged für Partie {GameId}, Version {Version} konnte nicht zugestellt werden")]
+    private static partial void LogSendFailed(ILogger logger, Exception exception, Guid gameId, long version);
 }

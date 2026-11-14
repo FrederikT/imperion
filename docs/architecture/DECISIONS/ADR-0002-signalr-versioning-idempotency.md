@@ -35,3 +35,10 @@ wendet doppelte Klicks doppelt an (M-9) und kennt keinen Reconnect (M-8).
   Ergebnisses. Das ist sicher (keine doppelte Anwendung); der Client lädt den Snapshot nach.
 - Speichern läuft ohne Abbruch durch den Client; bei einem Speicherfehler wird die Sitzung verworfen und aus der
   Persistenz neu geladen.
+
+## Nachtrag (14.11.2026, umgesetzt in #18)
+- Statt einer SignalR-Gruppe je Partie verteilt der Server über eine Registry je Verbindung, weil jede Verbindung eine
+  eigene Sicht und eigene geschwärzte Ereignisse erhält (ein Gruppen-Broadcast scheidet dafür aus).
+- Verteilt wird innerhalb der Sitzungssperre aus genau dem Folgezustand der Aktion: Version, Ereignisse und Sicht einer
+  `StateChanged`-Nachricht gehören zusammen, und Nachrichten einer Partie gehen in Versionsreihenfolge hinaus.
+- Eine Idempotenz-Wiederholung liefert das gespeicherte Ergebnis, wird aber nicht erneut verteilt.
