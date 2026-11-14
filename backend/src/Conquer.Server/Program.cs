@@ -6,6 +6,7 @@ using Conquer.Engine.Maps;
 using Conquer.Server.Hubs;
 using Conquer.Server.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,6 +53,40 @@ app.MapGet("/api/themes/{id}/colors", (string id) => id == "classic"
     : Results.NotFound());
 
 app.MapHub<GameHub>("/hubs/game");
+
+// NF-13: ein Prozess liefert auch das gebaute Frontend aus (Conquer:WebRoot, absolut oder relativ zum Inhaltsstamm).
+// Ohne Einstellung bleibt der Server reine API (Entwicklung mit `ng serve` und Proxy).
+var webRoot = builder.Configuration["Conquer:WebRoot"];
+if (!string.IsNullOrWhiteSpace(webRoot))
+{
+    var webRootPath = Path.GetFullPath(webRoot, builder.Environment.ContentRootPath); // relativ zum Inhaltsstamm
+    if (!File.Exists(Path.Combine(webRootPath, "index.html")))
+    {
+        throw new InvalidOperationException($"Conquer:WebRoot '{webRootPath}' enthält keine index.html.");
+    }
+
+    var files = new PhysicalFileProvider(webRootPath);
+    app.Lifetime.ApplicationStopped.Register(files.Dispose);
+    // index.html nie aus dem Cache (sonst bleibt nach einem neuen Build eine alte Shell mit alten Bundle-Namen stehen)
+    var staticFiles = new StaticFileOptions
+    {
+        FileProvider = files,
+        OnPrepareResponse = context =>
+        {
+            if (string.Equals(context.File.Name, "index.html", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Context.Response.Headers.CacheControl = "no-cache";
+            }
+        },
+    };
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
+    app.UseStaticFiles(staticFiles);
+
+    // Unbekannte API-Pfade bleiben 404, statt die Angular-Seite zu liefern; alle übrigen Pfade ohne Dateiendung
+    // (Client-Routen wie /game/{id}) bekommen index.html.
+    app.Map("/api/{**rest}", () => Results.NotFound());
+    app.MapFallbackToFile("index.html", staticFiles);
+}
 
 await app.RunAsync().ConfigureAwait(false);
 

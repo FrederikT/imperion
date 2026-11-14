@@ -21,26 +21,26 @@
 | F-09 | L-09 | Lobby verlassen | DEFEKT | GEPLANT | M4 | Sauberes Verlassen, Leiterwechsel |
 | F-10 | L-10 | Chat (Lobby, Partie) | TEIL | GEPLANT | M4 | SignalR, Längenlimit, Rate-Limit, nur neue Nachrichten |
 | F-11 | L-11 | Gemeinsamer Spielstart | TEIL | GEPLANT | M1/M4 | Leiter startet; der Server lässt den Start nur zu, wenn alle bereit sind und ≥ 2 Sitze besetzt sind, und erzeugt die Aufstellung |
-| F-12 | L-12 | Länderverteilung | OK | IN ARBEIT | M1 | GR-G-02, GR-G-03; Engine fertig (Schritt 7.1), UI folgt |
-| F-13 | L-13 | Startkontingent | DEFEKT | IN ARBEIT | M1 | GR-G-04, GR-G-06; Engine fertig (Schritt 7.1), UI folgt |
-| F-14 | L-14 | Initiale Setzrunde | TEIL | IN ARBEIT | M1 | GR-G-05; Engine fertig (Schritt 7.2), UI folgt |
-| F-15 | L-15 | Verstärkung pro Zug | DEFEKT | IN ARBEIT | M1 | GR-V-01, GR-V-04; Engine fertig (Schritt 7.2), Kartentausch GR-V-03 mit 7.6 |
-| F-16 | L-16 | Kontinentbonus | FEHLT | IN ARBEIT | M1 | GR-V-02; Engine fertig (Schritt 7.2), UI folgt |
+| F-12 | L-12 | Länderverteilung | OK | IN ARBEIT | M1 | GR-G-02, GR-G-03; Engine fertig (Schritt 7.1), Anzeige in der Partie (7.8b/c) |
+| F-13 | L-13 | Startkontingent | DEFEKT | IN ARBEIT | M1 | GR-G-04, GR-G-06; Engine fertig (Schritt 7.1), Anzeige in der Partie (7.8b/c) |
+| F-14 | L-14 | Initiale Setzrunde | TEIL | IN ARBEIT | M1 | GR-G-05; Engine fertig (Schritt 7.2), UI (7.8c) |
+| F-15 | L-15 | Verstärkung pro Zug | DEFEKT | IN ARBEIT | M1 | GR-V-01, GR-V-04; Engine fertig (Schritt 7.2), Kartentausch GR-V-03 mit 7.6, UI (7.8c) |
+| F-16 | L-16 | Kontinentbonus | FEHLT | IN ARBEIT | M1 | GR-V-02; Engine fertig (Schritt 7.2), UI (7.8c) |
 | F-17 | L-17 | Phasensteuerung | TEIL | IN ARBEIT | M1 | Zustandsmaschine; Setzrunde → Verstärken → Angreifen ⇄ Nachrücken → Bewegen → Zugende → Spielende umgesetzt (7.2–7.5); Engine fertig |
-| F-18 | L-18 | Angriff auf Nachbarland | OK | IN ARBEIT | M1 | GR-A-01, GR-A-05; Engine fertig (7.3), UI folgt |
-| F-19 | L-19 | Würfelkampf | OK | IN ARBEIT | M1 | GR-A-02 … GR-A-04, seedbar (AB-15); Engine fertig (7.3), Kampf-Overlay folgt |
-| F-20 | L-20 | Angriffs-/Verteidigungsstärke wählen | TEIL | IN ARBEIT | M1 | Angreifer wählt Würfel je Runde, Verteidiger über Strategie der Engine (E-6, AB-08); Engine fertig (7.3) |
-| F-21 | L-21 | Eroberung und Nachrücken | TEIL | IN ARBEIT | M1 | GR-A-06, freie Wahl ab Mindestzahl (AB-09); Engine fertig (7.3) |
-| F-22 | L-22 | Truppenbewegung | TEIL | IN ARBEIT | M1 | GR-B-01 … GR-B-03: verbundene Kette eigener Länder (E-3, AB-11); Engine fertig (7.4) |
-| F-23 | L-23 | Spielerwechsel | TEIL | IN ARBEIT | M1 | Zugwechsel reihum, Ausgeschiedene übersprungen; Engine fertig (7.4/7.5) |
-| F-24 | L-24 | Karten ziehen und tauschen | FEHLT | IN ARBEIT | M1 | `GAME_RULES.md` §6, steigende Werte (E-4, AB-10); Engine fertig (7.6), UI folgt |
+| F-18 | L-18 | Angriff auf Nachbarland | OK | IN ARBEIT | M1 | GR-A-01, GR-A-05; Engine fertig (7.3), UI (7.8c) |
+| F-19 | L-19 | Würfelkampf | OK | IN ARBEIT | M1 | GR-A-02 … GR-A-04, seedbar (AB-15); Engine fertig (7.3), Würfelanzeige je Runde (7.8c) |
+| F-20 | L-20 | Angriffs-/Verteidigungsstärke wählen | TEIL | IN ARBEIT | M1 | Angreifer wählt Würfel je Runde, Verteidiger über Strategie der Engine (E-6, AB-08); Engine fertig (7.3), Würfel-Stepper (7.8c) |
+| F-21 | L-21 | Eroberung und Nachrücken | TEIL | IN ARBEIT | M1 | GR-A-06, freie Wahl ab Mindestzahl (AB-09); Engine fertig (7.3), Nachrück-Stepper (7.8c) |
+| F-22 | L-22 | Truppenbewegung | TEIL | IN ARBEIT | M1 | GR-B-01 … GR-B-03: verbundene Kette eigener Länder (E-3, AB-11); Engine fertig (7.4), UI mit Hervorhebung verbundener Ziele (7.8c) |
+| F-23 | L-23 | Spielerwechsel | TEIL | IN ARBEIT | M1 | Zugwechsel reihum, Ausgeschiedene übersprungen; Engine fertig (7.4/7.5), Übergabebildschirm (7.8c) |
+| F-24 | L-24 | Karten ziehen und tauschen | FEHLT | IN ARBEIT | M1 | `GAME_RULES.md` §6, steigende Werte (E-4, AB-10); Engine fertig (7.6), Hand und Tausch in der Partie (7.8c) |
 | F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-06 |
-| F-26 | L-26 | Siegbedingung | FEHLT | IN ARBEIT | M1 | Weltherrschaft als Standard (E-1), Engine fertig (7.5); Missionen als Option in M2 |
+| F-26 | L-26 | Siegbedingung | FEHLT | IN ARBEIT | M1 | Weltherrschaft als Standard (E-1), Engine fertig (7.5); Missionen als Option in M2; Sieger-Anzeige (7.8c) |
 | F-27 | L-27 | Ausscheiden | FEHLT | IN ARBEIT | M1 | GR-S-01, Kartenübergabe GR-K-05; Engine fertig (7.5/7.6) |
 | F-28 | L-28 | Online-Synchronisierung | DEFEKT | IN ARBEIT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub; Versionen, Idempotenz, ein Schreiber, gefilterte Sichten (7.7a), SignalR-Hub mit Sicht je Verbindung (7.7b) |
-| F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | IN ARBEIT | M1 | Auch per Tastaturfokus; Fokus/Hover-Infozeile und Pfeiltasten-Navigation zwischen Nachbarn (7.8b); Hervorhebung gültiger Ziele mit 7.8c |
+| F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | IN ARBEIT | M1 | Auch per Tastaturfokus; Fokus/Hover-Infozeile und Pfeiltasten-Navigation zwischen Nachbarn (7.8b); Hervorhebung gültiger Quellen und Ziele (7.8c) |
 | F-30 | L-30 | Einheitenanzeige, Seewege | OK | IN ARBEIT | M1 | Daten fertig (`map.json`: Label-Positionen, 17 Seewege), Darstellung folgt; Karte zeigt Einheiten-Abzeichen mit Spielersymbol und 17 Seewege (7.8b) |
-| F-31 | L-31 | Kampf-Animation | OK | GEPLANT | M1 | Zeitbasiert, überspringbar, `prefers-reduced-motion` |
+| F-31 | L-31 | Kampf-Animation | OK | IN ARBEIT | M1 | Zeitbasiert, überspringbar, `prefers-reduced-motion`; Würfelergebnis je Runde ohne Animation (7.8c), Animation offen |
 | F-32 | L-32 | Bildschirmübergänge | OK | GEPLANT | M6 | CSS/Angular Animations |
 | F-33 | L-33 | Musik und Klänge | OK | GEPLANT | M6 | Erst nach Nutzerinteraktion (Autoplay-Regeln) |
 | F-34 | L-34 | Mediaplayer (Play/Stop, Lautstärke) | OK | GEPLANT | M6 | Einstellung gespeichert |
@@ -53,14 +53,14 @@
 
 | F | Funktion | Neu | MS | Anmerkung |
 |---|---|---|---|---|
-| F-50 | Hotseat-Partie (mehrere Sitze an einem Gerät) | GEPLANT | M1 | Über denselben Server-Core |
+| F-50 | Hotseat-Partie (mehrere Sitze an einem Gerät) | IN ARBEIT | M1 | Über denselben Server-Core; alle Sitze an einem Gerät, Übergabebildschirm verdeckt die Karten (7.8c), E2E-Test mit 7.9 |
 | F-51 | Einfache KI (`AI.md`) | GEPLANT | M3 | Deterministisch bei festem Seed |
 | F-52 | Online-Partie mit getrennten Geräten | GEPLANT | M4 | Lobby, Einladungscode |
 | F-53 | Reconnect nach Verbindungsabbruch | GEPLANT | M5 | Sitzungstoken |
 | F-54 | Wiederaufnahme nach Serverneustart | IN ARBEIT | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite-Snapshot und Neustart-Test (7.7b) |
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |
 | F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
-| F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | IN ARBEIT | M1 (Basis) / M6 | `UI_DESIGN.md` §4; Karte: ein Tab-Stopp, Pfeiltasten, Enter, zugängliche Namen, Muster und Symbole zusätzlich zur Farbe (7.8b) |
+| F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | IN ARBEIT | M1 (Basis) / M6 | `UI_DESIGN.md` §4; Karte: ein Tab-Stopp, Pfeiltasten, Enter, zugängliche Namen, Muster und Symbole zusätzlich zur Farbe (7.8b); Fokus dunkel–hell–dunkel, Ringe am Abzeichen, Stepper statt freier Eingabe, Ansagen per Live-Region (7.8c) |
 | F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | GEPLANT | M2 | `RuleSet`, Erweiterungsstellen ab M1 (`ARCHITECTURE.md` §2.1) |
-| F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | GEPLANT | M1 | Ersetzt fehlendes Feedback |
+| F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | IN ARBEIT | M1 | Ersetzt fehlendes Feedback; deutsches Protokoll und Live-Region für Screenreader (7.8c) |
 | F-60 | Zug-Timer (online, optional) | GEPLANT | M4 | – |

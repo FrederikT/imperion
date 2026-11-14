@@ -1,5 +1,5 @@
 <app-pattern-defs prefix="lg-" />
-<main class="game">
+<main class="game" [attr.data-version]="view()?.version">
   <p class="connection" aria-live="assertive">{{ view() ? connectionLabel() : '' }}</p>
   @if (loadError(); as message) {
     <p role="alert">{{ message }}</p>
@@ -20,12 +20,57 @@
       }
     </header>
 
+    @if (winnerName(); as winner) {
+      <section class="gameover" role="status">
+        <h2>{{ winner }} gewinnt die Partie!</h2>
+        <a routerLink="/">Neue Partie</a>
+      </section>
+    }
+
+    @if (handoverTo(); as next) {
+      <div class="handover" role="dialog" aria-modal="true" aria-labelledby="handover-title">
+        <h2 id="handover-title">Übergabe an {{ next }}</h2>
+        <p>
+          Bitte das Gerät an {{ next }} weitergeben. Die Karten bleiben bis zur Bestätigung
+          verdeckt.
+        </p>
+        <button type="button" class="primary" (click)="confirmHandover()" #handoverButton>
+          Ich bin {{ next }}
+        </button>
+      </div>
+    }
+
     @if (mapData(); as data) {
+      @if (!handoverTo()) {
+        <app-play-panel
+          [view]="v"
+          [data]="data"
+          [selection]="selection()"
+          [canAct]="client.canAct()"
+          [busy]="busy()"
+          (act)="submit($event)"
+          (cancelSelection)="selection.set({ source: null, target: null })"
+        />
+      }
+      @if (errorText(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      @if (lastBattle(); as b) {
+        <section class="battle" aria-label="Letzte Kampfrunde">
+          <span class="dice attacker" aria-hidden="true">{{ b.attacker.join(' ') }}</span>
+          <span class="vs" aria-hidden="true">gegen</span>
+          <span class="dice defender" aria-hidden="true">{{ b.defender.join(' ') }}</span>
+          <span>{{ b.text }}</span>
+        </section>
+      }
       <app-world-map
+        [attr.inert]="handoverTo() ? '' : null"
         [data]="data"
         [territories]="v.territories"
         [players]="v.players"
-        (activated)="focusedTerritory.set($event)"
+        [selected]="selection().source"
+        [targets]="targets()"
+        (activated)="onActivated($event)"
         (focusedChange)="focusedTerritory.set($event)"
         (hovered)="focusedTerritory.set($event)"
       />
@@ -37,7 +82,18 @@
       }
     </p>
 
-    <table class="players">
+    <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
+
+    <section class="log" aria-labelledby="log-title" [attr.inert]="handoverTo() ? '' : null">
+      <h2 id="log-title">Protokoll</h2>
+      <ol>
+        @for (line of logLines(); track $index) {
+          <li>{{ line }}</li>
+        }
+      </ol>
+    </section>
+
+    <table class="players" [attr.inert]="handoverTo() ? '' : null">
       <caption>
         Spieler
       </caption>

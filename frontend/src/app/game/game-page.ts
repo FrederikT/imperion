@@ -4,17 +4,25 @@ import {
   OnDestroy,
   OnInit,
   computed,
+  effect,
   inject,
   input,
   signal,
+  viewChild,
+  ElementRef,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
-import { GamePhase } from '../core/protocol';
+import { GameAction, GameEvent, GamePhase, PlayerView } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { PatternDefs } from '../map/pattern-defs';
 import { WorldMap, playerPattern, playerSymbol } from '../map/world-map';
+import { describeEvent } from './event-text';
+import { Selection, highlightTargets, select } from './interaction';
+import { PlayPanel } from './play-panel';
+
+const DIE_FACES = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,10 +36,42 @@ export const PHASE_LABELS: Record<GamePhase, string> = {
   gameOver: 'Spielende',
 };
 
-/** Partie-Seite: bindet sich mit den gespeicherten Tokens an die Partie. Karte und Aktionen folgen in 7.8b/7.8c. */
+/**
+ * Hotseat-Übergabe (UI_DESIGN §3, MULTIPLAYER §5): nach der Startaufstellung, wenn ein menschlicher Sitz dieses Geräts
+ * an den Zug kommt und an diesem Gerät mehrere Menschen spielen. Wird bei jedem Wechsel des aktiven Sitzes und beim
+ * ersten Laden geprüft, damit nach einem Neuladen keine fremde Hand sichtbar wird.
+ */
+export function needsHandover(view: PlayerView, seats: readonly number[]): boolean {
+  if (view.turn === 0 || view.phase === 'gameOver' || !seats.includes(view.currentPlayer)) {
+    return false;
+  }
+  const humans = view.players.filter(
+    (p) => p.kind === 'human' && !p.eliminated && seats.includes(p.id),
+  );
+  return humans.length > 1 && humans.some((p) => p.id === view.currentPlayer);
+}
+
+/** Deutsche Texte für abgelehnte Aktionen; unbekannte Codes werden roh angezeigt. */
+export const ERROR_TEXTS: Record<string, string> = {
+  'action.notYourTurn': 'Du bist nicht am Zug.',
+  'action.wrongPhase': 'Diese Aktion passt nicht zur aktuellen Phase.',
+  'action.notOwner': 'Das Land gehört dir nicht.',
+  'action.invalidCount': 'Ungültige Anzahl.',
+  'action.ownTarget': 'Eigene Länder kann man nicht angreifen.',
+  'action.notAdjacent': 'Die Länder sind nicht benachbart.',
+  'action.tooFewArmies': 'Zu wenige Einheiten.',
+  'action.invalidDice': 'Ungültige Würfelzahl.',
+  'action.notConnected': 'Die Länder sind nicht über eigene Länder verbunden.',
+  'action.invalidSet': 'Diese Karten bilden keinen gültigen Satz.',
+  'action.tradeRequired': 'Du musst zuerst Karten tauschen.',
+  'session.staleVersion': 'Der Spielstand hat sich geändert; bitte erneut versuchen.',
+  'connection.lost': 'Keine Verbindung zum Server.',
+};
+
+/** Partie-Seite (UI_DESIGN §2): Status, Karte, Aktionen, Kampf, Protokoll, Übergabebildschirm, Spielende. */
 @Component({
   selector: 'app-game-page',
-  imports: [RouterLink, WorldMap, PatternDefs],
+  imports: [RouterLink, WorldMap, PatternDefs, PlayPanel],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -132,5 +172,123 @@ export class GamePage implements OnInit, OnDestroy {
 
   colorHex(colorId: number): string {
     return this.mapData()?.color(colorId)?.hex ?? '#888888';
+  }
+
+  // ------------------------------------------------------------------ Spielablauf (7.8c)
+
+  readonly selection = signal<Selection>({ source: null, target: null });
+  readonly busy = signal(false);
+
+  /** Hervorgehobene Länder (Bedienhilfe; der Server prüft jede Aktion). */
+  readonly targets = computed(() => {
+    const v = this.view();
+    const data = this.mapData();
+    return v && data && this.client.canAct() ? highlightTargets(v, data, this.selection()) : [];
+  });
+
+  /** Hotseat-Übergabe: zu Beginn eines Zuges verdeckt, bis der nächste Spieler bestätigt (MULTIPLAYER §5). */
+  readonly handoverTo = signal<string | null>(null);
+  private readonly handoverButton = viewChild<ElementRef<HTMLButtonElement>>('handoverButton');
+  private readonly focusHandover = effect(() => this.handoverButton()?.nativeElement.focus());
+  private lastTurnKey = '';
+  private lastPhaseKey = '';
+
+  /** Letzte Kampfrunde für die Kampfanzeige. */
+  readonly lastBattle = computed(() => {
+    const e = [...this.client.lastEvents()].reverse().find((x) => x.type === 'diceRolled');
+    return e
+      ? {
+          attacker: (e['attackerDice'] as number[]).map((d) => DIE_FACES[d]),
+          defender: (e['defenderDice'] as number[]).map((d) => DIE_FACES[d]),
+          text: this.text(e),
+        }
+      : null;
+  });
+
+  /** Ansage der letzten Version (Live-Region) und Protokoll der letzten Ereignisse. */
+  readonly announcement = computed(() =>
+    this.client
+      .lastEvents()
+      .map((e) => this.text(e))
+      .filter((t): t is string => !!t)
+      .join(' '),
+  );
+  readonly logLines = computed(() =>
+    this.client
+      .log()
+      .map((e) => this.text(e))
+      .filter((t): t is string => !!t)
+      .slice(-15)
+      .reverse(),
+  );
+
+  readonly winnerName = computed(() => {
+    const v = this.view();
+    return v?.winner != null ? (v.players.find((p) => p.id === v.winner)?.name ?? '') : null;
+  });
+
+  private readonly onViewChange = effect(() => {
+    const v = this.view();
+    if (!v) {
+      return;
+    }
+    // Übergabe bei jedem Wechsel des aktiven Sitzes (auch beim ersten Laden), siehe needsHandover
+    const turnKey = `${v.turn}:${v.currentPlayer}`;
+    if (turnKey !== this.lastTurnKey) {
+      if (needsHandover(v, this.client.seats())) {
+        this.handoverTo.set(v.players.find((p) => p.id === v.currentPlayer)?.name ?? null);
+      }
+      this.lastTurnKey = turnKey;
+    }
+    // Auswahl nach jeder Änderung von Phase oder aktivem Spieler zurücksetzen (z. B. Verstärken → Angreifen)
+    const phaseKey = `${turnKey}:${v.phase}`;
+    if (phaseKey !== this.lastPhaseKey) {
+      this.lastPhaseKey = phaseKey;
+      this.selection.set({ source: null, target: null });
+    }
+  });
+
+  readonly errorText = computed(() => {
+    const code = this.client.error();
+    return code ? (ERROR_TEXTS[code] ?? `Aktion abgelehnt (${code}).`) : null;
+  });
+
+  /** Übergabe bestätigen; danach Fokus auf die Aktionen statt auf <body>. */
+  confirmHandover(): void {
+    this.handoverTo.set(null);
+    setTimeout(() => document.getElementById('panel-title')?.focus());
+  }
+
+  onActivated(id: string): void {
+    this.focusedTerritory.set(id);
+    const v = this.view();
+    const data = this.mapData();
+    if (v && data && this.client.canAct() && !this.handoverTo()) {
+      this.selection.set(select(v, data, this.selection(), id));
+    }
+  }
+
+  async submit(action: GameAction): Promise<void> {
+    this.busy.set(true);
+    try {
+      const result = await this.client.submit(action);
+      if (result.accepted) {
+        this.selection.update((s) =>
+          action.type === 'attack'
+            ? s
+            : { source: action.type === 'placeArmies' ? s.source : null, target: null },
+        );
+      }
+    } catch {
+      this.client.error.set('connection.lost');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private text(e: GameEvent): string | null {
+    const v = this.view();
+    const data = this.mapData();
+    return v && data ? describeEvent(e, v.players, data) : null;
   }
 }

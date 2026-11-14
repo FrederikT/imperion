@@ -1,0 +1,69 @@
+import { MapData } from '../core/map-data';
+import { GameEvent, PlayerSummary } from '../core/protocol';
+
+const CARD_NAMES: Record<string, string> = {
+  infantry: 'Infanterie',
+  cavalry: 'Kavallerie',
+  artillery: 'Artillerie',
+};
+
+/** Kartenname mit Symbol, z. B. „Alaska (Infanterie)“. */
+export function cardLabel(data: MapData, cardId: string): string {
+  const symbol = data.card(cardId);
+  return `${data.territoryName(cardId)} (${symbol ? CARD_NAMES[symbol] : '?'})`;
+}
+
+/**
+ * Deutscher Protokolltext zu einem Ereignis (Ereignisprotokoll F-59, Live-Region). Unbekannte Ereignisse liefern
+ * <c>null</c> und werden nicht angezeigt.
+ */
+export function describeEvent(
+  event: GameEvent,
+  players: PlayerSummary[],
+  data: MapData,
+): string | null {
+  const name = (id: unknown) => players.find((p) => p.id === id)?.name ?? `Spieler ${String(id)}`;
+  const land = (id: unknown) => data.territoryName(String(id));
+  const num = (key: string) => Number(event[key]);
+  switch (event.type) {
+    case 'turnStarted':
+      return `Zug ${num('turn')}: ${name(event['playerId'])} ist am Zug.`;
+    case 'reinforcementsGranted':
+      return `${name(event['playerId'])} erhält ${num('total')} Verstärkung.`;
+    case 'armiesPlaced':
+      return `${name(event['playerId'])} setzt ${num('count')} auf ${land(event['territoryId'])}.`;
+    case 'diceRolled': {
+      const a = (event['attackerDice'] as number[]).join('-');
+      const d = (event['defenderDice'] as number[]).join('-');
+      return (
+        `${name(event['attackerId'])} greift ${land(event['to'])} von ${land(event['from'])} an: ${a} gegen ${d}. ` +
+        `Verluste: Angreifer ${num('attackerLosses')}, Verteidiger ${num('defenderLosses')}.`
+      );
+    }
+    case 'territoryConquered':
+      return `${name(event['attackerId'])} erobert ${land(event['to'])}.`;
+    case 'armiesMoved':
+      return `${name(event['playerId'])} zieht ${num('totalArmies')} nach ${land(event['to'])}.`;
+    case 'playerEliminated':
+      return `${name(event['playerId'])} ist ausgeschieden.`;
+    case 'gameWon':
+      return `${name(event['playerId'])} gewinnt die Partie!`;
+    case 'cardsTraded':
+      return `${name(event['playerId'])} tauscht Karten gegen ${num('armies')} Einheiten.`;
+    case 'tradeBonusPlaced':
+      return `Bonus: +${num('armies')} auf ${land(event['territoryId'])}.`;
+    case 'cardDrawn':
+      return `${name(event['playerId'])} zieht eine Karte: ${cardLabel(data, String(event['cardId']))}.`;
+    case 'cardDrawnRedacted':
+      return `${name(event['playerId'])} zieht eine Karte.`;
+    case 'cardsTransferred':
+    case 'cardsTransferredRedacted':
+      return `${name(event['toPlayer'])} übernimmt die Karten von ${name(event['fromPlayer'])}.`;
+    case 'deckReshuffled':
+      return 'Der Ablagestapel wird gemischt.';
+    case 'turnEnded':
+      return `${name(event['playerId'])} beendet den Zug.`;
+    default:
+      return null;
+  }
+}

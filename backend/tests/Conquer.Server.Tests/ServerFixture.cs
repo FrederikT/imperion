@@ -8,7 +8,7 @@ using Microsoft.Extensions.Configuration;
 namespace Conquer.Server.Tests;
 
 /// <summary>Testserver mit eigener SQLite-Datei; mehrere Instanzen auf derselben Datei simulieren einen Neustart.</summary>
-public sealed class ConquerFactory(string databasePath, bool allowFixedSeed = true) : WebApplicationFactory<Program>
+public sealed class ConquerFactory(string databasePath, bool allowFixedSeed = true, string? webRoot = null) : WebApplicationFactory<Program>
 {
     public string DatabasePath { get; } = databasePath;
 
@@ -18,6 +18,7 @@ public sealed class ConquerFactory(string databasePath, bool allowFixedSeed = tr
         {
             ["ConnectionStrings:Conquer"] = $"Data Source={DatabasePath};Pooling=False",
             ["Conquer:AllowFixedSeed"] = allowFixedSeed ? "true" : "false",
+            ["Conquer:WebRoot"] = webRoot,
         }));
     }
 
