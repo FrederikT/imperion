@@ -49,6 +49,48 @@
       Spieler hinzufügen
     </button>
 
+    <fieldset class="options">
+      <legend>Regeln</legend>
+      <label>
+        Siegbedingung
+        <select
+          [value]="options().victory"
+          (change)="setOption('victory', $any($event.target).value)"
+        >
+          <option value="worldDomination" [selected]="options().victory === 'worldDomination'">
+            Weltherrschaft (alle Länder)
+          </option>
+          <option value="missions" [selected]="options().victory === 'missions'">
+            Geheime Missionen (Weltherrschaft gewinnt auch)
+          </option>
+        </select>
+      </label>
+      <label>
+        Kartenwerte
+        <select
+          [value]="options().cardValues"
+          (change)="setOption('cardValues', $any($event.target).value)"
+        >
+          <option value="escalating" [selected]="options().cardValues === 'escalating'">
+            Steigend (4, 6, 8, 10, 12, 15, dann +5)
+          </option>
+          <option value="fixed" [selected]="options().cardValues === 'fixed'">
+            Fest (4, 6, 8 oder 10 je Kombination)
+          </option>
+        </select>
+      </label>
+      <label>
+        Joker
+        <select
+          [value]="options().jokers"
+          (change)="setOption('jokers', $any($event.target).value)"
+        >
+          <option value="none" [selected]="options().jokers === 'none'">Ohne Joker</option>
+          <option value="classic" [selected]="options().jokers === 'classic'">Mit 2 Jokern</option>
+        </select>
+      </label>
+    </fieldset>
+
     <div id="setup-errors" class="errors" role="alert" tabindex="-1" #errorRegion>
       @if (showErrors() && errors().length > 0) {
         <ul>

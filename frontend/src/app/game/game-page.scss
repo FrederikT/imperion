@@ -105,3 +105,19 @@
 .primary {
   font-weight: 700;
 }
+
+.mission {
+  border: 2px dashed #1b1b1b;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  margin: 0.5rem 0;
+
+  h2 {
+    font-size: 1rem;
+    margin: 0 0 0.25rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}

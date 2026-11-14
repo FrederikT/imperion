@@ -75,6 +75,9 @@ export function makeView(
     nextTradeValue: 4,
     tradeBonusUsedThisTurn: false,
     hand: [],
+    rules: { victory: 'worldDomination', cardValues: 'escalating', jokers: 'none' },
+    mission: null,
+    revealedMissions: [],
     ...overrides,
   };
 }

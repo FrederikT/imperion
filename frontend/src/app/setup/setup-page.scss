@@ -42,3 +42,18 @@ label {
 button {
   margin-top: 0.75rem;
 }
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  border: 1px solid #555;
+  border-radius: 6px;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

@@ -10,7 +10,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
-import { SeatKind, SeatRequest } from '../core/protocol';
+import { GameOptions, SeatKind, SeatRequest } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { APP_NAME } from '../core/app-name';
 
@@ -74,6 +74,12 @@ export class SetupPage {
     { name: 'Spieler 2', kind: 'human', colorId: 2 },
     { name: 'Spieler 3', kind: 'human', colorId: 3 },
   ]);
+  /** Regeloptionen (E-12); Standard wie M1. */
+  readonly options = signal<GameOptions>({
+    victory: 'worldDomination',
+    cardValues: 'escalating',
+    jokers: 'none',
+  });
   readonly errors = computed(() => validateSeats(this.seats()));
   readonly busy = signal(false);
   readonly serverError = signal<string | null>(null);
@@ -127,6 +133,10 @@ export class SetupPage {
     );
   }
 
+  setOption<K extends keyof GameOptions>(key: K, value: GameOptions[K]): void {
+    this.options.update((o) => ({ ...o, [key]: value }));
+  }
+
   async start(): Promise<void> {
     if (this.busy()) {
       return;
@@ -141,7 +151,7 @@ export class SetupPage {
     try {
       const seats: SeatRequest[] = this.seats().map((s) => ({ ...s, name: s.name.trim() }));
       const seed = parseSeed(this.route.snapshot.queryParamMap.get('seed'));
-      const created = await this.client.createGame(seats, seed);
+      const created = await this.client.createGame(seats, seed, this.options());
       if (!created.ok) {
         this.serverError.set(created.message ?? created.errorCode ?? 'Unbekannter Fehler');
         return;

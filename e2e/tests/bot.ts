@@ -132,8 +132,14 @@ export class Bot {
     for (let a = 0; a < hand.length; a++) {
       for (let b = a + 1; b < hand.length; b++) {
         for (let c = b + 1; c < hand.length; c++) {
-          const symbols = new Set([hand[a], hand[b], hand[c]].map((id) => this.cards.get(id)));
-          if (symbols.size === 1 || symbols.size === 3) {
+          const ids = [hand[a], hand[b], hand[c]];
+          // Joker (GR-K-06) ersetzen jedes Symbol
+          const symbols = new Set(ids.map((id) => this.cards.get(id)));
+          if (
+            ids.some((id) => id.startsWith('joker-')) ||
+            symbols.size === 1 ||
+            symbols.size === 3
+          ) {
             return [hand[a], hand[b], hand[c]];
           }
         }
@@ -143,13 +149,17 @@ export class Bot {
   }
 }
 
-/** Spielt die Partie über eine eigene Hub-Verbindung mit allen Sitzen zu Ende. Liefert die Endansicht. */
+/**
+ * Spielt über eine eigene Hub-Verbindung mit allen Sitzen, bis `until` gilt oder die Partie endet. Liefert die letzte
+ * Ansicht.
+ */
 export async function playToEnd(
   baseURL: string,
   gameId: string,
   tokens: string[],
   map: MapLogic,
   maxActions = 50_000,
+  until: (view: View) => boolean = (v) => v.phase === 'gameOver',
 ): Promise<{ view: View; actions: number }> {
   const connection = new signalR.HubConnectionBuilder()
     .withUrl(`${baseURL}/hubs/game`)
@@ -165,7 +175,7 @@ export async function playToEnd(
     const bot = new Bot(map);
     let view = attached.view;
     let actions = 0;
-    while (view.phase !== 'gameOver') {
+    while (!until(view) && view.phase !== 'gameOver') {
       if (++actions > maxActions) {
         throw new Error(`Partie endet nicht (Zug ${view.turn})`);
       }

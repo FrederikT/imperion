@@ -93,6 +93,81 @@ describe('GamePage hotseat handover', () => {
     element.remove();
   });
 
+  it('shows the own mission only after the handover and reveals all missions at the end', async () => {
+    const rules = {
+      victory: 'missions' as const,
+      cardValues: 'escalating' as const,
+      jokers: 'none' as const,
+    };
+    const { fixture, element, view } = await render(
+      makeView({ turn: 1, rules, mission: { missionId: 4, fallback: false } }),
+    );
+
+    // Erstes Laden: Übergabe offen, keine Mission sichtbar
+    expect(element.querySelector('[role="dialog"]')?.textContent).toContain('Karten und Mission');
+    expect(element.querySelector('.mission')).toBeNull();
+
+    (element.querySelector('[role="dialog"] button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(element.querySelector('.mission')?.textContent).toContain('Erobere Asien und Afrika.');
+
+    // Zugwechsel: die Sicht enthält schon Bens Mission, sie bleibt bis zur Bestätigung verdeckt
+    view.set(
+      makeView({
+        version: 2,
+        turn: 1,
+        currentPlayer: 1,
+        rules,
+        mission: { missionId: 8, fallback: false },
+      }),
+    );
+    await fixture.whenStable();
+    expect(element.querySelector('.mission')).toBeNull();
+    expect(element.textContent).not.toContain('Besitze 24 Länder.');
+
+    // Spielende: alle Missionen aufgedeckt, keine eigene Missionsbox mehr
+    view.set(
+      makeView({
+        version: 3,
+        turn: 2,
+        phase: 'gameOver',
+        winner: 0,
+        rules,
+        mission: { missionId: 4, fallback: false },
+        revealedMissions: [
+          { missionId: 4, fallback: false },
+          { missionId: 10, fallback: true },
+        ],
+      }),
+    );
+    await fixture.whenStable();
+    const list = element.querySelector('.gameover .missions')?.textContent ?? '';
+    expect(list).toContain('Anna');
+    expect(list).toContain('Erobere Asien und Afrika.');
+    expect(list).toContain('Ben');
+    expect(list).toContain('Ersatzauftrag');
+    expect(element.querySelector('.mission')).toBeNull();
+  });
+
+  it('keeps missions hidden during the initial placement where seats change without handover', async () => {
+    const rules = {
+      victory: 'missions' as const,
+      cardValues: 'escalating' as const,
+      jokers: 'none' as const,
+    };
+    const { element } = await render(
+      makeView({
+        turn: 0,
+        phase: 'initialPlacement',
+        rules,
+        mission: { missionId: 4, fallback: false },
+      }),
+    );
+    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(element.querySelector('.mission')).toBeNull();
+    expect(element.textContent).not.toContain('Asien und Afrika');
+  });
+
   it('does not hand over during the initial placement', async () => {
     const { fixture, element, view } = await render(
       makeView({ turn: 0, phase: 'initialPlacement', placementQuota: 1 }),

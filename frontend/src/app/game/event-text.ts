@@ -10,6 +10,9 @@ const CARD_NAMES: Record<string, string> = {
 /** Kartenname mit Symbol, z. B. „Alaska (Infanterie)“. */
 export function cardLabel(data: MapData, cardId: string): string {
   const symbol = data.card(cardId);
+  if (symbol === 'joker') {
+    return 'Joker';
+  }
   return `${data.territoryName(cardId)} (${symbol ? CARD_NAMES[symbol] : '?'})`;
 }
 
@@ -61,6 +64,10 @@ export function describeEvent(
       return `${name(event['toPlayer'])} übernimmt die Karten von ${name(event['fromPlayer'])}.`;
     case 'deckReshuffled':
       return 'Der Ablagestapel wird gemischt.';
+    case 'missionsRevealed':
+      return 'Alle Missionen sind aufgedeckt.';
+    case 'missionChanged':
+      return 'Deine Mission hat sich geändert: Es gilt jetzt der Ersatzauftrag.';
     case 'turnEnded':
       return `${name(event['playerId'])} beendet den Zug.`;
     default:

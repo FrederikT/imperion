@@ -90,13 +90,20 @@ export const maxAttackDice = (view: PlayerView, source: string) =>
 /** Höchstzahl für eine Bewegung (Anzeige; der Server prüft GR-B-02). */
 export const maxMove = (view: PlayerView, source: string) => armies(view, source) - 1;
 
-/** Gültige Kartensätze (Anzeige; der Server prüft GR-K-01): drei gleiche oder drei verschiedene Symbole. */
+/**
+ * Gültige Kartensätze (Anzeige; der Server prüft GR-K-01/GR-K-06): drei gleiche oder drei verschiedene Symbole;
+ * mit mindestens einem Joker ist jede Kombination gültig.
+ */
 export function isValidSet(data: MapData, cards: string[]): boolean {
   if (cards.length !== 3) {
     return false;
   }
-  const symbols = new Set(cards.map((c) => data.card(c)));
-  return symbols.size === 1 || symbols.size === 3;
+  const symbols = cards.map((c) => data.card(c));
+  if (symbols.includes('joker')) {
+    return true;
+  }
+  const distinct = new Set(symbols);
+  return distinct.size === 1 || distinct.size === 3;
 }
 
 export function tradeAction(cards: string[]): GameAction {

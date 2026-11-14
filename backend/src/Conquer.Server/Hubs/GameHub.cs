@@ -5,6 +5,7 @@ using Conquer.Application.Games;
 using Conquer.Application.Protocol;
 using Conquer.Application.Views;
 using Conquer.Engine.Events;
+using Conquer.Engine.Rules;
 using Conquer.Engine.State;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
@@ -20,7 +21,19 @@ public sealed class ConquerOptions
 
 public sealed record SeatRequestDto(string Name, SeatKind Kind, int ColorId);
 
-public sealed record CreateGameRequest(ImmutableArray<SeatRequestDto> Seats, ulong? Seed = null);
+/// <summary>
+/// Im Setup wählbare Regeloptionen (E-12): Siegbedingung, Kartenwerte, Joker. Alle übrigen Optionen bleiben beim
+/// Classic-Standard, bis sie implementiert sind.
+/// </summary>
+public sealed record GameOptionsDto(
+    VictoryRule Victory = VictoryRule.WorldDomination,
+    CardValueRule CardValues = CardValueRule.Escalating,
+    JokerRule Jokers = JokerRule.None)
+{
+    public RuleSet ToRuleSet() => RuleSet.Classic with { Victory = Victory, CardValues = CardValues, Jokers = Jokers };
+}
+
+public sealed record CreateGameRequest(ImmutableArray<SeatRequestDto> Seats, ulong? Seed = null, GameOptionsDto? Options = null);
 
 public sealed record CreateGameResponse(bool Ok, Guid GameId, ImmutableArray<string> Tokens, string? ErrorCode, string? Message);
 
@@ -72,7 +85,7 @@ internal sealed partial class GameHub(GameService games, ConnectionRegistry conn
 
         var seats = request.Seats.IsDefault ? [] : request.Seats;
         var created = await games.CreateGameAsync([.. seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId))],
-            seed: request.Seed, cancellationToken: Context.ConnectionAborted).ConfigureAwait(false);
+            rules: (request.Options ?? new GameOptionsDto()).ToRuleSet(), seed: request.Seed, cancellationToken: Context.ConnectionAborted).ConfigureAwait(false);
         return created.IsSuccess
             ? new CreateGameResponse(true, created.Value.GameId, created.Value.Tokens, null, null)
             : new CreateGameResponse(false, Guid.Empty, [], created.Error!.Code, created.Error.Message);

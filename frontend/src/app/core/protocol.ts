@@ -52,9 +52,34 @@ export interface PlayerView {
   drawPileCount: number;
   discardPileCount: number;
   tradeCount: number;
-  nextTradeValue: number;
+  /** `null` bei festen Tauschwerten (GR-K-03): der Wert hängt von den Symbolen ab. */
+  nextTradeValue: number | null;
   tradeBonusUsedThisTurn: boolean;
   hand: string[];
+  rules: RuleOptions;
+  /** Nur die eigene Mission (GR-S-09); `null` ohne Missionsmodus oder für Zuschauer. */
+  mission: MissionAssignment | null;
+  /** Alle Missionen (Index = Spieler-ID), erst bei Spielende (GR-S-10). */
+  revealedMissions: MissionAssignment[];
+}
+
+export type VictoryRule = 'worldDomination' | 'missions';
+export type CardValueRule = 'escalating' | 'fixed';
+export type JokerRule = 'none' | 'classic';
+
+/** Im Setup wählbare Regeloptionen (E-12). */
+export interface GameOptions {
+  victory: VictoryRule;
+  cardValues: CardValueRule;
+  jokers: JokerRule;
+}
+
+/** Regeloptionen der Partie (Server: RuleSet); weitere Felder sind für die Anzeige ohne Bedeutung. */
+export type RuleOptions = GameOptions & Record<string, unknown>;
+
+export interface MissionAssignment {
+  missionId: number;
+  fallback: boolean;
 }
 
 /** Ereignis der Engine; `type` ist der camelCase-Name (z. B. `diceRolled`). */
