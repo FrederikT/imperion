@@ -1,4 +1,4 @@
-import { validateSeats } from './setup-page';
+import { parseSeed, validateSeats } from './setup-page';
 
 describe('validateSeats', () => {
   const seat = (name: string, colorId: number) => ({ name, kind: 'human' as const, colorId });
@@ -24,5 +24,16 @@ describe('validateSeats', () => {
     expect(validateSeats([seat('A', 3), seat('B', 3)])).toEqual([
       'Jede Farbe darf nur einmal vergeben werden.',
     ]);
+  });
+});
+
+describe('parseSeed', () => {
+  it('accepts plain non-negative integers only', () => {
+    expect(parseSeed('42')).toBe(42);
+    expect(parseSeed(null)).toBeUndefined();
+    expect(parseSeed('')).toBeUndefined();
+    expect(parseSeed('-1')).toBeUndefined();
+    expect(parseSeed('1e3')).toBeUndefined();
+    expect(parseSeed('1234567890123456')).toBeUndefined();
   });
 });

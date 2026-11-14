@@ -73,12 +73,15 @@ describe('GamePage hotseat handover', () => {
     expect(element.querySelector('fieldset.cards')).toBeNull();
     expect(element.querySelector('app-world-map')?.hasAttribute('inert')).toBe(true);
 
+    const client = TestBed.inject(GameClient);
+    client.error.set('action.notAdjacent');
     (element.querySelector('[role="dialog"] button') as HTMLButtonElement).click();
     await fixture.whenStable();
     await new Promise((r) => setTimeout(r));
     expect(element.querySelector('[role="dialog"]')).toBeNull();
     expect(element.querySelector('fieldset.cards')).not.toBeNull();
     expect(document.activeElement?.id).toBe('panel-title');
+    expect(client.error()).toBeNull();
 
     // Zugwechsel zu Ben: wieder verdeckt
     view.set(
@@ -105,6 +108,10 @@ describe('GamePage hotseat handover', () => {
       makeView({ turn: 0, phase: 'initialPlacement' }),
     );
     TestBed.inject(GameClient).error.set('action.notAdjacent');
+    view.set(makeView({ version: 8, turn: 5, currentPlayer: 1 }));
+    await fixture.whenStable();
+    expect(element.querySelector('[role="dialog"]')).not.toBeNull();
+    // Spielende schließt eine offene Übergabe
     view.set(makeView({ version: 9, turn: 5, phase: 'gameOver', winner: 0 }));
     await fixture.whenStable();
     expect(element.querySelector('.error')?.textContent).toContain('nicht benachbart');

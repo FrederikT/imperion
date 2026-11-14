@@ -64,6 +64,14 @@ export const ERROR_TEXTS: Record<string, string> = {
   'action.notConnected': 'Die Länder sind nicht über eigene Länder verbunden.',
   'action.invalidSet': 'Diese Karten bilden keinen gültigen Satz.',
   'action.tradeRequired': 'Du musst zuerst Karten tauschen.',
+  'action.sameTerritory': 'Quelle und Ziel sind dasselbe Land.',
+  'action.cardNotInHand': 'Diese Karte ist nicht in deiner Hand.',
+  'action.gameOver': 'Die Partie ist bereits beendet.',
+  'action.invalidBonusTerritory': 'Für dieses Land gibt es keinen Kartenbonus.',
+  'session.notAuthorized': 'Kein Zugriff auf diesen Sitz.',
+  'session.unknownSeat': 'Unbekannter Sitz.',
+  'session.unknownGame': 'Partie nicht gefunden.',
+  'session.actionIdReused': 'Diese Aktion wurde bereits gesendet.',
   'session.staleVersion': 'Der Spielstand hat sich geändert; bitte erneut versuchen.',
   'connection.lost': 'Keine Verbindung zum Server.',
 };
@@ -234,7 +242,10 @@ export class GamePage implements OnInit, OnDestroy {
     }
     // Übergabe bei jedem Wechsel des aktiven Sitzes (auch beim ersten Laden), siehe needsHandover
     const turnKey = `${v.turn}:${v.currentPlayer}`;
-    if (turnKey !== this.lastTurnKey) {
+    if (v.phase === 'gameOver') {
+      // Bei Spielende gibt es nichts mehr zu verdecken
+      this.handoverTo.set(null);
+    } else if (turnKey !== this.lastTurnKey) {
       if (needsHandover(v, this.client.seats())) {
         this.handoverTo.set(v.players.find((p) => p.id === v.currentPlayer)?.name ?? null);
       }
@@ -256,6 +267,7 @@ export class GamePage implements OnInit, OnDestroy {
   /** Übergabe bestätigen; danach Fokus auf die Aktionen statt auf <body>. */
   confirmHandover(): void {
     this.handoverTo.set(null);
+    this.client.error.set(null); // Meldung des vorigen Spielers nicht weiterzeigen
     setTimeout(() => document.getElementById('panel-title')?.focus());
   }
 

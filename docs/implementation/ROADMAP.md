@@ -31,9 +31,9 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 | 7.8a | `feat/frontend-client` | GameClient (SignalR, Versionsreihenfolge, Snapshot bei Lücke, Reconnect), Kartendaten, Token-Speicher, Partie-Setup, Partie-Seite | UI_DESIGN §1 | ☑ [#20](https://github.com/FrederikT/conquer-rework/pull/20) |
 | 7.8b | `feat/frontend-map` | SVG-Karte mit Farben und Mustern, Einheiten, Seewege, Tastatur und Screenreader | UI_DESIGN §2, §4 | ☑ [#21](https://github.com/FrederikT/conquer-rework/pull/21) |
 | 7.8c | `feat/frontend-play` | Phasen und Aktionen, Kampf, Nachrücken, Bewegen, Kartentausch, Übergabebildschirm, Spielende; Server liefert das Frontend aus (NF-13, `Conquer:WebRoot`) | UI_DESIGN §2, §3 | ☑ |
-| 7.9 | `test/e2e-hotseat` | Playwright: verkürzte 3-Spieler-Partie mit festem Seed | – | ☐ |
+| 7.9 | `test/e2e-hotseat` | Playwright: verkürzte 3-Spieler-Partie mit festem Seed | – | ☑ |
 
-**M1 erreicht:** vollständig spielbarer Classic-Modus (E-1): 3-Spieler-Hotseat im Browser vom Aufbau bis zum Sieg
+**M1 erreicht (14.11.2026, Schritt 7.9):** vollständig spielbarer Classic-Modus (E-1): 3-Spieler-Hotseat im Browser vom Aufbau bis zum Sieg
 durch Weltherrschaft, inklusive Karten, E2E-Test grün. Für M1 wird je Regeloption nur der Standard implementiert.
 
 ## Danach

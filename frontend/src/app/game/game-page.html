@@ -5,7 +5,7 @@
     <p role="alert">{{ message }}</p>
     <a routerLink="/">Zur Startseite</a>
   } @else if (view(); as v) {
-    <header class="status" aria-live="polite">
+    <header class="status" aria-live="polite" [attr.inert]="handoverTo() ? '' : null">
       <span>Zug {{ v.turn }}</span>
       <span
         >Phase: <strong>{{ phaseLabel() }}</strong></span
@@ -53,10 +53,14 @@
         />
       }
       @if (errorText(); as message) {
-        <p class="error" role="alert">{{ message }}</p>
+        <p class="error" role="alert" [attr.inert]="handoverTo() ? '' : null">{{ message }}</p>
       }
       @if (lastBattle(); as b) {
-        <section class="battle" aria-label="Letzte Kampfrunde">
+        <section
+          class="battle"
+          aria-label="Letzte Kampfrunde"
+          [attr.inert]="handoverTo() ? '' : null"
+        >
           <span class="dice attacker" aria-hidden="true">{{ b.attacker.join(' ') }}</span>
           <span class="vs" aria-hidden="true">gegen</span>
           <span class="dice defender" aria-hidden="true">{{ b.defender.join(' ') }}</span>
