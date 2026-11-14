@@ -38,13 +38,13 @@
 | F-26 | L-26 | Siegbedingung | FEHLT | IN ARBEIT | M1 | Weltherrschaft als Standard (E-1), Engine fertig (7.5); Missionen als Option in M2 |
 | F-27 | L-27 | Ausscheiden | FEHLT | IN ARBEIT | M1 | GR-S-01, Kartenübergabe GR-K-05; Engine fertig (7.5/7.6) |
 | F-28 | L-28 | Online-Synchronisierung | DEFEKT | IN ARBEIT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub; Versionen, Idempotenz, ein Schreiber, gefilterte Sichten (7.7a), SignalR-Hub mit Sicht je Verbindung (7.7b) |
-| F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | GEPLANT | M1 | Auch per Tastaturfokus |
-| F-30 | L-30 | Einheitenanzeige, Seewege | OK | IN ARBEIT | M1 | Daten fertig (`map.json`: Label-Positionen, 17 Seewege), Darstellung folgt |
+| F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | IN ARBEIT | M1 | Auch per Tastaturfokus; Fokus/Hover-Infozeile und Pfeiltasten-Navigation zwischen Nachbarn (7.8b); Hervorhebung gültiger Ziele mit 7.8c |
+| F-30 | L-30 | Einheitenanzeige, Seewege | OK | IN ARBEIT | M1 | Daten fertig (`map.json`: Label-Positionen, 17 Seewege), Darstellung folgt; Karte zeigt Einheiten-Abzeichen mit Spielersymbol und 17 Seewege (7.8b) |
 | F-31 | L-31 | Kampf-Animation | OK | GEPLANT | M1 | Zeitbasiert, überspringbar, `prefers-reduced-motion` |
 | F-32 | L-32 | Bildschirmübergänge | OK | GEPLANT | M6 | CSS/Angular Animations |
 | F-33 | L-33 | Musik und Klänge | OK | GEPLANT | M6 | Erst nach Nutzerinteraktion (Autoplay-Regeln) |
 | F-34 | L-34 | Mediaplayer (Play/Stop, Lautstärke) | OK | GEPLANT | M6 | Einstellung gespeichert |
-| F-35 | L-35 | Skalierung | OK | GEPLANT | M1 | Responsive SVG, Mindestbreite 1024 px für die Partie |
+| F-35 | L-35 | Skalierung | OK | IN ARBEIT | M1 | Responsive SVG, Mindestbreite 1024 px für die Partie; SVG mit viewBox skaliert mit der Fensterbreite (7.8b) |
 | F-36 | L-36 | Einstellungen | FEHLT | GEPLANT | M6 | Audio, Animationen, Sprache |
 | F-37 | L-37 | Persistenz/Wiederaufnahme | FEHLT | GEPLANT | M5 | Snapshot in SQLite |
 | F-38 | L-38 | DB-Reset/Stammdatenimport | OK | VERWORFEN | – | Ersetzt durch `map.json` + Skript und EF-Migrationen (Legacy-Befund D-5) |
@@ -60,7 +60,7 @@
 | F-54 | Wiederaufnahme nach Serverneustart | IN ARBEIT | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite-Snapshot und Neustart-Test (7.7b) |
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |
 | F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
-| F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | GEPLANT | M1 (Basis) / M6 | `UI_DESIGN.md` §4 |
+| F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | IN ARBEIT | M1 (Basis) / M6 | `UI_DESIGN.md` §4; Karte: ein Tab-Stopp, Pfeiltasten, Enter, zugängliche Namen, Muster und Symbole zusätzlich zur Farbe (7.8b) |
 | F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | GEPLANT | M2 | `RuleSet`, Erweiterungsstellen ab M1 (`ARCHITECTURE.md` §2.1) |
 | F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | GEPLANT | M1 | Ersetzt fehlendes Feedback |
 | F-60 | Zug-Timer (online, optional) | GEPLANT | M4 | – |
