@@ -6,6 +6,7 @@ using Conquer.Engine.Maps;
 using Conquer.Server.Hubs;
 using Conquer.Server.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,6 +53,28 @@ app.MapGet("/api/themes/{id}/colors", (string id) => id == "classic"
     : Results.NotFound());
 
 app.MapHub<GameHub>("/hubs/game");
+
+// NF-13: ein Prozess liefert auch das gebaute Frontend aus (Conquer:WebRoot, absolut oder relativ zum Inhaltsstamm).
+// Ohne Einstellung bleibt der Server reine API (Entwicklung mit `ng serve` und Proxy).
+var webRoot = builder.Configuration["Conquer:WebRoot"];
+if (!string.IsNullOrWhiteSpace(webRoot))
+{
+    var webRootPath = Path.GetFullPath(webRoot, builder.Environment.ContentRootPath); // relativ zum Inhaltsstamm
+    if (!File.Exists(Path.Combine(webRootPath, "index.html")))
+    {
+        throw new InvalidOperationException($"Conquer:WebRoot '{webRootPath}' enthält keine index.html.");
+    }
+
+    var files = new PhysicalFileProvider(webRootPath);
+    app.Lifetime.ApplicationStopped.Register(files.Dispose);
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
+
+    // Unbekannte API-Pfade bleiben 404, statt die Angular-Seite zu liefern; alle übrigen Pfade ohne Dateiendung
+    // (Client-Routen wie /game/{id}) bekommen index.html.
+    app.Map("/api/{**rest}", () => Results.NotFound());
+    app.MapFallbackToFile("index.html", new StaticFileOptions { FileProvider = files });
+}
 
 await app.RunAsync().ConfigureAwait(false);
 

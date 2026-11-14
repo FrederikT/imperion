@@ -69,11 +69,11 @@
      helle Spielerfarbe), innen eine weiße Linie (21:1 gegen Schwarz). */
   .mark-outer.focus {
     stroke: #1b1b1b;
-    stroke-width: 25;
+    stroke-width: 31;
   }
 
   .mark-halo.focus {
-    stroke-width: 17;
+    stroke-width: 23;
   }
 
   .mark.focus {
@@ -93,6 +93,7 @@
 
   .target-ring-halo,
   .target-ring,
+  .selected-ring-halo,
   .selected-ring,
   .focus-ring-outer,
   .focus-ring {
@@ -108,6 +109,11 @@
     stroke: #1b1b1b;
     stroke-width: 3;
     stroke-dasharray: 6 4;
+  }
+
+  .selected-ring-halo {
+    stroke: #ffffff;
+    stroke-width: 9;
   }
 
   .selected-ring {

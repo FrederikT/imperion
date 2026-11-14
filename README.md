@@ -30,3 +30,29 @@ Nach dem Klonen einmalig den lokalen Schutz für `main` aktivieren:
 ```bash
 git config core.hooksPath .githooks
 ```
+
+## Starten (lokale Partie)
+
+Entwicklung mit zwei Prozessen (Angular-Dev-Server mit Proxy auf den Server, Port 4200):
+
+```bash
+dotnet run --project backend/src/Conquer.Server --launch-profile http
+```
+
+```bash
+npm --prefix frontend start
+```
+
+Ein Prozess (NF-13): Frontend bauen, dann liefert der Server es selbst aus (`http://localhost:5021`).
+`Conquer:WebRoot` ist absolut oder relativ zum Projektordner des Servers; per Umgebungsvariable `Conquer__WebRoot`.
+
+```bash
+npm --prefix frontend run build
+```
+
+```bash
+dotnet run --project backend/src/Conquer.Server --launch-profile http --Conquer:WebRoot=../../../frontend/dist/frontend/browser
+```
+
+Ohne `Conquer:WebRoot` ist der Server reine API. Die SQLite-Datei steht unter `ConnectionStrings:Conquer`
+(Standard `conquer.db` im Arbeitsverzeichnis).

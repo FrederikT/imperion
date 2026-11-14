@@ -84,6 +84,7 @@
         <circle class="target-ring" r="25" />
       }
       @if (t.id === selected()) {
+        <circle class="selected-ring-halo" r="24" />
         <circle class="selected-ring" r="24" />
       }
       <circle r="20" [attr.fill]="t.fill" />

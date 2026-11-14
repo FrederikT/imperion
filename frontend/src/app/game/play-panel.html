@@ -1,0 +1,211 @@
+<section class="panel" aria-labelledby="panel-title">
+  <h2 id="panel-title" class="visually-hidden">Aktionen</h2>
+
+  @if (!canAct()) {
+    <p>Warte auf den Zug eines anderen Spielers.</p>
+  } @else {
+    @switch (view().phase) {
+      @case ('initialPlacement') {
+        <p>Startaufstellung: Setze {{ view().placementQuota }} Einheit(en) auf ein eigenes Land.</p>
+        @if (selection().source) {
+          <p>
+            Ausgewählt: <strong>{{ name(selection().source) }}</strong>
+          </p>
+          <button type="button" class="primary" (click)="place()" [disabled]="busy()">
+            Hier setzen
+          </button>
+        } @else {
+          <p>Wähle ein eigenes Land auf der Karte.</p>
+        }
+      }
+      @case ('reinforce') {
+        <p>
+          Verstärken: noch <strong>{{ view().placementQuota }}</strong> Einheiten setzen.
+          @if (tradeRequired()) {
+            <strong>Du hast 5 oder mehr Karten und musst zuerst tauschen.</strong>
+          }
+        </p>
+        @if (selection().source && !tradeRequired()) {
+          <div class="row">
+            <span
+              >Auf <strong>{{ name(selection().source) }}</strong>:</span
+            >
+            <button
+              type="button"
+              (click)="step(count, -1, 1, maxCount())"
+              aria-label="Eine weniger"
+            >
+              −
+            </button>
+            <output aria-live="polite">{{ count() }}</output>
+            <button type="button" (click)="step(count, 1, 1, maxCount())" aria-label="Eine mehr">
+              +
+            </button>
+            <button type="button" class="primary" (click)="place()" [disabled]="busy()">
+              Setzen
+            </button>
+          </div>
+        } @else if (!tradeRequired()) {
+          <p>Wähle ein eigenes Land auf der Karte.</p>
+        }
+      }
+      @case ('forcedTrade') {
+        <p>
+          Pflichttausch: Tausche, bis du weniger als 5 Karten hast, und setze danach
+          <strong>{{ view().placementQuota }}</strong> Einheiten.
+        </p>
+        @if (selection().source && !tradeRequired() && view().placementQuota > 0) {
+          <div class="row">
+            <span
+              >Auf <strong>{{ name(selection().source) }}</strong>:</span
+            >
+            <button
+              type="button"
+              (click)="step(count, -1, 1, maxCount())"
+              aria-label="Eine weniger"
+            >
+              −
+            </button>
+            <output aria-live="polite">{{ count() }}</output>
+            <button type="button" (click)="step(count, 1, 1, maxCount())" aria-label="Eine mehr">
+              +
+            </button>
+            <button type="button" class="primary" (click)="place()" [disabled]="busy()">
+              Setzen
+            </button>
+          </div>
+        }
+      }
+      @case ('attack') {
+        @if (selection().source && selection().target) {
+          <div class="row">
+            <span>
+              <strong>{{ name(selection().source) }}</strong> greift
+              <strong>{{ name(selection().target) }}</strong> an mit
+            </span>
+            <button
+              type="button"
+              (click)="step(dice, -1, 1, maxDice())"
+              aria-label="Ein Würfel weniger"
+            >
+              −
+            </button>
+            <output aria-live="polite">{{ dice() }} Würfel</output>
+            <button
+              type="button"
+              (click)="step(dice, 1, 1, maxDice())"
+              aria-label="Ein Würfel mehr"
+            >
+              +
+            </button>
+            <button type="button" class="primary" (click)="attack()" [disabled]="busy()">
+              Angreifen
+            </button>
+            <button type="button" (click)="cancelSelection.emit()">Auswahl aufheben</button>
+          </div>
+        } @else if (selection().source) {
+          <p>
+            Von <strong>{{ name(selection().source) }}</strong>: Wähle ein markiertes Nachbarland
+            als Ziel.
+          </p>
+        } @else {
+          <p>Wähle ein markiertes eigenes Land als Angriffsquelle oder beende die Angriffsphase.</p>
+        }
+        <button type="button" (click)="act.emit({ type: 'endAttack' })" [disabled]="busy()">
+          Angriff beenden
+        </button>
+      }
+      @case ('occupy') {
+        @if (view().occupation; as o) {
+          <div class="row">
+            <span
+              ><strong>{{ name(o.to) }}</strong> erobert! Nachrücken mit</span
+            >
+            <button
+              type="button"
+              (click)="step(count, -1, minCount(), maxCount())"
+              aria-label="Eine weniger"
+            >
+              −
+            </button>
+            <output aria-live="polite">{{ count() }}</output>
+            <button
+              type="button"
+              (click)="step(count, 1, minCount(), maxCount())"
+              aria-label="Eine mehr"
+            >
+              +
+            </button>
+            <span>({{ o.minArmies }}–{{ o.maxArmies }})</span>
+            <button
+              type="button"
+              class="primary"
+              (click)="act.emit({ type: 'occupy', armies: count() })"
+              [disabled]="busy()"
+            >
+              Nachrücken
+            </button>
+          </div>
+        }
+      }
+      @case ('fortify') {
+        @if (selection().source && selection().target) {
+          <div class="row">
+            <span>
+              Von <strong>{{ name(selection().source) }}</strong> nach
+              <strong>{{ name(selection().target) }}</strong>:
+            </span>
+            <button
+              type="button"
+              (click)="step(count, -1, 1, maxCount())"
+              aria-label="Eine weniger"
+            >
+              −
+            </button>
+            <output aria-live="polite">{{ count() }}</output>
+            <button type="button" (click)="step(count, 1, 1, maxCount())" aria-label="Eine mehr">
+              +
+            </button>
+            <button type="button" class="primary" (click)="fortify()" [disabled]="busy()">
+              Bewegen und Zug beenden
+            </button>
+            <button type="button" (click)="cancelSelection.emit()">Auswahl aufheben</button>
+          </div>
+        } @else {
+          <p>
+            Optional: Wähle ein eigenes Land mit mindestens 2 Einheiten und ein verbundenes Ziel.
+          </p>
+        }
+        <button type="button" (click)="act.emit({ type: 'endTurn' })" [disabled]="busy()">
+          Zug beenden
+        </button>
+      }
+    }
+  }
+
+  @if (view().hand.length > 0) {
+    <fieldset class="cards">
+      <legend>
+        Deine Karten ({{ view().hand.length }}) – nächster Tausch:
+        {{ view().nextTradeValue }} Einheiten
+      </legend>
+      @for (card of view().hand; track card) {
+        <label>
+          <input
+            type="checkbox"
+            [checked]="chosenCards().includes(card)"
+            (change)="toggleCard(card)"
+            [disabled]="!canAct()"
+          />
+          {{ cardName(card) }}
+        </label>
+      }
+      @if (canAct() && (view().phase === 'reinforce' || view().phase === 'forcedTrade')) {
+        <button type="button" (click)="trade()" [disabled]="!canTrade() || busy()">Tauschen</button>
+        @if (chosenCards().length === 3 && !validSet()) {
+          <span role="alert">Drei gleiche oder drei verschiedene Symbole wählen.</span>
+        }
+      }
+    </fieldset>
+  }
+</section>
