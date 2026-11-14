@@ -26,7 +26,8 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 | 7.4 | `feat/engine-fortify` | Truppenbewegung, Zugende; Regressionstest: `ConqueredThisTurn`/`Occupation` sind zu Beginn des Folgezugs zurückgesetzt | GR-B-01 … GR-B-03 | ☑ [#14](https://github.com/FrederikT/conquer-rework/pull/14) |
 | 7.5 | `feat/engine-turns` | Zugwechsel (überspringt Ausgeschiedene und künftig neutrale Sitze, auch in der Setzrunde), Ausscheiden, Weltherrschaft | GR-S-01, GR-S-02 | ☑ [#15](https://github.com/FrederikT/conquer-rework/pull/15) |
 | 7.6 | `feat/engine-cards` | Karte bei Eroberung am Zugende, Tausch mit steigenden Werten, Tauschpflicht, +2-Bonus, Kartenübergabe bei Eliminierung (E-4); baut auf Zugwechsel und Ausscheiden aus 7.5 auf | GR-V-03, GR-A-07, GR-K-01 … GR-K-05 | ☑ [#16](https://github.com/FrederikT/conquer-rework/pull/16) |
-| 7.7 | `feat/server-local-game` | GameSession, SignalR-Hub, SQLite-Snapshot, eine lokale Partie | ADR-0002, ADR-0004 | ☐ |
+| 7.7a | `feat/app-session` | Anwendungsschicht: GameSession (Version, Idempotenz, ein Schreiber), Sicht-Projektion ohne verdeckte Daten, JSON-Protokoll, Sitzungstokens, Wiederaufnahme | ADR-0002 | ☑ [#17](https://github.com/FrederikT/conquer-rework/pull/17) |
+| 7.7b | `feat/server-local-game` | SignalR-Hub, Kartendaten-Endpunkt, SQLite-Snapshot (EF Core), eine lokale Partie Ende-zu-Ende | ADR-0002, ADR-0004 | ☐ |
 | 7.8 | `feat/frontend-map` … `feat/frontend-battle` | Karte, Interaktion, Phasen, Kartentausch, Kampf-Overlay | UI_DESIGN | ☐ |
 | 7.9 | `test/e2e-hotseat` | Playwright: verkürzte 3-Spieler-Partie mit festem Seed | – | ☐ |
 

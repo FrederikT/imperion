@@ -10,7 +10,7 @@
 | Engine-Unit | xUnit | jede Regel (GR-G-, GR-V-, GR-A-, GR-K-, GR-B-, GR-S-), Kartenvalidierung (MD-1 … MD-9) | ja |
 | Engine-Property | xUnit + FsCheck (optional) | Invarianten: Truppensumme ≥ Länderzahl, kein Land ohne Besitzer, Version steigt um 1 | ja |
 | Architektur | xUnit (Reflection/NetArchTest) | Abhängigkeitsregeln der Schichten | ja |
-| Application | xUnit | Idempotenz, Versionen, Zugberechtigung, Lobby-Abläufe | ja |
+| Application | xUnit | Idempotenz, Versionen, Zugberechtigung, Sichten ohne verdeckte Daten, JSON-Protokoll, Wiederaufnahme, Lobby-Abläufe (M4) | ja |
 | Server-Integration | xUnit + `WebApplicationFactory` + SignalR-Client, SQLite In-Memory | Hub-Abläufe Ende-zu-Ende ohne Browser | ja |
 | Frontend-Unit | Angular-Test-Runner | Komponenten, `GameClient` (Versionslücken, Reconnect) | ja |
 | E2E | Playwright (Chromium) | verkürzte Hotseat-Partie mit festem Seed | ab M1, nur bei Änderungen an `frontend/`, `backend/src/` oder `data/` |
