@@ -45,5 +45,9 @@
   `dotnet list package --vulnerable --include-transitive` (Ausgabe wird ausgewertet, weil der Befehl auch bei
   Funden mit Exit-Code 0 endet).
 - Frontend: `npm ci` (Cache), `prettier --check`, `ng lint`, `ng test --watch=false`, `ng build`, `npm audit --audit-level=high`.
-- Immer (ohne Pfadfilter, damit jeder PR einen Check hat): gitleaks.
+- E2E (`e2e/**`, `frontend/**`, `backend/src/**`, `data/**`): Server-Build, Frontend-Build, Playwright (Chromium).
+- Immer (ohne Pfadfilter, damit jeder PR einen Check hat): gitleaks (Binärdatei mit Prüfsumme).
+- Actions sind auf Commit-SHAs gepinnt, die Version steht als Kommentar dahinter (`@<sha> # v5.1.0`). Aktualisieren:
+  SHA des neuen Release-Tags per `gh api repos/actions/<name>/commits/<tag> -q .sha` ermitteln und in allen Workflows
+  ersetzen (eigener `chore`-PR).
 - CodeQL/Dependency-Review: erfordern für private Repos GitHub Advanced Security → nicht eingeplant (vor Nutzung prüfen).
