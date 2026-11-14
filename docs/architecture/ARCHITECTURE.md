@@ -48,12 +48,17 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
   ```
   Setup → InitialPlacement → [Turn:]
     Reinforce(TradeCards? → Place) → Attack ⇄ Occupy
-                                      └─ nach Eliminierung mit ≥ 6 Karten: ForcedTrade → Place → Attack
+                                      └─ nach Eliminierung mit ≥ 6 Karten: Occupy → ForcedTrade(Trade…, Place) → Attack
     → Fortify → EndTurn(Karte ziehen, falls erobert) → nächster Spieler
   → GameOver
   ```
   Kartentausch (GR-V-03), Pflichttausch nach Eliminierung (GR-K-05) und Kartenziehen am Zugende (GR-A-07) sind
   eigene Unterzustände bzw. Schritte (Regel-IDs siehe `GAME_RULES.md`).
+  Karten (7.6): Kartenidentität = Land-ID; Hände, Nachzieh- und Ablagestapel liegen im Zustand (Reihenfolge und
+  fremde Hände verlassen den Server nie). Reihenfolge nach einer Eliminierung: Kartenübergabe → Nachrücken → bei
+  ≥ 6 Karten `ForcedTrade` (tauschen bis < 5, setzen) → Angriff; beim Sieg entfällt der Pflichttausch. Am Zugende:
+  Karte ziehen (leerer Stapel → Ablage mischen) → `TurnEnded` → Zugbeginn. Ereignisse mit Kartenidentität
+  (`CardDrawn`, `CardsTransferred`) sind `PrivateGameEvent` und werden für andere Sitze geschwärzt.
   Umsetzung von `Occupy` (GR-A-06): Bei der Eroberung rückt die Mindestzahl sofort nach, damit nie ein Land ohne
   Einheiten existiert; die Aktion `Occupy(gesamt)` legt danach die Gesamtzahl fest. `EndAttack` wechselt zu `Fortify`.
 - **Zufall:** `IRandomSource` mit seedbarer Implementierung; der Zustand des Generators ist Teil des Spielzustands,
@@ -61,7 +66,7 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
 - **Regeloptionen** (`RuleSet`, `GAME_MODES.md`): Jede Option wählt eine austauschbare Regel. Erweiterungsstellen,
   damit spätere Varianten ohne Umbau hinzukommen (Entscheidungen E-3 … E-6):
   - `IFortifyRule` (E-3): Standard `ConnectedOnce` (Breitensuche über eigene Länder, umgesetzt in 7.4); `AdjacentOnce`/`Unlimited` vorgesehen.
-  - `ICardValueRule` (E-4): Standard `Escalating`; `Fixed` vorgesehen. Kartensymbole sind ein offener Wertebereich,
+  - `ICardValueRule` (E-4): Standard `Escalating` (umgesetzt in 7.6); `Fixed` vorgesehen. Kartensymbole sind ein offener Wertebereich,
     ein Joker ist ein weiteres Symbol, das in `IsValidSet` jedes Symbol ersetzt.
   - `IDefenderDiceStrategy` je Sitz (E-6, ADR-0005): Standard `AutomaticMax` (umgesetzt in 7.3); manuelle Wahl und KI-Strategien vorgesehen.
     Die Engine ruft die Strategie auf und validiert das Ergebnis; Clients übermitteln keine Verteidigerwahl.
