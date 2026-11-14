@@ -60,7 +60,7 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
   damit Partien reproduzierbar und Wiederaufnahmen deterministisch sind (ADR-0001).
 - **Regeloptionen** (`RuleSet`, `GAME_MODES.md`): Jede Option wählt eine austauschbare Regel. Erweiterungsstellen,
   damit spätere Varianten ohne Umbau hinzukommen (Entscheidungen E-3 … E-6):
-  - `IFortifyRule` (E-3): Standard `ConnectedOnce` (Breitensuche über eigene Länder); `AdjacentOnce`/`Unlimited` vorgesehen.
+  - `IFortifyRule` (E-3): Standard `ConnectedOnce` (Breitensuche über eigene Länder, umgesetzt in 7.4); `AdjacentOnce`/`Unlimited` vorgesehen.
   - `ICardValueRule` (E-4): Standard `Escalating`; `Fixed` vorgesehen. Kartensymbole sind ein offener Wertebereich,
     ein Joker ist ein weiteres Symbol, das in `IsValidSet` jedes Symbol ersetzt.
   - `IDefenderDiceStrategy` je Sitz (E-6, ADR-0005): Standard `AutomaticMax` (umgesetzt in 7.3); manuelle Wahl und KI-Strategien vorgesehen.

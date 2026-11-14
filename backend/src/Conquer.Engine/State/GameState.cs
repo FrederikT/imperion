@@ -12,7 +12,7 @@ public enum SeatKind
     Neutral,
 }
 
-/// <summary>Phase der Partie (Zustandsmaschine, ARCHITECTURE §2.1). Weitere Phasen folgen mit den Schritten 7.4 ff.</summary>
+/// <summary>Phase der Partie (Zustandsmaschine, ARCHITECTURE §2.1). Spielende folgt mit Schritt 7.5.</summary>
 public enum GamePhase
 {
     /// <summary>GR-G-05: reihum Einheiten aus dem Startkontingent setzen.</summary>
@@ -27,7 +27,7 @@ public enum GamePhase
     /// <summary>GR-A-06: Nach einer Eroberung muss nachgerückt werden; keine andere Aktion möglich.</summary>
     Occupy,
 
-    /// <summary>GR-B-…: Truppenbewegung (Aktionen folgen in Schritt 7.4).</summary>
+    /// <summary>GR-B-01 … GR-B-03: höchstens eine Truppenbewegung, danach (oder bei Verzicht) Zugende.</summary>
     Fortify,
 }
 
