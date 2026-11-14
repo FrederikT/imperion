@@ -6,7 +6,12 @@ using Conquer.Engine.State;
 
 namespace Conquer.Engine.Rules;
 
-/// <summary>Bewegungsregel (E-3, ARCHITECTURE §2.1): ob Einheiten von einem eigenen Land in ein anderes dürfen.</summary>
+/// <summary>
+/// Bewegungsregel (E-3, ARCHITECTURE §2.1): ob Einheiten von einem eigenen Land in ein anderes dürfen.
+/// Vertrag: liefert <c>false</c> (keine Exception), wenn ein Land unbekannt ist, Quelle oder Ziel nicht dem Spieler
+/// gehören oder Quelle und Ziel gleich sind; damit auch für KI und UI-Hinweise direkt nutzbar.
+/// Die Anzahl der Einheiten (GR-B-02) prüft die Regel nicht.
+/// </summary>
 public interface IFortifyRule
 {
     bool CanMove(MapDefinition map, GameState state, int playerId, string source, string destination);
@@ -24,6 +29,12 @@ public sealed class ConnectedFortifyRule : IFortifyRule
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
+        if (source is null || destination is null || string.Equals(source, destination, StringComparison.Ordinal) ||
+            !state.Territories.TryGetValue(source, out var from) || !state.Territories.TryGetValue(destination, out var to) ||
+            from.Owner != playerId || to.Owner != playerId)
+        {
+            return false;
+        }
 
         var visited = new HashSet<string>(StringComparer.Ordinal) { source };
         var queue = new Queue<string>([source]);

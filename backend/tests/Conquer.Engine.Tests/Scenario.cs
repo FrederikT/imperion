@@ -61,8 +61,11 @@ internal static class Scenario
     }
 
     /// <summary>Wie <see cref="InAttackPhase"/>, danach Ende der Angriffsphase: der erste Spieler steht in der Bewegungsphase.</summary>
-    public static GameState InFortifyPhase(int players, ulong seed = 42) =>
-        Apply(InAttackPhase(players, seed), InAttackPhase(players, seed).CurrentPlayer, new EndAttack()).State;
+    public static GameState InFortifyPhase(int players, ulong seed = 42)
+    {
+        var attack = InAttackPhase(players, seed);
+        return Apply(attack, attack.CurrentPlayer, new EndAttack()).State;
+    }
 
     /// <summary>Setzt Besitzer und Truppen einzelner Länder (für Kampfszenarien).</summary>
     public static GameState Arrange(GameState state, params (string Id, int Owner, int Armies)[] territories) =>

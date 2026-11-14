@@ -78,8 +78,30 @@ public class FortifyTests
     {
         var (s, p, _) = Chain();
 
+        var rule = ConnectedFortifyRule.Instance;
+        Assert.True(rule.CanMove(Map, s, p, "alaska", "ontario"));
+        Assert.False(rule.CanMove(Map, s, p, "alaska", "greenland"));        // fremdes Ziel
+        Assert.False(rule.CanMove(Map, s, p, "greenland", "alaska"));        // fremde Quelle
+        Assert.False(rule.CanMove(Map, s, p, "alaska", "alaska"));           // gleiches Land
+        Assert.False(rule.CanMove(Map, s, p, "alaska", "atlantis"));         // unbekannt
+        Assert.False(rule.CanMove(Map, s, p, null!, "alaska"));
+
+        // eigenes, aber isoliertes Ziel
+        var isolated = Arrange(s, ("argentina", p, 1), ("brazil", s.TurnOrder.First(x => x != p), 1), ("peru", s.TurnOrder.First(x => x != p), 1));
+        Assert.False(rule.CanMove(Map, isolated, p, "alaska", "argentina"));
+    }
+
+    [Fact]
+    public void GR_B01_SearchFindsDetourWhenDirectPathIsBlocked()
+    {
+        // Alaska → Ontario: Nordwest-Territorien fremd, Weg über Alberta bleibt (Alaska – Alberta – Ontario).
+        var (s, p, q) = Chain();
+        s = Arrange(s, ("northwest-territory", q, 1));
+
         Assert.True(ConnectedFortifyRule.Instance.CanMove(Map, s, p, "alaska", "ontario"));
-        Assert.False(ConnectedFortifyRule.Instance.CanMove(Map, s, p, "alaska", "greenland"));
+
+        // auch Alberta fremd: kein Weg mehr
+        Assert.False(ConnectedFortifyRule.Instance.CanMove(Map, Arrange(s, ("alberta", q, 1)), p, "alaska", "ontario"));
     }
 
     [Fact]
@@ -161,7 +183,7 @@ public class FortifyTests
 
         Assert.NotEqual(p, outcome.State.CurrentPlayer);
         Assert.Equal(GamePhase.Reinforce, outcome.State.Phase);
-        Assert.True(outcome.State.Territories.ToCanonical() == s.Territories.ToCanonical());
+        Assert.Equal(TerritoriesText(s), TerritoriesText(outcome.State)); // Verzicht ändert keine Truppen
         Assert.Equal(new TurnEnded(p, s.Turn), outcome.Events[0]);
     }
 
@@ -200,6 +222,9 @@ public class FortifyTests
         Assert.Null(state.Occupation);
     }
 
+    private static string TerritoriesText(GameState state) =>
+        string.Join('\n', state.ToCanonicalString().Split('\n').Where(l => l.StartsWith("territory=", StringComparison.Ordinal)));
+
     /// <summary>Verstärkung auf das erste eigene Land, kein Angriff, keine Bewegung.</summary>
     private static GameState PlayPassiveTurn(GameState state)
     {
@@ -208,10 +233,4 @@ public class FortifyTests
         state = Apply(state, p, new EndAttack()).State;
         return Apply(state, p, new EndTurn()).State;
     }
-}
-
-internal static class TerritoryCanonicalExtensions
-{
-    public static string ToCanonical(this System.Collections.Immutable.ImmutableSortedDictionary<string, TerritoryState> territories) =>
-        string.Join(";", territories.Select(kv => $"{kv.Key}={kv.Value.Owner}:{kv.Value.Armies}"));
 }
