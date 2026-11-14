@@ -70,7 +70,14 @@ public sealed class GameService(MapDefinition map, IGameRepository repository)
     {
         if (_sessions.TryGetValue(gameId, out var session))
         {
-            return session;
+            if (!session.Faulted)
+            {
+                return session;
+            }
+
+            // Nach einem Persistenzfehler neu aus der Datenbank laden (Speicher und Datenbank stimmen dann überein).
+            _sessions.TryRemove(new KeyValuePair<Guid, GameSession>(gameId, session));
+            session.Dispose();
         }
 
         var loaded = await repository.LoadAsync(gameId, cancellationToken).ConfigureAwait(false);
@@ -80,7 +87,13 @@ public sealed class GameService(MapDefinition map, IGameRepository repository)
         }
 
         var restored = new GameSession(gameId, Map, l.State, l.Seats, repository);
-        return _sessions.GetOrAdd(gameId, restored);
+        var winner = _sessions.GetOrAdd(gameId, restored);
+        if (!ReferenceEquals(winner, restored))
+        {
+            restored.Dispose();
+        }
+
+        return winner;
     }
 
     /// <summary>Sitze, deren Token in <paramref name="tokens"/> enthalten ist.</summary>

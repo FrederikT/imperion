@@ -22,8 +22,11 @@ public static class GameJson
     /// <summary>Optionen für alles, was Clients sehen oder senden.</summary>
     public static JsonSerializerOptions Options { get; } = Create(disallowUnknown: true);
 
-    /// <summary>Optionen für serverinterne Snapshots (enthalten Zufallszustand und Stapel).</summary>
-    public static JsonSerializerOptions SnapshotOptions { get; } = Create(disallowUnknown: false);
+    /// <summary>Optionen für serverinterne Snapshots und das Ereignisprotokoll (enthalten Zufallszustand und Stapel).</summary>
+    public static JsonSerializerOptions SnapshotOptions { get; } = Create(disallowUnknown: true);
+
+    /// <summary>Schemaversion der Snapshots; eine Abweichung beim Laden ist ein Fehler, kein stiller Datenverlust.</summary>
+    public const int SnapshotSchemaVersion = 1;
 
     public static string TypeName(Type type)
     {
@@ -34,6 +37,12 @@ public static class GameJson
     /// <summary>Liest eine Aktion; liefert <c>null</c> und eine Meldung bei ungültigem JSON oder unbekanntem Typ/Feld.</summary>
     public static GameAction? ParseAction(JsonElement json, out string? error)
     {
+        if (json.ValueKind != JsonValueKind.Object)
+        {
+            error = "Aktion muss ein JSON-Objekt sein.";
+            return null;
+        }
+
         try
         {
             var action = json.Deserialize<GameAction>(Options);
@@ -52,12 +61,18 @@ public static class GameJson
         }
     }
 
-    public static string SerializeSnapshot(GameState state) => JsonSerializer.Serialize(state, SnapshotOptions);
+    public static string SerializeSnapshot(GameState state) =>
+        JsonSerializer.Serialize(new SnapshotEnvelope(SnapshotSchemaVersion, state), SnapshotOptions);
 
     public static GameState DeserializeSnapshot(string json)
     {
-        var state = JsonSerializer.Deserialize<GameState>(json, SnapshotOptions)
-                    ?? throw new JsonException("Leerer Snapshot.");
+        var envelope = JsonSerializer.Deserialize<SnapshotEnvelope>(json, SnapshotOptions) ?? throw new JsonException("Leerer Snapshot.");
+        if (envelope.Schema != SnapshotSchemaVersion)
+        {
+            throw new JsonException($"Snapshot-Schema {envelope.Schema} wird nicht unterstützt (erwartet {SnapshotSchemaVersion}).");
+        }
+
+        var state = envelope.State ?? throw new JsonException("Snapshot ohne Zustand.");
 
         // Ordinale Sortierung wiederherstellen (Determinismus der Iteration, ADR-0001).
         return state with { Territories = state.Territories.WithComparers(StringComparer.Ordinal) };
@@ -68,6 +83,15 @@ public static class GameJson
         var resolver = new DefaultJsonTypeInfoResolver();
         resolver.Modifiers.Add(info =>
         {
+            // Berechnete Eigenschaften (ohne Setter) nicht schreiben; sonst schlüge das Lesen mit Disallow fehl.
+            if (info.Kind == JsonTypeInfoKind.Object && info.Type == typeof(GameState))
+            {
+                foreach (var property in info.Properties.Where(p => p.Set is null).ToList())
+                {
+                    info.Properties.Remove(property);
+                }
+            }
+
             if (info.Type == typeof(GameAction))
             {
                 info.PolymorphismOptions = Polymorphism(typeof(GameAction), typeof(GameRules).Assembly);
@@ -112,3 +136,6 @@ public static class GameJson
         [.. typeof(GameRules).Assembly.GetTypes().Where(t => t is { IsAbstract: false, IsPublic: true } && typeof(GameAction).IsAssignableFrom(t))
             .Select(TypeName).Order(StringComparer.Ordinal)];
 }
+
+/// <summary>Hülle eines Snapshots mit Schemaversion.</summary>
+internal sealed record SnapshotEnvelope(int Schema, GameState? State);

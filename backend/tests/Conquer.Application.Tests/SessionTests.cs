@@ -92,20 +92,116 @@ public class SessionTests
     }
 
     [Fact]
-    public async Task Submit_IdempotencyKeysAreBounded()
+    public async Task Submit_RejectionsAreNotRememberedSoRetryWithSameIdWorks()
     {
         var (_, _, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+        var id = Guid.NewGuid();
+        var action = TestGame.NextSimpleAction(state);
+
+        var stale = await session.SubmitAsync(state.CurrentPlayer, id, state.Version + 1, action);
+        var retry = await session.SubmitAsync(state.CurrentPlayer, id, state.Version, action);
+
+        Assert.Equal(SessionErrors.StaleVersion, stale.ErrorCode);
+        Assert.True(retry.Accepted);
+    }
+
+    [Fact]
+    public async Task Submit_ReusedActionIdForOtherSeatOrActionIsRejectedWithoutLeakingEvents()
+    {
+        var (_, _, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+        var id = Guid.NewGuid();
+        var action = TestGame.NextSimpleAction(state);
+        Assert.True((await session.SubmitAsync(state.CurrentPlayer, id, state.Version, action)).Accepted);
+        var other = state.TurnOrder.First(p => p != state.CurrentPlayer);
+
+        var otherSeat = await session.SubmitAsync(other, id, state.Version, action);
+        var otherAction = await session.SubmitAsync(state.CurrentPlayer, id, state.Version, new EndTurn());
+
+        Assert.Equal(SessionErrors.ActionIdReused, otherSeat.ErrorCode);
+        Assert.Empty(otherSeat.Events);
+        Assert.Equal(SessionErrors.ActionIdReused, otherAction.ErrorCode);
+    }
+
+    [Fact]
+    public async Task Submit_IdempotencyKeysAreBounded()
+    {
+        var (_, repo, _, session) = await TestGame.CreateAsync();
         var first = Guid.NewGuid();
-        await session.SubmitAsync(9, first, 0, new EndTurn()); // abgelehnt, aber gemerkt
+        var s0 = session.State;
+        var firstAction = TestGame.NextSimpleAction(s0);
+        Assert.True((await session.SubmitAsync(s0.CurrentPlayer, first, s0.Version, firstAction)).Accepted);
         for (var i = 0; i < GameSession.ProcessedActionCapacity; i++)
         {
-            await session.SubmitAsync(9, Guid.NewGuid(), 0, new EndTurn());
+            var s = session.State;
+            Assert.True((await session.SubmitAsync(s.CurrentPlayer, Guid.NewGuid(), s.Version, TestGame.NextSimpleAction(s))).Accepted);
         }
 
-        var state = session.State;
-        var reused = await session.SubmitAsync(state.CurrentPlayer, first, state.Version, TestGame.NextSimpleAction(state));
+        // Der älteste Schlüssel ist verdrängt: dieselbe actionId wird wie neu geprüft (hier: veraltete Version).
+        var reused = await session.SubmitAsync(s0.CurrentPlayer, first, s0.Version, firstAction);
 
-        Assert.True(reused.Accepted); // ältester Schlüssel verdrängt → neu verarbeitet
+        Assert.Equal(SessionErrors.StaleVersion, reused.ErrorCode);
+        Assert.Equal(GameSession.ProcessedActionCapacity + 1, repo.SaveCount);
+    }
+
+    [Fact]
+    public async Task Submit_PersistenceFailureKeepsStateFaultsSessionAndServiceReloads()
+    {
+        var inner = new InMemoryGameRepository();
+        var failing = new FailingRepository(inner);
+        var service = new GameService(TestGame.Map, failing);
+        var created = (await service.CreateGameAsync(TestGame.Seats(3), seed: 5)).Value;
+        var session = (await service.GetAsync(created.GameId))!;
+        var state = session.State;
+        failing.FailNextSave = true;
+
+        await Assert.ThrowsAsync<IOException>(() => session.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state)));
+
+        Assert.Equal(state.Version, session.State.Version);
+        Assert.True(session.Faulted);
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => session.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state)));
+
+        var reloaded = (await service.GetAsync(created.GameId))!;
+        Assert.NotSame(session, reloaded);
+        Assert.False(reloaded.Faulted);
+        Assert.True((await reloaded.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state))).Accepted);
+    }
+
+    [Fact]
+    public async Task Submit_CancellationAfterLockDoesNotAbortSaving()
+    {
+        var (_, repo, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+        using var cts = new CancellationTokenSource();
+
+        var result = await session.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state), cts.Token);
+        await cts.CancelAsync();
+
+        Assert.True(result.Accepted);
+        Assert.Equal(1, repo.SaveCount);
+    }
+
+    private sealed class FailingRepository(IGameRepository inner) : IGameRepository
+    {
+        public bool FailNextSave { get; set; }
+
+        public Task CreateAsync(Guid gameId, GameState state, System.Collections.Immutable.ImmutableArray<SeatInfo> seats, CancellationToken cancellationToken) =>
+            inner.CreateAsync(gameId, state, seats, cancellationToken);
+
+        public Task SaveAsync(Guid gameId, GameState state, IReadOnlyList<Engine.Events.GameEvent> events, Guid actionId, CancellationToken cancellationToken)
+        {
+            if (FailNextSave)
+            {
+                FailNextSave = false;
+                throw new IOException("Datenbank nicht erreichbar");
+            }
+
+            return inner.SaveAsync(gameId, state, events, actionId, cancellationToken);
+        }
+
+        public Task<(GameState State, System.Collections.Immutable.ImmutableArray<SeatInfo> Seats)?> LoadAsync(Guid gameId, CancellationToken cancellationToken) =>
+            inner.LoadAsync(gameId, cancellationToken);
     }
 
     [Fact]

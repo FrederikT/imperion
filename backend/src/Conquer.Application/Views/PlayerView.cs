@@ -84,6 +84,11 @@ public static class ViewFactory
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(names);
+        ArgumentOutOfRangeException.ThrowIfNotEqual(names.Count, state.Players.Length, nameof(names));
+        if (viewer is { } seat && (seat < 0 || seat >= state.Players.Length))
+        {
+            throw new ArgumentOutOfRangeException(nameof(viewer), viewer, "Unbekannter Sitz.");
+        }
 
         return new PlayerView
         {

@@ -64,6 +64,16 @@ public class ViewTests
     }
 
     [Fact]
+    public void View_InvalidViewerOrNamesAreProgrammingErrors()
+    {
+        var state = StateWithHands();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B", "C"], viewer: 3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B", "C"], viewer: -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B"], viewer: 0));
+    }
+
+    [Fact]
     public void View_SpectatorSeesNoHand()
     {
         var view = ViewFactory.Create(Guid.Empty, TestGame.Map, StateWithHands(), ["A", "B", "C"], viewer: null);

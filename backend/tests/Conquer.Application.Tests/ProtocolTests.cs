@@ -91,6 +91,59 @@ public class ProtocolTests
     }
 
     [Fact]
+    public void Snapshot_RoundTripKeepsHandsPilesOccupationAndWinner()
+    {
+        var state = GameSetup.Create(TestGame.Map, [new(SeatKind.Human, 1), new(SeatKind.Ai, 2)], Engine.Rules.RuleSet.Classic, 11).Value.State;
+        state = state with
+        {
+            Hands = [["alaska", "brazil"], ["china"]],
+            DrawPile = [.. state.DrawPile.Where(c => c is not "alaska" and not "brazil" and not "china" and not "peru")],
+            DiscardPile = ["peru"],
+            TradeCount = 3,
+            TradeBonusUsedThisTurn = true,
+            ConqueredThisTurn = true,
+            Occupation = new PendingOccupation("alaska", "kamchatka", 2, 5),
+            Winner = 1,
+            Phase = GamePhase.GameOver,
+            Players = state.Players.SetItem(0, state.Players[0] with { Eliminated = true }),
+        };
+
+        var restored = GameJson.DeserializeSnapshot(GameJson.SerializeSnapshot(state));
+
+        Assert.Equal(state.ToCanonicalString(), restored.ToCanonicalString());
+    }
+
+    [Theory]
+    [InlineData("""{"schema":2,"state":null}""")]
+    [InlineData("""{"schema":1}""")]
+    [InlineData("""{"schema":1,"state":null,"extra":1}""")]
+    public void Snapshot_SchemaMismatchOrUnknownFieldsFail(string json)
+    {
+        Assert.Throws<JsonException>(() => GameJson.DeserializeSnapshot(json));
+    }
+
+    [Fact]
+    public void Snapshot_UnknownStateFieldFails()
+    {
+        var json = GameJson.SerializeSnapshot(TestGame.Advance(GameSetup.Create(TestGame.Map, [new(SeatKind.Human, 1), new(SeatKind.Human, 2)],
+            Engine.Rules.RuleSet.Classic, 1).Value.State, 1));
+        var tampered = json.Replace("\"version\":", "\"unbekannt\":1,\"version\":", StringComparison.Ordinal);
+
+        Assert.Throws<JsonException>(() => GameJson.DeserializeSnapshot(tampered));
+    }
+
+    [Theory]
+    [InlineData("[1,2]")]
+    [InlineData("null")]
+    [InlineData("\"endTurn\"")]
+    public void Actions_NonObjectJsonIsRejected(string json)
+    {
+        Assert.Null(Parse(json, out var error));
+        Assert.NotNull(error);
+        Assert.Null(GameJson.ParseAction(default, out _));
+    }
+
+    [Fact]
     public void Snapshot_RestoredStateContinuesIdentically()
     {
         var state = TestGame.Advance(GameSetup.Create(TestGame.Map, [new(SeatKind.Human, 1), new(SeatKind.Human, 2)],

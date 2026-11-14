@@ -7,10 +7,14 @@ using Conquer.Engine.State;
 
 namespace Conquer.Application.Games;
 
-/// <summary>Sitz einer Partie: Anzeigename und Hash des Sitzungstokens (MULTIPLAYER §1).</summary>
+/// <summary>Sitz einer Partie: Anzeigename und Hash des Sitzungstokens (MULTIPLAYER §1). Nie an Clients serialisieren.</summary>
 public sealed record SeatInfo(int Seat, string Name, SeatKind Kind, int ColorId, string TokenHash);
 
 /// <summary>Ergebnis einer eingereichten Aktion (ADR-0002).</summary>
+/// <param name="Events">
+/// <b>Ungefilterte</b> Ereignisse der Engine (inklusive privater Kartenidentitäten). Dürfen die Anwendung nur über
+/// <see cref="Views.ViewFactory.EventsFor"/> verlassen.
+/// </param>
 public sealed record SubmitResult(bool Accepted, long Version, string? ErrorCode, string? Message, ImmutableArray<GameEvent> Events)
 {
     public static SubmitResult Ok(long version, ImmutableArray<GameEvent> events) => new(true, version, null, null, events);
@@ -26,11 +30,22 @@ public static class SessionErrors
     public const string NotAuthorized = "session.notAuthorized";
     public const string InvalidAction = "session.invalidAction";
     public const string UnknownGame = "session.unknownGame";
+    public const string ActionIdReused = "session.actionIdReused";
 }
 
 /// <summary>
 /// Eine laufende Partie (ARCHITECTURE §2.2): serialisiert Aktionen (ein Schreiber), prüft Version und
 /// Idempotenzschlüssel (ADR-0002) und persistiert jede angenommene Aktion vor der Rückmeldung.
+/// <para>
+/// Idempotenz (ADR-0002, Nachtrag 7.7a): gemerkt werden nur <b>angenommene</b> Aktionen, gebunden an Sitz und Aktion.
+/// Eine Ablehnung wird nicht gemerkt; nach einer Ablehnung schickt der Client eine neue <c>actionId</c> (eine Wiederholung
+/// derselben wird erneut geprüft). Dieselbe <c>actionId</c> mit anderem Sitz oder anderer Aktion → <c>session.actionIdReused</c>.
+/// </para>
+/// <para>
+/// Persistenzfehler: Der Zustand wird nur nach erfolgreichem Speichern übernommen. Speichern läuft ohne Abbruch durch den
+/// Client. Wirft das Speichern, gilt die Sitzung als <see cref="Faulted"/> und wird vom <see cref="GameService"/> aus der
+/// Persistenz neu geladen, damit Speicher und Datenbank nicht auseinanderlaufen.
+/// </para>
 /// </summary>
 public sealed class GameSession : IDisposable
 {
@@ -38,7 +53,7 @@ public sealed class GameSession : IDisposable
     public const int ProcessedActionCapacity = 256;
 
     private readonly SemaphoreSlim _lock = new(1, 1);
-    private readonly Dictionary<Guid, SubmitResult> _processed = [];
+    private readonly Dictionary<Guid, (int Seat, GameAction Action, SubmitResult Result)> _processed = [];
     private readonly Queue<Guid> _processedOrder = new();
     private readonly IGameRepository _repository;
 
@@ -65,8 +80,11 @@ public sealed class GameSession : IDisposable
 
     public ImmutableArray<SeatInfo> Seats { get; }
 
-    /// <summary>Aktueller Zustand (nur lesen; Änderungen ausschließlich über <see cref="SubmitAsync"/>).</summary>
+    /// <summary>Aktueller Zustand (nur lesen; enthält verdeckte Daten, Clients erhalten nur Sichten).</summary>
     public GameState State { get; private set; }
+
+    /// <summary>Speichern ist fehlgeschlagen; die Sitzung darf nicht weiterverwendet werden.</summary>
+    public bool Faulted { get; private set; }
 
     public IReadOnlyList<string> Names => [.. Seats.Select(s => s.Name)];
 
@@ -74,42 +92,49 @@ public sealed class GameSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(action);
 
+        // Abbruch nur beim Warten auf die Sperre; danach wird die Aktion vollständig verarbeitet.
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            // ADR-0002: bereits verarbeitete Aktion → gespeichertes Ergebnis, keine erneute Anwendung
+            ObjectDisposedException.ThrowIf(Faulted, this);
+
             if (_processed.TryGetValue(actionId, out var previous))
             {
-                return previous;
+                return previous.Seat == seat && Equals(previous.Action, action)
+                    ? previous.Result
+                    : SubmitResult.Fail(State.Version, SessionErrors.ActionIdReused, "Diese actionId wurde bereits für eine andere Aktion verwendet.");
             }
 
-            SubmitResult result;
             if (seat < 0 || seat >= Seats.Length)
             {
-                result = SubmitResult.Fail(State.Version, SessionErrors.UnknownSeat, $"Unbekannter Sitz {seat}.");
-            }
-            else if (expectedVersion != State.Version)
-            {
-                result = SubmitResult.Fail(State.Version, SessionErrors.StaleVersion,
-                    $"Erwartete Version {expectedVersion}, aktuell {State.Version}.");
-            }
-            else
-            {
-                var applied = GameRules.Apply(Map, State, seat, action);
-                if (applied.IsSuccess)
-                {
-                    var next = applied.Value;
-                    await _repository.SaveAsync(Id, next.State, next.Events, actionId, cancellationToken).ConfigureAwait(false);
-                    State = next.State;
-                    result = SubmitResult.Ok(next.State.Version, next.Events);
-                }
-                else
-                {
-                    result = SubmitResult.Fail(State.Version, applied.Error!.Code, applied.Error.Message);
-                }
+                return SubmitResult.Fail(State.Version, SessionErrors.UnknownSeat, $"Unbekannter Sitz {seat}.");
             }
 
-            Remember(actionId, result);
+            if (expectedVersion != State.Version)
+            {
+                return SubmitResult.Fail(State.Version, SessionErrors.StaleVersion, $"Erwartete Version {expectedVersion}, aktuell {State.Version}.");
+            }
+
+            var applied = GameRules.Apply(Map, State, seat, action);
+            if (!applied.IsSuccess)
+            {
+                return SubmitResult.Fail(State.Version, applied.Error!.Code, applied.Error.Message);
+            }
+
+            var next = applied.Value;
+            try
+            {
+                await _repository.SaveAsync(Id, next.State, next.Events, actionId, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch
+            {
+                Faulted = true;
+                throw;
+            }
+
+            State = next.State;
+            var result = SubmitResult.Ok(next.State.Version, next.Events);
+            Remember(actionId, seat, action, result);
             return result;
         }
         finally
@@ -120,9 +145,9 @@ public sealed class GameSession : IDisposable
 
     public void Dispose() => _lock.Dispose();
 
-    private void Remember(Guid actionId, SubmitResult result)
+    private void Remember(Guid actionId, int seat, GameAction action, SubmitResult result)
     {
-        _processed[actionId] = result;
+        _processed[actionId] = (seat, action, result);
         _processedOrder.Enqueue(actionId);
         while (_processedOrder.Count > ProcessedActionCapacity)
         {
