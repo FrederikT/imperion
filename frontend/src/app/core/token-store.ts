@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 const PREFIX = 'conquer.tokens.';
+const LAST_GAME = 'conquer.lastGame';
 
 /**
  * Sitzungstokens je Partie im localStorage (MULTIPLAYER §1). Fehler beim Zugriff (privater Modus, Sperre)
@@ -36,7 +37,7 @@ export class TokenStore {
   /** Zuletzt angelegte Partie (für „Fortsetzen“ nach einem Neuladen). */
   lastGameId(): string | null {
     try {
-      return localStorage.getItem(PREFIX + 'last');
+      return localStorage.getItem(LAST_GAME);
     } catch {
       return null;
     }
@@ -44,7 +45,7 @@ export class TokenStore {
 
   rememberLast(gameId: string): void {
     try {
-      localStorage.setItem(PREFIX + 'last', gameId);
+      localStorage.setItem(LAST_GAME, gameId);
     } catch {
       // ignorieren
     }

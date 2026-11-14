@@ -1,4 +1,5 @@
 <main class="game">
+  <p class="connection" aria-live="assertive">{{ view() ? connectionLabel() : '' }}</p>
   @if (loadError(); as message) {
     <p role="alert">{{ message }}</p>
     <a routerLink="/">Zur Startseite</a>

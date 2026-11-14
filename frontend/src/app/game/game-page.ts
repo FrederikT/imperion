@@ -14,6 +14,8 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GamePhase } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const PHASE_LABELS: Record<GamePhase, string> = {
   initialPlacement: 'Startaufstellung',
   reinforce: 'Verstärken',
@@ -48,9 +50,28 @@ export class GamePage implements OnInit, OnDestroy {
     return v ? PHASE_LABELS[v.phase] : '';
   });
 
+  private destroyed = false;
+
+  readonly connectionLabel = computed(
+    () =>
+      ({
+        connected: '',
+        connecting: 'Verbinde …',
+        reconnecting: 'Verbindung unterbrochen, verbinde neu …',
+        disconnected: 'Keine Verbindung zum Server.',
+      })[this.client.state()],
+  );
+
   async ngOnInit(): Promise<void> {
+    if (!GUID.test(this.id())) {
+      this.loadError.set('Partie nicht gefunden.');
+      return;
+    }
     try {
       this.mapData.set(await this.maps.load());
+      if (this.destroyed) {
+        return;
+      }
       const tokens = this.tokens.load(this.id());
       if (tokens.length === 0) {
         this.loadError.set('Für diese Partie liegen auf diesem Gerät keine Zugangsdaten vor.');
@@ -70,6 +91,7 @@ export class GamePage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     void this.client.disconnect();
   }
 

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
@@ -58,6 +66,14 @@ export class SetupPage {
   readonly busy = signal(false);
   readonly serverError = signal<string | null>(null);
   readonly lastGame = signal<string | null>(null);
+  /** Fehler erst nach dem ersten Absendeversuch anzeigen; dann Fokus auf die Fehlerliste. */
+  readonly showErrors = signal(false);
+  private readonly errorRegion = viewChild<ElementRef<HTMLElement>>('errorRegion');
+
+  nameInvalid(name: string): boolean {
+    const n = name.trim();
+    return !n || n.length > MAX_NAME_LENGTH;
+  }
 
   constructor() {
     void inject(MapDataService)
@@ -100,7 +116,12 @@ export class SetupPage {
   }
 
   async start(): Promise<void> {
-    if (this.errors().length > 0 || this.busy()) {
+    if (this.busy()) {
+      return;
+    }
+    if (this.errors().length > 0) {
+      this.showErrors.set(true);
+      setTimeout(() => this.errorRegion()?.nativeElement.focus());
       return;
     }
     this.busy.set(true);

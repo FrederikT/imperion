@@ -2,7 +2,11 @@
   <h1>CONQUER</h1>
   <h2 id="setup-title">Neue Partie an diesem Gerät</h2>
 
-  <form aria-labelledby="setup-title" (submit)="$event.preventDefault(); start()">
+  <form
+    aria-labelledby="setup-title"
+    aria-describedby="setup-errors"
+    (submit)="$event.preventDefault(); start()"
+  >
     <ol class="seats">
       @for (seat of seats(); track $index; let i = $index) {
         <li class="seat">
@@ -19,6 +23,7 @@
               [attr.maxlength]="maxName"
               (input)="update(i, { name: $any($event.target).value })"
               [attr.aria-label]="'Name von Spieler ' + (i + 1)"
+              [attr.aria-invalid]="showErrors() && nameInvalid(seat.name)"
             />
           </label>
           <label>
@@ -57,20 +62,20 @@
       Spieler hinzufügen
     </button>
 
-    @if (errors().length > 0) {
-      <ul class="errors" role="alert">
-        @for (e of errors(); track e) {
-          <li>{{ e }}</li>
-        }
-      </ul>
-    }
-    @if (serverError(); as message) {
-      <p class="errors" role="alert">{{ message }}</p>
-    }
+    <div id="setup-errors" class="errors" role="alert" tabindex="-1" #errorRegion>
+      @if (showErrors() && errors().length > 0) {
+        <ul>
+          @for (e of errors(); track e) {
+            <li>{{ e }}</li>
+          }
+        </ul>
+      }
+      @if (serverError(); as message) {
+        <p>{{ message }}</p>
+      }
+    </div>
 
-    <button type="submit" class="primary" [disabled]="errors().length > 0 || busy()">
-      Partie starten
-    </button>
+    <button type="submit" class="primary" [disabled]="busy()">Partie starten</button>
     @if (lastGame()) {
       <button type="button" (click)="resume()">Letzte Partie fortsetzen</button>
     }
