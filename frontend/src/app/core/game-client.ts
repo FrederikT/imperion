@@ -1,0 +1,233 @@
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import {
+  AttachResponse,
+  CreateGameResponse,
+  GameAction,
+  GameEvent,
+  PlayerView,
+  SeatRequest,
+  StateChangedMessage,
+  SubmitResponse,
+} from './protocol';
+
+/** Minimale Schnittstelle der SignalR-Verbindung (für Tests austauschbar). */
+export interface HubLike {
+  start(): Promise<void>;
+  stop(): Promise<void>;
+  invoke<T>(method: string, ...args: unknown[]): Promise<T>;
+  on(method: string, handler: (...args: never[]) => void): void;
+  onreconnecting(handler: () => void): void;
+  onreconnected(handler: () => void): void;
+  onclose(handler: () => void): void;
+}
+
+export const HUB_FACTORY = new InjectionToken<() => HubLike>('HUB_FACTORY', {
+  providedIn: 'root',
+  factory: () => () =>
+    new HubConnectionBuilder()
+      .withUrl('/hubs/game')
+      .withAutomaticReconnect()
+      .configureLogging(LogLevel.Warning)
+      .build(),
+});
+
+export type ConnectionState = 'disconnected' | 'connecting' | 'connected' | 'reconnecting';
+
+/** actionId: UUID; `crypto.randomUUID` gibt es nur in sicheren Kontexten, sonst aus `getRandomValues`. */
+export function newActionId(): string {
+  if (typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+/**
+ * Kapselt die Verbindung zum Hub (ARCHITECTURE §2.4). Eine Sicht wird nur übernommen, wenn sie neuer ist als die
+ * aktuelle; `StateChanged` nur als direkte Folgeversion, bei einer Lücke wird (gebündelt) der Snapshot geladen
+ * (ADR-0002). Nach einem Reconnect bindet er sich erneut an die Partie.
+ */
+@Injectable({ providedIn: 'root' })
+export class GameClient {
+  private readonly createHub = inject(HUB_FACTORY);
+  private hub: HubLike | null = null;
+  private starting: Promise<HubLike> | null = null;
+  private attached: { gameId: string; tokens: string[] } | null = null;
+  private snapshotRequest: Promise<void> | null = null;
+
+  readonly state = signal<ConnectionState>('disconnected');
+  readonly view = signal<PlayerView | null>(null);
+  readonly seats = signal<number[]>([]);
+  /** Ereignisse der zuletzt angewendeten Version (für Protokoll und Animationen). */
+  readonly lastEvents = signal<GameEvent[]>([]);
+  readonly log = signal<GameEvent[]>([]);
+  readonly error = signal<string | null>(null);
+
+  readonly currentPlayer = computed(() => {
+    const v = this.view();
+    return v ? (v.players.find((p) => p.id === v.currentPlayer) ?? null) : null;
+  });
+
+  /** Ob diese Verbindung den aktiven Sitz hält (Hotseat: alle Sitze). */
+  readonly canAct = computed(() => {
+    const v = this.view();
+    return (
+      !!v &&
+      v.phase !== 'gameOver' &&
+      this.state() === 'connected' &&
+      this.seats().includes(v.currentPlayer)
+    );
+  });
+
+  async createGame(seats: SeatRequest[], seed?: number): Promise<CreateGameResponse> {
+    const hub = await this.connect();
+    return hub.invoke<CreateGameResponse>('CreateGame', { seats, seed: seed ?? null });
+  }
+
+  async attach(gameId: string, tokens: string[]): Promise<AttachResponse> {
+    const hub = await this.connect();
+    if (this.attached && this.attached.gameId !== gameId) {
+      this.reset();
+    }
+    const response = await hub.invoke<AttachResponse>('Attach', gameId, tokens);
+    if (response.ok && response.view) {
+      this.attached = { gameId, tokens };
+      this.seats.set(response.seats);
+      this.acceptView(response.view);
+      this.error.set(null);
+    } else {
+      this.error.set(response.errorCode ?? 'session.notAuthorized');
+    }
+    return response;
+  }
+
+  /** Sendet eine Aktion für den aktiven Sitz mit neuer actionId und der Version der aktuellen Sicht. */
+  async submit(action: GameAction): Promise<SubmitResponse> {
+    const view = this.view();
+    if (!this.hub || !this.attached || !view) {
+      throw new Error('Nicht mit einer Partie verbunden.');
+    }
+    const response = await this.hub.invoke<SubmitResponse>(
+      'SubmitAction',
+      this.attached.gameId,
+      view.currentPlayer,
+      newActionId(),
+      view.version,
+      action,
+    );
+    if (!response.accepted) {
+      this.error.set(response.errorCode);
+      if (response.errorCode === 'session.staleVersion') {
+        await this.reloadSnapshot();
+      }
+    } else {
+      this.error.set(null);
+    }
+    return response;
+  }
+
+  async disconnect(): Promise<void> {
+    const hub = this.hub;
+    this.hub = null;
+    this.starting = null;
+    this.reset();
+    this.state.set('disconnected');
+    await hub?.stop();
+  }
+
+  /** ADR-0002: nur die direkt folgende Version anwenden, ältere ignorieren, bei einer Lücke den Snapshot laden. */
+  applyStateChanged(message: StateChangedMessage): void {
+    const current = this.view();
+    if (!current || !this.attached) {
+      return; // noch nicht angebunden: die Attach-Antwort liefert den Stand
+    }
+    if (message.version <= current.version) {
+      return;
+    }
+    if (message.version !== current.version + 1) {
+      this.reloadSnapshot().catch(() => this.error.set('connection.lost'));
+      return;
+    }
+    this.view.set(message.view);
+    this.lastEvents.set(message.events);
+    this.log.update((log) => [...log, ...message.events].slice(-200));
+  }
+
+  /** Übernimmt eine Sicht nur, wenn sie neuer ist (Attach-/Snapshot-Antwort kann nach einem Push ankommen). */
+  private acceptView(next: PlayerView): void {
+    const current = this.view();
+    if (!current || current.gameId !== next.gameId || next.version > current.version) {
+      this.view.set(next);
+    }
+  }
+
+  private reset(): void {
+    this.attached = null;
+    this.snapshotRequest = null;
+    this.view.set(null);
+    this.seats.set([]);
+    this.lastEvents.set([]);
+    this.log.set([]);
+    this.error.set(null);
+  }
+
+  private reloadSnapshot(): Promise<void> {
+    if (!this.hub || !this.attached) {
+      return Promise.resolve();
+    }
+    const hub = this.hub;
+    const gameId = this.attached.gameId;
+    this.snapshotRequest ??= hub
+      .invoke<PlayerView | null>('GetSnapshot', gameId)
+      .then((snapshot) => {
+        if (snapshot && this.attached?.gameId === gameId) {
+          this.acceptView(snapshot);
+        }
+      })
+      .finally(() => (this.snapshotRequest = null));
+    return this.snapshotRequest;
+  }
+
+  private connect(): Promise<HubLike> {
+    if (this.hub) {
+      return Promise.resolve(this.hub);
+    }
+    this.starting ??= (async () => {
+      this.state.set('connecting');
+      const hub = this.createHub();
+      hub.on('StateChanged', (message: StateChangedMessage) => this.applyStateChanged(message));
+      hub.onreconnecting(() => this.state.set('reconnecting'));
+      hub.onreconnected(() => {
+        this.state.set('connected');
+        if (this.attached) {
+          this.attach(this.attached.gameId, this.attached.tokens).catch(() =>
+            this.error.set('connection.lost'),
+          );
+        }
+      });
+      hub.onclose(() => {
+        if (this.hub === hub) {
+          this.hub = null;
+          this.starting = null;
+          this.state.set('disconnected');
+          this.error.set('connection.lost');
+        }
+      });
+      try {
+        await hub.start();
+      } catch (e) {
+        this.state.set('disconnected');
+        this.starting = null;
+        throw e;
+      }
+      this.hub = hub;
+      this.state.set('connected');
+      return hub;
+    })();
+    return this.starting;
+  }
+}

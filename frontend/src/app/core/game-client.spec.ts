@@ -1,0 +1,268 @@
+import { TestBed } from '@angular/core/testing';
+import { GameClient, HUB_FACTORY, HubLike, newActionId } from './game-client';
+import { PlayerView, StateChangedMessage } from './protocol';
+import { TokenStore } from './token-store';
+
+function view(version: number, currentPlayer = 0, gameId = 'g'): PlayerView {
+  return {
+    gameId,
+    version,
+    mapId: 'classic',
+    viewer: currentPlayer,
+    phase: 'reinforce',
+    turn: 1,
+    currentPlayer,
+    turnOrder: [0, 1],
+    placementQuota: 3,
+    players: [],
+    territories: [],
+    occupation: null,
+    conqueredThisTurn: false,
+    winner: null,
+    drawPileCount: 42,
+    discardPileCount: 0,
+    tradeCount: 0,
+    nextTradeValue: 4,
+    tradeBonusUsedThisTurn: false,
+    hand: [],
+  };
+}
+
+class FakeHub implements HubLike {
+  readonly calls: { method: string; args: unknown[] }[] = [];
+  readonly handlers = new Map<string, (...args: never[]) => void>();
+  reconnecting: (() => void) | null = null;
+  reconnected: (() => void) | null = null;
+  closed: (() => void) | null = null;
+  responses = new Map<string, unknown>();
+  /** Wird vor der Antwort aufgerufen (simuliert einen Push im selben Frame). */
+  beforeResponse: ((method: string) => void) | null = null;
+
+  start(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  stop(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  invoke<T>(method: string, ...args: unknown[]): Promise<T> {
+    this.calls.push({ method, args });
+    this.beforeResponse?.(method);
+    return Promise.resolve(this.responses.get(method) as T);
+  }
+
+  on(method: string, handler: (...args: never[]) => void): void {
+    this.handlers.set(method, handler);
+  }
+
+  onreconnecting(handler: () => void): void {
+    this.reconnecting = handler;
+  }
+
+  onreconnected(handler: () => void): void {
+    this.reconnected = handler;
+  }
+
+  onclose(handler: () => void): void {
+    this.closed = handler;
+  }
+
+  push(message: StateChangedMessage): void {
+    (this.handlers.get('StateChanged') as (m: StateChangedMessage) => void)(message);
+  }
+}
+
+describe('GameClient', () => {
+  let hub: FakeHub;
+  let client: GameClient;
+
+  beforeEach(async () => {
+    hub = new FakeHub();
+    TestBed.configureTestingModule({ providers: [{ provide: HUB_FACTORY, useValue: () => hub }] });
+    client = TestBed.inject(GameClient);
+    hub.responses.set('Attach', { ok: true, seats: [0, 1], view: view(3), errorCode: null });
+    await client.attach('g', ['t0', 't1']);
+  });
+
+  it('attaches and exposes view and seats', () => {
+    expect(client.view()?.version).toBe(3);
+    expect(client.seats()).toEqual([0, 1]);
+    expect(client.canAct()).toBe(true);
+    expect(hub.calls[0]).toEqual({ method: 'Attach', args: ['g', ['t0', 't1']] });
+  });
+
+  it('applies only the next version and ignores older ones', () => {
+    hub.push({ version: 4, events: [{ type: 'armiesPlaced' }], view: view(4) });
+    hub.push({ version: 4, events: [{ type: 'duplicate' }], view: view(4) });
+    hub.push({ version: 2, events: [], view: view(2) });
+
+    expect(client.view()?.version).toBe(4);
+    expect(client.lastEvents()).toEqual([{ type: 'armiesPlaced' }]);
+    expect(client.log().map((e) => e.type)).toEqual(['armiesPlaced']);
+  });
+
+  it('loads the snapshot once when versions are missing', async () => {
+    hub.responses.set('GetSnapshot', view(8));
+
+    hub.push({ version: 6, events: [], view: view(6) });
+    hub.push({ version: 7, events: [], view: view(7) });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(hub.calls.filter((c) => c.method === 'GetSnapshot').length).toBe(1);
+    expect(client.view()?.version).toBe(8);
+  });
+
+  it('never replaces a newer view with an older snapshot (race with a push)', async () => {
+    hub.responses.set('GetSnapshot', view(4));
+    hub.beforeResponse = (method) => {
+      if (method === 'GetSnapshot') {
+        hub.push({ version: 4, events: [], view: view(4) });
+        hub.push({ version: 5, events: [], view: view(5) });
+      }
+    };
+
+    hub.push({ version: 9, events: [], view: view(9) }); // Lücke → Snapshot (v4), währenddessen kommen v4/v5
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(client.view()?.version).toBe(5);
+  });
+
+  it('never replaces a newer view with an older attach response', async () => {
+    hub.beforeResponse = (method) => {
+      if (method === 'Attach') {
+        hub.push({ version: 4, events: [], view: view(4) });
+      }
+    };
+    hub.responses.set('Attach', { ok: true, seats: [0, 1], view: view(3), errorCode: null });
+
+    await client.attach('g', ['t0', 't1']); // Reconnect-Fall: gleiche Partie
+
+    expect(client.view()?.version).toBe(4);
+  });
+
+  it('ignores pushes before the first attach', () => {
+    const fresh = TestBed.runInInjectionContext(() => new GameClient());
+    fresh.applyStateChanged({ version: 1, events: [], view: view(1) });
+
+    expect(fresh.view()).toBeNull();
+  });
+
+  it('submits with a fresh action id and the current version for the active seat', async () => {
+    hub.responses.set('SubmitAction', {
+      accepted: true,
+      version: 4,
+      errorCode: null,
+      message: null,
+    });
+
+    await client.submit({ type: 'endTurn' });
+    await client.submit({ type: 'endTurn' });
+
+    const submits = hub.calls.filter((c) => c.method === 'SubmitAction');
+    expect(submits[0].args[0]).toBe('g');
+    expect(submits[0].args[1]).toBe(0);
+    expect(submits[0].args[3]).toBe(3);
+    expect(submits[0].args[4]).toEqual({ type: 'endTurn' });
+    expect(submits[0].args[2]).not.toEqual(submits[1].args[2]);
+  });
+
+  it('reloads the snapshot after a stale version and reports the error', async () => {
+    hub.responses.set('SubmitAction', {
+      accepted: false,
+      version: 9,
+      errorCode: 'session.staleVersion',
+      message: null,
+    });
+    hub.responses.set('GetSnapshot', view(9));
+
+    await client.submit({ type: 'endTurn' });
+
+    expect(client.error()).toBe('session.staleVersion');
+    expect(client.view()?.version).toBe(9);
+  });
+
+  it('tracks reconnecting and re-attaches after a reconnect', async () => {
+    hub.reconnecting?.();
+    expect(client.state()).toBe('reconnecting');
+    expect(client.canAct()).toBe(false);
+
+    hub.reconnected?.();
+    await Promise.resolve();
+
+    expect(client.state()).toBe('connected');
+    expect(hub.calls.filter((c) => c.method === 'Attach').length).toBe(2);
+  });
+
+  it('reports a closed connection and can reconnect afterwards', async () => {
+    hub.closed?.();
+
+    expect(client.state()).toBe('disconnected');
+    expect(client.error()).toBe('connection.lost');
+    await client.attach('g', ['t0']);
+    expect(client.state()).toBe('connected');
+  });
+
+  it('resets everything on disconnect and when switching games', async () => {
+    hub.push({ version: 4, events: [{ type: 'armiesPlaced' }], view: view(4) });
+
+    await client.disconnect();
+    expect(client.view()).toBeNull();
+    expect(client.log()).toEqual([]);
+    expect(client.seats()).toEqual([]);
+
+    hub.responses.set('Attach', { ok: true, seats: [1], view: view(1, 1, 'h'), errorCode: null });
+    await client.attach('h', ['x']);
+    expect(client.view()?.gameId).toBe('h');
+    expect(client.view()?.version).toBe(1);
+  });
+
+  it('cannot act when the active seat is not held', async () => {
+    hub.responses.set('Attach', { ok: true, seats: [1], view: view(3, 0), errorCode: null });
+    await client.attach('g', ['t1']);
+
+    expect(client.canAct()).toBe(false);
+  });
+});
+
+describe('newActionId', () => {
+  it('produces RFC-4122 version 4 ids, also without randomUUID', () => {
+    const pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    expect(newActionId()).toMatch(pattern);
+
+    const original = crypto.randomUUID;
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+    try {
+      const a = newActionId();
+      const b = newActionId();
+      expect(a).toMatch(pattern);
+      expect(a).not.toBe(b);
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true });
+    }
+  });
+});
+
+describe('TokenStore', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('stores tokens per game and the last game separately', () => {
+    const store = new TokenStore();
+    store.save('a', ['t1', 't2']);
+    store.rememberLast('a');
+
+    expect(new TokenStore().load('a')).toEqual(['t1', 't2']);
+    expect(new TokenStore().lastGameId()).toBe('a');
+    expect(new TokenStore().load('b')).toEqual([]);
+  });
+
+  it('ignores malformed storage content', () => {
+    localStorage.setItem('conquer.tokens.x', '{"no":"array"}');
+    localStorage.setItem('conquer.tokens.y', 'kaputt');
+
+    expect(new TokenStore().load('x')).toEqual([]);
+    expect(new TokenStore().load('y')).toEqual([]);
+  });
+});
