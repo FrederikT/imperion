@@ -1,7 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Conquer.Server.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Conquer.Application\Conquer.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Kartendaten und Theme aus data/ (generiert, ADR-0003) -->
+    <None Include="..\..\..\data\**\*.json" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,16 +1,168 @@
+using System.Collections.Concurrent;
+using System.Collections.Immutable;
+using System.Text.Json;
+using Conquer.Application.Games;
+using Conquer.Application.Protocol;
+using Conquer.Application.Views;
+using Conquer.Engine.Events;
+using Conquer.Engine.State;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
 
 namespace Conquer.Server.Hubs;
 
-/// <summary>
-/// SignalR-Hub für Partien. Wird ab Schritt 7.7 um Aktionen und Ereignisse erweitert (ADR-0002).
-/// </summary>
-internal sealed class GameHub : Hub
+/// <summary>Serveroptionen (Abschnitt <c>Conquer</c> der Konfiguration).</summary>
+public sealed class ConquerOptions
 {
+    /// <summary>Erlaubt einen festen Seed beim Anlegen (nur Entwicklung/E2E-Tests, nie produktiv).</summary>
+    public bool AllowFixedSeed { get; set; }
+}
+
+public sealed record SeatRequestDto(string Name, SeatKind Kind, int ColorId);
+
+public sealed record CreateGameRequest(ImmutableArray<SeatRequestDto> Seats, ulong? Seed = null);
+
+public sealed record CreateGameResponse(bool Ok, Guid GameId, ImmutableArray<string> Tokens, string? ErrorCode, string? Message);
+
+public sealed record AttachResponse(bool Ok, ImmutableArray<int> Seats, PlayerView? View, string? ErrorCode);
+
+public sealed record SubmitResponse(bool Accepted, long Version, string? ErrorCode, string? Message);
+
+/// <summary>Nachricht an einen Client nach jeder Zustandsänderung (ADR-0002), je Empfänger gefiltert.</summary>
+public sealed record StateChangedMessage(long Version, ImmutableArray<GameEvent> Events, PlayerView View);
+
+/// <summary>Welche Verbindung welche Sitze einer Partie hält.</summary>
+public sealed class ConnectionRegistry
+{
+    private readonly ConcurrentDictionary<string, (Guid GameId, ImmutableArray<string> Tokens, ImmutableArray<int> Seats)> _connections = new();
+
+    public void Attach(string connectionId, Guid gameId, ImmutableArray<string> tokens, ImmutableArray<int> seats) =>
+        _connections[connectionId] = (gameId, tokens, seats);
+
+    public void Detach(string connectionId) => _connections.TryRemove(connectionId, out _);
+
+    public (Guid GameId, ImmutableArray<string> Tokens, ImmutableArray<int> Seats)? Get(string connectionId) =>
+        _connections.TryGetValue(connectionId, out var c) ? c : null;
+
+    public IEnumerable<(string ConnectionId, ImmutableArray<int> Seats)> ForGame(Guid gameId) =>
+        _connections.Where(kv => kv.Value.GameId == gameId).Select(kv => (kv.Key, kv.Value.Seats));
+}
+
+/// <summary>
+/// SignalR-Hub (MULTIPLAYER §3, ADR-0002). Clients senden nur Absichten; der Server validiert über die Engine und
+/// verteilt je Verbindung gefilterte Sichten. Hotseat: Hält eine Verbindung mehrere Sitze, sieht sie die Sicht des
+/// aktiven Sitzes (MULTIPLAYER §5).
+/// </summary>
+internal sealed class GameHub(GameService games, ConnectionRegistry connections, IOptions<ConquerOptions> options) : Hub
+{
+    public const string StateChanged = "StateChanged";
+
     /// <summary>Verbindungstest: liefert die übergebene Nachricht zurück.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "CA1822:Mark members as static",
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
         Justification = "SignalR ruft nur Instanzmethoden des Hubs auf.")]
     public string Ping(string message) => message;
+
+    public async Task<CreateGameResponse> CreateGame(CreateGameRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Seed is not null && !options.Value.AllowFixedSeed)
+        {
+            return new CreateGameResponse(false, Guid.Empty, [], "game.fixedSeedNotAllowed", "Fester Seed ist nur in Entwicklung erlaubt.");
+        }
+
+        var seats = request.Seats.IsDefault ? [] : request.Seats;
+        var created = await games.CreateGameAsync([.. seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId))],
+            seed: request.Seed, cancellationToken: Context.ConnectionAborted).ConfigureAwait(false);
+        return created.IsSuccess
+            ? new CreateGameResponse(true, created.Value.GameId, created.Value.Tokens, null, null)
+            : new CreateGameResponse(false, Guid.Empty, [], created.Error!.Code, created.Error.Message);
+    }
+
+    /// <summary>Bindet die Verbindung an die Sitze, deren Tokens sie vorlegt (Reconnect: erneut aufrufen).</summary>
+    public async Task<AttachResponse> Attach(Guid gameId, ImmutableArray<string> tokens)
+    {
+        var session = await games.GetAsync(gameId, Context.ConnectionAborted).ConfigureAwait(false);
+        if (session is null)
+        {
+            return new AttachResponse(false, [], null, SessionErrors.UnknownGame);
+        }
+
+        var safeTokens = tokens.IsDefault ? [] : tokens;
+        var seats = GameService.AuthorizedSeats(session, safeTokens);
+        if (seats.IsEmpty)
+        {
+            return new AttachResponse(false, [], null, SessionErrors.NotAuthorized);
+        }
+
+        connections.Attach(Context.ConnectionId, gameId, safeTokens, seats);
+        await Groups.AddToGroupAsync(Context.ConnectionId, gameId.ToString(), Context.ConnectionAborted).ConfigureAwait(false);
+        return new AttachResponse(true, seats, View(session, seats), null);
+    }
+
+    public async Task<PlayerView?> GetSnapshot(Guid gameId)
+    {
+        var (session, seats) = await Attached(gameId).ConfigureAwait(false);
+        return session is null ? null : View(session, seats);
+    }
+
+    public async Task<SubmitResponse> SubmitAction(Guid gameId, int seat, Guid actionId, long expectedVersion, JsonElement action)
+    {
+        var (session, _) = await Attached(gameId).ConfigureAwait(false);
+        if (session is null)
+        {
+            return new SubmitResponse(false, -1, SessionErrors.NotAuthorized, "Verbindung ist nicht an diese Partie gebunden.");
+        }
+
+        var parsed = GameJson.ParseAction(action, out var error);
+        if (parsed is null)
+        {
+            return new SubmitResponse(false, session.State.Version, SessionErrors.InvalidAction, error);
+        }
+
+        var tokens = connections.Get(Context.ConnectionId)!.Value.Tokens;
+        var result = await GameService.SubmitAsync(session, tokens, seat, actionId, expectedVersion, parsed, Context.ConnectionAborted)
+            .ConfigureAwait(false);
+        if (result.Accepted)
+        {
+            await BroadcastAsync(session, result).ConfigureAwait(false);
+        }
+
+        return new SubmitResponse(result.Accepted, result.Version, result.ErrorCode, result.Message);
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        connections.Detach(Context.ConnectionId);
+        return base.OnDisconnectedAsync(exception);
+    }
+
+    /// <summary>Betrachter einer Verbindung: der aktive Sitz, falls gehalten (Hotseat), sonst der erste gehaltene.</summary>
+    internal static int? ViewerFor(GameState state, ImmutableArray<int> seats) =>
+        seats.Contains(state.CurrentPlayer) ? state.CurrentPlayer : seats.IsEmpty ? null : seats[0];
+
+    private static PlayerView View(GameSession session, ImmutableArray<int> seats) =>
+        ViewFactory.Create(session.Id, session.Map, session.State, session.Names, ViewerFor(session.State, seats));
+
+    private async Task<(GameSession? Session, ImmutableArray<int> Seats)> Attached(Guid gameId)
+    {
+        var attached = connections.Get(Context.ConnectionId);
+        if (attached is not { } a || a.GameId != gameId)
+        {
+            return (null, []);
+        }
+
+        return (await games.GetAsync(gameId, Context.ConnectionAborted).ConfigureAwait(false), a.Seats);
+    }
+
+    private async Task BroadcastAsync(GameSession session, SubmitResult result)
+    {
+        var state = session.State;
+        foreach (var (connectionId, seats) in connections.ForGame(session.Id))
+        {
+            var viewer = ViewerFor(state, seats);
+            var message = new StateChangedMessage(result.Version, ViewFactory.EventsFor(result.Events, viewer),
+                ViewFactory.Create(session.Id, session.Map, state, session.Names, viewer));
+            await Clients.Client(connectionId).SendAsync(StateChanged, message, Context.ConnectionAborted).ConfigureAwait(false);
+        }
+    }
 }
