@@ -49,11 +49,19 @@ durch Weltherrschaft, inklusive Karten, E2E-Test grün. Für M1 wird je Regelopt
 **M2 erreicht (15.11.2026, Schritt 8.4):** Missionsmodus, feste Tauschwerte und Joker im Setup wählbar und im Browser spielbar sind,
 mit Engine-Tests je Regel und einem E2E-Test einer Missionspartie.
 
+## M3 – Einfache KI (AI.md, E-10)
+
+| # | Branch | Inhalt | Regeln | Stand |
+|---|---|---|---|---|
+| 9.1 | `feat/ai-simple` | KI-Kern Stufe „Einfach“ (`SimpleAi`) nur auf Basis der Sitzsicht, 100 KI-gegen-KI-Partien, Zeitbudget | AI.md | ◐ |
+| 9.2 | – | KI-Züge im Spielablauf (wer führt aus, Tempo) | AI.md | ☐ Entscheidung offen |
+| 9.3 | – | Auswahl „KI“ im Setup, Anzeige der KI-Züge, E2E gegen KI | E-13 | ☐ Entscheidung offen |
+| 9.4 | – | Neutrale Armee bei 2 Spielern | E-5, E-10 | ☐ |
+
 ## Danach
 
 | MS | Inhalt |
 |---|---|
-| M3 | Einfache KI; danach neutrale Armee bei 2 Spielern (E-10) |
 | M4 | Online-Lobby, Chat, getrennte Geräte; danach manuelle Verteidigerwahl (E-10). Vorab erledigt: Missbrauchsschutz und Aufbewahrung (Issue #19, [#31](https://github.com/FrederikT/conquer-rework/pull/31)); offen dafür: Limit für den Verbindungsaufbau je Adresse, verwaiste Lobbys (24 h) |
 | M5 | Reconnect, Wiederaufnahme, KI-Übernahme |
 | M6 | Politur: Audio, Einstellungen, Übergänge, Regelseite, Credits, Barrierefreiheit vervollständigen |

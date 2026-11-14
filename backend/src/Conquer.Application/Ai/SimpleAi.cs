@@ -1,0 +1,244 @@
+using Conquer.Application.Views;
+using Conquer.Engine.Actions;
+using Conquer.Engine.Maps;
+using Conquer.Engine.Randomness;
+using Conquer.Engine.Rules;
+using Conquer.Engine.State;
+
+namespace Conquer.Application.Ai;
+
+/// <summary>
+/// KI-Spieler (AI.md): bekommt nur die Sicht seines Sitzes (keine fremden Karten oder Missionen) und liefert die nächste
+/// Aktion. Die Engine prüft jede Aktion; eine abgelehnte KI-Aktion ist ein Fehler.
+/// </summary>
+public interface IAiPlayer
+{
+    GameAction NextAction(MapDefinition map, PlayerView view);
+}
+
+/// <summary>
+/// Stufe „Einfach“ (AI.md, M3): Verstärken an der Front mit Vorrang für fast eroberte Kontinente, Angriff nur mit
+/// Überzahl (eigene Einheiten ≥ Ziel + 2), bevorzugt Ziele, die einen Kontinent vervollständigen oder einen fremden
+/// Kontinentbonus brechen, Nachrücken je nach Lage, Bewegung aus dem Binnenland an die Front, Tausch sobald möglich.
+/// Deterministisch: Gleichstände entscheidet eine eigene, seedbare Zufallsquelle (getrennt vom Spielzufall).
+/// </summary>
+public sealed class SimpleAi(ulong seed) : IAiPlayer
+{
+    /// <summary>Mindestvorsprung für einen Angriff (AI.md: eigene Einheiten ≥ Ziel + 2).</summary>
+    public const int AttackMargin = 2;
+
+    private readonly SeededRandomSource _random = new(seed);
+
+    public GameAction NextAction(MapDefinition map, PlayerView view)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(view);
+        var me = view.CurrentPlayer;
+        var board = new Board(map, view);
+
+        return view.Phase switch
+        {
+            GamePhase.InitialPlacement => new PlaceArmies(BestPlacement(board, me), view.PlacementQuota),
+            GamePhase.Reinforce or GamePhase.ForcedTrade => Reinforce(map, board, view, me),
+            GamePhase.Attack => Attack(board, me),
+            GamePhase.Occupy => Occupy(board, view, me),
+            GamePhase.Fortify => Fortify(board, me),
+            _ => throw new InvalidOperationException($"Keine KI-Aktion in Phase {view.Phase}."),
+        };
+    }
+
+    // ------------------------------------------------------------------ Verstärken und Karten (AI.md 1, 5)
+
+    private GameAction Reinforce(MapDefinition map, Board board, PlayerView view, int me)
+    {
+        if (FindSet(map, view.Hand) is { } set)
+        {
+            return new TradeCards(set[0], set[1], set[2]);
+        }
+
+        if (view.PlacementQuota == 0)
+        {
+            // Pflichttausch ohne gültigen Satz kann nach GR-K-05 nicht vorkommen (ab 5 Karten gibt es immer einen Satz).
+            throw new InvalidOperationException("Pflichttausch ohne gültigen Satz.");
+        }
+
+        return new PlaceArmies(BestPlacement(board, me), view.PlacementQuota);
+    }
+
+    /// <summary>Erster gültiger Satz in Handreihenfolge (GR-K-01, GR-K-06).</summary>
+    private static string[]? FindSet(MapDefinition map, IReadOnlyList<string> hand)
+    {
+        for (var a = 0; a < hand.Count; a++)
+        {
+            for (var b = a + 1; b < hand.Count; b++)
+            {
+                for (var c = b + 1; c < hand.Count; c++)
+                {
+                    CardSymbol[] symbols = [CardDeck.SymbolOf(map, hand[a]), CardDeck.SymbolOf(map, hand[b]), CardDeck.SymbolOf(map, hand[c])];
+                    if (CardSets.IsValid(symbols))
+                    {
+                        return [hand[a], hand[b], hand[c]];
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Frontland mit dem höchsten Wert: Bedrohung durch fremde Nachbarn, Vorrang für Kontinente mit mindestens 50 %
+    /// eigenem Besitz.
+    /// </summary>
+    private string BestPlacement(Board board, int me)
+    {
+        var front = board.Owned(me).Where(t => board.ForeignNeighbors(t, me).Any()).ToList();
+        if (front.Count == 0)
+        {
+            return board.Owned(me).First();
+        }
+
+        return Pick(front, t =>
+        {
+            var threat = board.ForeignNeighbors(t, me).Max(board.Armies);
+            var share = board.ContinentShare(board.ContinentOf(t), me);
+            return (share >= 0.5 ? 100 + (share * 100) : 0) + threat - board.Armies(t) * 0.5;
+        });
+    }
+
+    // ------------------------------------------------------------------ Angreifen und Nachrücken (AI.md 2, 3)
+
+    private GameAction Attack(Board board, int me)
+    {
+        var options = board.Owned(me)
+            .Where(source => board.Armies(source) >= 2)
+            .SelectMany(source => board.ForeignNeighbors(source, me)
+                .Where(target => board.Armies(source) >= board.Armies(target) + AttackMargin)
+                .Select(target => (Source: source, Target: target)))
+            .ToList();
+        if (options.Count == 0)
+        {
+            return new EndAttack();
+        }
+
+        var (from, to) = Pick(options, o =>
+        {
+            var score = board.Armies(o.Source) - board.Armies(o.Target);
+            var continent = board.ContinentOf(o.Target);
+            if (board.CompletesContinent(o.Target, me))
+            {
+                score += 50;
+            }
+
+            if (board.OwnerOfWholeContinent(continent) is { } owner && owner != me)
+            {
+                score += 25; // fremden Bonus brechen
+            }
+
+            return score;
+        });
+        return new Attack(from, to, Combat.MaxAttackDice(board.Armies(from)));
+    }
+
+    private static Occupy Occupy(Board board, PlayerView view, int me)
+    {
+        var o = view.Occupation ?? throw new InvalidOperationException("Nachrücken ohne offene Eroberung.");
+
+        // Hat das Quellland danach keine fremden Nachbarn mehr, rückt alles bis auf 1 nach (Ziel gehört schon uns).
+        var sourceSafe = !board.ForeignNeighbors(o.From, me).Any();
+        var armies = sourceSafe ? o.MaxArmies : Math.Max(o.MinArmies, (o.MaxArmies + o.MinArmies) / 2);
+        return new Occupy(Math.Clamp(armies, o.MinArmies, o.MaxArmies));
+    }
+
+    // ------------------------------------------------------------------ Bewegen (AI.md 4)
+
+    private GameAction Fortify(Board board, int me)
+    {
+        var interior = board.Owned(me)
+            .Where(t => board.Armies(t) > 1 && !board.ForeignNeighbors(t, me).Any())
+            .OrderByDescending(board.Armies).ThenBy(t => t, StringComparer.Ordinal)
+            .FirstOrDefault();
+        if (interior is null)
+        {
+            return new EndTurn();
+        }
+
+        var reachable = board.ConnectedOwn(interior, me).Where(t => board.ForeignNeighbors(t, me).Any()).ToList();
+        if (reachable.Count == 0)
+        {
+            return new EndTurn();
+        }
+
+        var target = Pick(reachable, t => board.ForeignNeighbors(t, me).Max(board.Armies) - board.Armies(t));
+        return new Fortify(interior, target, board.Armies(interior) - 1);
+    }
+
+    // ------------------------------------------------------------------ Hilfen
+
+    /// <summary>Bestes Element nach Wert; bei Gleichstand entscheidet der eigene Zufall (deterministisch je Seed).</summary>
+    private T Pick<T>(IReadOnlyList<T> items, Func<T, double> score)
+    {
+        var best = items.Max(score);
+        var top = items.Where(i => score(i) >= best - 1e-9).ToList();
+        return top.Count == 1 ? top[0] : top[_random.NextInt(top.Count)];
+    }
+
+    /// <summary>Lagebild aus der Sicht (keine verdeckten Daten).</summary>
+    private sealed class Board
+    {
+        private readonly MapDefinition _map;
+        private readonly Dictionary<string, TerritoryView> _territories;
+
+        public Board(MapDefinition map, PlayerView view)
+        {
+            _map = map;
+            _territories = view.Territories.ToDictionary(t => t.Id, StringComparer.Ordinal);
+        }
+
+        public int Armies(string id) => _territories[id].Armies;
+
+        public int Owner(string id) => _territories[id].Owner;
+
+        /// <summary>Eigene Länder, ordinal sortiert (deterministische Reihenfolge).</summary>
+        public IEnumerable<string> Owned(int me) => _territories.Values.Where(t => t.Owner == me).Select(t => t.Id).Order(StringComparer.Ordinal);
+
+        public IEnumerable<string> ForeignNeighbors(string id, int me) => _map.NeighborsOf(id).Where(n => Owner(n) != me);
+
+        public string ContinentOf(string id) => _map.GetTerritory(id).ContinentId;
+
+        public double ContinentShare(string continent, int me)
+        {
+            var all = _map.TerritoriesOf(continent);
+            return (double)all.Count(t => Owner(t.Id) == me) / all.Count;
+        }
+
+        public bool CompletesContinent(string target, int me) =>
+            _map.TerritoriesOf(ContinentOf(target)).All(t => t.Id == target || Owner(t.Id) == me);
+
+        public int? OwnerOfWholeContinent(string continent)
+        {
+            var owners = _map.TerritoriesOf(continent).Select(t => Owner(t.Id)).Distinct().ToList();
+            return owners.Count == 1 ? owners[0] : null;
+        }
+
+        /// <summary>Über eine Kette eigener Länder erreichbare eigene Länder (ohne Start), wie GR-B-01.</summary>
+        public IEnumerable<string> ConnectedOwn(string start, int me)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal) { start };
+            var queue = new Queue<string>([start]);
+            while (queue.Count > 0)
+            {
+                foreach (var n in _map.NeighborsOf(queue.Dequeue()))
+                {
+                    if (Owner(n) == me && seen.Add(n))
+                    {
+                        queue.Enqueue(n);
+                    }
+                }
+            }
+
+            seen.Remove(start);
+            return seen.Order(StringComparer.Ordinal);
+        }
+    }
+}

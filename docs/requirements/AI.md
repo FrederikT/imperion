@@ -20,6 +20,16 @@
 6. **Verteidigen:** Standard `AutomaticMax` der Engine (ADR-0005). Eigene KI-Verteidigungsstrategien sind als
    `IDefenderDiceStrategy` möglich, aber für „Einfach“ nicht vorgesehen.
 
+## Umsetzung (Schritt 9.1)
+- `Conquer.Application.Ai.SimpleAi` (`IAiPlayer.NextAction(MapDefinition, PlayerView)`): bekommt nur die Sicht des
+  eigenen Sitzes. Gleichstände entscheidet eine eigene `SeededRandomSource` je KI-Sitz.
+- Verstärken: Frontland mit höchster Bedrohung, Vorrang für Kontinente mit ≥ 50 % eigenem Besitz; alles auf ein Land.
+- Angreifen: nur mit eigenen Einheiten ≥ Ziel + 2, maximale Würfel; Vorrang für Ziele, die einen Kontinent vervollständigen
+  (+50) oder einen fremden Kontinentbonus brechen (+25). Die Bedingung wird vor jeder Kampfrunde neu geprüft (Abbruch).
+- Nachrücken: alles, wenn das Quellland danach keine fremden Nachbarn hat, sonst Mitte zwischen Minimum und Maximum.
+- Bewegen: stärkstes Binnenland an das verbundene Frontland mit dem größten Rückstand zur Bedrohung.
+- Karten: erster gültiger Satz sofort (auch mit Joker). Missionen beachtet die Stufe noch nicht.
+
 ## Tests
 - KI spielt gegen KI 100 Partien mit festen Seeds ohne ungültige Aktion und ohne Endlosschleife (Zuglimit).
 - Jede KI-Aktion wird von der Engine validiert; eine abgelehnte KI-Aktion ist ein Testfehler.
