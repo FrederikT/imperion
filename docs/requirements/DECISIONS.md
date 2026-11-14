@@ -29,7 +29,7 @@
 | E-12 | Regeloptionen im Setup | **ENTSCHIEDEN** (14.11.2026) | Wählbar: **Siegbedingung, Kartenwerte, Joker**; Standard wie bisher (Weltherrschaft, steigend, ohne Joker). Übrige Optionen bleiben fest, bis sie implementiert sind | Schritt 8.4 |
 | E-13 | KI-Auswahl | **ENTSCHIEDEN** (14.11.2026) | Auswahl „KI“ im Setup **ausblenden, bis die KI kommt (M3)** | Schritt 8.1 |
 | E-14 | Joker-Details | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | 2 Joker zusätzlich (44 Karten). Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert. Joker zählen nicht für den +2-Bonus | GR-K-06, GR-K-07 |
-| E-15 | Missionsvergabe | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | Jeder Spieler erhält beim Aufbau zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag nach fremder Eliminierung, GR-S-05) | GR-S-08 |
+| E-15 | Missionsvergabe | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | Jeder Spieler erhält beim Aufbau zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag nach fremder Eliminierung, GR-S-05); erst ab dem ersten Zug, nicht in der Setzrunde | GR-S-08 |
 
 ## Begründungen und Anmerkungen
 

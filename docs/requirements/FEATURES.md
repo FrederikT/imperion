@@ -34,7 +34,7 @@
 | F-22 | L-22 | Truppenbewegung | TEIL | FERTIG | M1 | GR-B-01 … GR-B-03: verbundene Kette eigener Länder (E-3, AB-11); Engine fertig (7.4), UI mit Hervorhebung verbundener Ziele (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-23 | L-23 | Spielerwechsel | TEIL | FERTIG | M1 | Zugwechsel reihum, Ausgeschiedene übersprungen; Engine fertig (7.4/7.5), Übergabebildschirm (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-24 | L-24 | Karten ziehen und tauschen | FEHLT | FERTIG | M1 | `GAME_RULES.md` §6, steigende Werte (E-4, AB-10); Engine fertig (7.6), Hand und Tausch in der Partie (7.8c); im E2E-Test über den Hub (Bot) durchlaufen, UI per Komponententest (7.9) |
-| F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-10; Weltherrschaft gewinnt zusätzlich, Aufdecken bei Spielende (E-11) |
+| F-25 | L-25 | Missionen | FEHLT | IN ARBEIT | M2 | GR-S-03 … GR-S-10; Weltherrschaft gewinnt zusätzlich, Aufdecken bei Spielende (E-11); Engine und Sicht fertig (8.2), Setup und Anzeige folgen (8.4) |
 | F-26 | L-26 | Siegbedingung | FEHLT | FERTIG | M1 | Weltherrschaft als Standard (E-1), Engine fertig (7.5); Missionen als Option in M2; Sieger-Anzeige (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-27 | L-27 | Ausscheiden | FEHLT | FERTIG | M1 | GR-S-01, Kartenübergabe GR-K-05; Engine fertig (7.5/7.6); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-28 | L-28 | Online-Synchronisierung | DEFEKT | IN ARBEIT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub; Versionen, Idempotenz, ein Schreiber, gefilterte Sichten (7.7a), SignalR-Hub mit Sicht je Verbindung (7.7b) |

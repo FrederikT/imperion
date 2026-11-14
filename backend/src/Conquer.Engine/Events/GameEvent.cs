@@ -80,3 +80,12 @@ public sealed record DeckReshuffled(int Cards) : GameEvent;
 
 /// <summary>GR-K-05: Handkarten des Ausgeschiedenen gehen an den Eliminierer (verdeckt für andere).</summary>
 public sealed record CardsTransferred(int FromPlayer, int ToPlayer, ImmutableArray<string> Cards) : PrivateGameEvent(ToPlayer);
+
+/// <summary>GR-S-08: Mission beim Aufbau zugeteilt (verdeckt für andere).</summary>
+public sealed record MissionAssigned(int PlayerId, int MissionId, bool Fallback) : PrivateGameEvent(PlayerId);
+
+/// <summary>GR-S-05: Für den Spieler gilt ab jetzt der Ersatzauftrag (verdeckt für andere).</summary>
+public sealed record MissionChanged(int PlayerId, int MissionId, bool Fallback) : PrivateGameEvent(PlayerId);
+
+/// <summary>GR-S-10: Bei Spielende werden alle Missionen aufgedeckt (Index = Spieler-ID).</summary>
+public sealed record MissionsRevealed(ImmutableArray<MissionAssignment> Missions) : GameEvent;

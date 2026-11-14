@@ -3,7 +3,7 @@ using Conquer.Engine.State;
 
 namespace Conquer.Engine.Rules;
 
-/// <summary>Siegbedingung (E-1, ARCHITECTURE §2.1); Missionen sind als weitere Implementierung vorgesehen.</summary>
+/// <summary>Siegbedingung (E-1, ARCHITECTURE §2.1).</summary>
 public interface IVictoryCondition
 {
     /// <summary>Sieger oder <c>null</c>, solange die Partie weiterläuft.</summary>
@@ -23,13 +23,30 @@ public sealed class WorldDominationVictory : IVictoryCondition
     }
 }
 
+/// <summary>
+/// GR-S-03: Missionsmodus. Sieger ist, wer die Weltherrschaft hat (E-11) oder als aktiver Spieler seine Mission erfüllt.
+/// Die Prüfung nach jeder Aktion und bei Zugbeginn (GR-S-08) übernimmt <see cref="MissionRules.WinnerAfterAction"/>.
+/// </summary>
+public sealed class MissionVictory : IVictoryCondition
+{
+    public static MissionVictory Instance { get; } = new();
+
+    public int? Winner(MapDefinition map, GameState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return WorldDominationVictory.Instance.Winner(map, state)
+               ?? (state.Turn >= 1 && MissionRules.IsFulfilled(map, state, state.CurrentPlayer) ? state.CurrentPlayer : null);
+    }
+}
+
 /// <summary>Auswahl der Siegbedingung aus dem RuleSet.</summary>
 internal static class VictoryRules
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1859", Justification = "Erweiterungsstelle für Missionen (E-1)")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1859", Justification = "Erweiterungsstelle für weitere Siegbedingungen (E-1)")]
     public static IVictoryCondition For(GameState state) => state.Rules.Victory switch
     {
         VictoryRule.WorldDomination => WorldDominationVictory.Instance,
+        VictoryRule.Missions => MissionVictory.Instance,
         _ => throw new InvalidOperationException($"Siegbedingung {state.Rules.Victory} ist nicht implementiert."),
     };
 }

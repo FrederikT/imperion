@@ -45,7 +45,7 @@ public enum TwoPlayerRule
 
 /// <summary>
 /// Regeloptionen einer Partie (`GAME_MODES.md`). Beim Partiestart festgelegt und danach unveränderlich.
-/// Für M1 ist je Option nur der Standard implementiert; <see cref="Unsupported"/> nennt vorgesehene, aber noch
+/// Implementiert sind die Standards und <see cref="VictoryRule.Missions"/> (M2); <see cref="Unsupported"/> nennt vorgesehene, aber noch
 /// nicht umgesetzte Werte, die beim Partiestart abgelehnt werden.
 /// </summary>
 public sealed record RuleSet
@@ -75,11 +75,6 @@ public sealed record RuleSet
     public IReadOnlyList<string> Unsupported()
     {
         var list = new List<string>();
-        if (Victory != VictoryRule.WorldDomination)
-        {
-            list.Add($"{nameof(Victory)}={Victory}");
-        }
-
         if (Fortify != FortifyRule.ConnectedOnce)
         {
             list.Add($"{nameof(Fortify)}={Fortify}");

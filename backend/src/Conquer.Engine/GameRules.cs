@@ -92,9 +92,41 @@ public static class GameRules
             _ => Fail(ActionErrors.UnknownAction, $"Unbekannte Aktion {action.GetType().Name}."),
         };
 
-        return result.IsSuccess
-            ? EngineResult<ActionOutcome>.Success(result.Value with { State = result.Value.State with { Version = state.Version + 1 } })
-            : result;
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        var outcome = result.Value;
+        if (outcome.State.Rules.Victory == VictoryRule.Missions)
+        {
+            outcome = CheckMissions(map, outcome, playerId);
+        }
+
+        return EngineResult<ActionOutcome>.Success(outcome with { State = outcome.State with { Version = state.Version + 1 } });
+    }
+
+    /// <summary>
+    /// GR-S-08: Nach jeder angenommenen Aktion Missionen prüfen (Handelnder, dann aktiver Spieler bei Zugbeginn);
+    /// GR-S-10: bei Spielende alle Missionen aufdecken, auch wenn die Eroberung selbst die Partie beendet hat.
+    /// </summary>
+    private static ActionOutcome CheckMissions(MapDefinition map, ActionOutcome outcome, int actor)
+    {
+        var state = outcome.State;
+        if (state.Phase == GamePhase.GameOver)
+        {
+            return outcome.Events.OfType<MissionsRevealed>().Any()
+                ? outcome
+                : outcome with { Events = outcome.Events.Add(new MissionsRevealed(state.Missions)) };
+        }
+
+        if (MissionRules.WinnerAfterAction(map, state, actor) is { } winner)
+        {
+            var ended = MissionRules.End(state, winner);
+            return new ActionOutcome(ended.State, outcome.Events.AddRange(ended.Events));
+        }
+
+        return outcome;
     }
 
     internal static EngineResult<ActionOutcome> Fail(string code, string message) =>

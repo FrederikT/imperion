@@ -109,6 +109,6 @@ public class ViewTests
         var privateTypes = typeof(PrivateGameEvent).Assembly.GetTypes()
             .Where(t => !t.IsAbstract && typeof(PrivateGameEvent).IsAssignableFrom(t)).Select(t => t.Name).Order().ToArray();
 
-        Assert.Equal(["CardDrawn", "CardsTransferred"], privateTypes);
+        Assert.Equal(["CardDrawn", "CardsTransferred", "MissionAssigned", "MissionChanged"], privateTypes);
     }
 }
