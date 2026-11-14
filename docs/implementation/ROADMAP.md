@@ -54,6 +54,6 @@ mit Engine-Tests je Regel und einem E2E-Test einer Missionspartie.
 | MS | Inhalt |
 |---|---|
 | M3 | Einfache KI; danach neutrale Armee bei 2 Spielern (E-10) |
-| M4 | Online-Lobby, Chat, getrennte Geräte; danach manuelle Verteidigerwahl (E-10) |
+| M4 | Online-Lobby, Chat, getrennte Geräte; danach manuelle Verteidigerwahl (E-10). Vorab erledigt: Missbrauchsschutz und Aufbewahrung (Issue #19, [#31](https://github.com/FrederikT/conquer-rework/pull/31)); offen dafür: Limit für den Verbindungsaufbau je Adresse, verwaiste Lobbys (24 h) |
 | M5 | Reconnect, Wiederaufnahme, KI-Übernahme |
 | M6 | Politur: Audio, Einstellungen, Übergänge, Regelseite, Credits, Barrierefreiheit vervollständigen |

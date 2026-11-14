@@ -35,13 +35,29 @@ public sealed class MaintenanceTests
         await using var first = await factory.ConnectAsync();
         await using var second = await factory.ConnectAsync();
 
-        // Stoß bis zum Doppelten (4), danach abgelehnt; eine andere Verbindung hat ihr eigenes Kontingent.
-        for (var i = 0; i < 4; i++)
+        // Stoß bis zum Doppelten (4) plus Nachfüllung über die Laufzeit; der Rest wird abgelehnt. Robust gegen langsame
+        // Läufer: erlaubt sind höchstens 4 + 2 je angefangener Sekunde (Review #31).
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var accepted = 0;
+        var rejected = 0;
+        for (var i = 0; i < 30; i++)
         {
-            Assert.Equal("x", await first.InvokeAsync<string>("Ping", "x"));
+            try
+            {
+                await first.InvokeAsync<string>("Ping", "x");
+                accepted++;
+            }
+            catch (HubException ex) when (ex.Message.Contains("rate.limited", StringComparison.Ordinal))
+            {
+                rejected++;
+            }
         }
 
-        await Assert.ThrowsAsync<HubException>(() => first.InvokeAsync<string>("Ping", "x"));
+        var allowed = 4 + (2 * ((int)watch.Elapsed.TotalSeconds + 1));
+        Assert.True(rejected > 0, "keine Ablehnung");
+        Assert.InRange(accepted, 4, allowed);
+
+        // Eine andere Verbindung hat ihr eigenes Kontingent
         Assert.Equal("y", await second.InvokeAsync<string>("Ping", "y"));
     }
 
@@ -65,6 +81,29 @@ public sealed class MaintenanceTests
         var result = await Hub.SubmitAsync(c, gameId, seat, view.GetProperty("version").GetInt64(), action);
         Assert.True(result.GetProperty("accepted").GetBoolean(), result.ToString());
         Assert.Equal(1, games.CachedSessions);
+    }
+
+    [Fact]
+    public async Task EvictedSessionNeverWritesAgainAndCallersGetAFreshOne()
+    {
+        // Review #31: Wer die verdrängte Sitzung noch hält, darf nicht neben der neu geladenen schreiben.
+        await using var factory = Factory();
+        var games = factory.Services.GetRequiredService<GameService>();
+        var gameId = (await games.CreateGameAsync([new("Anna", SeatKind.Human, 1), new("Ben", SeatKind.Human, 2)], seed: 4)).Value.GameId;
+        var old = (await games.GetAsync(gameId))!;
+
+        Assert.Equal(1, games.EvictIdle(TimeSpan.FromSeconds(-1)));
+        Assert.True(old.Evicted);
+
+        var state = old.State;
+        var action = new Conquer.Engine.Actions.PlaceArmies(state.Territories.First(t => t.Value.Owner == state.CurrentPlayer).Key, state.PlacementQuota);
+        var stale = await old.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, action);
+        Assert.False(stale.Accepted);
+        Assert.Equal(SessionErrors.StaleVersion, stale.ErrorCode);
+
+        var fresh = (await games.GetAsync(gameId))!;
+        Assert.NotSame(old, fresh);
+        Assert.True((await fresh.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, action)).Accepted);
     }
 
     [Fact]

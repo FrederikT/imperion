@@ -93,11 +93,46 @@ public sealed class GameSession : IDisposable
     /// <summary>Speichern ist fehlgeschlagen; die Sitzung darf nicht weiterverwendet werden.</summary>
     public bool Faulted { get; private set; }
 
-    /// <summary>Letzter Zugriff über den <see cref="GameService"/> (für die Verdrängung inaktiver Sitzungen, Issue #19).</summary>
-    public DateTimeOffset LastUsed { get; set; }
+    private long _lastUsedTicks;
+    private volatile bool _evicted;
 
-    /// <summary>Ob gerade eine Aktion verarbeitet wird.</summary>
-    public bool IsBusy => _lock.CurrentCount == 0;
+    /// <summary>
+    /// Letzter Zugriff über den <see cref="GameService"/> (für die Verdrängung inaktiver Sitzungen, Issue #19). Als Ticks
+    /// mit <see cref="Interlocked"/> gespeichert, damit Hub-Threads und Wartungsdienst keinen zerrissenen Wert sehen.
+    /// </summary>
+    public DateTimeOffset LastUsed
+    {
+        get => new(Interlocked.Read(ref _lastUsedTicks), TimeSpan.Zero);
+        set => Interlocked.Exchange(ref _lastUsedTicks, value.UtcTicks);
+    }
+
+    /// <summary>
+    /// Aus dem Speicher verdrängt (Issue #19). Eine verdrängte Sitzung schreibt nie wieder; Aufrufer, die sie noch halten,
+    /// erhalten <c>session.staleVersion</c> und laden den Snapshot über eine neu geladene Sitzung nach (ADR-0002).
+    /// </summary>
+    public bool Evicted => _evicted;
+
+    /// <summary>
+    /// Markiert die Sitzung als verdrängt, aber nur, wenn gerade keine Aktion läuft (Sperre sofort verfügbar). Danach
+    /// gibt es nie zwei schreibende Sitzungsobjekte für dieselbe Partie.
+    /// </summary>
+    public bool TryMarkEvicted()
+    {
+        if (!_lock.Wait(0))
+        {
+            return false;
+        }
+
+        try
+        {
+            _evicted = true;
+            return true;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
 
     public IReadOnlyList<string> Names => [.. Seats.Select(s => s.Name)];
 
@@ -111,6 +146,10 @@ public sealed class GameSession : IDisposable
         try
         {
             ObjectDisposedException.ThrowIf(Faulted, this);
+            if (_evicted)
+            {
+                return SubmitResult.Fail(State.Version, SessionErrors.StaleVersion, "Sitzung wurde neu geladen; bitte den Spielstand neu abrufen.");
+            }
 
             if (_processed.TryGetValue(actionId, out var previous))
             {

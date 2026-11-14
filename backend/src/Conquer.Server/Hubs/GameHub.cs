@@ -19,23 +19,23 @@ public sealed class ConquerOptions
     public bool AllowFixedSeed { get; set; }
 
     /// <summary>Issue #19: neue Partien je IP-Adresse und Minute.</summary>
-    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    [System.ComponentModel.DataAnnotations.Range(1, 100_000)]
     public int CreateGamesPerMinute { get; set; } = 10;
 
     /// <summary>Issue #19: Hub-Aufrufe je Verbindung und Sekunde (kurzer Stoß bis zum Doppelten erlaubt).</summary>
-    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    [System.ComponentModel.DataAnnotations.Range(1, 100_000)]
     public int CallsPerSecond { get; set; } = 20;
 
     /// <summary>Issue #19: Sitzungen ohne Zugriff so lange im Speicher halten.</summary>
-    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    [System.ComponentModel.DataAnnotations.Range(1, 10_080)]
     public int SessionIdleMinutes { get; set; } = 30;
 
     /// <summary>NF-15: beendete Partien samt Ereignissen so lange aufbewahren.</summary>
-    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    [System.ComponentModel.DataAnnotations.Range(1, 3650)]
     public int FinishedGameRetentionDays { get; set; } = 30;
 
     /// <summary>Abstand der Wartungsdurchläufe.</summary>
-    [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue)]
+    [System.ComponentModel.DataAnnotations.Range(1, 1440)]
     public int MaintenanceIntervalMinutes { get; set; } = 60;
 }
 

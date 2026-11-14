@@ -20,7 +20,7 @@ public sealed class ConquerFactory(string databasePath, bool allowFixedSeed = tr
             ["ConnectionStrings:Conquer"] = $"Data Source={DatabasePath};Pooling=False",
             ["Conquer:AllowFixedSeed"] = allowFixedSeed ? "true" : "false",
             ["Conquer:WebRoot"] = webRoot,
-            // Tests spielen viele Aktionen in kurzer Zeit; die Begrenzung selbst prüft RateLimitTests mit kleinen Werten.
+            // Tests spielen viele Aktionen in kurzer Zeit; die Begrenzung selbst prüft MaintenanceTests mit kleinen Werten.
             ["Conquer:CallsPerSecond"] = "100000",
             ["Conquer:CreateGamesPerMinute"] = "100000",
         };

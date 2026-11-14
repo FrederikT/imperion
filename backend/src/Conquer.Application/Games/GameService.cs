@@ -58,10 +58,11 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
         var evicted = 0;
         foreach (var (id, session) in _sessions)
         {
-            // Nicht verwerfen (Dispose): ein Aufrufer könnte die Referenz noch halten. Die optimistische Versionsprüfung
-            // der Persistenz verhindert, dass eine alte und eine neu geladene Sitzung sich überschreiben.
-            if (session.LastUsed < cutoff && !session.IsBusy && _sessions.TryRemove(new KeyValuePair<Guid, GameSession>(id, session)))
+            // Erst unter der Sitzungssperre als verdrängt markieren (schreibt dann nie wieder), dann entfernen. Nicht
+            // verwerfen (Dispose): ein Aufrufer könnte die Referenz noch halten und erhält dann staleVersion (Review #31).
+            if (session.LastUsed < cutoff && session.TryMarkEvicted())
             {
+                _sessions.TryRemove(new KeyValuePair<Guid, GameSession>(id, session));
                 evicted++;
             }
         }
@@ -102,7 +103,7 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
     /// <summary>Sitzung aus dem Speicher oder aus der Persistenz (Wiederaufnahme nach Neustart).</summary>
     public async Task<GameSession?> GetAsync(Guid gameId, CancellationToken cancellationToken = default)
     {
-        if (_sessions.TryGetValue(gameId, out var session))
+        if (_sessions.TryGetValue(gameId, out var session) && !session.Evicted)
         {
             if (!session.Faulted)
             {
