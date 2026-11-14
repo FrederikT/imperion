@@ -42,3 +42,5 @@ wendet doppelte Klicks doppelt an (M-9) und kennt keinen Reconnect (M-8).
 - Verteilt wird innerhalb der Sitzungssperre aus genau dem Folgezustand der Aktion: Version, Ereignisse und Sicht einer
   `StateChanged`-Nachricht gehören zusammen, und Nachrichten einer Partie gehen in Versionsreihenfolge hinaus.
 - Eine Idempotenz-Wiederholung liefert das gespeicherte Ergebnis, wird aber nicht erneut verteilt.
+- Jede Sendung hat eine Zeitgrenze (5 s); Fehler werden je Empfänger protokolliert. Ein Empfänger, der eine Version
+  verpasst, erkennt die Lücke und lädt den Snapshot. Eine Ausgangswarteschlange je Verbindung ist für M4 vorgemerkt (#19).
