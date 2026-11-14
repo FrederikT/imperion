@@ -245,30 +245,75 @@ public sealed class MissionTests
         Assert.All(outcome.State.Players, p => Assert.Equal(0, p.ArmiesToPlace));
     }
 
-    [Fact]
-    public void GR_S08_NoMissionWinDuringInitialPlacement()
+    [Theory]
+    [InlineData(5UL)]
+    [InlineData(9UL)]
+    public void GR_S08_LastPlacementNeverWinsForThePlacerOnlyTheFirstPlayerAtTurnStart(ulong seed)
     {
-        // 2 Spieler mit 21 Ländern: Mission 9 (18 × 2) wäre in der Setzrunde erreichbar, zählt aber erst ab Zug 1.
-        var state = MissionGame(2, 5) with { Missions = [M(9), M(8)] };
+        // 2 Spieler mit 21 Ländern: Mission 9 (18 × 2) ist nach der Setzrunde für beide erreichbar. Weder während der
+        // Setzrunde noch mit der letzten Setzaktion gewinnt der Setzer; geprüft wird bei Zugbeginn nur der aktive Spieler.
+        // Review #27: Bei den Seeds 5 und 9 setzt Spieler 0 zuletzt, während Spieler 1 den ersten Zug hat.
+        var state = MissionGame(2, seed) with { Missions = [M(9), M(9)] };
+        int lastPlacer = -1;
         while (state.Phase == GamePhase.InitialPlacement)
         {
             var p = state.CurrentPlayer;
+            lastPlacer = p;
             var target = state.Territories.Where(kv => kv.Value.Owner == p).OrderBy(kv => kv.Value.Armies).ThenBy(kv => kv.Key, StringComparer.Ordinal).First().Key;
             var outcome = Apply(state, p, new PlaceArmies(target, state.PlacementQuota));
             if (outcome.State.Turn == 0)
             {
                 Assert.DoesNotContain(outcome.Events, e => e is GameWon);
             }
+
             state = outcome.State;
         }
 
-        // Spieler 0 hat jetzt 21 Länder mit mindestens 2 Einheiten: Sieg bei seinem ersten Zug, falls er beginnt,
-        // sonst nach seiner ersten Aktion bzw. bei seinem Zugbeginn.
-        Assert.True(state.Phase is GamePhase.GameOver or GamePhase.Reinforce);
-        if (state.Phase == GamePhase.GameOver)
-        {
-            Assert.Equal(1, state.Turn);
-        }
+        var first = state.TurnOrder[0];
+        Assert.NotEqual(first, lastPlacer);
+        Assert.True(MissionRules.IsFulfilled(Map, state with { Phase = GamePhase.Reinforce }, lastPlacer));
+        // Sieger ist, falls überhaupt, der Spieler mit dem ersten Zug – nie der letzte Setzer
+        Assert.Equal(GamePhase.GameOver, state.Phase);
+        Assert.Equal(first, state.Winner);
+        Assert.Equal(first, state.CurrentPlayer);
+    }
+
+    [Fact]
+    public void GR_S05_EliminatedOwnersKeepTheirMissionUnchanged()
+    {
+        // Spieler 2 (Mission 10, rot) ist bereits ausgeschieden; Spieler 0 eliminiert Rot: keine Umstellung für Spieler 2.
+        var state = InFirstTurn(M(6), M(1), M(10)) with { Phase = GamePhase.Attack, PlacementQuota = 0 };
+        state = state with { Players = [.. state.Players.Select(p => p with { ArmiesToPlace = 0, Eliminated = p.Id == 2 })] };
+        state = WithOwner(state, 0, state.Territories.Keys);
+        state = Arrange(state, ("alaska", 1, 1), ("kamchatka", 0, 5));
+        state = WithOwner(state, 1, ["egypt"]); // Rot hat zwei Länder; Mission 4 (Asien + Afrika) von Spieler 0 ohne Ägypten unerfüllt
+        state = state with { Missions = [M(4), M(1), M(10)] };
+
+        var outcome = ApplyWithDice(state, 0, new Attack("kamchatka", "alaska", 3), 6, 6, 6, 1);
+
+        Assert.DoesNotContain(outcome.Events, e => e is PlayerEliminated); // Rot hat noch Ägypten
+        state = Arrange(outcome.State with { Phase = GamePhase.Attack, Occupation = null }, ("egypt", 1, 1), ("north-africa", 0, 5));
+        outcome = ApplyWithDice(state, 0, new Attack("north-africa", "egypt", 3), 6, 6, 6, 1);
+
+        Assert.Contains(outcome.Events, e => e is PlayerEliminated { PlayerId: 1 });
+        Assert.Equal(M(10), outcome.State.Missions[2]);
+        Assert.Empty(outcome.Events.OfType<MissionChanged>());
+    }
+
+    [Fact]
+    public void GR_S05_OwnerWithFallbackDoesNotWinByEliminatingTheColor()
+    {
+        // Spieler 0 hat Mission 10 bereits als Ersatzauftrag (24 Länder) und eliminiert Rot mit nur wenigen Ländern.
+        var state = InFirstTurn(M(10, fallback: true), M(1), M(5)) with { Phase = GamePhase.Attack, PlacementQuota = 0 };
+        state = state with { Players = [.. state.Players.Select(p => p with { ArmiesToPlace = 0 })] };
+        state = WithOwner(state, 2, state.Territories.Keys);
+        state = WithOwner(state, 0, Continent("asia"));
+        state = Arrange(state, ("alaska", 1, 1), ("kamchatka", 0, 5));
+
+        var outcome = ApplyWithDice(state, 0, new Attack("kamchatka", "alaska", 3), 6, 6, 6, 1);
+
+        Assert.Contains(outcome.Events, e => e is PlayerEliminated { PlayerId: 1 });
+        Assert.NotEqual(GamePhase.GameOver, outcome.State.Phase);
     }
 
     [Fact]

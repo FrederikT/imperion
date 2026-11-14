@@ -44,7 +44,9 @@ public static class MissionRules
         for (var seat = 0; seat < missions.Length; seat++)
         {
             var assignment = missions[seat];
-            if (seat != eliminatedBy && !assignment.Fallback && Find(map, assignment.MissionId) is EliminateColorMission e && e.ColorId == color)
+            // Ausgeschiedene Inhaber (auch der gerade Eliminierte) brauchen keinen Ersatzauftrag mehr
+            if (seat != eliminatedBy && !state.Players[seat].Eliminated && !assignment.Fallback
+                && Find(map, assignment.MissionId) is EliminateColorMission e && e.ColorId == color)
             {
                 missions = missions.SetItem(seat, assignment with { Fallback = true });
                 events.Add(new MissionChanged(seat, assignment.MissionId, Fallback: true));
@@ -72,16 +74,20 @@ public static class MissionRules
             EliminateColorMission e when assignment.Fallback => HoldsTerritories(state, player, e.Fallback),
             // Ohne Ersatzauftrag ist die Zielfarbe im Spiel und noch nicht von einem anderen eliminiert worden
             // (OnEliminated); ist sie ausgeschieden, hat der Missionsinhaber sie selbst eliminiert.
+            // Invariante: Jede Eliminierung muss über OnEliminated laufen (heute nur AttackRules); ein künftiger Weg
+            // (Aufgeben, Sitz verlassen) muss das ebenfalls tun, sonst gilt die Mission hier fälschlich als erfüllt.
             EliminateColorMission e => state.Players.Any(p => p.ColorId == e.ColorId && p.Eliminated),
             var other => throw new InvalidOperationException($"Unbekannte Mission {other.GetType().Name}."),
         };
     }
 
     /// <summary>
-    /// GR-S-08: nach jeder angenommenen Aktion die Mission des Handelnden und ab dem ersten Zug die des aktiven
-    /// Spielers (Zugbeginn). Die Weltherrschaft (GR-S-02) gewinnt zusätzlich (E-11). Liefert den Sieger oder <c>null</c>.
+    /// GR-S-08: Sieger nach einer angenommenen Aktion oder <c>null</c>. Die Weltherrschaft (GR-S-02) gewinnt zusätzlich
+    /// (E-11). Missionen zählen erst ab Zug 1: geprüft wird die Mission des Handelnden, wenn er in einem Zug gehandelt hat
+    /// (<paramref name="actor"/>; <c>null</c> für eine Aktion der Setzrunde), danach die des aktiven Spielers (Zugbeginn).
+    /// Der letzte Setzer der Setzrunde gewinnt damit nie vor dem ersten Zug (Review #27).
     /// </summary>
-    internal static int? WinnerAfterAction(MapDefinition map, GameState state, int actor)
+    internal static int? WinnerAfterAction(MapDefinition map, GameState state, int? actor)
     {
         if (WorldDominationVictory.Instance.Winner(map, state) is { } dominator)
         {
@@ -93,9 +99,9 @@ public static class MissionRules
             return null;
         }
 
-        if (IsFulfilled(map, state, actor))
+        if (actor is { } a && IsFulfilled(map, state, a))
         {
-            return actor;
+            return a;
         }
 
         return IsFulfilled(map, state, state.CurrentPlayer) ? state.CurrentPlayer : null;

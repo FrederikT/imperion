@@ -100,7 +100,8 @@ public static class GameRules
         var outcome = result.Value;
         if (outcome.State.Rules.Victory == VictoryRule.Missions)
         {
-            outcome = CheckMissions(map, outcome, playerId);
+            // Aktionen der Setzrunde zählen nicht für Missionen (GR-S-08), auch wenn danach Zug 1 beginnt
+            outcome = CheckMissions(map, outcome, state.Phase == GamePhase.InitialPlacement ? null : playerId);
         }
 
         return EngineResult<ActionOutcome>.Success(outcome with { State = outcome.State with { Version = state.Version + 1 } });
@@ -110,7 +111,7 @@ public static class GameRules
     /// GR-S-08: Nach jeder angenommenen Aktion Missionen prüfen (Handelnder, dann aktiver Spieler bei Zugbeginn);
     /// GR-S-10: bei Spielende alle Missionen aufdecken, auch wenn die Eroberung selbst die Partie beendet hat.
     /// </summary>
-    private static ActionOutcome CheckMissions(MapDefinition map, ActionOutcome outcome, int actor)
+    private static ActionOutcome CheckMissions(MapDefinition map, ActionOutcome outcome, int? actor)
     {
         var state = outcome.State;
         if (state.Phase == GamePhase.GameOver)

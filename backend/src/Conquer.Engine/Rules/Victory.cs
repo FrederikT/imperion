@@ -34,8 +34,7 @@ public sealed class MissionVictory : IVictoryCondition
     public int? Winner(MapDefinition map, GameState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return WorldDominationVictory.Instance.Winner(map, state)
-               ?? (state.Turn >= 1 && MissionRules.IsFulfilled(map, state, state.CurrentPlayer) ? state.CurrentPlayer : null);
+        return MissionRules.WinnerAfterAction(map, state, actor: null);
     }
 }
 
