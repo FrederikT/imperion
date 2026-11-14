@@ -92,12 +92,20 @@ internal static class AttackRules
         };
         events.Add(new TerritoryConquered(playerId, defenderId, action.From, action.To, occupation.MinArmies, occupation.MaxArmies));
 
-        // GR-S-01: Wer kein Land mehr hat, scheidet aus (Kartenübergabe GR-K-05 folgt in 7.6).
+        // GR-S-01: Wer kein Land mehr hat, scheidet aus.
         if (conquered.TerritoryCount(defenderId) == 0)
         {
             var defender = conquered.Players[defenderId];
             conquered = conquered with { Players = conquered.Players.SetItem(defenderId, defender with { Eliminated = true, ArmiesToPlace = 0 }) };
             events.Add(new PlayerEliminated(defenderId, playerId));
+
+            // GR-K-05: Handkarten gehen an den Eliminierer (auch beim Sieg, damit der Endzustand vollständig ist).
+            var transfer = CardRules.TransferHand(conquered, defenderId, playerId);
+            conquered = transfer.State;
+            if (transfer.Event is not null)
+            {
+                events.Add(transfer.Event);
+            }
         }
 
         // GR-S-02: Sieg sofort bei der Eroberung; ein Nachrücken ist dann nicht mehr nötig.
@@ -141,6 +149,16 @@ internal static class AttackRules
 
         var events = ImmutableArray.CreateBuilder<GameEvent>();
         events.Add(new ArmiesMoved(playerId, occupation.From, occupation.To, action.Armies));
+
+        // GR-K-05: nach einer Eliminierung mit 6 oder mehr Karten zuerst nachrücken, dann sofort tauschen.
+        // 6 Karten entstehen im Zug nur durch eine Übergabe: Nach der Verstärkung hat der Spieler höchstens 4
+        // (GR-V-03), und gezogen wird erst am Zugende (GR-A-07).
+        if (next.Hands[playerId].Length >= CardRules.ForcedTradeHandSize)
+        {
+            events.Add(new PhaseChanged(playerId, GamePhase.Occupy, GamePhase.ForcedTrade));
+            return Success(next with { Phase = GamePhase.ForcedTrade, PlacementQuota = 0 }, events);
+        }
+
         events.Add(new PhaseChanged(playerId, GamePhase.Occupy, GamePhase.Attack));
         return Success(next, events);
     }

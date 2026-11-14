@@ -67,6 +67,30 @@ internal static class Scenario
         return Apply(attack, attack.CurrentPlayer, new EndAttack()).State;
     }
 
+    /// <summary>Gibt dem Spieler genau diese Handkarten; sie werden aus Nachzieh- und Ablagestapel genommen (42 bleiben erhalten).</summary>
+    public static GameState WithHand(GameState state, int player, params string[] cards)
+    {
+        var returned = state.Hands[player];
+        return state with
+        {
+            Hands = state.Hands.SetItem(player, [.. cards]),
+            DrawPile = [.. state.DrawPile.Where(c => !cards.Contains(c)).Concat(returned.Where(c => !cards.Contains(c)))],
+            DiscardPile = [.. state.DiscardPile.Where(c => !cards.Contains(c))],
+        };
+    }
+
+    /// <summary>Länder (= Karten) eines Symbols, ordinal.</summary>
+    public static string[] CardsOf(CardSymbol symbol) =>
+        [.. Map.Territories.Where(t => t.Card == symbol).Select(t => t.Id).Order(StringComparer.Ordinal)];
+
+    /// <summary>Alle 42 Karten liegen genau einmal in Händen, Nachzieh- oder Ablagestapel.</summary>
+    public static void AssertCardsConserved(GameState state)
+    {
+        var all = state.Hands.SelectMany(h => h).Concat(state.DrawPile).Concat(state.DiscardPile).ToList();
+        Assert.Equal(Map.Territories.Count, all.Count);
+        Assert.Equal(Map.Territories.Select(t => t.Id).Order(StringComparer.Ordinal), all.Order(StringComparer.Ordinal));
+    }
+
     /// <summary>Setzt Besitzer und Truppen einzelner Länder (für Kampfszenarien).</summary>
     public static GameState Arrange(GameState state, params (string Id, int Owner, int Armies)[] territories) =>
         state with

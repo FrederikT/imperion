@@ -6,6 +6,12 @@ namespace Conquer.Engine.Events;
 /// <summary>Ereignis der Engine; öffentlich sichtbar, sofern nicht anders vermerkt (ARCHITECTURE §3).</summary>
 public abstract record GameEvent;
 
+/// <summary>
+/// Ereignis mit verdeckter Information (Kartenidentität): vollständig nur für <see cref="Recipient"/>; andere Sitze
+/// erhalten eine geschwärzte Fassung (ARCHITECTURE §3, MULTIPLAYER §4).
+/// </summary>
+public abstract record PrivateGameEvent(int Recipient) : GameEvent;
+
 /// <summary>GR-G-02: Zugreihenfolge ausgelost; der erste Eintrag beginnt.</summary>
 public sealed record TurnOrderDetermined(ImmutableArray<int> TurnOrder) : GameEvent;
 
@@ -59,3 +65,18 @@ public sealed record PlayerEliminated(int PlayerId, int EliminatedBy) : GameEven
 
 /// <summary>GR-S-02: Partie gewonnen.</summary>
 public sealed record GameWon(int PlayerId, int Turn) : GameEvent;
+
+/// <summary>GR-K-01 … GR-K-02: Karten getauscht (getauschte Karten sind öffentlich).</summary>
+public sealed record CardsTraded(int PlayerId, ImmutableArray<string> Cards, int TradeNumber, int Armies) : GameEvent;
+
+/// <summary>GR-K-04: +2 Einheiten direkt auf ein eigenes Land einer getauschten Karte.</summary>
+public sealed record TradeBonusPlaced(int PlayerId, string TerritoryId, int Armies) : GameEvent;
+
+/// <summary>GR-A-07: Karte am Zugende gezogen (verdeckt für andere).</summary>
+public sealed record CardDrawn(int PlayerId, string CardId) : PrivateGameEvent(PlayerId);
+
+/// <summary>GR-A-07: Ablagestapel gemischt und als neuer Nachziehstapel verwendet.</summary>
+public sealed record DeckReshuffled(int Cards) : GameEvent;
+
+/// <summary>GR-K-05: Handkarten des Ausgeschiedenen gehen an den Eliminierer (verdeckt für andere).</summary>
+public sealed record CardsTransferred(int FromPlayer, int ToPlayer, ImmutableArray<string> Cards) : PrivateGameEvent(ToPlayer);

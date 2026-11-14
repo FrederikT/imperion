@@ -17,12 +17,18 @@ internal static class SimpleBot
         var p = state.CurrentPlayer;
         switch (state.Phase)
         {
+            case GamePhase.Reinforce or GamePhase.ForcedTrade when FindSet(state, p) is { } set:
+                return new TradeCards(set[0], set[1], set[2]);
+
             case GamePhase.InitialPlacement:
             case GamePhase.Reinforce:
-                // Alles auf das eigene Land mit den meisten Einheiten, das an ein fremdes grenzt
+            case GamePhase.ForcedTrade:
+                // Alles auf das Frontland mit dem größten Vorsprung vor seinem schwächsten fremden Nachbarn; so wächst
+                // ein Stapel, bis ein Angriff lohnt (verhindert Patt bei steigenden Kartenwerten).
                 var front = state.Territories
                     .Where(kv => kv.Value.Owner == p && map.NeighborsOf(kv.Key).Any(n => state.Territories[n].Owner != p))
-                    .OrderByDescending(kv => kv.Value.Armies).ThenBy(kv => kv.Key, StringComparer.Ordinal)
+                    .OrderByDescending(kv => kv.Value.Armies - map.NeighborsOf(kv.Key).Where(n => state.Territories[n].Owner != p).Min(n => state.Territories[n].Armies))
+                    .ThenBy(kv => kv.Key, StringComparer.Ordinal)
                     .Select(kv => kv.Key).FirstOrDefault() ?? Scenario.FirstOwned(state, p);
                 return new PlaceArmies(front, state.PlacementQuota);
 
@@ -66,5 +72,27 @@ internal static class SimpleBot
             default:
                 throw new InvalidOperationException($"Keine Aktion in Phase {state.Phase}.");
         }
+    }
+
+    /// <summary>Erster gültiger Satz (GR-K-01) in der Hand, in Handreihenfolge.</summary>
+    public static string[]? FindSet(GameState state, int player)
+    {
+        var hand = state.Hands[player];
+        for (var a = 0; a < hand.Length; a++)
+        {
+            for (var b = a + 1; b < hand.Length; b++)
+            {
+                for (var c = b + 1; c < hand.Length; c++)
+                {
+                    var symbols = new[] { hand[a], hand[b], hand[c] }.Select(id => Scenario.Map.GetTerritory(id).Card).ToArray();
+                    if (EscalatingCardValues.Instance.IsValidSet(symbols))
+                    {
+                        return [hand[a], hand[b], hand[c]];
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 }

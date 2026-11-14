@@ -31,3 +31,10 @@ public sealed record Fortify(string From, string To, int Armies) : GameAction;
 
 /// <summary>GR-B-03: Verzicht auf die Bewegung; beendet den Zug.</summary>
 public sealed record EndTurn : GameAction;
+
+/// <summary>
+/// GR-V-03/GR-K-01 … GR-K-04: tauscht drei eigene Handkarten gegen Einheiten (in Verstärkung oder Pflichttausch).
+/// <paramref name="BonusTerritory"/> wählt das eigene Land einer getauschten Karte für den +2-Bonus; ohne Angabe nimmt
+/// die Engine das erste berechtigte in Kartenreihenfolge.
+/// </summary>
+public sealed record TradeCards(string Card1, string Card2, string Card3, string? BonusTerritory = null) : GameAction;

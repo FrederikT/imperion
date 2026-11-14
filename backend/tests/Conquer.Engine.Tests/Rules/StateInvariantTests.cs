@@ -138,6 +138,10 @@ public class StateInvariantTests
                 Assert.Equal(s.PlacementQuota, active.ArmiesToPlace);
                 Assert.All(s.Players.Where(p => p.Id != active.Id), p => Assert.Equal(0, p.ArmiesToPlace));
                 break;
+            case GamePhase.ForcedTrade:
+                Assert.Equal(s.PlacementQuota, active.ArmiesToPlace);
+                Assert.Null(s.Occupation);
+                break;
             case GamePhase.Occupy:
                 var o = Assert.IsType<PendingOccupation>(s.Occupation);
                 Assert.True(s.ConqueredThisTurn);

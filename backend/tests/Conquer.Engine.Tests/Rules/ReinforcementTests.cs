@@ -170,6 +170,7 @@ public class ReinforcementTests
         Assert.Equal(GoldenSeed42, hash[..16]);
     }
 
-    // 7.3: Format 3 (Zeilen occupation/conquered); 7.5: Format 4 (eliminated, winner). Ablauf unverändert.
-    private const string GoldenSeed42 = "FB9A1F39D5303B89";
+    // 7.3: Format 3 (Zeilen occupation/conquered); 7.5: Format 4 (eliminated, winner); 7.6: Kartenstapel und Format 5.
+    // Ablauf der Setzrunde unverändert.
+    private const string GoldenSeed42 = "378FA1E3864C099F";
 }

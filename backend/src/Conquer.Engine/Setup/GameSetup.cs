@@ -95,6 +95,10 @@ public static class GameSetup
             .ToImmutableArray();
         events.AddRange(players.Select(p => new StartingArmiesGranted(p.Id, p.StartingArmies, p.ArmiesToPlace)));
 
+        // §1 / GR-A-07: 42 Länderkarten (je Land eine) gemischt als Nachziehstapel. Nach der Länderverteilung gemischt,
+        // damit die Verteilung zu einem Seed unverändert bleibt.
+        var deck = random.Shuffle(map.Territories.Select(t => t.Id).Order(StringComparer.Ordinal)).ToImmutableArray();
+
         var state = new GameState
         {
             Version = 0,
@@ -107,6 +111,9 @@ public static class GameSetup
             Turn = 0,
             PlacementQuota = 0,
             Territories = territories.ToImmutable(),
+            Hands = [.. players.Select(_ => ImmutableArray<string>.Empty)],
+            DrawPile = deck,
+            DiscardPile = [],
             Random = random.State,
         };
 

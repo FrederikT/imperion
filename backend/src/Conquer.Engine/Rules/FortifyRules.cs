@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Conquer.Engine.Actions;
 using Conquer.Engine.Events;
 using Conquer.Engine.Maps;
+using Conquer.Engine.Randomness;
 using Conquer.Engine.State;
 
 namespace Conquer.Engine.Rules;
@@ -66,7 +67,7 @@ public sealed class ConnectedFortifyRule : IFortifyRule
 /// </summary>
 internal static class FortifyRules
 {
-    public static EngineResult<ActionOutcome> Fortify(MapDefinition map, GameState state, int playerId, Fortify action)
+    public static EngineResult<ActionOutcome> Fortify(MapDefinition map, GameState state, int playerId, Fortify action, IRandomSource random)
     {
         if (TurnRules.RequireTurnAndPhase(state, playerId, GamePhase.Fortify) is { } error)
         {
@@ -112,20 +113,20 @@ internal static class FortifyRules
         events.Add(new ArmiesMoved(playerId, action.From, action.To, action.Armies));
 
         // GR-B-03
-        var ended = TurnRules.EndTurn(map, moved, playerId);
+        var ended = TurnRules.EndTurn(map, moved, playerId, random);
         events.AddRange(ended.Events);
         return EngineResult<ActionOutcome>.Success(new ActionOutcome(ended.State, events.ToImmutable()));
     }
 
     /// <summary>GR-B-03: Verzicht auf die Bewegung beendet den Zug.</summary>
-    public static EngineResult<ActionOutcome> EndTurn(MapDefinition map, GameState state, int playerId)
+    public static EngineResult<ActionOutcome> EndTurn(MapDefinition map, GameState state, int playerId, IRandomSource random)
     {
         if (TurnRules.RequireTurnAndPhase(state, playerId, GamePhase.Fortify) is { } error)
         {
             return error;
         }
 
-        var ended = TurnRules.EndTurn(map, state, playerId);
+        var ended = TurnRules.EndTurn(map, state, playerId, random);
         return EngineResult<ActionOutcome>.Success(new ActionOutcome(ended.State, ended.Events));
     }
 
@@ -137,11 +138,15 @@ internal static class FortifyRules
     };
 }
 
-/// <summary>Zugende und Zugwechsel (GR-B-03, GR-S-01). Das Kartenziehen am Zugende folgt in 7.6.</summary>
+/// <summary>Zugende und Zugwechsel (GR-B-03, GR-S-01, GR-A-07).</summary>
 internal static class TurnRules
 {
-    public static (GameState State, ImmutableArray<GameEvent> Events) EndTurn(MapDefinition map, GameState state, int playerId)
+    /// <summary>Reihenfolge: Karte ziehen (GR-A-07) → <see cref="TurnEnded"/> → Zugbeginn des Nächsten.</summary>
+    public static (GameState State, ImmutableArray<GameEvent> Events) EndTurn(MapDefinition map, GameState state, int playerId, IRandomSource random)
     {
+        var drawn = CardRules.DrawAtTurnEnd(state, playerId, random);
+        state = drawn.State;
+
         // GR-S-01: Ausgeschiedene werden übersprungen. Es gibt immer einen aktiven Nachfolger, sonst wäre die Partie
         // bereits mit einem Sieg beendet (GR-S-02).
         var count = state.TurnOrder.Length;
@@ -149,7 +154,7 @@ internal static class TurnRules
             .Select(step => (state.TurnIndex + step) % count)
             .First(i => !state.Players[state.TurnOrder[i]].Eliminated);
         var started = PlacementRules.StartTurn(map, state, nextIndex, state.Turn + 1);
-        return (started.State, [new TurnEnded(playerId, state.Turn), .. started.Events]);
+        return (started.State, [.. drawn.Events, new TurnEnded(playerId, state.Turn), .. started.Events]);
     }
 
     public static EngineResult<ActionOutcome>? RequireTurnAndPhase(GameState state, int playerId, GamePhase phase)

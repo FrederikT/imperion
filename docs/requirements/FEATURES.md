@@ -33,10 +33,10 @@
 | F-21 | L-21 | Eroberung und Nachrücken | TEIL | IN ARBEIT | M1 | GR-A-06, freie Wahl ab Mindestzahl (AB-09); Engine fertig (7.3) |
 | F-22 | L-22 | Truppenbewegung | TEIL | IN ARBEIT | M1 | GR-B-01 … GR-B-03: verbundene Kette eigener Länder (E-3, AB-11); Engine fertig (7.4) |
 | F-23 | L-23 | Spielerwechsel | TEIL | IN ARBEIT | M1 | Zugwechsel reihum, Ausgeschiedene übersprungen; Engine fertig (7.4/7.5) |
-| F-24 | L-24 | Karten ziehen und tauschen | FEHLT | GEPLANT | M1 | `GAME_RULES.md` §6, steigende Werte (E-4) |
+| F-24 | L-24 | Karten ziehen und tauschen | FEHLT | IN ARBEIT | M1 | `GAME_RULES.md` §6, steigende Werte (E-4, AB-10); Engine fertig (7.6), UI folgt |
 | F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-06 |
 | F-26 | L-26 | Siegbedingung | FEHLT | IN ARBEIT | M1 | Weltherrschaft als Standard (E-1), Engine fertig (7.5); Missionen als Option in M2 |
-| F-27 | L-27 | Ausscheiden | FEHLT | IN ARBEIT | M1 | GR-S-01; Engine fertig (7.5), Kartenübergabe mit 7.6 |
+| F-27 | L-27 | Ausscheiden | FEHLT | IN ARBEIT | M1 | GR-S-01, Kartenübergabe GR-K-05; Engine fertig (7.5/7.6) |
 | F-28 | L-28 | Online-Synchronisierung | DEFEKT | GEPLANT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub |
 | F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | GEPLANT | M1 | Auch per Tastaturfokus |
 | F-30 | L-30 | Einheitenanzeige, Seewege | OK | IN ARBEIT | M1 | Daten fertig (`map.json`: Label-Positionen, 17 Seewege), Darstellung folgt |

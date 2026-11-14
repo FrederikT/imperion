@@ -309,6 +309,19 @@ public class GameSetupTests
     }
 
     [Fact]
+    public void Golden_DistributionForSeed42IsUnchangedSince11()
+    {
+        // Nur Zugreihenfolge, Besitz und Truppen: bleibt gleich, solange sich die Verteilung nicht ändert (Review #16).
+        var state = Setup(3, 42);
+        var text = string.Join(';', state.TurnOrder) + "|" + string.Join(';', state.Territories.Select(kv => $"{kv.Key}={kv.Value.Owner}:{kv.Value.Armies}"));
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
+
+        Assert.Equal(GoldenDistribution42, hash[..16]);
+    }
+
+    private const string GoldenDistribution42 = "A7C5F24F972A746B";
+
+    [Fact]
     public void Golden_SetupForSeed42IsStable()
     {
         // Golden Master (TEST_STRATEGY §2): ändert sich der Wert, hat sich der Aufbau-Algorithmus geändert.
@@ -322,6 +335,7 @@ public class GameSetupTests
 
     // Änderungen: #11 Länder vor dem Mischen sortiert, vollständige kanonische Form; #12 Format 2 (Zug, Kontingent
     // des Schritts) und Beginn der Setzrunde im Aufbau; 7.3 Format 3 (Nachrücken, Eroberungsvermerk); 7.5 Format 4
-    // (Ausscheiden, Sieger). Die Verteilung selbst ist seit #11 unverändert.
-    private const string GoldenSeed42 = "C1D07DE3DC5494C1";
+    // (Ausscheiden, Sieger); 7.6 Kartenstapel (nach der Verteilung gemischt) und Format 5.
+    // Die Verteilung selbst ist seit #11 unverändert.
+    private const string GoldenSeed42 = "8BA6677BC5234E0E";
 }

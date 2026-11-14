@@ -20,9 +20,15 @@ internal static class PlacementRules
             return GameRules.Fail(ActionErrors.NotYourTurn, $"Spieler {state.CurrentPlayer} ist an der Reihe, nicht {playerId}.");
         }
 
-        if (state.Phase is not (GamePhase.InitialPlacement or GamePhase.Reinforce))
+        if (state.Phase is not (GamePhase.InitialPlacement or GamePhase.Reinforce or GamePhase.ForcedTrade))
         {
             return GameRules.Fail(ActionErrors.WrongPhase, $"Setzen ist in Phase {state.Phase} nicht erlaubt.");
+        }
+
+        // GR-V-03 / GR-K-05: mit 5 oder mehr Handkarten muss zuerst getauscht werden.
+        if (CardRules.TradeRequired(state, playerId))
+        {
+            return GameRules.Fail(ActionErrors.TradeRequired, "Mit 5 oder mehr Handkarten muss zuerst getauscht werden.");
         }
 
         if (action.TerritoryId is null || !state.Territories.TryGetValue(action.TerritoryId, out var territory))
@@ -64,8 +70,9 @@ internal static class PlacementRules
             return Success(advanced.State, events);
         }
 
-        // GR-V-04: Erst wenn alle Verstärkungen gesetzt sind, beginnt die Angriffsphase.
-        events.Add(new PhaseChanged(playerId, GamePhase.Reinforce, GamePhase.Attack));
+        // GR-V-04: Erst wenn alle Verstärkungen gesetzt sind, beginnt die Angriffsphase; nach dem Pflichttausch
+        // (GR-K-05) geht sie weiter.
+        events.Add(new PhaseChanged(playerId, state.Phase, GamePhase.Attack));
         return Success(next with { Phase = GamePhase.Attack }, events);
     }
 
@@ -111,6 +118,7 @@ internal static class PlacementRules
             PlacementQuota = reinforcement.Total,
             Occupation = null,
             ConqueredThisTurn = false,
+            TradeBonusUsedThisTurn = false,
             Players = state.Players.SetItem(playerId, player with { ArmiesToPlace = reinforcement.Total }),
         };
 

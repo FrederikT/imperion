@@ -30,6 +30,12 @@ public enum GamePhase
     /// <summary>GR-B-01 … GR-B-03: höchstens eine Truppenbewegung, danach (oder bei Verzicht) Zugende.</summary>
     Fortify,
 
+    /// <summary>
+    /// GR-K-05: Nach einer Eliminierung mit 6 oder mehr Handkarten muss sofort getauscht werden, bis weniger als 5
+    /// übrig sind; die erhaltenen Einheiten werden sofort gesetzt, danach geht die Angriffsphase weiter.
+    /// </summary>
+    ForcedTrade,
+
     /// <summary>GR-S-02: Partie beendet; <see cref="GameState.Winner"/> ist gesetzt, keine Aktion mehr möglich.</summary>
     GameOver,
 }
@@ -86,8 +92,9 @@ public sealed record GameState
     /// Einheiten, die der aktive Spieler im aktuellen Schritt noch setzen muss: in der Setzrunde
     /// <c>min(InitialPlacementPerTurn, Rest)</c>, in der Verstärkungsphase die restlichen Verstärkungen, sonst 0.
     /// <para>Invarianten (geprüft in <c>StateInvariantTests</c>): Setzrunde: 1 ≤ Quote ≤ ArmiesToPlace des Aktiven;
-    /// Verstärken: Quote == ArmiesToPlace des Aktiven ≥ 1; sonst Quote == 0. Andere Spieler haben außerhalb der
-    /// Setzrunde ArmiesToPlace == 0. Wer die Verstärkung später erhöht (Kartentausch GR-V-03), ändert beide Werte.</para>
+    /// Verstärken: Quote == ArmiesToPlace des Aktiven ≥ 1; Pflichttausch (GR-K-05): Quote == ArmiesToPlace des
+    /// Aktiven ≥ 0; sonst Quote == 0. Andere Spieler haben außerhalb der Setzrunde ArmiesToPlace == 0. Ein Kartentausch
+    /// (GR-V-03) erhöht beide Werte.</para>
     /// </summary>
     public required int PlacementQuota { get; init; }
 
@@ -97,8 +104,23 @@ public sealed record GameState
     /// <summary>Nur in Phase <see cref="GamePhase.Occupy"/> gesetzt.</summary>
     public PendingOccupation? Occupation { get; init; }
 
-    /// <summary>Ob der aktive Spieler in diesem Zug mindestens ein Land erobert hat (für GR-A-07, Schritt 7.6).</summary>
+    /// <summary>Ob der aktive Spieler in diesem Zug mindestens ein Land erobert hat (GR-A-07).</summary>
     public bool ConqueredThisTurn { get; init; }
+
+    /// <summary>Handkarten je Spieler-ID (Karten-ID = Land-ID). Verdeckt: nur der eigene Sitz sieht die eigene Hand.</summary>
+    public required ImmutableArray<ImmutableArray<string>> Hands { get; init; }
+
+    /// <summary>Nachziehstapel, oberste Karte zuerst. Reihenfolge verlässt den Server nie (ADR-0001).</summary>
+    public required ImmutableArray<string> DrawPile { get; init; }
+
+    /// <summary>Getauschte Karten; werden gemischt zum neuen Nachziehstapel, wenn dieser leer ist (GR-A-07).</summary>
+    public required ImmutableArray<string> DiscardPile { get; init; }
+
+    /// <summary>GR-K-02: Anzahl bisheriger Tausche in der Partie (für alle Spieler gemeinsam).</summary>
+    public int TradeCount { get; init; }
+
+    /// <summary>GR-K-04: ob der +2-Bonus in diesem Zug bereits vergeben wurde.</summary>
+    public bool TradeBonusUsedThisTurn { get; init; }
 
     /// <summary>GR-S-02: Sieger, nur in Phase <see cref="GamePhase.GameOver"/>.</summary>
     public int? Winner { get; init; }
