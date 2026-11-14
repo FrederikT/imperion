@@ -1,5 +1,5 @@
 <main class="setup">
-  <h1>CONQUER</h1>
+  <h1>{{ appName }}</h1>
   <h2 id="setup-title">Neue Partie an diesem Gerät</h2>
 
   <form
@@ -36,19 +36,6 @@
               @for (c of colorIds; track c) {
                 <option [value]="c" [selected]="c === seat.colorId">{{ colorName(c) }}</option>
               }
-            </select>
-          </label>
-          <label>
-            Art
-            <select
-              [value]="seat.kind"
-              (change)="update(i, { kind: $any($event.target).value })"
-              [attr.aria-label]="'Art von Spieler ' + (i + 1)"
-            >
-              <option value="human" [selected]="seat.kind === 'human'">Mensch</option>
-              <option value="ai" [selected]="seat.kind === 'ai'">
-                KI (in M1 am Gerät gesteuert)
-              </option>
             </select>
           </label>
           <button type="button" (click)="removeSeat(i)" [disabled]="seats().length <= 2">

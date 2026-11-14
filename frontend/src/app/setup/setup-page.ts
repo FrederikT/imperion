@@ -12,6 +12,7 @@ import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { SeatKind, SeatRequest } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
+import { APP_NAME } from '../core/app-name';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
@@ -51,7 +52,7 @@ export function validateSeats(seats: SeatForm[]): string[] {
   return errors;
 }
 
-/** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben, Mensch/KI. */
+/** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben (KI-Auswahl ab M3, E-13). */
 @Component({
   selector: 'app-setup-page',
   templateUrl: './setup-page.html',
@@ -64,8 +65,10 @@ export class SetupPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  readonly appName = APP_NAME;
   readonly maxName = MAX_NAME_LENGTH;
   readonly mapData = signal<MapData | null>(null);
+  /** Alle Sitze sind Menschen, bis die KI kommt (E-13, M3); die Art bleibt im Protokoll für später erhalten. */
   readonly seats = signal<SeatForm[]>([
     { name: 'Spieler 1', kind: 'human', colorId: 1 },
     { name: 'Spieler 2', kind: 'human', colorId: 2 },
