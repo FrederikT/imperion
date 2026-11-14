@@ -7,6 +7,7 @@ export interface MapJson {
     continents: { id: string; bonus: number }[];
     territories: { id: string; continent: string; card: 'infantry' | 'cavalry' | 'artillery' }[];
     edges: [string, string][];
+    missions?: MissionJson[];
   };
   geometry: {
     derivedMapGroupTransform: { translate: [number, number]; scale: number };
@@ -20,6 +21,23 @@ export interface MapJson {
   };
   i18n: { de: { continents: Record<string, string>; territories: Record<string, string> } };
 }
+
+/** Strukturierte Mission aus `map.json` (MAP_DATA §2). */
+export type MissionJson =
+  | { id: number; type: 'continents'; continents: string[]; plusAnyContinent: boolean }
+  | { id: number; type: 'territories'; count: number; minArmiesEach: number }
+  | {
+      id: number;
+      type: 'eliminateColor';
+      colorId: number;
+      fallback: { type: 'territories'; count: number; minArmiesEach: number };
+    };
+
+/** Symbol einer Karte; Joker gehören zu keinem Land (GR-K-06/GR-K-07). */
+export type CardSymbol = 'infantry' | 'cavalry' | 'artillery' | 'joker';
+
+/** Karten-IDs der Joker (Server: CardDeck.JokerIds). */
+export const JOKER_IDS = ['joker-1', 'joker-2'];
 
 export interface ThemeColor {
   id: number;
@@ -69,8 +87,14 @@ export class MapData {
     return c ? (this.colors.i18n.de[c.key] ?? c.key) : String(colorId);
   }
 
-  card(id: string): 'infantry' | 'cavalry' | 'artillery' | undefined {
-    return this.map.logic.territories.find((t) => t.id === id)?.card;
+  card(id: string): CardSymbol | undefined {
+    return JOKER_IDS.includes(id)
+      ? 'joker'
+      : this.map.logic.territories.find((t) => t.id === id)?.card;
+  }
+
+  mission(id: number): MissionJson | undefined {
+    return this.map.logic.missions?.find((m) => m.id === id);
   }
 
   areAdjacent(a: string, b: string): boolean {

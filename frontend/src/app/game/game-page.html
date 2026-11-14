@@ -23,6 +23,16 @@
     @if (winnerName(); as winner) {
       <section class="gameover" role="status">
         <h2>{{ winner }} gewinnt die Partie!</h2>
+        @if (revealedMissions().length > 0) {
+          <h3>Missionen</h3>
+          <ul class="missions">
+            @for (m of revealedMissions(); track m.player) {
+              <li>
+                <strong>{{ m.player }}</strong>: {{ m.text }}
+              </li>
+            }
+          </ul>
+        }
         <a routerLink="/">Neue Partie</a>
       </section>
     }
@@ -31,8 +41,10 @@
       <div class="handover" role="dialog" aria-modal="true" aria-labelledby="handover-title">
         <h2 id="handover-title">Übergabe an {{ next }}</h2>
         <p>
-          Bitte das Gerät an {{ next }} weitergeben. Die Karten bleiben bis zur Bestätigung
-          verdeckt.
+          Bitte das Gerät an {{ next }} weitergeben. Karten{{
+            v.rules.victory === 'missions' ? ' und Mission' : ''
+          }}
+          bleiben bis zur Bestätigung verdeckt.
         </p>
         <button type="button" class="primary" (click)="confirmHandover()" #handoverButton>
           Ich bin {{ next }}
@@ -51,6 +63,12 @@
           (act)="submit($event)"
           (cancelSelection)="selection.set({ source: null, target: null })"
         />
+        @if (ownMission(); as mission) {
+          <section class="mission" aria-labelledby="mission-title">
+            <h2 id="mission-title">Deine geheime Mission</h2>
+            <p>{{ mission }}</p>
+          </section>
+        }
       }
       @if (errorText(); as message) {
         <p class="error" role="alert" [attr.inert]="handoverTo() ? '' : null">{{ message }}</p>

@@ -22,7 +22,7 @@ Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
 - Klick auf eigenes Land → Auswahl; gültige Ziele werden hervorgehoben (Nachbarn bzw. erreichbare Länder).
 - Zahlenwahl über Stepper/Schieberegler statt freier Texteingabe (vermeidet F-4).
 - Hotseat: Übergabebildschirm zwischen Zügen menschlicher Spieler, damit Karten/Missionen verdeckt bleiben.
-- Missionsmodus: eigene Mission im Missions-Panel (nach der Übergabe); bei Spielende alle Missionen aufgedeckt (E-11).
+- Missionsmodus: eigene Mission im Missions-Panel (nach der Übergabe, nicht in der Startaufstellung, in der die Sitze ohne Übergabe wechseln); bei Spielende alle Missionen aufgedeckt (E-11). Missionstexte entstehen aus den strukturierten Daten, nicht aus den Legacy-Texten (E-9).
 
 ## 4. Barrierefreiheit (Anforderung, kein Legacy)
 - Karte per Tastatur bedienbar: Tab/Pfeiltasten zwischen Ländern (Nachbarschaftsnavigation), Enter wählt.

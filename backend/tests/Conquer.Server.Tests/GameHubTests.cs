@@ -187,6 +187,42 @@ public sealed class GameHubTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task CreateGame_AppliesTheSelectableRuleOptions()
+    {
+        // E-12: Siegbedingung, Kartenwerte und Joker sind im Setup wählbar; die Sicht nennt sie und die eigene Mission.
+        await using var c = await _factory.ConnectAsync();
+        var created = await c.InvokeAsync<JsonElement>("CreateGame",
+            new { seats = Hub.ThreeSeats, seed = 3, options = new { victory = "missions", cardValues = "fixed", jokers = "classic" } });
+        Assert.True(created.GetProperty("ok").GetBoolean(), created.ToString());
+        var gameId = created.GetProperty("gameId").GetGuid();
+        var tokens = created.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!).ToArray();
+
+        var view = (await Hub.AttachAsync(c, gameId, tokens[0])).GetProperty("view");
+
+        var rules = view.GetProperty("rules");
+        Assert.Equal("missions", rules.GetProperty("victory").GetString());
+        Assert.Equal("fixed", rules.GetProperty("cardValues").GetString());
+        Assert.Equal("classic", rules.GetProperty("jokers").GetString());
+        Assert.Equal(JsonValueKind.Number, view.GetProperty("mission").GetProperty("missionId").ValueKind);
+        Assert.Equal(JsonValueKind.Null, view.GetProperty("nextTradeValue").ValueKind);
+        Assert.Equal(44, view.GetProperty("drawPileCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task CreateGame_WithoutOptionsKeepsClassicAndRejectsOtherOptions()
+    {
+        await using var c = await _factory.ConnectAsync();
+        var (gameId, tokens) = await Hub.CreateAsync(c);
+        var view = (await Hub.AttachAsync(c, gameId, tokens[0])).GetProperty("view");
+        Assert.Equal("worldDomination", view.GetProperty("rules").GetProperty("victory").GetString());
+        Assert.Equal(JsonValueKind.Null, view.GetProperty("mission").ValueKind);
+
+        // Nicht wählbare Optionen (z. B. neutrale Armee) gibt es im Protokoll nicht
+        await Assert.ThrowsAnyAsync<Exception>(() => c.InvokeAsync<JsonElement>("CreateGame",
+            new { seats = Hub.ThreeSeats, options = new { twoPlayer = "neutralArmy" } }));
+    }
+
+    [Fact]
     public async Task FixedSeedIsOnlyAllowedWhenConfigured()
     {
         await using var strict = new ConquerFactory(ConquerFactory.NewDatabasePath(), allowFixedSeed: false);

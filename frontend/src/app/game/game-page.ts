@@ -19,6 +19,7 @@ import { TokenStore } from '../core/token-store';
 import { PatternDefs } from '../map/pattern-defs';
 import { WorldMap, playerPattern, playerSymbol } from '../map/world-map';
 import { describeEvent } from './event-text';
+import { missionText } from './missions';
 import { Selection, highlightTargets, select } from './interaction';
 import { PlayPanel } from './play-panel';
 
@@ -234,6 +235,32 @@ export class GamePage implements OnInit, OnDestroy {
       .slice(-15)
       .reverse(),
   );
+
+  /**
+   * Eigene Mission (GR-S-09). Im Hotseat erst nach der Übergabe sichtbar: Die Vorlage zeigt sie nur, solange kein
+   * Übergabedialog offen ist, und die Sicht enthält nur die Mission des aktiven Sitzes. In der Startaufstellung (Zug 0)
+   * wechselt der Sitz bei jeder Setzaktion ohne Übergabe; dort bleibt die Mission verdeckt (sie zählt erst ab Zug 1).
+   */
+  readonly ownMission = computed(() => {
+    const v = this.view();
+    const data = this.mapData();
+    return v?.mission && data && v.turn >= 1 && v.phase !== 'gameOver'
+      ? missionText(data, v.mission)
+      : null;
+  });
+
+  /** GR-S-10: alle Missionen bei Spielende. */
+  readonly revealedMissions = computed(() => {
+    const v = this.view();
+    const data = this.mapData();
+    if (!v || !data) {
+      return [];
+    }
+    return v.revealedMissions.map((m, id) => ({
+      player: v.players.find((p) => p.id === id)?.name ?? `Spieler ${id + 1}`,
+      text: missionText(data, m),
+    }));
+  });
 
   readonly winnerName = computed(() => {
     const v = this.view();

@@ -25,6 +25,9 @@ function view(version: number, currentPlayer = 0, gameId = 'g'): PlayerView {
     nextTradeValue: 4,
     tradeBonusUsedThisTurn: false,
     hand: [],
+    rules: { victory: 'worldDomination', cardValues: 'escalating', jokers: 'none' },
+    mission: null,
+    revealedMissions: [],
   };
 }
 

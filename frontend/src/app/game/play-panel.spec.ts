@@ -91,6 +91,23 @@ describe('PlayPanel', () => {
     ]);
   });
 
+  it('explains fixed trade values and accepts sets with a joker', async () => {
+    const [i1] = cardsWith('infantry');
+    const [c1] = cardsWith('cavalry');
+    const view = makeView({ phase: 'reinforce', hand: ['joker-1', i1, c1], nextTradeValue: null });
+    const { actions, element, click, fixture } = await render(view, { source: null, target: null });
+
+    expect(element.querySelector('legend')?.textContent).toContain('je nach Kombination');
+    expect(element.textContent).toContain('Joker');
+    for (const box of element.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
+      box.click();
+    }
+    await fixture.whenStable();
+    await click('Tauschen');
+
+    expect(actions).toEqual([{ type: 'tradeCards', card1: 'joker-1', card2: i1, card3: c1 }]);
+  });
+
   it('trades a valid set and blocks placing while 5 or more cards are held', async () => {
     const [i1, i2, i3, i4] = cardsWith('infantry');
     const [c1] = cardsWith('cavalry');

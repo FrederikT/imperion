@@ -43,10 +43,10 @@ durch Weltherrschaft, inklusive Karten, E2E-Test grün. Für M1 wird je Regelopt
 | 8.0 | `docs/m2-decisions` | Entscheidungen E-8 (Name), E-10 … E-15, Regeln und Roadmap | – | ☑ [#25](https://github.com/FrederikT/conquer-rework/pull/25) |
 | 8.1 | `feat/display-name` | Anzeigename „Risiko - die bib Version“, Auswahl „KI“ im Setup ausgeblendet | E-8, E-13 | ☑ [#26](https://github.com/FrederikT/conquer-rework/pull/26) |
 | 8.2 | `feat/engine-missions` | Missionsvergabe, Prüfung nach jeder angenommenen Aktion und bei Zugbeginn, Weltherrschaft zusätzlich, Sicht nur auf die eigene Mission, Aufdecken bei Spielende | GR-S-03 … GR-S-06, GR-S-08 … GR-S-10 | ☑ [#27](https://github.com/FrederikT/conquer-rework/pull/27) |
-| 8.3 | `feat/engine-card-options` | Feste Tauschwerte, Joker | GR-K-03, GR-K-06, GR-K-07 | ◐ |
-| 8.4 | `feat/frontend-options` | Regeloptionen im Setup und am Hub, Missions-Panel, Aufdecken bei Spielende, E2E mit Missionen | E-11, E-12 | ☐ |
+| 8.3 | `feat/engine-card-options` | Feste Tauschwerte, Joker | GR-K-03, GR-K-06, GR-K-07 | ☑ [#28](https://github.com/FrederikT/conquer-rework/pull/28) |
+| 8.4 | `feat/frontend-options` | Regeloptionen im Setup und am Hub, Missions-Panel, Aufdecken bei Spielende, E2E mit Missionen | E-11, E-12 | ☑ |
 
-**M2 erreicht, wenn:** Missionsmodus, feste Tauschwerte und Joker im Setup wählbar und im Browser spielbar sind,
+**M2 erreicht (15.11.2026, Schritt 8.4):** Missionsmodus, feste Tauschwerte und Joker im Setup wählbar und im Browser spielbar sind,
 mit Engine-Tests je Regel und einem E2E-Test einer Missionspartie.
 
 ## Danach

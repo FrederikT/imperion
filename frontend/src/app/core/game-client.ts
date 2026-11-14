@@ -3,6 +3,7 @@ import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import {
   AttachResponse,
   CreateGameResponse,
+  GameOptions,
   GameAction,
   GameEvent,
   PlayerView,
@@ -83,9 +84,17 @@ export class GameClient {
     );
   });
 
-  async createGame(seats: SeatRequest[], seed?: number): Promise<CreateGameResponse> {
+  async createGame(
+    seats: SeatRequest[],
+    seed?: number,
+    options?: GameOptions,
+  ): Promise<CreateGameResponse> {
     const hub = await this.connect();
-    return hub.invoke<CreateGameResponse>('CreateGame', { seats, seed: seed ?? null });
+    return hub.invoke<CreateGameResponse>('CreateGame', {
+      seats,
+      seed: seed ?? null,
+      options: options ?? null,
+    });
   }
 
   async attach(gameId: string, tokens: string[]): Promise<AttachResponse> {

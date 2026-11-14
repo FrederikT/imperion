@@ -189,7 +189,11 @@
     <fieldset class="cards">
       <legend>
         Deine Karten ({{ view().hand.length }}) – nächster Tausch:
-        {{ view().nextTradeValue }} Einheiten
+        @if (view().nextTradeValue !== null) {
+          {{ view().nextTradeValue }} Einheiten
+        } @else {
+          je nach Kombination (3× Infanterie 4, 3× Kavallerie 6, 3× Artillerie 8, je eine 10)
+        }
       </legend>
       @for (card of view().hand; track card) {
         <label>
