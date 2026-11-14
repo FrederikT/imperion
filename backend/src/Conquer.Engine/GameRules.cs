@@ -29,6 +29,10 @@ public static class ActionErrors
     public const string SameTerritory = "action.sameTerritory";
     public const string NotConnected = "action.notConnected";
     public const string GameOver = "action.gameOver";
+    public const string CardNotInHand = "action.cardNotInHand";
+    public const string InvalidSet = "action.invalidSet";
+    public const string InvalidBonusTerritory = "action.invalidBonusTerritory";
+    public const string TradeRequired = "action.tradeRequired";
 }
 
 /// <summary>
@@ -82,8 +86,9 @@ public static class GameRules
             Attack attack => AttackRules.Attack(map, state, playerId, attack, random),
             Occupy occupy => AttackRules.Occupy(state, playerId, occupy),
             EndAttack => AttackRules.EndAttack(state, playerId),
-            Fortify fortify => FortifyRules.Fortify(map, state, playerId, fortify),
-            EndTurn => FortifyRules.EndTurn(map, state, playerId),
+            Fortify fortify => FortifyRules.Fortify(map, state, playerId, fortify, random),
+            EndTurn => FortifyRules.EndTurn(map, state, playerId, random),
+            TradeCards trade => CardRules.Trade(map, state, playerId, trade),
             _ => Fail(ActionErrors.UnknownAction, $"Unbekannte Aktion {action.GetType().Name}."),
         };
 
