@@ -117,6 +117,23 @@ public class EndGameTests
     [InlineData(6, 5UL)]
     public void Simulation_CompleteGamesEndWithOneWinnerOwningEverything(int players, ulong seed)
     {
+        var (_, _) = PlaySimulation(players, seed);
+    }
+
+    [Fact]
+    public void Simulation_ReachesForcedTradeAndReshuffle()
+    {
+        // Nachweis, dass die vollständigen Partien die seltenen Kartenpfade wirklich durchlaufen (Review #16).
+        var seeds = Enumerable.Range(1, 12).Select(s => PlaySimulation(2 + (s % 5), (ulong)s)).ToList();
+
+        Assert.Contains(seeds, s => s.ForcedTrades > 0);
+        Assert.Contains(seeds, s => s.Reshuffles > 0);
+    }
+
+    private static (int ForcedTrades, int Reshuffles) PlaySimulation(int players, ulong seed)
+    {
+        var forcedTrades = 0;
+        var reshuffles = 0;
         var state = NewGame(players, seed);
         var eliminatedOrder = new List<int>();
         var actions = 0;
@@ -130,6 +147,8 @@ public class EndGameTests
             var outcome = Apply(state, actor, SimpleBot.NextAction(state));
             Assert.Equal(state.Version + 1, outcome.State.Version);
             eliminatedOrder.AddRange(outcome.Events.OfType<PlayerEliminated>().Select(e => e.PlayerId));
+            forcedTrades += outcome.Events.Count(e => e is PhaseChanged { To: GamePhase.ForcedTrade });
+            reshuffles += outcome.Events.Count(e => e is DeckReshuffled);
             state = outcome.State;
 
             Assert.All(state.Territories.Values, t =>
@@ -155,6 +174,7 @@ public class EndGameTests
         Assert.Equal(eliminatedOrder.Count, eliminatedOrder.Distinct().Count());
         Assert.DoesNotContain(winner, eliminatedOrder);
         Assert.All(state.Players.Where(x => x.Id != winner), x => Assert.True(x.Eliminated));
+        return (forcedTrades, reshuffles);
     }
 
     private static GameState PlayToEnd(int players, ulong seed)

@@ -59,6 +59,9 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
   ≥ 6 Karten `ForcedTrade` (tauschen bis < 5, setzen) → Angriff; beim Sieg entfällt der Pflichttausch. Am Zugende:
   Karte ziehen (leerer Stapel → Ablage mischen) → `TurnEnded` → Zugbeginn. Ereignisse mit Kartenidentität
   (`CardDrawn`, `CardsTransferred`) sind `PrivateGameEvent` und werden für andere Sitze geschwärzt.
+  Auslegung (Review #16): Getauscht werden darf während der ganzen Verstärkungsphase, nicht nur vor dem ersten
+  Setzen (das Ergebnis ist dasselbe, GR-V-03 verlangt nur, dass ab 5 Karten zuerst getauscht wird); im Pflichttausch
+  darf auch unter 5 Karten weiter getauscht werden. Beides ändert keine Regel aus `GAME_RULES.md`.
   Umsetzung von `Occupy` (GR-A-06): Bei der Eroberung rückt die Mindestzahl sofort nach, damit nie ein Land ohne
   Einheiten existiert; die Aktion `Occupy(gesamt)` legt danach die Gesamtzahl fest. `EndAttack` wechselt zu `Fortify`.
 - **Zufall:** `IRandomSource` mit seedbarer Implementierung; der Zustand des Generators ist Teil des Spielzustands,

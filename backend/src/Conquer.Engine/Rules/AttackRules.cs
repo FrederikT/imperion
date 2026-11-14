@@ -151,6 +151,8 @@ internal static class AttackRules
         events.Add(new ArmiesMoved(playerId, occupation.From, occupation.To, action.Armies));
 
         // GR-K-05: nach einer Eliminierung mit 6 oder mehr Karten zuerst nachrücken, dann sofort tauschen.
+        // 6 Karten entstehen im Zug nur durch eine Übergabe: Nach der Verstärkung hat der Spieler höchstens 4
+        // (GR-V-03), und gezogen wird erst am Zugende (GR-A-07).
         if (next.Hands[playerId].Length >= CardRules.ForcedTradeHandSize)
         {
             events.Add(new PhaseChanged(playerId, GamePhase.Occupy, GamePhase.ForcedTrade));
