@@ -82,6 +82,12 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
   Legacy-Grafiken nutzt ausschließlich das Frontend (E-9).
 
 ### 2.2 Conquer.Application
+
+Umgesetzt in 7.7a: `GameSession` (SemaphoreSlim als ein Schreiber, `expectedVersion`, Idempotenzschlüssel der letzten
+256 Aktionen, Persistieren vor der Rückmeldung), `GameService` (Anlegen, Tokens, Autorisierung, Laden), `ViewFactory`
+(Sicht je Betrachter, Schwärzen privater Ereignisse) und `GameJson` (Polymorphie über `type`, unbekannte Felder in
+Client-Aktionen werden abgelehnt).
+
 - `GameSession`: hält den aktuellen Zustand einer Partie, serialisiert Aktionen pro Partie (ein Schreiber,
   z. B. `SemaphoreSlim`/Channel), prüft Versionsnummer und Idempotenzschlüssel (ADR-0002).
 - `LobbyService`: Lobby anlegen, beitreten, Farben, Bereit-Status, Start. Ein **gemeinsamer** Start durch den

@@ -25,3 +25,13 @@ wendet doppelte Klicks doppelt an (M-9) und kennt keinen Reconnect (M-8).
 ## Alternativen
 - Optimistische Client-Updates mit Rollback: unnötig bei einem rundenbasierten Spiel.
 - Reine Snapshots ohne Ereignisse: einfacher, aber Animationen (Würfel, Eroberung) brauchen Ereignisse.
+
+## Nachtrag (14.11.2026, umgesetzt in #17)
+- Gemerkt werden nur **angenommene** Aktionen, gebunden an Sitz und Aktion; eine Ablehnung wird nicht gemerkt.
+  Nach einer Ablehnung (z. B. `session.staleVersion`) sendet der Client eine neue `actionId`. Dieselbe `actionId` mit
+  anderem Sitz oder anderer Aktion wird mit `session.actionIdReused` abgelehnt.
+- Die Schlüssel liegen im Speicher (letzte 256 je Partie) und zusätzlich in `ProcessedActions`. Nach einem
+  Serverneustart werden sie nicht geladen: Ein Netz-Retry erhält dann `session.staleVersion` statt des gespeicherten
+  Ergebnisses. Das ist sicher (keine doppelte Anwendung); der Client lädt den Snapshot nach.
+- Speichern läuft ohne Abbruch durch den Client; bei einem Speicherfehler wird die Sitzung verworfen und aus der
+  Persistenz neu geladen.

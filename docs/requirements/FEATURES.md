@@ -15,7 +15,7 @@
 | F-03 | L-03 | Lobby erstellen | OK | GEPLANT | M4 | Server-Lobby, Einladungscode |
 | F-04 | L-04 | Lobby-Liste | TEIL | GEPLANT | M4 | Nur offene Lobbys, Live-Aktualisierung |
 | F-05 | L-05 | Lobby beitreten | TEIL | GEPLANT | M4 | Prüfung auf laufende Partie und volle Lobby |
-| F-06 | L-06 | Spielername (max. 15 Zeichen) | TEIL | GEPLANT | M1 | Serverseitig validiert, kein Injection-Risiko |
+| F-06 | L-06 | Spielername (max. 15 Zeichen) | TEIL | IN ARBEIT | M1 | Serverseitig validiert, kein Injection-Risiko; Namen max. 15 Zeichen serverseitig geprüft (7.7a) |
 | F-07 | L-07 | Spielerfarbe (6, eindeutig) | TEIL | IN ARBEIT | M1 | Eindeutigkeit prüft die Engine beim Aufbau (7.1); atomar serverseitig, zusätzlich Muster/Symbol je Spieler (Barrierefreiheit) |
 | F-08 | L-08 | Spieler entfernen | DEFEKT | GEPLANT | M4 | Nur Lobby-Leiter, nur vor Spielstart |
 | F-09 | L-09 | Lobby verlassen | DEFEKT | GEPLANT | M4 | Sauberes Verlassen, Leiterwechsel |
@@ -37,7 +37,7 @@
 | F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-06 |
 | F-26 | L-26 | Siegbedingung | FEHLT | IN ARBEIT | M1 | Weltherrschaft als Standard (E-1), Engine fertig (7.5); Missionen als Option in M2 |
 | F-27 | L-27 | Ausscheiden | FEHLT | IN ARBEIT | M1 | GR-S-01, Kartenübergabe GR-K-05; Engine fertig (7.5/7.6) |
-| F-28 | L-28 | Online-Synchronisierung | DEFEKT | GEPLANT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub |
+| F-28 | L-28 | Online-Synchronisierung | DEFEKT | IN ARBEIT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub; Versionen, Idempotenz, ein Schreiber, gefilterte Sichten (7.7a) |
 | F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | GEPLANT | M1 | Auch per Tastaturfokus |
 | F-30 | L-30 | Einheitenanzeige, Seewege | OK | IN ARBEIT | M1 | Daten fertig (`map.json`: Label-Positionen, 17 Seewege), Darstellung folgt |
 | F-31 | L-31 | Kampf-Animation | OK | GEPLANT | M1 | Zeitbasiert, überspringbar, `prefers-reduced-motion` |
@@ -57,7 +57,7 @@
 | F-51 | Einfache KI (`AI.md`) | GEPLANT | M3 | Deterministisch bei festem Seed |
 | F-52 | Online-Partie mit getrennten Geräten | GEPLANT | M4 | Lobby, Einladungscode |
 | F-53 | Reconnect nach Verbindungsabbruch | GEPLANT | M5 | Sitzungstoken |
-| F-54 | Wiederaufnahme nach Serverneustart | GEPLANT | M5 | Snapshot + Ereignisse |
+| F-54 | Wiederaufnahme nach Serverneustart | IN ARBEIT | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite in 7.7b |
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |
 | F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
 | F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | GEPLANT | M1 (Basis) / M6 | `UI_DESIGN.md` §4 |
