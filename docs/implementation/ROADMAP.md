@@ -36,7 +36,7 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 **M1 erreicht (14.11.2026, Schritt 7.9):** vollständig spielbarer Classic-Modus (E-1): 3-Spieler-Hotseat im Browser vom Aufbau bis zum Sieg
 durch Weltherrschaft, inklusive Karten, E2E-Test grün. Für M1 wird je Regeloption nur der Standard implementiert.
 
-## M2 – Missionen und Regeloptionen (E-10 … E-15)
+## M2 – Missionen und Regeloptionen (E-10 … E-16)
 
 | # | Branch | Inhalt | Regeln | Stand |
 |---|---|---|---|---|
@@ -45,9 +45,6 @@ durch Weltherrschaft, inklusive Karten, E2E-Test grün. Für M1 wird je Regelopt
 | 8.2 | `feat/engine-missions` | Missionsvergabe, Prüfung nach jeder angenommenen Aktion und bei Zugbeginn, Weltherrschaft zusätzlich, Sicht nur auf die eigene Mission, Aufdecken bei Spielende | GR-S-03 … GR-S-06, GR-S-08 … GR-S-10 | ◐ |
 | 8.3 | `feat/engine-card-options` | Feste Tauschwerte, Joker | GR-K-03, GR-K-06, GR-K-07 | ☐ |
 | 8.4 | `feat/frontend-options` | Regeloptionen im Setup und am Hub, Missions-Panel, Aufdecken bei Spielende, E2E mit Missionen | E-11, E-12 | ☐ |
-
-E-14 (Joker-Details) und E-15 (Missionsvergabe, Prüfzeitpunkt) sind VORSCHLAG und werden vor dem Merge von 8.2/8.3
-vom Projektinhaber bestätigt.
 
 **M2 erreicht, wenn:** Missionsmodus, feste Tauschwerte und Joker im Setup wählbar und im Browser spielbar sind,
 mit Engine-Tests je Regel und einem E2E-Test einer Missionspartie.

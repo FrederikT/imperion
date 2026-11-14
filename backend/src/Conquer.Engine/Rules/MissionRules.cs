@@ -18,13 +18,23 @@ public static class MissionRules
     /// </summary>
     internal static ImmutableArray<MissionAssignment> Assign(MapDefinition map, IReadOnlyList<int> colorIds, IRandomSource random)
     {
-        var shuffled = random.Shuffle(map.Missions.Select(m => m.Id).Order());
+        var shuffled = random.Shuffle(map.Missions.Where(m => IsAvailable(m, colorIds.Count)).Select(m => m.Id).Order());
         return [.. colorIds.Select((color, seat) =>
         {
             var mission = map.Missions.First(m => m.Id == shuffled[seat]);
             var fallback = mission is EliminateColorMission e && (e.ColorId == color || !colorIds.Contains(e.ColorId));
             return new MissionAssignment(mission.Id, fallback);
         })];
+    }
+
+    /// <summary>
+    /// E-16: Bei 2 Spielern (21 Länder, 40 Einheiten je Spieler) wäre eine Ländermission mit mindestens 2 Einheiten je Land
+    /// (Mission 9) nach der Setzrunde fast immer erfüllt; sie wird dann nicht vergeben.
+    /// </summary>
+    public static bool IsAvailable(Mission mission, int playerCount)
+    {
+        ArgumentNullException.ThrowIfNull(mission);
+        return !(playerCount == 2 && mission is TerritoriesMission { MinArmiesEach: > 1 });
     }
 
     /// <summary>

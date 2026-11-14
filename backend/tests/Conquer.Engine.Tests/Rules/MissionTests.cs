@@ -65,6 +65,20 @@ public sealed class MissionTests
     }
 
     [Fact]
+    public void E16_MissionNineIsNotAssignedInTwoPlayerGames()
+    {
+        var twoPlayer = Enumerable.Range(1, 300).SelectMany(s => MissionGame(2, (ulong)s).Missions).Select(m => m.MissionId).ToHashSet();
+        var threePlayer = Enumerable.Range(1, 300).SelectMany(s => MissionGame(3, (ulong)s).Missions).Select(m => m.MissionId).ToHashSet();
+
+        Assert.DoesNotContain(9, twoPlayer);
+        Assert.Equal(14, twoPlayer.Count); // alle übrigen kommen vor
+        Assert.Contains(9, threePlayer);
+        Assert.False(MissionRules.IsAvailable(Map.Missions.Single(m => m.Id == 9), 2));
+        Assert.True(MissionRules.IsAvailable(Map.Missions.Single(m => m.Id == 9), 3));
+        Assert.True(MissionRules.IsAvailable(Map.Missions.Single(m => m.Id == 8), 2));
+    }
+
+    [Fact]
     public void GR_S08_AssignmentIsDeterministicAndKeepsTheBoardOfTheSeed()
     {
         var a = MissionGame(4, 7);

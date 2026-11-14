@@ -174,7 +174,7 @@ public static class GameSetup
         }
 
         // GR-S-08: jeder Sitz braucht eine eigene Mission
-        if (rules.Victory == VictoryRule.Missions && map.Missions.Count < seats.Count)
+        if (rules.Victory == VictoryRule.Missions && map.Missions.Count(m => MissionRules.IsAvailable(m, seats.Count)) < seats.Count)
         {
             return new EngineError(SetupErrors.MapTooSmall, $"Karte '{map.Id}' hat zu wenige Missionen für {seats.Count} Spieler.");
         }

@@ -1,7 +1,7 @@
 # Spielregeln
 
-> **Status: FREIGEGEBEN** auf Basis der Entscheidungen E-1 … E-13 (vom Projektinhaber entschieden am 14.11.2026,
-> `DECISIONS.md`). Regeln mit der Kennzeichnung **(VORSCHLAG)** beruhen auf E-14/E-15 und sind noch nicht freigegeben. Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
+> **Status: FREIGEGEBEN** auf Basis der Entscheidungen E-1 … E-16 (vom Projektinhaber entschieden am 14. und
+> 15.11.2026, `DECISIONS.md`). Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
 > nur der Standard implementiert (`GAME_MODES.md`). Änderungen an dieser Datei brauchen eine Freigabe des
 > Projektinhabers (AGENTS.md §4).
 >
@@ -72,8 +72,8 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-K-03 | Feste Werte (Option, M2, E-10): 3× Infanterie = 4, 3× Kavallerie = 6, 3× Artillerie = 8, je eine = 10 |
 | GR-K-04 | Gehört dem Spieler ein Land einer getauschten Karte, erhält er auf genau eines dieser Länder 2 zusätzliche Einheiten (höchstens einmal je Zug, auch wenn im Zug mehrfach getauscht wird) |
 | GR-K-05 | Ein Spieler, der einen anderen eliminiert, erhält dessen Handkarten. Hat er danach 6 oder mehr Karten, muss er sofort tauschen, bis er weniger als 5 hat, und setzt die Einheiten sofort |
-| GR-K-06 | **(VORSCHLAG, E-14)** Joker (Option, M2): Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert der Kombination (z. B. Joker + Infanterie + Infanterie = 4, Joker + zwei verschiedene = 10) |
-| GR-K-07 | **(VORSCHLAG, E-14)** Joker gehören zu keinem Land und zählen nicht für den +2-Bonus (GR-K-04); sie werden wie andere Karten gezogen, getauscht, abgelegt und übergeben |
+| GR-K-06 | Joker (Option, M2, E-14): Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert der Kombination (z. B. Joker + Infanterie + Infanterie = 4, Joker + zwei verschiedene = 10) |
+| GR-K-07 | (E-14) Joker gehören zu keinem Land und zählen nicht für den +2-Bonus (GR-K-04); sie werden wie andere Karten gezogen, getauscht, abgelegt und übergeben |
 
 ## 7. Bewegen
 
@@ -94,7 +94,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-S-05 | Missionen 10–15 („Farbe X vernichten“): Ist die Farbe nicht im Spiel, ist es die eigene Farbe oder wird sie von einem anderen Spieler eliminiert, gilt der Ersatzauftrag „24 Länder“ |
 | GR-S-06 | Mission 9: mindestens 18 Länder mit jeweils mindestens 2 Einheiten |
 | GR-S-07 | Ein Mensch, der die Partie verlässt, kann zurückkehren (Reconnect); bleibt er weg, kann der Sitz an eine KI übergeben werden (`MULTIPLAYER.md`) |
-| GR-S-08 | **(VORSCHLAG, E-15)** Missionsvergabe: Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag „24 Länder“ nach fremder Eliminierung, GR-S-05); ist sie erfüllt, gewinnt er sofort. Missionen zählen erst ab dem ersten Zug, nicht in der Setzrunde |
+| GR-S-08 | Missionsvergabe (E-15, E-16): Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen; bei 2 Spielern wird Mission 9 nicht vergeben. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag „24 Länder“ nach fremder Eliminierung, GR-S-05); ist sie erfüllt, gewinnt er sofort. Missionen zählen erst ab dem ersten Zug, nicht in der Setzrunde |
 | GR-S-09 | Die eigene Mission ist bis Spielende nur dem eigenen Sitz sichtbar; im Hotseat erst nach der Übergabe (E-11) |
 | GR-S-10 | Bei Spielende werden alle Missionen aufgedeckt (E-11) |
 

@@ -7,7 +7,7 @@
 > **Quelle der Entscheidungen E-1 … E-9:** Vorgabe des Projektinhabers vom 14.11.2026, unverändert abgelegt unter
 > [`decisions/2026-11-14-E1-E9-UMSETZUNG.md`](decisions/2026-11-14-E1-E9-UMSETZUNG.md). Bei Abweichungen gilt diese Datei, außer für den Namen (E-8):
 > dafür gilt die spätere Antwort unten.
-> **Quelle von E-10 … E-13 und dem Namen (E-8):** Antwort des Projektinhabers vom 14.11.2026, abgelegt unter
+> **Quelle von E-10 … E-16 und dem Namen (E-8):** Antwort des Projektinhabers vom 14.11.2026, abgelegt unter
 > [`decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md`](decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md).
 >
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer
@@ -28,8 +28,9 @@
 | E-11 | Missionen | **ENTSCHIEDEN** (14.11.2026) | Im Missionsmodus gewinnt **auch die Weltherrschaft**. Bei Spielende werden **alle Missionen aufgedeckt** (Protokoll, Sieger-Anzeige). Im Hotseat erscheint die eigene Mission erst **nach der Übergabe**, wie die Handkarten | GR-S-03, GR-S-08 … GR-S-10 |
 | E-12 | Regeloptionen im Setup | **ENTSCHIEDEN** (14.11.2026) | Wählbar: **Siegbedingung, Kartenwerte, Joker**; Standard wie bisher (Weltherrschaft, steigend, ohne Joker). Übrige Optionen bleiben fest, bis sie implementiert sind | Schritt 8.4 |
 | E-13 | KI-Auswahl | **ENTSCHIEDEN** (14.11.2026) | Auswahl „KI“ im Setup **ausblenden, bis die KI kommt (M3)** | Schritt 8.1 |
-| E-14 | Joker-Details | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | 2 Joker zusätzlich (44 Karten). Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert. Joker zählen nicht für den +2-Bonus | GR-K-06, GR-K-07 |
-| E-15 | Missionsvergabe | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | Jeder Spieler erhält beim Aufbau zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag nach fremder Eliminierung, GR-S-05); erst ab dem ersten Zug, nicht in der Setzrunde | GR-S-08 |
+| E-14 | Joker-Details | **ENTSCHIEDEN** (15.11.2026) | 2 Joker zusätzlich (44 Karten). Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert. Joker zählen nicht für den +2-Bonus | GR-K-06, GR-K-07 |
+| E-15 | Missionsvergabe | **ENTSCHIEDEN** (15.11.2026) | Jeder Spieler erhält beim Aufbau zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag nach fremder Eliminierung, GR-S-05); erst ab dem ersten Zug, nicht in der Setzrunde | GR-S-08 |
+| E-16 | Mission 9 bei 2 Spielern | **ENTSCHIEDEN** (15.11.2026) | Bei 2 Spielern wird Mission 9 (18 Länder mit je 2 Einheiten) nicht vergeben: Mit 21 Ländern und 40 Einheiten je Spieler wäre sie nach der Setzrunde fast immer erfüllt | GR-S-08 |
 
 ## Begründungen und Anmerkungen
 
@@ -63,10 +64,9 @@ Nutzen bringt.
 **E-10.** Neutrale Armee und manuelle Verteidigung verändern den Ablauf (nicht gesteuerter Sitz bzw. Eingabe des
 Verteidigers mitten im Zug des Angreifers) und passen besser zu KI (M3) und Online (M4).
 
-**E-14, E-15.** Technische Präzisierungen, die E-4, E-10 und E-11 umsetzen. Neu und nicht vom Projektinhaber
-entschieden sind vor allem der Wert eines Joker-Satzes bei festen Werten und der Prüfzeitpunkt für Missionen außerhalb
-des eigenen Zuges. Sie gelten als Arbeitsgrundlage und werden vor dem Merge der Schritte 8.2/8.3 vom Projektinhaber
-bestätigt (Frage gestellt am 14.11.2026).
+**E-14, E-15, E-16.** E-14 und E-15 waren technische Präzisierungen von E-4, E-10 und E-11; der Projektinhaber hat
+sie am 15.11.2026 bestätigt. E-16 folgt aus dem Review von #27: Bei 2 Spielern gewönne, wer Mission 9 hat und den
+ersten Zug bekommt, praktisch immer bei Zugbeginn ohne eigene Aktion.
 
 **E-9.** Für ein privates Repo unkritisch. Musik ist CC BY 4.0 (Credits-Screen Pflicht). Ungeklärt sind
 Teamgrafiken, Klänge und SVG-Geometrie (Status `PRÜFEN`); vor einer Veröffentlichung ist Klärung oder Neuzeichnung
