@@ -1,11 +1,23 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { ColorsJson, MapData, MapJson } from '../core/map-data';
 import { PlayerSummary, TerritoryView } from '../core/protocol';
 import { WorldMap, neighborInDirection } from './world-map';
 
-const root = join(process.cwd(), '..', 'data');
+/** Sucht `data/` vom Arbeitsverzeichnis aufwärts (Tests laufen aus `frontend/` oder dem Repo-Wurzelverzeichnis). */
+function findDataDir(): string {
+  let dir = process.cwd();
+  for (let i = 0; i < 5; i++) {
+    if (existsSync(join(dir, 'data', 'maps', 'classic', 'map.json'))) {
+      return join(dir, 'data');
+    }
+    dir = dirname(dir);
+  }
+  throw new Error('data/ nicht gefunden');
+}
+
+const root = findDataDir();
 const mapJson = JSON.parse(
   readFileSync(join(root, 'maps', 'classic', 'map.json'), 'utf-8'),
 ) as MapJson;
@@ -126,7 +138,7 @@ describe('WorldMap', () => {
     expect(element.querySelectorAll('.pattern').length).toBe(21); // Spieler 2 hat Streifen, Spieler 1 kein Muster
   });
 
-  it('has exactly one tab stop and marks selection and targets', async () => {
+  it('has exactly one tab stop and draws target and selection marks on top', async () => {
     const fixture = await render('brazil', ['peru', 'venezuela']);
     const element = fixture.nativeElement as HTMLElement;
 
@@ -135,29 +147,101 @@ describe('WorldMap', () => {
     expect(element.querySelector('[data-territory="brazil"]')?.getAttribute('aria-pressed')).toBe(
       'true',
     );
-    expect(element.querySelectorAll('.target').length).toBe(2);
+    expect(element.querySelectorAll('.overlay .mark.target').length).toBe(2);
+    expect(element.querySelectorAll('.overlay .mark.selected').length).toBe(1);
+    expect(element.querySelectorAll('.target-ring').length).toBe(2);
+    // Markierungsebene liegt nach allen Ländern (wird zuletzt gezeichnet)
+    expect(
+      element.querySelector('.overlay')?.previousElementSibling?.getAttribute('data-territory'),
+    ).toBe(mapJson.logic.territories.at(-1)!.id);
   });
 
-  it('emits activation on Enter and click and moves focus with arrow keys', async () => {
+  it('shows focus, selection and target simultaneously', async () => {
+    const fixture = await render('brazil', ['peru']);
+    const element = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(element);
+    const peru = element.querySelector('[data-territory="peru"]') as SVGGElement;
+
+    peru.focus();
+    peru.dispatchEvent(new FocusEvent('focus'));
+    await fixture.whenStable();
+
+    expect(element.querySelectorAll('.overlay .mark.focus').length).toBe(1);
+    expect(element.querySelectorAll('.overlay .mark.selected').length).toBe(1);
+    expect(element.querySelectorAll('.overlay .mark.target').length).toBe(1);
+    element.remove();
+  });
+
+  it('activates on Enter, Space and click and moves real focus with arrow keys', async () => {
     const fixture = await render('alaska');
+    const element = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(element);
     const map = fixture.componentInstance;
     const activated: string[] = [];
     map.activated.subscribe((id) => activated.push(id));
-    const alaska = (fixture.nativeElement as HTMLElement).querySelector(
-      '[data-territory="alaska"]',
-    ) as SVGGElement;
+    const alaska = element.querySelector('[data-territory="alaska"]') as SVGGElement;
 
     alaska.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    alaska.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    alaska.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
     alaska.dispatchEvent(new MouseEvent('click'));
+    alaska.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     await fixture.whenStable();
 
-    expect(activated).toEqual(['alaska', 'alaska']);
+    expect(activated).toEqual(['alaska', 'alaska', 'alaska']);
     expect(map.focused()).toBe('northwest-territory');
+    expect(document.activeElement?.getAttribute('data-territory')).toBe('northwest-territory');
+    expect(element.querySelector('[tabindex="0"]')?.getAttribute('data-territory')).toBe(
+      'northwest-territory',
+    );
+    element.remove();
+  });
+
+  it('keeps focus when no neighbor lies in the direction', async () => {
+    const fixture = await render('argentina');
+    const map = fixture.componentInstance;
+    const argentina = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-territory="argentina"]',
+    ) as SVGGElement;
+
+    argentina.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    await fixture.whenStable();
+
+    expect(map.focused()).toBeNull();
+  });
+
+  it('hover only reports the territory and does not move the tab stop', async () => {
+    const fixture = await render('alaska');
+    const map = fixture.componentInstance;
+    const hovered: string[] = [];
+    map.hovered.subscribe((id) => hovered.push(id));
+    const china = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-territory="china"]',
+    ) as SVGGElement;
+
+    china.dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+
+    expect(hovered).toEqual(['china']);
     expect(
       (fixture.nativeElement as HTMLElement)
         .querySelector('[tabindex="0"]')
         ?.getAttribute('data-territory'),
-    ).toBe('northwest-territory');
+    ).toBe('alaska');
+  });
+
+  it('marks territories without owner with their own symbol and no pattern', async () => {
+    await TestBed.configureTestingModule({ imports: [WorldMap] }).compileComponents();
+    const fixture = TestBed.createComponent(WorldMap);
+    fixture.componentRef.setInput('data', data);
+    fixture.componentRef.setInput('territories', [{ id: 'alaska', owner: 9, armies: 2 }]);
+    fixture.componentRef.setInput('players', players);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.badge .symbol')?.textContent).toBe('?');
+    expect(element.querySelectorAll('.pattern').length).toBe(0);
+    expect(element.querySelector('[data-territory="alaska"]')?.getAttribute('aria-label')).toBe(
+      'Alaska, niemand, 2 Einheiten',
+    );
   });
 });

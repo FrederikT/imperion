@@ -15,6 +15,13 @@ import { PlayerSummary, TerritoryView } from '../core/protocol';
 export const PLAYER_SYMBOLS = ['●', '▲', '■', '◆', '★', '✚'];
 /** Muster-IDs je Sitz (SVG-Pattern im Template). */
 export const PLAYER_PATTERNS = ['p-none', 'p-stripes', 'p-dots', 'p-cross', 'p-grid', 'p-wave'];
+/** Darstellung für Länder ohne Besitzer (z. B. künftige neutrale Armee). */
+export const NO_OWNER_SYMBOL = '?';
+
+/** Symbol eines Sitzes (auch für Legenden außerhalb der Karte). */
+export const playerSymbol = (seat: number) => PLAYER_SYMBOLS[seat % PLAYER_SYMBOLS.length];
+/** Muster-ID eines Sitzes. */
+export const playerPattern = (seat: number) => PLAYER_PATTERNS[seat % PLAYER_PATTERNS.length];
 
 export interface TerritoryModel {
   id: string;
@@ -86,9 +93,14 @@ export class WorldMap {
   readonly targets = input<readonly string[]>([]);
 
   readonly activated = output<string>();
-  /** Fokus/Hover-Wechsel für eine Infozeile außerhalb der Karte. */
+  /** Tastaturfokus-Wechsel (für eine Infozeile außerhalb der Karte). */
   readonly focusedChange = output<string>();
+  /** Maus über einem Land (nur Info, verschiebt weder Fokus noch Tab-Stopp). */
+  readonly hovered = output<string>();
+  /** Land mit Tab-Stopp (zuletzt per Tastatur erreicht). */
   readonly focused = signal<string | null>(null);
+  /** Land mit aktuellem DOM-Fokus (für die Fokusmarkierung). */
+  readonly keyboardFocus = signal<string | null>(null);
 
   private readonly elements = viewChildren<ElementRef<SVGGElement>>('territory');
 
@@ -136,12 +148,22 @@ export class WorldMap {
         owner,
         armies: t.armies,
         fill: owner ? (data.color(owner.colorId)?.hex ?? '#999999') : '#999999',
-        pattern: PLAYER_PATTERNS[(owner?.id ?? 0) % PLAYER_PATTERNS.length],
-        symbol: PLAYER_SYMBOLS[(owner?.id ?? 0) % PLAYER_SYMBOLS.length],
+        pattern: owner ? playerPattern(owner.id) : 'p-none',
+        symbol: owner ? playerSymbol(owner.id) : NO_OWNER_SYMBOL,
         ariaLabel: `${name}, ${ownerText}, ${t.armies} ${t.armies === 1 ? 'Einheit' : 'Einheiten'}`,
       };
     });
   });
+
+  readonly targetModels = computed(() =>
+    this.models().filter((m) => this.targets().includes(m.id)),
+  );
+  readonly selectedModel = computed(
+    () => this.models().find((m) => m.id === this.selected()) ?? null,
+  );
+  readonly focusedModel = computed(
+    () => this.models().find((m) => m.id === this.keyboardFocus()) ?? null,
+  );
 
   /** Land mit Tab-Stopp: fokussiertes, sonst ausgewähltes, sonst erstes. */
   readonly tabStop = computed(
@@ -174,6 +196,7 @@ export class WorldMap {
 
   setFocused(id: string): void {
     this.focused.set(id);
+    this.keyboardFocus.set(id);
     this.focusedChange.emit(id);
   }
 

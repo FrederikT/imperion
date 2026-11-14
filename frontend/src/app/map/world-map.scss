@@ -27,27 +27,53 @@
     stroke: #ffffff;
     stroke-width: 1;
   }
-
-  &:focus-visible .land,
-  &:hover .land {
-    stroke: #111111;
-    stroke-width: 4;
-  }
-
-  &.target .land {
-    stroke: #ffd800;
-    stroke-width: 5;
-    stroke-dasharray: 8 4;
-  }
-
-  &.selected .land {
-    stroke: #000000;
-    stroke-width: 7;
-  }
 }
 
 .pattern {
   pointer-events: none;
+}
+
+/* Markierungen: eigene Ebene über allen Ländern, Doppelkontur mit Farben außerhalb der Spielerpalette */
+.overlay {
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke-linejoin: round;
+  }
+
+  .mark-halo {
+    stroke: #ffffff;
+  }
+
+  .mark-halo.target {
+    stroke-width: 9;
+  }
+
+  .mark.target {
+    stroke: #1b1b1b;
+    stroke-width: 4;
+    stroke-dasharray: 10 6;
+  }
+
+  .mark-halo.selected {
+    stroke-width: 13;
+  }
+
+  .mark.selected {
+    stroke: #1b1b1b;
+    stroke-width: 7;
+  }
+
+  .mark-halo.focus {
+    stroke-width: 9;
+  }
+
+  .mark.focus {
+    stroke: #ff6a00;
+    stroke-width: 4;
+    stroke-dasharray: 3 4;
+  }
 }
 
 .badge {
@@ -56,6 +82,13 @@
   circle {
     stroke: #111111;
     stroke-width: 2;
+  }
+
+  .target-ring {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 4;
+    stroke-dasharray: 6 4;
   }
 
   text {
@@ -69,16 +102,10 @@
   }
 
   .symbol {
-    font-size: 11px;
+    font-size: 15px;
   }
 
   .count {
-    font-size: 15px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+    font-size: 16px;
   }
 }

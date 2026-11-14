@@ -5,26 +5,32 @@
   aria-label="Weltkarte: Pfeiltasten wechseln zum Nachbarland, Enter wählt aus"
 >
   <defs>
+    <!-- Muster mit heller und dunkler Linie, damit sie auf jeder Spielerfarbe sichtbar sind (UI_DESIGN §4) -->
     <pattern
       id="p-stripes"
-      width="8"
-      height="8"
+      width="10"
+      height="10"
       patternUnits="userSpaceOnUse"
       patternTransform="rotate(45)"
     >
-      <rect width="3" height="8" fill="rgba(0,0,0,0.35)" />
+      <rect width="4" height="10" fill="rgba(255,255,255,0.55)" />
+      <rect x="4" width="2" height="10" fill="rgba(0,0,0,0.55)" />
     </pattern>
-    <pattern id="p-dots" width="8" height="8" patternUnits="userSpaceOnUse">
-      <circle cx="4" cy="4" r="1.6" fill="rgba(0,0,0,0.4)" />
+    <pattern id="p-dots" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="2.6" fill="rgba(255,255,255,0.6)" />
+      <circle cx="5" cy="5" r="1.4" fill="rgba(0,0,0,0.6)" />
     </pattern>
-    <pattern id="p-cross" width="10" height="10" patternUnits="userSpaceOnUse">
-      <path d="M0 0L10 10M10 0L0 10" stroke="rgba(0,0,0,0.35)" stroke-width="1.5" />
+    <pattern id="p-cross" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 0L12 12M12 0L0 12" stroke="rgba(255,255,255,0.6)" stroke-width="3" />
+      <path d="M0 0L12 12M12 0L0 12" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" />
     </pattern>
-    <pattern id="p-grid" width="9" height="9" patternUnits="userSpaceOnUse">
-      <path d="M0 0H9M0 0V9" stroke="rgba(0,0,0,0.35)" stroke-width="1.5" />
+    <pattern id="p-grid" width="11" height="11" patternUnits="userSpaceOnUse">
+      <path d="M0 0H11M0 0V11" stroke="rgba(255,255,255,0.6)" stroke-width="3" />
+      <path d="M0 0H11M0 0V11" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" />
     </pattern>
-    <pattern id="p-wave" width="12" height="6" patternUnits="userSpaceOnUse">
-      <path d="M0 3Q3 0 6 3T12 3" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="1.5" />
+    <pattern id="p-wave" width="14" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 4Q3.5 0 7 4T14 4" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="3" />
+      <path d="M0 4Q3.5 0 7 4T14 4" fill="none" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" />
     </pattern>
   </defs>
 
@@ -51,12 +57,11 @@
         [attr.aria-label]="t.ariaLabel"
         [attr.aria-pressed]="t.id === selected()"
         [attr.data-territory]="t.id"
-        [class.selected]="t.id === selected()"
-        [class.target]="isTarget(t.id)"
         (click)="activated.emit(t.id)"
         (keydown)="onKeydown($event, t.id)"
         (focus)="setFocused(t.id)"
-        (mouseenter)="setFocused(t.id)"
+        (blur)="keyboardFocus.set(null)"
+        (mouseenter)="hovered.emit(t.id)"
       >
         <path class="land" [attr.d]="t.path" [attr.fill]="t.fill" />
         @if (t.pattern !== 'p-none') {
@@ -69,6 +74,22 @@
         }
       </g>
     }
+
+    <!-- Markierungen über allen Ländern, Doppelkontur (hell außen, dunkel innen): auf jeder Spielerfarbe sichtbar -->
+    <g class="overlay" aria-hidden="true">
+      @for (t of targetModels(); track t.id) {
+        <path class="mark-halo target" [attr.d]="t.path" />
+        <path class="mark target" [attr.d]="t.path" />
+      }
+      @if (selectedModel(); as s) {
+        <path class="mark-halo selected" [attr.d]="s.path" />
+        <path class="mark selected" [attr.d]="s.path" />
+      }
+      @if (focusedModel(); as f) {
+        <path class="mark-halo focus" [attr.d]="f.path" />
+        <path class="mark focus" [attr.d]="f.path" />
+      }
+    </g>
   </g>
 
   @for (t of models(); track t.id) {
@@ -79,9 +100,12 @@
       "
       aria-hidden="true"
     >
-      <circle r="17" [attr.fill]="t.fill" />
-      <text class="symbol" y="-4">{{ t.symbol }}</text>
-      <text class="count" y="11">{{ t.armies }}</text>
+      @if (isTarget(t.id)) {
+        <circle class="target-ring" r="26" />
+      }
+      <circle r="20" [attr.fill]="t.fill" />
+      <text class="symbol" y="-3">{{ t.symbol }}</text>
+      <text class="count" y="15">{{ t.armies }}</text>
     </g>
   }
 </svg>

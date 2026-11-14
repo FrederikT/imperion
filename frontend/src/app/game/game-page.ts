@@ -13,7 +13,7 @@ import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { GamePhase } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
-import { WorldMap } from '../map/world-map';
+import { WorldMap, playerPattern, playerSymbol } from '../map/world-map';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -116,6 +116,18 @@ export class GamePage implements OnInit, OnDestroy {
       armies: t?.armies ?? 0,
     };
   });
+
+  /** Legende: Symbol und Muster je Sitz wie auf der Karte (Unterscheidung ohne Farbe, UI_DESIGN §4). */
+  readonly symbol = playerSymbol;
+  readonly pattern = playerPattern;
+  readonly patternName: Record<string, string> = {
+    'p-none': 'ohne Muster',
+    'p-stripes': 'Streifen',
+    'p-dots': 'Punkte',
+    'p-cross': 'Kreuze',
+    'p-grid': 'Gitter',
+    'p-wave': 'Wellen',
+  };
 
   colorHex(colorId: number): string {
     return this.mapData()?.color(colorId)?.hex ?? '#888888';
