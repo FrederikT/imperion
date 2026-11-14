@@ -1,13 +1,9 @@
 # AGENTS.md – Arbeitsregeln für Coding-Agents und Menschen
 
-> Gilt für jede Änderung in diesem Repository. Übergeordnete Quelle ist der Projektauftrag
-> „VPR Rework – Projektauftrag für autonome Coding-Agents“. Bei Widersprüchen gilt der Auftrag;
-> der Widerspruch wird im PR gemeldet.
->
-> **Status: VORLÄUFIG.** Der Projektauftrag liegt diesem Repo nicht bei. Diese Datei wurde aus
-> `HANDOFF.md` §3–§4 und den Vorgaben des Projektinhabers abgeleitet. Sobald der Auftrag vorliegt, wird
-> sie gegen dessen §6 und §8 abgeglichen (offener Punkt X-1 in `docs/requirements/DECISIONS.md`,
-> entsteht mit dem Anforderungs-PR).
+> Gilt für jede Änderung in diesem Repository. Verbindliche Quelle ist diese Datei zusammen mit den Entscheidungen des
+> Projektinhabers in `docs/requirements/DECISIONS.md`. Ein übergeordneter Projektauftrag existiert nicht (X-1, am
+> 15.11.2026 vom Projektinhaber geschlossen); die Regeln wurden aus `HANDOFF.md` §3–§4 und den Vorgaben des
+> Projektinhabers abgeleitet.
 
 ## 1. Grundsätze
 
