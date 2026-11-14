@@ -1,0 +1,139 @@
+using System.Collections.Concurrent;
+using System.Collections.Immutable;
+using System.Security.Cryptography;
+using System.Text;
+using Conquer.Engine.Actions;
+using Conquer.Engine.Maps;
+using Conquer.Engine.Rules;
+using Conquer.Engine.Setup;
+using Conquer.Engine.State;
+
+namespace Conquer.Application.Games;
+
+/// <summary>Persistenz von Partien (ADR-0004); umgesetzt im Server (EF Core/SQLite) und für Tests im Speicher.</summary>
+public interface IGameRepository
+{
+    Task CreateAsync(Guid gameId, GameState state, ImmutableArray<SeatInfo> seats, CancellationToken cancellationToken);
+
+    /// <summary>Speichert Folgezustand, Ereignisse und Idempotenzschlüssel in einer Transaktion.</summary>
+    Task SaveAsync(Guid gameId, GameState state, IReadOnlyList<Conquer.Engine.Events.GameEvent> events, Guid actionId, CancellationToken cancellationToken);
+
+    /// <summary>Lädt Zustand und Sitze einer Partie oder <c>null</c>.</summary>
+    Task<(GameState State, ImmutableArray<SeatInfo> Seats)?> LoadAsync(Guid gameId, CancellationToken cancellationToken);
+}
+
+/// <summary>Sitzwunsch beim Anlegen einer Partie.</summary>
+public sealed record SeatRequest(string Name, SeatKind Kind, int ColorId);
+
+/// <summary>Neu angelegte Partie mit den Klartext-Tokens je Sitz (nur einmal an den Ersteller ausgegeben).</summary>
+public sealed record CreatedGame(Guid GameId, ImmutableArray<string> Tokens);
+
+/// <summary>
+/// Verwaltung der Partien eines Servers (ARCHITECTURE §2.2): Anlegen (lokale Hotseat-Partie = gleicher Code-Pfad wie
+/// online), Sitzungstokens, Autorisierung, Laden nach Neustart.
+/// </summary>
+public sealed class GameService(MapDefinition map, IGameRepository repository)
+{
+    public const int MaxNameLength = 15;
+
+    private readonly ConcurrentDictionary<Guid, GameSession> _sessions = new();
+
+    public MapDefinition Map { get; } = map ?? throw new ArgumentNullException(nameof(map));
+
+    /// <summary>Legt eine Partie an. Ohne <paramref name="seed"/> wird ein kryptografisch zufälliger Seed gewählt.</summary>
+    public async Task<Conquer.Engine.EngineResult<CreatedGame>> CreateGameAsync(
+        IReadOnlyList<SeatRequest> seats, RuleSet? rules = null, ulong? seed = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(seats);
+        if (seats.Any(s => s is null || string.IsNullOrWhiteSpace(s.Name) || s.Name.Trim().Length > MaxNameLength))
+        {
+            return Conquer.Engine.EngineResult<CreatedGame>.Failure("game.invalidName", $"Namen sind Pflicht und höchstens {MaxNameLength} Zeichen lang (F-06).");
+        }
+
+        var setup = GameSetup.Create(Map, [.. seats.Select(s => new SeatDefinition(s.Kind, s.ColorId))], rules ?? RuleSet.Classic,
+            seed ?? BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(8)));
+        if (!setup.IsSuccess)
+        {
+            return Conquer.Engine.EngineResult<CreatedGame>.Failure(setup.Error!.Code, setup.Error.Message);
+        }
+
+        var tokens = seats.Select(_ => NewToken()).ToImmutableArray();
+        var seatInfos = seats.Select((s, i) => new SeatInfo(i, s.Name.Trim(), s.Kind, s.ColorId, HashToken(tokens[i]))).ToImmutableArray();
+        var gameId = Guid.NewGuid();
+        await repository.CreateAsync(gameId, setup.Value.State, seatInfos, cancellationToken).ConfigureAwait(false);
+        _sessions[gameId] = new GameSession(gameId, Map, setup.Value.State, seatInfos, repository);
+        return Conquer.Engine.EngineResult<CreatedGame>.Success(new CreatedGame(gameId, tokens));
+    }
+
+    /// <summary>Sitzung aus dem Speicher oder aus der Persistenz (Wiederaufnahme nach Neustart).</summary>
+    public async Task<GameSession?> GetAsync(Guid gameId, CancellationToken cancellationToken = default)
+    {
+        if (_sessions.TryGetValue(gameId, out var session))
+        {
+            return session;
+        }
+
+        var loaded = await repository.LoadAsync(gameId, cancellationToken).ConfigureAwait(false);
+        if (loaded is not { } l)
+        {
+            return null;
+        }
+
+        var restored = new GameSession(gameId, Map, l.State, l.Seats, repository);
+        return _sessions.GetOrAdd(gameId, restored);
+    }
+
+    /// <summary>Sitze, deren Token in <paramref name="tokens"/> enthalten ist.</summary>
+    public static ImmutableArray<int> AuthorizedSeats(GameSession session, IEnumerable<string> tokens)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(tokens);
+        var hashes = tokens.Where(t => !string.IsNullOrEmpty(t)).Select(HashToken).ToHashSet(StringComparer.Ordinal);
+        return [.. session.Seats.Where(s => hashes.Contains(s.TokenHash)).Select(s => s.Seat)];
+    }
+
+    /// <summary>Reicht eine Aktion für einen Sitz ein, sofern das Token ihn berechtigt (MULTIPLAYER §1).</summary>
+    public static Task<SubmitResult> SubmitAsync(GameSession session, IEnumerable<string> tokens, int seat, Guid actionId, long expectedVersion,
+        GameAction action, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return AuthorizedSeats(session, tokens).Contains(seat)
+            ? session.SubmitAsync(seat, actionId, expectedVersion, action, cancellationToken)
+            : Task.FromResult(SubmitResult.Fail(session.State.Version, SessionErrors.NotAuthorized, $"Kein Token für Sitz {seat}."));
+    }
+
+    /// <summary>Sitzungstoken: 256 Bit aus dem CSPRNG (nie über die Spiel-Zufallsquelle), Base64url.</summary>
+    public static string NewToken() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+    /// <summary>Gespeichert wird nur der SHA-256 des Tokens.</summary>
+    public static string HashToken(string token)
+    {
+        ArgumentNullException.ThrowIfNull(token);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+    }
+}
+
+/// <summary>Speicher-Implementierung für Tests und Entwicklung.</summary>
+public sealed class InMemoryGameRepository : IGameRepository
+{
+    private readonly ConcurrentDictionary<Guid, (string Snapshot, ImmutableArray<SeatInfo> Seats)> _games = new();
+
+    public int SaveCount { get; private set; }
+
+    public Task CreateAsync(Guid gameId, GameState state, ImmutableArray<SeatInfo> seats, CancellationToken cancellationToken)
+    {
+        _games[gameId] = (Protocol.GameJson.SerializeSnapshot(state), seats);
+        return Task.CompletedTask;
+    }
+
+    public Task SaveAsync(Guid gameId, GameState state, IReadOnlyList<Conquer.Engine.Events.GameEvent> events, Guid actionId, CancellationToken cancellationToken)
+    {
+        _games[gameId] = (Protocol.GameJson.SerializeSnapshot(state), _games[gameId].Seats);
+        SaveCount++;
+        return Task.CompletedTask;
+    }
+
+    public Task<(GameState State, ImmutableArray<SeatInfo> Seats)?> LoadAsync(Guid gameId, CancellationToken cancellationToken) =>
+        Task.FromResult<(GameState, ImmutableArray<SeatInfo>)?>(
+            _games.TryGetValue(gameId, out var g) ? (Protocol.GameJson.DeserializeSnapshot(g.Snapshot), g.Seats) : null);
+}
