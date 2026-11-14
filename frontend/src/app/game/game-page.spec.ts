@@ -1,0 +1,116 @@
+import { computed, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { cardsWith, data, makeView, player } from '../../testing/map-fixture';
+import { GameClient } from '../core/game-client';
+import { MapDataService } from '../core/map-data';
+import { GameEvent, PlayerView } from '../core/protocol';
+import { TokenStore } from '../core/token-store';
+import { GamePage, needsHandover } from './game-page';
+
+const GAME_ID = '2a9f7526-9638-4b8f-89e9-09dad83ed99a';
+const hand = cardsWith('infantry').slice(0, 2);
+
+describe('needsHandover', () => {
+  const view = (overrides: Partial<PlayerView>) => makeView({ turn: 1, ...overrides });
+
+  it('hands over between human seats after the initial placement', () => {
+    expect(needsHandover(view({ currentPlayer: 1 }), [0, 1])).toBe(true);
+    expect(needsHandover(view({ turn: 0, phase: 'initialPlacement' }), [0, 1])).toBe(false);
+    expect(needsHandover(view({ phase: 'gameOver' }), [0, 1])).toBe(false);
+  });
+
+  it('skips AI seats, eliminated humans and seats of other devices', () => {
+    const ai = [player(0, 'Anna'), { ...player(1, 'Robo'), kind: 'ai' as const }];
+    expect(needsHandover(view({ players: ai, currentPlayer: 1 }), [0, 1])).toBe(false);
+    expect(needsHandover(view({ players: ai, currentPlayer: 0 }), [0, 1])).toBe(false);
+    const out = [player(0, 'Anna'), { ...player(1, 'Ben'), eliminated: true }];
+    expect(needsHandover(view({ players: out }), [0, 1])).toBe(false);
+    expect(needsHandover(view({ currentPlayer: 1 }), [0])).toBe(false);
+  });
+});
+
+describe('GamePage hotseat handover', () => {
+  async function render(initial: PlayerView) {
+    const view = signal<PlayerView | null>(initial);
+    const seats = signal([0, 1]);
+    const state = signal<'connected'>('connected');
+    const client = {
+      view,
+      seats,
+      state,
+      lastEvents: signal<GameEvent[]>([]),
+      log: signal<GameEvent[]>([]),
+      error: signal<string | null>(null),
+      currentPlayer: computed(() => view()?.players.find((p) => p.id === view()?.currentPlayer)),
+      canAct: computed(() => !!view() && seats().includes(view()!.currentPlayer)),
+      attach: async () => ({ ok: true }),
+      disconnect: async () => undefined,
+      submit: async () => ({ accepted: true }),
+    };
+    await TestBed.configureTestingModule({
+      imports: [GamePage],
+      providers: [
+        provideRouter([]),
+        { provide: GameClient, useValue: client },
+        { provide: MapDataService, useValue: { load: async () => data } },
+        { provide: TokenStore, useValue: { load: () => ['t0', 't1'] } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(GamePage);
+    fixture.componentRef.setInput('id', GAME_ID);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    return { fixture, element, view };
+  }
+
+  it('hides hand and actions until the next human confirms, also after a reload', async () => {
+    const { fixture, element, view } = await render(makeView({ turn: 1, hand }));
+    document.body.appendChild(element);
+
+    // Erstes Laden mitten in der Partie: erst Übergabe, keine Karten sichtbar
+    expect(element.querySelector('[role="dialog"]')?.textContent).toContain('Übergabe an Anna');
+    expect(element.querySelector('fieldset.cards')).toBeNull();
+    expect(element.querySelector('app-world-map')?.hasAttribute('inert')).toBe(true);
+
+    (element.querySelector('[role="dialog"] button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r));
+    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(element.querySelector('fieldset.cards')).not.toBeNull();
+    expect(document.activeElement?.id).toBe('panel-title');
+
+    // Zugwechsel zu Ben: wieder verdeckt
+    view.set(
+      makeView({ version: 2, turn: 1, currentPlayer: 1, hand: cardsWith('cavalry').slice(0, 1) }),
+    );
+    await fixture.whenStable();
+    expect(element.querySelector('[role="dialog"]')?.textContent).toContain('Übergabe an Ben');
+    expect(element.querySelector('fieldset.cards')).toBeNull();
+    element.remove();
+  });
+
+  it('does not hand over during the initial placement', async () => {
+    const { fixture, element, view } = await render(
+      makeView({ turn: 0, phase: 'initialPlacement', placementQuota: 1 }),
+    );
+    view.set(makeView({ version: 2, turn: 0, phase: 'initialPlacement', currentPlayer: 1 }));
+    await fixture.whenStable();
+    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(element.querySelector('app-play-panel')).not.toBeNull();
+  });
+
+  it('shows readable texts for rejected actions and a game-over note', async () => {
+    const { fixture, element, view } = await render(
+      makeView({ turn: 0, phase: 'initialPlacement' }),
+    );
+    TestBed.inject(GameClient).error.set('action.notAdjacent');
+    view.set(makeView({ version: 9, turn: 5, phase: 'gameOver', winner: 0 }));
+    await fixture.whenStable();
+    expect(element.querySelector('.error')?.textContent).toContain('nicht benachbart');
+    expect(element.querySelector('.gameover')?.textContent).toContain('Anna gewinnt');
+    expect(element.querySelector('app-play-panel')?.textContent).toContain(
+      'Die Partie ist beendet.',
+    );
+  });
+});

@@ -1,5 +1,5 @@
 <app-pattern-defs prefix="lg-" />
-<main class="game">
+<main class="game" [attr.data-version]="view()?.version">
   <p class="connection" aria-live="assertive">{{ view() ? connectionLabel() : '' }}</p>
   @if (loadError(); as message) {
     <p role="alert">{{ message }}</p>
@@ -34,7 +34,7 @@
           Bitte das Gerät an {{ next }} weitergeben. Die Karten bleiben bis zur Bestätigung
           verdeckt.
         </p>
-        <button type="button" class="primary" (click)="handoverTo.set(null)" #handoverButton>
+        <button type="button" class="primary" (click)="confirmHandover()" #handoverButton>
           Ich bin {{ next }}
         </button>
       </div>
@@ -52,8 +52,8 @@
           (cancelSelection)="selection.set({ source: null, target: null })"
         />
       }
-      @if (client.error(); as code) {
-        <p class="error" role="alert">Aktion abgelehnt ({{ code }}).</p>
+      @if (errorText(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
       }
       @if (lastBattle(); as b) {
         <section class="battle" aria-label="Letzte Kampfrunde">
@@ -64,6 +64,7 @@
         </section>
       }
       <app-world-map
+        [attr.inert]="handoverTo() ? '' : null"
         [data]="data"
         [territories]="v.territories"
         [players]="v.players"
@@ -83,7 +84,7 @@
 
     <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
 
-    <section class="log" aria-labelledby="log-title">
+    <section class="log" aria-labelledby="log-title" [attr.inert]="handoverTo() ? '' : null">
       <h2 id="log-title">Protokoll</h2>
       <ol>
         @for (line of logLines(); track $index) {
@@ -92,7 +93,7 @@
       </ol>
     </section>
 
-    <table class="players">
+    <table class="players" [attr.inert]="handoverTo() ? '' : null">
       <caption>
         Spieler
       </caption>

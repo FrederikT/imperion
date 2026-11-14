@@ -14,7 +14,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
-import { GameAction, GameEvent, GamePhase } from '../core/protocol';
+import { GameAction, GameEvent, GamePhase, PlayerView } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { PatternDefs } from '../map/pattern-defs';
 import { WorldMap, playerPattern, playerSymbol } from '../map/world-map';
@@ -34,6 +34,38 @@ export const PHASE_LABELS: Record<GamePhase, string> = {
   fortify: 'Bewegen',
   forcedTrade: 'Pflichttausch',
   gameOver: 'Spielende',
+};
+
+/**
+ * Hotseat-Übergabe (UI_DESIGN §3, MULTIPLAYER §5): nach der Startaufstellung, wenn ein menschlicher Sitz dieses Geräts
+ * an den Zug kommt und an diesem Gerät mehrere Menschen spielen. Wird bei jedem Wechsel des aktiven Sitzes und beim
+ * ersten Laden geprüft, damit nach einem Neuladen keine fremde Hand sichtbar wird.
+ */
+export function needsHandover(view: PlayerView, seats: readonly number[]): boolean {
+  if (view.turn === 0 || view.phase === 'gameOver' || !seats.includes(view.currentPlayer)) {
+    return false;
+  }
+  const humans = view.players.filter(
+    (p) => p.kind === 'human' && !p.eliminated && seats.includes(p.id),
+  );
+  return humans.length > 1 && humans.some((p) => p.id === view.currentPlayer);
+}
+
+/** Deutsche Texte für abgelehnte Aktionen; unbekannte Codes werden roh angezeigt. */
+export const ERROR_TEXTS: Record<string, string> = {
+  'action.notYourTurn': 'Du bist nicht am Zug.',
+  'action.wrongPhase': 'Diese Aktion passt nicht zur aktuellen Phase.',
+  'action.notOwner': 'Das Land gehört dir nicht.',
+  'action.invalidCount': 'Ungültige Anzahl.',
+  'action.ownTarget': 'Eigene Länder kann man nicht angreifen.',
+  'action.notAdjacent': 'Die Länder sind nicht benachbart.',
+  'action.tooFewArmies': 'Zu wenige Einheiten.',
+  'action.invalidDice': 'Ungültige Würfelzahl.',
+  'action.notConnected': 'Die Länder sind nicht über eigene Länder verbunden.',
+  'action.invalidSet': 'Diese Karten bilden keinen gültigen Satz.',
+  'action.tradeRequired': 'Du musst zuerst Karten tauschen.',
+  'session.staleVersion': 'Der Spielstand hat sich geändert; bitte erneut versuchen.',
+  'connection.lost': 'Keine Verbindung zum Server.',
 };
 
 /** Partie-Seite (UI_DESIGN §2): Status, Karte, Aktionen, Kampf, Protokoll, Übergabebildschirm, Spielende. */
@@ -159,6 +191,7 @@ export class GamePage implements OnInit, OnDestroy {
   private readonly handoverButton = viewChild<ElementRef<HTMLButtonElement>>('handoverButton');
   private readonly focusHandover = effect(() => this.handoverButton()?.nativeElement.focus());
   private lastTurnKey = '';
+  private lastPhaseKey = '';
 
   /** Letzte Kampfrunde für die Kampfanzeige. */
   readonly lastBattle = computed(() => {
@@ -199,17 +232,32 @@ export class GamePage implements OnInit, OnDestroy {
     if (!v) {
       return;
     }
-    // Auswahl nach jeder Änderung von Phase oder aktivem Spieler zurücksetzen
-    const key = `${v.turn}:${v.currentPlayer}`;
-    const human = v.players.filter((p) => p.kind === 'human' && !p.eliminated).length > 1;
-    if (key !== this.lastTurnKey) {
-      if (this.lastTurnKey !== '' && v.turn > 0 && human && v.phase === 'reinforce') {
+    // Übergabe bei jedem Wechsel des aktiven Sitzes (auch beim ersten Laden), siehe needsHandover
+    const turnKey = `${v.turn}:${v.currentPlayer}`;
+    if (turnKey !== this.lastTurnKey) {
+      if (needsHandover(v, this.client.seats())) {
         this.handoverTo.set(v.players.find((p) => p.id === v.currentPlayer)?.name ?? null);
       }
-      this.lastTurnKey = key;
+      this.lastTurnKey = turnKey;
+    }
+    // Auswahl nach jeder Änderung von Phase oder aktivem Spieler zurücksetzen (z. B. Verstärken → Angreifen)
+    const phaseKey = `${turnKey}:${v.phase}`;
+    if (phaseKey !== this.lastPhaseKey) {
+      this.lastPhaseKey = phaseKey;
       this.selection.set({ source: null, target: null });
     }
   });
+
+  readonly errorText = computed(() => {
+    const code = this.client.error();
+    return code ? (ERROR_TEXTS[code] ?? `Aktion abgelehnt (${code}).`) : null;
+  });
+
+  /** Übergabe bestätigen; danach Fokus auf die Aktionen statt auf <body>. */
+  confirmHandover(): void {
+    this.handoverTo.set(null);
+    setTimeout(() => document.getElementById('panel-title')?.focus());
+  }
 
   onActivated(id: string): void {
     this.focusedTerritory.set(id);

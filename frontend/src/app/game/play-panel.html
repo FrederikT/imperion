@@ -1,7 +1,9 @@
 <section class="panel" aria-labelledby="panel-title">
-  <h2 id="panel-title" class="visually-hidden">Aktionen</h2>
+  <h2 id="panel-title" class="visually-hidden" tabindex="-1">Aktionen</h2>
 
-  @if (!canAct()) {
+  @if (view().phase === 'gameOver') {
+    <p>Die Partie ist beendet.</p>
+  } @else if (!canAct()) {
     <p>Warte auf den Zug eines anderen Spielers.</p>
   } @else {
     @switch (view().phase) {

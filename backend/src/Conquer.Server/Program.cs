@@ -67,13 +67,25 @@ if (!string.IsNullOrWhiteSpace(webRoot))
 
     var files = new PhysicalFileProvider(webRootPath);
     app.Lifetime.ApplicationStopped.Register(files.Dispose);
+    // index.html nie aus dem Cache (sonst bleibt nach einem neuen Build eine alte Shell mit alten Bundle-Namen stehen)
+    var staticFiles = new StaticFileOptions
+    {
+        FileProvider = files,
+        OnPrepareResponse = context =>
+        {
+            if (string.Equals(context.File.Name, "index.html", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Context.Response.Headers.CacheControl = "no-cache";
+            }
+        },
+    };
     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
-    app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
+    app.UseStaticFiles(staticFiles);
 
     // Unbekannte API-Pfade bleiben 404, statt die Angular-Seite zu liefern; alle übrigen Pfade ohne Dateiendung
     // (Client-Routen wie /game/{id}) bekommen index.html.
     app.Map("/api/{**rest}", () => Results.NotFound());
-    app.MapFallbackToFile("index.html", new StaticFileOptions { FileProvider = files });
+    app.MapFallbackToFile("index.html", staticFiles);
 }
 
 await app.RunAsync().ConfigureAwait(false);
