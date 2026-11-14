@@ -93,6 +93,7 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Risiko - die bib Version');
   // Bis zur KI (M3) gibt es keine Auswahl der Sitz-Art (E-13)
   await expect(page.getByLabel(/^Art von Spieler/)).toHaveCount(0);
+  await expect(page.getByRole('option', { name: /KI/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Partie starten' }).click();
   await expect(page).toHaveURL(/\/game\/[0-9a-f-]{36}$/);
   const gameId = page.url().split('/').pop()!;

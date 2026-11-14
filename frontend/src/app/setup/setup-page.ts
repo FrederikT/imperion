@@ -52,7 +52,7 @@ export function validateSeats(seats: SeatForm[]): string[] {
   return errors;
 }
 
-/** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben, Mensch/KI. */
+/** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben (KI-Auswahl ab M3, E-13). */
 @Component({
   selector: 'app-setup-page',
   templateUrl: './setup-page.html',
