@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Conquer.Engine.Actions;
 using Conquer.Engine.Events;
 using Conquer.Engine.State;
@@ -136,6 +137,11 @@ public class EndGameTests
                 Assert.True(t.Armies >= 1);
                 Assert.False(state.Players[t.Owner].Eliminated);
             });
+            Assert.All(state.Players.Where(x => x.Eliminated), x => Assert.Equal(0, x.ArmiesToPlace));
+            if (state.Phase != GamePhase.GameOver)
+            {
+                Assert.Null(state.Winner);
+            }
         }
 
         var winner = Assert.IsType<int>(state.Winner);
@@ -146,20 +152,54 @@ public class EndGameTests
         Assert.All(state.Players.Where(x => x.Id != winner), x => Assert.True(x.Eliminated));
     }
 
+    private static GameState PlayToEnd(int players, ulong seed)
+    {
+        var s = NewGame(players, seed);
+        while (s.Phase != GamePhase.GameOver)
+        {
+            s = Apply(s, s.CurrentPlayer, SimpleBot.NextAction(s)).State;
+        }
+
+        return s;
+    }
+
     [Fact]
     public void Simulation_IsDeterministicForSeed()
     {
-        static string Play(ulong seed)
+        Assert.Equal(PlayToEnd(3, 77).ToCanonicalString(), PlayToEnd(3, 77).ToCanonicalString());
+    }
+
+    [Fact]
+    public void Golden_CompleteGameForSeed77IsStable()
+    {
+        // Golden Master einer ganzen Partie (Engine + SimpleBot). Ändert sich der Wert, hat sich eine Regel, der Bot oder
+        // das kanonische Format geändert; im PR begründen.
+        var end = PlayToEnd(3, 77);
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(end.ToCanonicalString())));
+
+        Assert.Equal(GoldenGame77, $"{end.Winner}@{end.Turn}:{hash[..16]}");
+    }
+
+    private const string GoldenGame77 = "1@44:EAFE1645A44AD82E";
+
+    [Fact]
+    public void GR_S01_TurnWrapsPastEliminatedPlayerAtEndOfOrder()
+    {
+        // Ausgeschiedener steht am letzten Index der Zugreihenfolge: vom vorletzten Spieler geht der Zug zu Index 0.
+        var state = InFortifyPhase(3);
+        var order = state.TurnOrder;
+        var last = order[^1];
+        state = state with
         {
-            var s = NewGame(3, seed);
-            while (s.Phase != GamePhase.GameOver)
-            {
-                s = Apply(s, s.CurrentPlayer, SimpleBot.NextAction(s)).State;
-            }
+            Players = state.Players.SetItem(last, state.Players[last] with { Eliminated = true }),
+            Territories = state.Territories.ToImmutableSortedDictionary(
+                kv => kv.Key, kv => kv.Value.Owner == last ? kv.Value with { Owner = order[1] } : kv.Value, StringComparer.Ordinal),
+            TurnIndex = 1,
+        };
 
-            return s.ToCanonicalString();
-        }
+        var next = Apply(state, order[1], new EndTurn()).State;
 
-        Assert.Equal(Play(77), Play(77));
+        Assert.Equal(order[0], next.CurrentPlayer);
+        Assert.Equal(0, next.TurnIndex);
     }
 }
