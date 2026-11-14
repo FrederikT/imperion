@@ -5,7 +5,8 @@
 > Arbeitsgrundlage) · `OFFEN` (blockiert einen Schritt, Antwort nötig).
 >
 > **Quelle der Entscheidungen E-1 … E-9:** Vorgabe des Projektinhabers vom 14.11.2026, unverändert abgelegt unter
-> [`decisions/2026-11-14-E1-E9-UMSETZUNG.md`](decisions/2026-11-14-E1-E9-UMSETZUNG.md). Bei Abweichungen gilt diese Datei.
+> [`decisions/2026-11-14-E1-E9-UMSETZUNG.md`](decisions/2026-11-14-E1-E9-UMSETZUNG.md). Bei Abweichungen gilt diese Datei, außer für den Namen (E-8):
+> dafür gilt die spätere Antwort unten.
 > **Quelle von E-10 … E-13 und dem Namen (E-8):** Antwort des Projektinhabers vom 14.11.2026, abgelegt unter
 > [`decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md`](decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md).
 >
@@ -28,7 +29,7 @@
 | E-12 | Regeloptionen im Setup | **ENTSCHIEDEN** (14.11.2026) | Wählbar: **Siegbedingung, Kartenwerte, Joker**; Standard wie bisher (Weltherrschaft, steigend, ohne Joker). Übrige Optionen bleiben fest, bis sie implementiert sind | Schritt 8.4 |
 | E-13 | KI-Auswahl | **ENTSCHIEDEN** (14.11.2026) | Auswahl „KI“ im Setup **ausblenden, bis die KI kommt (M3)** | Schritt 8.1 |
 | E-14 | Joker-Details | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | 2 Joker zusätzlich (44 Karten). Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert. Joker zählen nicht für den +2-Bonus | GR-K-06, GR-K-07 |
-| E-15 | Missionsvergabe | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | Jeder Spieler erhält beim Aufbau zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion des aktiven Spielers; nur dessen Mission kann dadurch erfüllt werden | GR-S-08 |
+| E-15 | Missionsvergabe | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | Jeder Spieler erhält beim Aufbau zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag nach fremder Eliminierung, GR-S-05) | GR-S-08 |
 
 ## Begründungen und Anmerkungen
 
@@ -54,15 +55,18 @@ Eliminierung ab 6 Karten (GR-V-03, GR-K-05).
 **E-7.** Beide Kanten sind in der Standardkarte beidseitig; einseitige Kanten sind Datenfehler.
 
 **E-8.** Bis 14.11.2026 galt der Arbeitstitel „CONQUER“ (Legacy-Titel, Logo A-31). Der Projektinhaber hat den Namen
-„Risiko - die bib Version“ festgelegt. „Risiko“ ist eine eingetragene Marke von Hasbro; für das private Repo und den
-Schulgebrauch ist das unkritisch, vor jeder Veröffentlichung ist eine markenrechtliche Prüfung nötig. Technische
-Bezeichner bleiben, weil eine Umbenennung von Namespaces, Repo und Konfiguration keinen Nutzen bringt.
+„Risiko - die bib Version“ festgelegt. „Risiko“ ist eine eingetragene Marke von Hasbro. Eine rechtliche Einschätzung
+liegt nicht vor; deshalb bleibt alles privat, und vor jeder Veröffentlichung ist eine markenrechtliche Prüfung nötig
+(Veröffentlichung meint wie in AGENTS.md §1.7 jedes Deployment und jeden Build außerhalb des privaten Repos, auch eine Vorführung über das Internet). Technische Bezeichner bleiben, weil eine Umbenennung von Namespaces, Repo und Konfiguration keinen
+Nutzen bringt.
 
 **E-10.** Neutrale Armee und manuelle Verteidigung verändern den Ablauf (nicht gesteuerter Sitz bzw. Eingabe des
 Verteidigers mitten im Zug des Angreifers) und passen besser zu KI (M3) und Online (M4).
 
-**E-14, E-15.** Technische Präzisierungen, die E-4, E-10 und E-11 umsetzen; sie gelten als Arbeitsgrundlage, bis
-der Projektinhaber anders entscheidet.
+**E-14, E-15.** Technische Präzisierungen, die E-4, E-10 und E-11 umsetzen. Neu und nicht vom Projektinhaber
+entschieden sind vor allem der Wert eines Joker-Satzes bei festen Werten und der Prüfzeitpunkt für Missionen außerhalb
+des eigenen Zuges. Sie gelten als Arbeitsgrundlage und werden vor dem Merge der Schritte 8.2/8.3 vom Projektinhaber
+bestätigt (Frage gestellt am 14.11.2026).
 
 **E-9.** Für ein privates Repo unkritisch. Musik ist CC BY 4.0 (Credits-Screen Pflicht). Ungeklärt sind
 Teamgrafiken, Klänge und SVG-Geometrie (Status `PRÜFEN`); vor einer Veröffentlichung ist Klärung oder Neuzeichnung

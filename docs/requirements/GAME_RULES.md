@@ -1,7 +1,7 @@
 # Spielregeln
 
-> **Status: FREIGEGEBEN** auf Basis der Entscheidungen E-1 … E-9 (vom Projektinhaber entschieden am 14.11.2026,
-> `DECISIONS.md`). Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
+> **Status: FREIGEGEBEN** auf Basis der Entscheidungen E-1 … E-13 (vom Projektinhaber entschieden am 14.11.2026,
+> `DECISIONS.md`). Regeln mit der Kennzeichnung **(VORSCHLAG)** beruhen auf E-14/E-15 und sind noch nicht freigegeben. Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
 > nur der Standard implementiert (`GAME_MODES.md`). Änderungen an dieser Datei brauchen eine Freigabe des
 > Projektinhabers (AGENTS.md §4).
 >
@@ -71,9 +71,9 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-K-02 | Tauschwerte [**steigend** / fest] (E-4): Der partieweit gezählte 1. bis 6. Tausch bringt 4, 6, 8, 10, 12, 15 Einheiten, jeder weitere 5 mehr als der vorherige (7. = 20, 8. = 25 …). Der Zähler gilt für alle Spieler gemeinsam, unabhängig von der Kombination |
 | GR-K-03 | Feste Werte (Option, M2, E-10): 3× Infanterie = 4, 3× Kavallerie = 6, 3× Artillerie = 8, je eine = 10 |
 | GR-K-04 | Gehört dem Spieler ein Land einer getauschten Karte, erhält er auf genau eines dieser Länder 2 zusätzliche Einheiten (höchstens einmal je Zug, auch wenn im Zug mehrfach getauscht wird) |
-| GR-K-06 | Joker (Option, M2, E-14): Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert der Kombination (z. B. Joker + Infanterie + Infanterie = 4, Joker + zwei verschiedene = 10) |
-| GR-K-07 | Joker gehören zu keinem Land und zählen nicht für den +2-Bonus (GR-K-04); sie werden wie andere Karten gezogen, getauscht, abgelegt und übergeben |
 | GR-K-05 | Ein Spieler, der einen anderen eliminiert, erhält dessen Handkarten. Hat er danach 6 oder mehr Karten, muss er sofort tauschen, bis er weniger als 5 hat, und setzt die Einheiten sofort |
+| GR-K-06 | **(VORSCHLAG, E-14)** Joker (Option, M2): Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert der Kombination (z. B. Joker + Infanterie + Infanterie = 4, Joker + zwei verschiedene = 10) |
+| GR-K-07 | **(VORSCHLAG, E-14)** Joker gehören zu keinem Land und zählen nicht für den +2-Bonus (GR-K-04); sie werden wie andere Karten gezogen, getauscht, abgelegt und übergeben |
 
 ## 7. Bewegen
 
@@ -89,14 +89,14 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 |---|---|
 | GR-S-01 | Ein Spieler ohne Länder scheidet aus und wird aus der Zugreihenfolge entfernt |
 | GR-S-02 | **Modus Weltherrschaft** (Standard, E-1): Sieger ist, wer alle 42 Länder besitzt |
-| GR-S-03 | **Modus Missionen** (Option, M2): Jeder Spieler erhält verdeckt eine Mission. Sieger ist, wer seine Mission erfüllt; geprüft wird nach jeder Aktion des aktiven Spielers. Die Weltherrschaft (GR-S-02) gewinnt auch in diesem Modus (E-11) |
+| GR-S-03 | **Modus Missionen** (Option, M2): Jeder Spieler erhält verdeckt eine Mission. Sieger ist, wer seine Mission erfüllt; geprüft wird nach jeder angenommenen Aktion des aktiven Spielers (Einzelheiten GR-S-08). Die Weltherrschaft (GR-S-02) gewinnt auch in diesem Modus (E-11) |
 | GR-S-04 | Missionen 1–3: Der „Kontinent nach Wahl“ ist erfüllt, sobald irgendein dritter Kontinent vollständig besessen wird |
 | GR-S-05 | Missionen 10–15 („Farbe X vernichten“): Ist die Farbe nicht im Spiel, ist es die eigene Farbe oder wird sie von einem anderen Spieler eliminiert, gilt der Ersatzauftrag „24 Länder“ |
 | GR-S-06 | Mission 9: mindestens 18 Länder mit jeweils mindestens 2 Einheiten |
-| GR-S-08 | Missionsvergabe (E-15): Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen. Eine Aktion kann nur die Mission des aktiven Spielers erfüllen |
-| GR-S-09 | Die eigene Mission ist nur dem eigenen Sitz sichtbar; im Hotseat erst nach der Übergabe (E-11) |
-| GR-S-10 | Bei Spielende werden alle Missionen aufgedeckt (E-11) |
 | GR-S-07 | Ein Mensch, der die Partie verlässt, kann zurückkehren (Reconnect); bleibt er weg, kann der Sitz an eine KI übergeben werden (`MULTIPLAYER.md`) |
+| GR-S-08 | **(VORSCHLAG, E-15)** Missionsvergabe: Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag „24 Länder“ nach fremder Eliminierung, GR-S-05); ist sie erfüllt, gewinnt er sofort |
+| GR-S-09 | Die eigene Mission ist bis Spielende nur dem eigenen Sitz sichtbar; im Hotseat erst nach der Übergabe (E-11) |
+| GR-S-10 | Bei Spielende werden alle Missionen aufgedeckt (E-11) |
 
 ## 9. Abweichungen vom Legacy-Ist-Stand (AB)
 
@@ -115,7 +115,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | AB-11 | R-10/L-22: beliebig viele Einzelschritte zu Nachbarn | Eine Bewegung über eine verbundene Kette eigener Länder (GR-B-01) | E-3 |
 | AB-12 | R-11: gerichtete Nachbarschaft, 2 einseitige Kanten | Ungerichtet, korrigiert | E-7, ADR-0003 |
 | AB-13 | L-23/L-27: kein Ausscheiden | Ausscheiden (GR-S-01), Kartenübergabe (GR-K-05) | Classic |
-| AB-14 | L-25/L-26: keine Missionen, kein Spielende | Weltherrschaft und Missionen (GR-S-02 … GR-S-06) | Daten R-22, E-1 |
+| AB-14 | L-25/L-26: keine Missionen, kein Spielende | Weltherrschaft und Missionen (GR-S-02 … GR-S-10) | Daten R-22, E-1 |
 | AB-15 | L-19: `Math.random` | Seedbarer Zufall auf dem Server | ADR-0001 |
 
 ## 10. Abweichungen vom klassischen Regelwerk (KL)
