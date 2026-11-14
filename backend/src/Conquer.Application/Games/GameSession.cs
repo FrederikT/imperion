@@ -15,12 +15,19 @@ public sealed record SeatInfo(int Seat, string Name, SeatKind Kind, int ColorId,
 /// <b>Ungefilterte</b> Ereignisse der Engine (inklusive privater Kartenidentitäten). Dürfen die Anwendung nur über
 /// <see cref="Views.ViewFactory.EventsFor"/> verlassen.
 /// </param>
-public sealed record SubmitResult(bool Accepted, long Version, string? ErrorCode, string? Message, ImmutableArray<GameEvent> Events)
+/// <param name="Replayed">Gespeichertes Ergebnis einer wiederholten <c>actionId</c>; wird nicht erneut verteilt.</param>
+public sealed record SubmitResult(bool Accepted, long Version, string? ErrorCode, string? Message, ImmutableArray<GameEvent> Events, bool Replayed = false)
 {
     public static SubmitResult Ok(long version, ImmutableArray<GameEvent> events) => new(true, version, null, null, events);
 
     public static SubmitResult Fail(long version, string code, string message) => new(false, version, code, message, []);
 }
+
+/// <summary>
+/// Wird bei einer angenommenen Aktion <b>innerhalb</b> der Sitzungssperre mit genau dem Folgezustand aufgerufen.
+/// So passen Version, Ereignisse und Sicht zusammen und Verteilungen erfolgen je Partie in Versionsreihenfolge (ADR-0002).
+/// </summary>
+public delegate Task AcceptedCallback(SubmitResult result, GameState state);
 
 /// <summary>Stabile Fehlercodes der Sitzung (zusätzlich zu den Engine-Codes <c>action.*</c>).</summary>
 public static class SessionErrors
@@ -88,7 +95,8 @@ public sealed class GameSession : IDisposable
 
     public IReadOnlyList<string> Names => [.. Seats.Select(s => s.Name)];
 
-    public async Task<SubmitResult> SubmitAsync(int seat, Guid actionId, long expectedVersion, GameAction action, CancellationToken cancellationToken = default)
+    public async Task<SubmitResult> SubmitAsync(int seat, Guid actionId, long expectedVersion, GameAction action,
+        AcceptedCallback? onAccepted = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(action);
 
@@ -101,7 +109,7 @@ public sealed class GameSession : IDisposable
             if (_processed.TryGetValue(actionId, out var previous))
             {
                 return previous.Seat == seat && Equals(previous.Action, action)
-                    ? previous.Result
+                    ? previous.Result with { Replayed = true }
                     : SubmitResult.Fail(State.Version, SessionErrors.ActionIdReused, "Diese actionId wurde bereits für eine andere Aktion verwendet.");
             }
 
@@ -135,6 +143,12 @@ public sealed class GameSession : IDisposable
             State = next.State;
             var result = SubmitResult.Ok(next.State.Version, next.Events);
             Remember(actionId, seat, action, result);
+            if (onAccepted is not null)
+            {
+                // Fehler beim Verteilen ändern nichts am gespeicherten Ergebnis; der Aufrufer behandelt sie je Empfänger.
+                await onAccepted(result, next.State).ConfigureAwait(false);
+            }
+
             return result;
         }
         finally

@@ -48,7 +48,7 @@ public class SessionTests
         var first = await session.SubmitAsync(state.CurrentPlayer, id, state.Version, action);
         var again = await session.SubmitAsync(state.CurrentPlayer, id, state.Version, action);
 
-        Assert.Same(first, again);
+        Assert.Equal(first with { Replayed = true }, again); // gespeichertes Ergebnis, als Wiederholung markiert
         Assert.Equal(1, repo.SaveCount);
         Assert.Equal(state.Version + 1, session.State.Version);
     }
@@ -169,13 +169,100 @@ public class SessionTests
     }
 
     [Fact]
+    public async Task Submit_CallbackRunsInsideLockWithResultingState()
+    {
+        var (_, _, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+        var calls = new List<(long ResultVersion, long StateVersion)>();
+
+        var result = await session.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state),
+            (r, s) =>
+            {
+                calls.Add((r.Version, s.Version));
+                return Task.CompletedTask;
+            });
+
+        Assert.Equal([(result.Version, result.Version)], calls);
+        Assert.False(result.Replayed);
+    }
+
+    [Fact]
+    public async Task Submit_CallbackHoldsTheLockUntilItCompletes()
+    {
+        // Regressionstest (Nachprüfung #18): solange der Callback läuft, wird keine weitere Aktion verarbeitet.
+        var (_, _, _, session) = await TestGame.CreateAsync();
+        var s0 = session.State;
+        var release = new TaskCompletionSource();
+        var entered = new TaskCompletionSource();
+
+        var first = session.SubmitAsync(s0.CurrentPlayer, Guid.NewGuid(), s0.Version, TestGame.NextSimpleAction(s0), async (_, _) =>
+        {
+            entered.SetResult();
+            await release.Task;
+        });
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var s1 = session.State;
+        var second = session.SubmitAsync(s1.CurrentPlayer, Guid.NewGuid(), s1.Version, TestGame.NextSimpleAction(s1));
+        await Task.Delay(100);
+
+        Assert.False(second.IsCompleted);
+        release.SetResult();
+        Assert.True((await first).Accepted);
+        Assert.True((await second.WaitAsync(TimeSpan.FromSeconds(10))).Accepted);
+    }
+
+    [Fact]
+    public async Task Submit_ReplayIsFlaggedAndDoesNotInvokeCallback()
+    {
+        var (_, _, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+        var id = Guid.NewGuid();
+        var action = TestGame.NextSimpleAction(state);
+        var calls = 0;
+        AcceptedCallback callback = (_, _) =>
+        {
+            calls++;
+            return Task.CompletedTask;
+        };
+
+        await session.SubmitAsync(state.CurrentPlayer, id, state.Version, action, callback);
+        var replay = await session.SubmitAsync(state.CurrentPlayer, id, state.Version, action, callback);
+
+        Assert.True(replay.Accepted);
+        Assert.True(replay.Replayed);
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public async Task Submit_ConcurrentCallbacksObserveStrictVersionOrder()
+    {
+        var (_, _, _, session) = await TestGame.CreateAsync();
+        var observed = new System.Collections.Concurrent.ConcurrentQueue<long>();
+
+        // 30 Aktionen nacheinander, aber jede Einreichung startet parallel mehrere Versuche mit derselben Version.
+        for (var i = 0; i < 30; i++)
+        {
+            var s = session.State;
+            var action = TestGame.NextSimpleAction(s);
+            await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() => session.SubmitAsync(s.CurrentPlayer, Guid.NewGuid(), s.Version, action,
+                async (r, st) =>
+                {
+                    await Task.Yield();
+                    observed.Enqueue(st.Version);
+                }))));
+        }
+
+        Assert.Equal(Enumerable.Range(1, 30).Select(v => (long)v), observed);
+    }
+
+    [Fact]
     public async Task Submit_CancellationAfterLockDoesNotAbortSaving()
     {
         var (_, repo, _, session) = await TestGame.CreateAsync();
         var state = session.State;
         using var cts = new CancellationTokenSource();
 
-        var result = await session.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state), cts.Token);
+        var result = await session.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state), cancellationToken: cts.Token);
         await cts.CancelAsync();
 
         Assert.True(result.Accepted);

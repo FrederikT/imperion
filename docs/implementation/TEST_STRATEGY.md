@@ -11,7 +11,7 @@
 | Engine-Property | xUnit + FsCheck (optional) | Invarianten: Truppensumme ≥ Länderzahl, kein Land ohne Besitzer, Version steigt um 1 | ja |
 | Architektur | xUnit (Reflection/NetArchTest) | Abhängigkeitsregeln der Schichten | ja |
 | Application | xUnit | Idempotenz, Versionen, Zugberechtigung, Sichten ohne verdeckte Daten, JSON-Protokoll, Wiederaufnahme, Lobby-Abläufe (M4) | ja |
-| Server-Integration | xUnit + `WebApplicationFactory` + SignalR-Client, SQLite In-Memory | Hub-Abläufe Ende-zu-Ende ohne Browser | ja |
+| Server-Integration | xUnit + `WebApplicationFactory` + SignalR-Client (Long Polling), SQLite-Datei je Test im Temp-Verzeichnis (nötig für den Neustart-Test) | Hub-Abläufe Ende-zu-Ende ohne Browser, mehrere Verbindungen | ja |
 | Frontend-Unit | Angular-Test-Runner | Komponenten, `GameClient` (Versionslücken, Reconnect) | ja |
 | E2E | Playwright (Chromium) | verkürzte Hotseat-Partie mit festem Seed | ab M1, nur bei Änderungen an `frontend/`, `backend/src/` oder `data/` |
 | KI-Simulation | xUnit | 100 KI-Partien mit festen Seeds | ab M3, nightly oder manuell (Actions-Minuten) |

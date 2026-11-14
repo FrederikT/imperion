@@ -1,13 +1,56 @@
+using System.Text.Json;
 using Conquer.Application;
+using Conquer.Application.Games;
+using Conquer.Application.Protocol;
+using Conquer.Engine.Maps;
 using Conquer.Server.Hubs;
+using Conquer.Server.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSignalR();
+builder.Services.Configure<ConquerOptions>(builder.Configuration.GetSection("Conquer"));
+
+// Kartendaten aus data/ (ins Ausgabeverzeichnis kopiert, ADR-0003); die Engine liest nur den logic-Teil.
+var dataDirectory = Path.GetFullPath(builder.Configuration["Conquer:DataDirectory"] ?? Path.Combine(AppContext.BaseDirectory, "data"));
+var mapPath = Path.Combine(dataDirectory, "maps", "classic", "map.json");
+var map = MapLoader.Parse(await File.ReadAllTextAsync(mapPath).ConfigureAwait(false));
+builder.Services.AddSingleton(map);
+
+// ADR-0004: SQLite über EF Core; Verbindungszeichenfolge per Konfiguration/Umgebungsvariable, ohne Secrets im Repo.
+builder.Services.AddDbContextFactory<ConquerDbContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("Conquer") ?? "Data Source=conquer.db"));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IGameRepository, EfGameRepository>();
+builder.Services.AddSingleton<GameService>();
+builder.Services.AddSingleton<ConnectionRegistry>();
+
+builder.Services
+    .AddSignalR(o => o.MaximumReceiveMessageSize = 32 * 1024) // Missbrauchsschutz (MULTIPLAYER §6)
+    .AddJsonProtocol(o => o.PayloadSerializerOptions = new JsonSerializerOptions(GameJson.Options));
 
 var app = builder.Build();
 
+// Schema anlegen (M1 ohne Migrationen, siehe ADR-0004 Nachtrag).
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<ConquerDbContext>>();
+    await using var db = await factory.CreateDbContextAsync().ConfigureAwait(false);
+    await db.Database.EnsureCreatedAsync().ConfigureAwait(false);
+}
+
 app.MapGet("/health", () => Results.Ok(new HealthResponse("ok", ApplicationInfo.RulesModelVersion)));
+
+// Stammdaten für das Frontend: Karte (inkl. Geometrie) und Farbtheme, unverändert aus data/.
+// Nur die bekannte ID wird ausgeliefert (kein Pfad aus der Anfrage); absolute Pfade über PhysicalFile.
+var colorsPath = Path.Combine(dataDirectory, "themes", "classic", "colors.json");
+app.MapGet("/api/maps/{id}", (string id) => id == "classic"
+    ? Results.File(mapPath, "application/json")
+    : Results.NotFound());
+app.MapGet("/api/themes/{id}/colors", (string id) => id == "classic"
+    ? Results.File(colorsPath, "application/json")
+    : Results.NotFound());
+
 app.MapHub<GameHub>("/hubs/game");
 
 await app.RunAsync().ConfigureAwait(false);

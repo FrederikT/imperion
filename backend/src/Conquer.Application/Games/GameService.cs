@@ -107,11 +107,11 @@ public sealed class GameService(MapDefinition map, IGameRepository repository)
 
     /// <summary>Reicht eine Aktion für einen Sitz ein, sofern das Token ihn berechtigt (MULTIPLAYER §1).</summary>
     public static Task<SubmitResult> SubmitAsync(GameSession session, IEnumerable<string> tokens, int seat, Guid actionId, long expectedVersion,
-        GameAction action, CancellationToken cancellationToken = default)
+        GameAction action, AcceptedCallback? onAccepted = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(session);
         return AuthorizedSeats(session, tokens).Contains(seat)
-            ? session.SubmitAsync(seat, actionId, expectedVersion, action, cancellationToken)
+            ? session.SubmitAsync(seat, actionId, expectedVersion, action, onAccepted, cancellationToken)
             : Task.FromResult(SubmitResult.Fail(session.State.Version, SessionErrors.NotAuthorized, $"Kein Token für Sitz {seat}."));
     }
 

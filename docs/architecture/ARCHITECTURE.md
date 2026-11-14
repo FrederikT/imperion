@@ -96,6 +96,13 @@ Client-Aktionen werden abgelehnt).
 - Lokale Hotseat-Partie = Partie, in der ein Client mehrere Sitze steuert. **Gleicher Code-Pfad** wie online.
 
 ### 2.3 Conquer.Server
+
+Umgesetzt in 7.7b: `GameHub` (`CreateGame`, `Attach`, `SubmitAction`, `GetSnapshot`, Push `StateChanged` je Verbindung
+mit eigener Sicht und geschwärzten Ereignissen; Hotseat = Sicht des aktiven Sitzes), `/api/maps/{id}` und
+`/api/themes/{id}/colors`, `EfGameRepository` (SQLite, Snapshot + Ereignisse + verarbeitete Aktion in einer
+Transaktion, Version als Concurrency Token). Fester Seed nur mit `Conquer:AllowFixedSeed` (Entwicklung/E2E).
+Nachrichten an den Hub sind auf 32 KB begrenzt.
+
 - ASP.NET Core Minimal Hosting, `GameHub` (SignalR), Endpunkte für Kartendaten und Healthcheck.
 - EF Core mit SQLite (ADR-0004): Partien als Snapshot (JSON des `GameState`) plus Ereignisprotokoll.
 - Identität: anonymes Sitzungstoken je Sitz, erzeugt mit `System.Security.Cryptography.RandomNumberGenerator`

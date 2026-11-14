@@ -26,3 +26,11 @@ Stammdaten kommen aus `map.json`.
 ## Alternativen
 - PostgreSQL: robuster, braucht aber Infrastruktur. Später möglich.
 - Nur In-Memory: kein Reconnect/Wiederaufnahme nach Neustart (L-37, M-8).
+
+## Nachtrag (14.11.2026, umgesetzt in #18)
+- Umgesetzt sind `Games`, `Seats`, `GameEvents` und `ProcessedActions`; `Lobbies` folgt mit M4.
+- Für M1 legt der Server das Schema mit `EnsureCreated` an, **ohne Migrationen**: Es gibt noch keinen Betrieb mit
+  Bestandsdaten. Vor der ersten Schemaänderung nach einer Veröffentlichung werden EF-Core-Migrationen eingeführt
+  (eigener PR); bis dahin wird eine lokale Datei bei Schemaänderungen gelöscht.
+- Paketversion `Microsoft.EntityFrameworkCore.Sqlite` 10.0.15: die Version 10.0.0 zieht eine SQLite-Bibliothek mit
+  bekannter hoher Schwachstelle nach (GHSA-2m69-gcr7-jv3q) und wird von der Restore-Prüfung abgewiesen.
