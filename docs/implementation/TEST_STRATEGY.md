@@ -13,7 +13,7 @@
 | Application | xUnit | Idempotenz, Versionen, Zugberechtigung, Sichten ohne verdeckte Daten, JSON-Protokoll, Wiederaufnahme, Lobby-Abläufe (M4) | ja |
 | Server-Integration | xUnit + `WebApplicationFactory` + SignalR-Client (Long Polling), SQLite-Datei je Test im Temp-Verzeichnis (nötig für den Neustart-Test) | Hub-Abläufe Ende-zu-Ende ohne Browser, mehrere Verbindungen | ja |
 | Frontend-Unit | Angular-Test-Runner | Komponenten, `GameClient` (Versionslücken, Reconnect) | ja |
-| E2E | Playwright (Chromium) | verkürzte Hotseat-Partie mit festem Seed | ab M1, nur bei Änderungen an `frontend/`, `backend/src/` oder `data/` |
+| E2E | Playwright (Chromium), `e2e/` | verkürzte Hotseat-Partie mit festem Seed: Setup, ganze Startaufstellung und erste Runde über die Oberfläche (Karte per Tastatur, Übergabe), Rest per deterministischem Bot über den Hub bis zum Sieg, danach Sieger-Anzeige im Browser | ab M1 (Workflow `e2e`), nur bei Änderungen an `frontend/`, `backend/src/`, `data/` oder `e2e/` |
 | KI-Simulation | xUnit | 100 KI-Partien mit festen Seeds | ab M3, nightly oder manuell (Actions-Minuten) |
 
 ## 2. Konventionen
@@ -29,6 +29,8 @@
 - Zufallsfolgen haben Referenzwerte, die unabhängig (Python) nachgerechnet sind.
 - Exakte Würfel über `ScriptedRandomSource` und die interne Überladung `GameRules.Apply(…, IRandomSource)`
   (`InternalsVisibleTo` nur für `Conquer.Engine.Tests`); der Test prüft, dass alle Skriptwerte verbraucht sind.
+- E2E: Server liefert das gebaute Frontend aus (`Conquer:WebRoot`), eigene SQLite-Datei je Lauf, fester Seed nur über
+  `Conquer:AllowFixedSeed` und `/?seed=`; Warten über die Version am Element `main.game` (`data-version`), nie über feste Pausen.
 - Würfelverteilung gegen exakte Wahrscheinlichkeiten (3 gegen 2, 1 gegen 1) mit festem Seed und Toleranz.
 - Ganze Partien mit dem deterministischen Test-Bot `SimpleBot` (2–6 Spieler, feste Seeds): Terminierung, genau ein Sieger
   mit allen Ländern, alle anderen ausgeschieden, kein Ausgeschiedener am Zug, alle 42 Karten erhalten. Der Bot ist

@@ -56,3 +56,20 @@ dotnet run --project backend/src/Conquer.Server --launch-profile http --Conquer:
 
 Ohne `Conquer:WebRoot` ist der Server reine API. Die SQLite-Datei steht unter `ConnectionStrings:Conquer`
 (Standard `conquer.db` im Arbeitsverzeichnis).
+
+## E2E-Test
+
+Playwright startet den Server selbst (Port 5099, eigene SQLite-Datei, fester Seed erlaubt) und braucht das gebaute
+Frontend:
+
+```bash
+npm --prefix frontend run build
+```
+
+```bash
+npm --prefix e2e ci && npx --prefix e2e playwright install chromium
+```
+
+```bash
+npm --prefix e2e test
+```

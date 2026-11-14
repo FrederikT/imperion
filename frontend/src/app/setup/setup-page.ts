@@ -7,7 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { SeatKind, SeatRequest } from '../core/protocol';
@@ -21,6 +21,14 @@ interface SeatForm {
   name: string;
   kind: SeatKind;
   colorId: number;
+}
+
+/**
+ * Fester Seed aus `?seed=` (nur für E2E-Tests und Fehlersuche). Der Server lehnt ihn ab, solange
+ * `Conquer:AllowFixedSeed` aus ist; ungültige Werte werden ignoriert.
+ */
+export function parseSeed(raw: string | null): number | undefined {
+  return raw && /^\d{1,15}$/.test(raw) ? Number(raw) : undefined;
 }
 
 /** Prüft die Eingaben wie der Server (F-06, F-07, GR-G-01); der Server bleibt maßgeblich. */
@@ -54,6 +62,7 @@ export class SetupPage {
   private readonly client = inject(GameClient);
   private readonly tokens = inject(TokenStore);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly maxName = MAX_NAME_LENGTH;
   readonly mapData = signal<MapData | null>(null);
@@ -128,7 +137,8 @@ export class SetupPage {
     this.serverError.set(null);
     try {
       const seats: SeatRequest[] = this.seats().map((s) => ({ ...s, name: s.name.trim() }));
-      const created = await this.client.createGame(seats);
+      const seed = parseSeed(this.route.snapshot.queryParamMap.get('seed'));
+      const created = await this.client.createGame(seats, seed);
       if (!created.ok) {
         this.serverError.set(created.message ?? created.errorCode ?? 'Unbekannter Fehler');
         return;

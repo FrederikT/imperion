@@ -1,0 +1,53 @@
+import { defineConfig, devices } from '@playwright/test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+/**
+ * E2E gegen den echten Server, der das gebaute Frontend selbst ausliefert (NF-13). Voraussetzung:
+ * `npm --prefix ../frontend run build`. Jeder Lauf bekommt eine eigene SQLite-Datei; feste Seeds sind nur hier erlaubt.
+ */
+const port = Number(process.env['E2E_PORT'] ?? 5099);
+const baseURL = `http://127.0.0.1:${port}`;
+// Einmal je Lauf: die Konfiguration wird auch in jedem Worker geladen, die Umgebungsvariable erben sie.
+process.env['CONQUER_E2E_DIR'] ??= mkdtempSync(join(tmpdir(), 'conquer-e2e-'));
+const database = join(process.env['CONQUER_E2E_DIR'], 'conquer.db');
+
+export default defineConfig({
+  testDir: './tests',
+  globalTeardown: './global-teardown.ts',
+  timeout: 300_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  forbidOnly: !!process.env['CI'],
+  reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 1000 } },
+    },
+  ],
+  webServer: {
+    // Aus dem Projektordner starten (findet global.json); in der CI ist der Server schon gebaut
+    command: `dotnet run --no-launch-profile${process.env['CI'] ? ' --no-build' : ''}`,
+    cwd: resolve(__dirname, '../backend/src/Conquer.Server'),
+    url: `${baseURL}/health`,
+    timeout: 180_000,
+    reuseExistingServer: false,
+    stdout: 'ignore',
+    stderr: 'pipe',
+    env: {
+      ASPNETCORE_URLS: baseURL,
+      Conquer__WebRoot: resolve(__dirname, '../frontend/dist/frontend/browser'),
+      Conquer__AllowFixedSeed: 'true',
+      ConnectionStrings__Conquer: `Data Source=${database}`,
+    },
+  },
+});
