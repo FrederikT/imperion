@@ -322,6 +322,7 @@ public class GameSetupTests
 
     // Änderungen: #11 Länder vor dem Mischen sortiert, vollständige kanonische Form; #12 Format 2 (Zug, Kontingent
     // des Schritts) und Beginn der Setzrunde im Aufbau; 7.3 Format 3 (Nachrücken, Eroberungsvermerk); 7.5 Format 4
-    // (Ausscheiden, Sieger). Die Verteilung selbst ist seit #11 unverändert.
-    private const string GoldenSeed42 = "C1D07DE3DC5494C1";
+    // (Ausscheiden, Sieger); 7.6 Kartenstapel (nach der Verteilung gemischt) und Format 5.
+    // Die Verteilung selbst ist seit #11 unverändert.
+    private const string GoldenSeed42 = "8BA6677BC5234E0E";
 }

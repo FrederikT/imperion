@@ -123,7 +123,7 @@ public class EndGameTests
 
         while (state.Phase != GamePhase.GameOver)
         {
-            Assert.True(actions++ < 20_000, $"Partie endet nicht (Zug {state.Turn})");
+            Assert.True(actions++ < 200_000, $"Partie endet nicht (Zug {state.Turn})");
             var actor = state.CurrentPlayer;
             Assert.False(state.Players[actor].Eliminated, "Ausgeschiedener Spieler ist am Zug");
 
@@ -137,7 +137,12 @@ public class EndGameTests
                 Assert.True(t.Armies >= 1);
                 Assert.False(state.Players[t.Owner].Eliminated);
             });
-            Assert.All(state.Players.Where(x => x.Eliminated), x => Assert.Equal(0, x.ArmiesToPlace));
+            Assert.All(state.Players.Where(x => x.Eliminated), x =>
+            {
+                Assert.Equal(0, x.ArmiesToPlace);
+                Assert.Empty(state.Hands[x.Id]);
+            });
+            AssertCardsConserved(state);
             if (state.Phase != GamePhase.GameOver)
             {
                 Assert.Null(state.Winner);
@@ -180,7 +185,8 @@ public class EndGameTests
         Assert.Equal(GoldenGame77, $"{end.Winner}@{end.Turn}:{hash[..16]}");
     }
 
-    private const string GoldenGame77 = "1@44:EAFE1645A44AD82E";
+    // 7.6: Karten (Ziehen, Tauschen, Pflichttausch) und SimpleBot mit Tausch und gezielter Verstärkung.
+    private const string GoldenGame77 = "0@260:91A7A04086089F81";
 
     [Fact]
     public void GR_S01_TurnWrapsPastEliminatedPlayerAtEndOfOrder()
