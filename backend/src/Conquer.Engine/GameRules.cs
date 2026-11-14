@@ -26,6 +26,8 @@ public static class ActionErrors
     public const string NotAdjacent = "action.notAdjacent";
     public const string TooFewArmies = "action.tooFewArmies";
     public const string InvalidDice = "action.invalidDice";
+    public const string SameTerritory = "action.sameTerritory";
+    public const string NotConnected = "action.notConnected";
 }
 
 /// <summary>
@@ -74,6 +76,8 @@ public static class GameRules
             Attack attack => AttackRules.Attack(map, state, playerId, attack, random),
             Occupy occupy => AttackRules.Occupy(state, playerId, occupy),
             EndAttack => AttackRules.EndAttack(state, playerId),
+            Fortify fortify => FortifyRules.Fortify(map, state, playerId, fortify),
+            EndTurn => FortifyRules.EndTurn(map, state, playerId),
             _ => Fail(ActionErrors.UnknownAction, $"Unbekannte Aktion {action.GetType().Name}."),
         };
 

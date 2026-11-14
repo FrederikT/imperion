@@ -15,7 +15,7 @@ internal static class AttackRules
 {
     public static EngineResult<ActionOutcome> Attack(MapDefinition map, GameState state, int playerId, Attack action, IRandomSource random)
     {
-        if (RequireTurnAndPhase(state, playerId, GamePhase.Attack) is { } error)
+        if (TurnRules.RequireTurnAndPhase(state, playerId, GamePhase.Attack) is { } error)
         {
             return error;
         }
@@ -97,7 +97,7 @@ internal static class AttackRules
 
     public static EngineResult<ActionOutcome> Occupy(GameState state, int playerId, Occupy action)
     {
-        if (RequireTurnAndPhase(state, playerId, GamePhase.Occupy) is { } error)
+        if (TurnRules.RequireTurnAndPhase(state, playerId, GamePhase.Occupy) is { } error)
         {
             return error;
         }
@@ -130,7 +130,7 @@ internal static class AttackRules
 
     public static EngineResult<ActionOutcome> EndAttack(GameState state, int playerId)
     {
-        if (RequireTurnAndPhase(state, playerId, GamePhase.Attack) is { } error)
+        if (TurnRules.RequireTurnAndPhase(state, playerId, GamePhase.Attack) is { } error)
         {
             return error;
         }
@@ -147,18 +147,6 @@ internal static class AttackRules
         DefenderDiceRule.AutomaticMax => AutomaticMaxDefender.Instance,
         _ => throw new InvalidOperationException($"Verteidigungsregel {state.Rules.DefenderDice} für Spieler {defenderId} ist nicht implementiert."),
     };
-
-    private static EngineResult<ActionOutcome>? RequireTurnAndPhase(GameState state, int playerId, GamePhase phase)
-    {
-        if (playerId != state.CurrentPlayer)
-        {
-            return GameRules.Fail(ActionErrors.NotYourTurn, $"Spieler {state.CurrentPlayer} ist an der Reihe, nicht {playerId}.");
-        }
-
-        return state.Phase != phase
-            ? GameRules.Fail(ActionErrors.WrongPhase, $"Aktion nur in Phase {phase} erlaubt, aktuell {state.Phase}.")
-            : null;
-    }
 
     private static EngineResult<ActionOutcome> Success(GameState state, ImmutableArray<GameEvent>.Builder events) =>
         EngineResult<ActionOutcome>.Success(new ActionOutcome(state, events.ToImmutable()));

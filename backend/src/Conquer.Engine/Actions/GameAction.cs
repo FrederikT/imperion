@@ -22,3 +22,12 @@ public sealed record Occupy(int Armies) : GameAction;
 
 /// <summary>Beendet die Angriffsphase (Angreifen darf übersprungen werden, GAME_RULES §3).</summary>
 public sealed record EndAttack : GameAction;
+
+/// <summary>
+/// GR-B-01/GR-B-02: eine Bewegung von <paramref name="Armies"/> Einheiten zwischen zwei eigenen, über eigene Länder
+/// verbundenen Ländern; im Quellland bleibt mindestens 1 Einheit. Beendet den Zug (GR-B-03).
+/// </summary>
+public sealed record Fortify(string From, string To, int Armies) : GameAction;
+
+/// <summary>GR-B-03: Verzicht auf die Bewegung; beendet den Zug.</summary>
+public sealed record EndTurn : GameAction;

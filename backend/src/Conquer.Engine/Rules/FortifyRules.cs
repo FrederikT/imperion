@@ -1,0 +1,150 @@
+using System.Collections.Immutable;
+using Conquer.Engine.Actions;
+using Conquer.Engine.Events;
+using Conquer.Engine.Maps;
+using Conquer.Engine.State;
+
+namespace Conquer.Engine.Rules;
+
+/// <summary>Bewegungsregel (E-3, ARCHITECTURE §2.1): ob Einheiten von einem eigenen Land in ein anderes dürfen.</summary>
+public interface IFortifyRule
+{
+    bool CanMove(MapDefinition map, GameState state, int playerId, string source, string destination);
+}
+
+/// <summary>
+/// Standard <c>ConnectedOnce</c> (GR-B-01): Quelle und Ziel sind über eine durchgehende Kette eigener, benachbarter
+/// Länder verbunden (Breitensuche, ordinal deterministisch).
+/// </summary>
+public sealed class ConnectedFortifyRule : IFortifyRule
+{
+    public static ConnectedFortifyRule Instance { get; } = new();
+
+    public bool CanMove(MapDefinition map, GameState state, int playerId, string source, string destination)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(state);
+
+        var visited = new HashSet<string>(StringComparer.Ordinal) { source };
+        var queue = new Queue<string>([source]);
+        while (queue.TryDequeue(out var current))
+        {
+            foreach (var next in map.NeighborsOf(current))
+            {
+                if (state.Territories[next].Owner != playerId || !visited.Add(next))
+                {
+                    continue;
+                }
+
+                if (string.Equals(next, destination, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+
+                queue.Enqueue(next);
+            }
+        }
+
+        return false;
+    }
+}
+
+/// <summary>
+/// Bewegen und Zugende (GR-B-01 … GR-B-03): höchstens eine freiwillige Bewegung, im Quellland bleibt mindestens
+/// 1 Einheit; mit der Bewegung oder dem Verzicht endet der Zug. Interne Bausteine von <see cref="GameRules"/>.
+/// </summary>
+internal static class FortifyRules
+{
+    public static EngineResult<ActionOutcome> Fortify(MapDefinition map, GameState state, int playerId, Fortify action)
+    {
+        if (TurnRules.RequireTurnAndPhase(state, playerId, GamePhase.Fortify) is { } error)
+        {
+            return error;
+        }
+
+        if (action.From is null || !state.Territories.TryGetValue(action.From, out var source) ||
+            action.To is null || !state.Territories.TryGetValue(action.To, out var target))
+        {
+            return GameRules.Fail(ActionErrors.UnknownTerritory, $"Unbekanntes Land '{action.From}' oder '{action.To}'.");
+        }
+
+        if (source.Owner != playerId || target.Owner != playerId)
+        {
+            return GameRules.Fail(ActionErrors.NotOwner, "Bewegt wird nur zwischen eigenen Ländern.");
+        }
+
+        if (string.Equals(action.From, action.To, StringComparison.Ordinal))
+        {
+            return GameRules.Fail(ActionErrors.SameTerritory, "Quelle und Ziel sind dasselbe Land.");
+        }
+
+        // GR-B-02
+        if (action.Armies < 1 || action.Armies > source.Armies - 1)
+        {
+            return GameRules.Fail(ActionErrors.InvalidCount, $"Bewegt werden 1 bis {source.Armies - 1} Einheiten, angegeben: {action.Armies}.");
+        }
+
+        // GR-B-01
+        if (!Rule(state).CanMove(map, state, playerId, action.From, action.To))
+        {
+            return GameRules.Fail(ActionErrors.NotConnected, $"'{action.From}' und '{action.To}' sind nicht über eigene Länder verbunden.");
+        }
+
+        var moved = state with
+        {
+            Territories = state.Territories
+                .SetItem(action.From, source with { Armies = source.Armies - action.Armies })
+                .SetItem(action.To, target with { Armies = target.Armies + action.Armies }),
+        };
+
+        var events = ImmutableArray.CreateBuilder<GameEvent>();
+        events.Add(new ArmiesMoved(playerId, action.From, action.To, action.Armies));
+
+        // GR-B-03
+        var ended = TurnRules.EndTurn(map, moved, playerId);
+        events.AddRange(ended.Events);
+        return EngineResult<ActionOutcome>.Success(new ActionOutcome(ended.State, events.ToImmutable()));
+    }
+
+    /// <summary>GR-B-03: Verzicht auf die Bewegung beendet den Zug.</summary>
+    public static EngineResult<ActionOutcome> EndTurn(MapDefinition map, GameState state, int playerId)
+    {
+        if (TurnRules.RequireTurnAndPhase(state, playerId, GamePhase.Fortify) is { } error)
+        {
+            return error;
+        }
+
+        var ended = TurnRules.EndTurn(map, state, playerId);
+        return EngineResult<ActionOutcome>.Success(new ActionOutcome(ended.State, ended.Events));
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1859", Justification = "Erweiterungsstelle für weitere Bewegungsregeln (E-3)")]
+    private static IFortifyRule Rule(GameState state) => state.Rules.Fortify switch
+    {
+        FortifyRule.ConnectedOnce => ConnectedFortifyRule.Instance,
+        _ => throw new InvalidOperationException($"Bewegungsregel {state.Rules.Fortify} ist nicht implementiert."),
+    };
+}
+
+/// <summary>Zugende und Zugwechsel. Ausscheiden und Sieg folgen in Schritt 7.5, das Kartenziehen in 7.6.</summary>
+internal static class TurnRules
+{
+    public static (GameState State, ImmutableArray<GameEvent> Events) EndTurn(MapDefinition map, GameState state, int playerId)
+    {
+        var nextIndex = (state.TurnIndex + 1) % state.TurnOrder.Length;
+        var started = PlacementRules.StartTurn(map, state, nextIndex, state.Turn + 1);
+        return (started.State, [new TurnEnded(playerId, state.Turn), .. started.Events]);
+    }
+
+    public static EngineResult<ActionOutcome>? RequireTurnAndPhase(GameState state, int playerId, GamePhase phase)
+    {
+        if (playerId != state.CurrentPlayer)
+        {
+            return GameRules.Fail(ActionErrors.NotYourTurn, $"Spieler {state.CurrentPlayer} ist an der Reihe, nicht {playerId}.");
+        }
+
+        return state.Phase != phase
+            ? GameRules.Fail(ActionErrors.WrongPhase, $"Aktion nur in Phase {phase} erlaubt, aktuell {state.Phase}.")
+            : null;
+    }
+}
