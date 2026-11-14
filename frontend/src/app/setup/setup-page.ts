@@ -1,0 +1,131 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { GameClient } from '../core/game-client';
+import { MapData, MapDataService } from '../core/map-data';
+import { SeatKind, SeatRequest } from '../core/protocol';
+import { TokenStore } from '../core/token-store';
+
+export const MIN_PLAYERS = 2;
+export const MAX_PLAYERS = 6;
+export const MAX_NAME_LENGTH = 15;
+
+interface SeatForm {
+  name: string;
+  kind: SeatKind;
+  colorId: number;
+}
+
+/** Prüft die Eingaben wie der Server (F-06, F-07, GR-G-01); der Server bleibt maßgeblich. */
+export function validateSeats(seats: SeatForm[]): string[] {
+  const errors: string[] = [];
+  if (seats.length < MIN_PLAYERS || seats.length > MAX_PLAYERS) {
+    errors.push(`Es spielen ${MIN_PLAYERS} bis ${MAX_PLAYERS} Spieler.`);
+  }
+  seats.forEach((s, i) => {
+    const name = s.name.trim();
+    if (!name) {
+      errors.push(`Spieler ${i + 1}: Name fehlt.`);
+    } else if (name.length > MAX_NAME_LENGTH) {
+      errors.push(`Spieler ${i + 1}: höchstens ${MAX_NAME_LENGTH} Zeichen.`);
+    }
+  });
+  if (new Set(seats.map((s) => s.colorId)).size !== seats.length) {
+    errors.push('Jede Farbe darf nur einmal vergeben werden.');
+  }
+  return errors;
+}
+
+/** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben, Mensch/KI. */
+@Component({
+  selector: 'app-setup-page',
+  templateUrl: './setup-page.html',
+  styleUrl: './setup-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SetupPage {
+  private readonly client = inject(GameClient);
+  private readonly tokens = inject(TokenStore);
+  private readonly router = inject(Router);
+
+  readonly maxName = MAX_NAME_LENGTH;
+  readonly mapData = signal<MapData | null>(null);
+  readonly seats = signal<SeatForm[]>([
+    { name: 'Spieler 1', kind: 'human', colorId: 1 },
+    { name: 'Spieler 2', kind: 'human', colorId: 2 },
+    { name: 'Spieler 3', kind: 'human', colorId: 3 },
+  ]);
+  readonly errors = computed(() => validateSeats(this.seats()));
+  readonly busy = signal(false);
+  readonly serverError = signal<string | null>(null);
+  readonly lastGame = signal<string | null>(null);
+
+  constructor() {
+    void inject(MapDataService)
+      .load()
+      .then((data) => this.mapData.set(data))
+      .catch(() =>
+        this.serverError.set('Kartendaten konnten nicht geladen werden. Läuft der Server?'),
+      );
+    this.lastGame.set(this.tokens.lastGameId());
+  }
+
+  colorName(colorId: number): string {
+    return this.mapData()?.colorName(colorId) ?? `Farbe ${colorId}`;
+  }
+
+  colorHex(colorId: number): string {
+    return this.mapData()?.color(colorId)?.hex ?? '#888888';
+  }
+
+  readonly colorIds = [1, 2, 3, 4, 5, 6];
+
+  update(index: number, patch: Partial<SeatForm>): void {
+    this.seats.update((list) => list.map((s, i) => (i === index ? { ...s, ...patch } : s)));
+  }
+
+  addSeat(): void {
+    this.seats.update((list) => {
+      if (list.length >= MAX_PLAYERS) {
+        return list;
+      }
+      const free = this.colorIds.find((c) => !list.some((s) => s.colorId === c)) ?? 1;
+      return [...list, { name: `Spieler ${list.length + 1}`, kind: 'human', colorId: free }];
+    });
+  }
+
+  removeSeat(index: number): void {
+    this.seats.update((list) =>
+      list.length > MIN_PLAYERS ? list.filter((_, i) => i !== index) : list,
+    );
+  }
+
+  async start(): Promise<void> {
+    if (this.errors().length > 0 || this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.serverError.set(null);
+    try {
+      const seats: SeatRequest[] = this.seats().map((s) => ({ ...s, name: s.name.trim() }));
+      const created = await this.client.createGame(seats);
+      if (!created.ok) {
+        this.serverError.set(created.message ?? created.errorCode ?? 'Unbekannter Fehler');
+        return;
+      }
+      this.tokens.save(created.gameId, created.tokens);
+      this.tokens.rememberLast(created.gameId);
+      await this.router.navigate(['/game', created.gameId]);
+    } catch {
+      this.serverError.set('Keine Verbindung zum Server.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async resume(): Promise<void> {
+    const id = this.lastGame();
+    if (id) {
+      await this.router.navigate(['/game', id]);
+    }
+  }
+}

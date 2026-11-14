@@ -1,0 +1,78 @@
+<main class="setup">
+  <h1>CONQUER</h1>
+  <h2 id="setup-title">Neue Partie an diesem Gerät</h2>
+
+  <form aria-labelledby="setup-title" (submit)="$event.preventDefault(); start()">
+    <ol class="seats">
+      @for (seat of seats(); track $index; let i = $index) {
+        <li class="seat">
+          <span
+            class="swatch"
+            [style.background]="colorHex(seat.colorId)"
+            aria-hidden="true"
+          ></span>
+          <label>
+            Name
+            <input
+              type="text"
+              [value]="seat.name"
+              [attr.maxlength]="maxName"
+              (input)="update(i, { name: $any($event.target).value })"
+              [attr.aria-label]="'Name von Spieler ' + (i + 1)"
+            />
+          </label>
+          <label>
+            Farbe
+            <select
+              [value]="seat.colorId"
+              (change)="update(i, { colorId: +$any($event.target).value })"
+              [attr.aria-label]="'Farbe von Spieler ' + (i + 1)"
+            >
+              @for (c of colorIds; track c) {
+                <option [value]="c" [selected]="c === seat.colorId">{{ colorName(c) }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Art
+            <select
+              [value]="seat.kind"
+              (change)="update(i, { kind: $any($event.target).value })"
+              [attr.aria-label]="'Art von Spieler ' + (i + 1)"
+            >
+              <option value="human" [selected]="seat.kind === 'human'">Mensch</option>
+              <option value="ai" [selected]="seat.kind === 'ai'">
+                KI (in M1 am Gerät gesteuert)
+              </option>
+            </select>
+          </label>
+          <button type="button" (click)="removeSeat(i)" [disabled]="seats().length <= 2">
+            Entfernen<span class="visually-hidden"> Spieler {{ i + 1 }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+
+    <button type="button" (click)="addSeat()" [disabled]="seats().length >= 6">
+      Spieler hinzufügen
+    </button>
+
+    @if (errors().length > 0) {
+      <ul class="errors" role="alert">
+        @for (e of errors(); track e) {
+          <li>{{ e }}</li>
+        }
+      </ul>
+    }
+    @if (serverError(); as message) {
+      <p class="errors" role="alert">{{ message }}</p>
+    }
+
+    <button type="submit" class="primary" [disabled]="errors().length > 0 || busy()">
+      Partie starten
+    </button>
+    @if (lastGame()) {
+      <button type="button" (click)="resume()">Letzte Partie fortsetzen</button>
+    }
+  </form>
+</main>

@@ -1,0 +1,55 @@
+<main class="game">
+  @if (loadError(); as message) {
+    <p role="alert">{{ message }}</p>
+    <a routerLink="/">Zur Startseite</a>
+  } @else if (view(); as v) {
+    <header class="status" aria-live="polite">
+      <span>Zug {{ v.turn }}</span>
+      <span
+        >Phase: <strong>{{ phaseLabel() }}</strong></span
+      >
+      @if (client.currentPlayer(); as p) {
+        <span>
+          Am Zug:
+          <span class="swatch" [style.background]="colorHex(p.colorId)" aria-hidden="true"></span>
+          <strong>{{ p.name }}</strong>
+        </span>
+      }
+    </header>
+
+    <table class="players">
+      <caption>
+        Spieler
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Länder</th>
+          <th scope="col">Einheiten</th>
+          <th scope="col">Karten</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of v.players; track p.id) {
+          <tr [class.active]="p.id === v.currentPlayer">
+            <th scope="row">
+              <span
+                class="swatch"
+                [style.background]="colorHex(p.colorId)"
+                aria-hidden="true"
+              ></span>
+              {{ p.name }}
+            </th>
+            <td>{{ p.territories }}</td>
+            <td>{{ p.armies }}</td>
+            <td>{{ p.cards }}</td>
+            <td>{{ p.eliminated ? 'ausgeschieden' : p.id === v.winner ? 'Sieger' : '' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>Verbinde mit der Partie …</p>
+  }
+</main>
