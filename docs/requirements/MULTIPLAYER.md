@@ -47,4 +47,9 @@ Bildschirm schauen (akzeptiert).
 
 ## 6. Missbrauchsschutz
 Serverseitige Validierung aller Eingaben, Längenlimits (Name 15, Chat 200 Zeichen), Rate-Limit je Verbindung,
-keine Datenbankzugriffe vom Client.
+keine Datenbankzugriffe vom Client. Umgesetzt (Issue #19): Hub-Filter mit `Conquer:CreateGamesPerMinute` (je IP-Adresse,
+Standard 10) und `Conquer:CallsPerSecond` (je Verbindung, Standard 20, Stoß bis zum Doppelten); Überschreitung →
+`HubException` mit `rate.limited`, nichts wird verarbeitet. Grenzen der Umsetzung: Hinter NAT (z. B. Schulnetz) teilen
+sich alle Geräte das `CreateGame`-Kontingent einer Adresse; neue Verbindungen erhalten ein neues Kontingent. Für M4
+(öffentlich erreichbar) kommen ein Limit für den Verbindungsaufbau je Adresse und die Zusammenfassung von IPv6 auf /64
+hinzu.

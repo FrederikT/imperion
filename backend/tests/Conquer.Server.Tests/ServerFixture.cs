@@ -8,18 +8,28 @@ using Microsoft.Extensions.Configuration;
 namespace Conquer.Server.Tests;
 
 /// <summary>Testserver mit eigener SQLite-Datei; mehrere Instanzen auf derselben Datei simulieren einen Neustart.</summary>
-public sealed class ConquerFactory(string databasePath, bool allowFixedSeed = true, string? webRoot = null) : WebApplicationFactory<Program>
+public sealed class ConquerFactory(string databasePath, bool allowFixedSeed = true, string? webRoot = null,
+    IReadOnlyDictionary<string, string?>? settings = null) : WebApplicationFactory<Program>
 {
     public string DatabasePath { get; } = databasePath;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+        var values = new Dictionary<string, string?>
         {
             ["ConnectionStrings:Conquer"] = $"Data Source={DatabasePath};Pooling=False",
             ["Conquer:AllowFixedSeed"] = allowFixedSeed ? "true" : "false",
             ["Conquer:WebRoot"] = webRoot,
-        }));
+            // Tests spielen viele Aktionen in kurzer Zeit; die Begrenzung selbst prüft MaintenanceTests mit kleinen Werten.
+            ["Conquer:CallsPerSecond"] = "100000",
+            ["Conquer:CreateGamesPerMinute"] = "100000",
+        };
+        foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
+        {
+            values[key] = value;
+        }
+
+        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(values));
     }
 
     public async Task<HubConnection> ConnectAsync()

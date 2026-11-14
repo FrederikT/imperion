@@ -56,9 +56,39 @@ internal sealed class EfGameRepository(IDbContextFactory<ConquerDbContext> facto
             Type = GameJson.TypeName(e.GetType()),
             PayloadJson = JsonSerializer.Serialize(e, GameJson.SnapshotOptions),
         }));
-        db.ProcessedActions.Add(new ProcessedActionRecord { GameId = gameId, ActionId = actionId, ResultVersion = state.Version });
+        if (state.Phase == GamePhase.GameOver)
+        {
+            // NF-15: Idempotenzschlüssel nur bis Partieende (die Prüfung selbst läuft im Speicher der Sitzung)
+            db.ProcessedActions.RemoveRange(db.ProcessedActions.Where(p => p.GameId == gameId));
+        }
+        else
+        {
+            db.ProcessedActions.Add(new ProcessedActionRecord { GameId = gameId, ActionId = actionId, ResultVersion = state.Version });
+        }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<Guid>> DeleteFinishedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken)
+    {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+        // SQLite vergleicht DateTimeOffset nicht serverseitig; die Menge beendeter Partien ist klein, daher im Speicher filtern.
+        var finished = await db.Games.Where(g => g.Status == "finished").Select(g => new { g.Id, g.UpdatedAt })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var ids = finished.Where(g => g.UpdatedAt < cutoff).Select(g => g.Id).ToList();
+        if (ids.Count == 0)
+        {
+            return ids;
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await db.GameEvents.Where(e => ids.Contains(e.GameId)).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.ProcessedActions.Where(p => ids.Contains(p.GameId)).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.Seats.Where(s => ids.Contains(s.GameId)).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await db.Games.Where(g => ids.Contains(g.Id)).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        return ids;
     }
 
     public async Task<(GameState State, ImmutableArray<SeatInfo> Seats)?> LoadAsync(Guid gameId, CancellationToken cancellationToken)

@@ -44,3 +44,11 @@ wendet doppelte Klicks doppelt an (M-9) und kennt keinen Reconnect (M-8).
 - Eine Idempotenz-Wiederholung liefert das gespeicherte Ergebnis, wird aber nicht erneut verteilt.
 - Jede Sendung hat eine Zeitgrenze (5 s); Fehler werden je Empfänger protokolliert. Ein Empfänger, der eine Version
   verpasst, erkennt die Lücke und lädt den Snapshot. Eine Ausgangswarteschlange je Verbindung ist für M4 vorgemerkt (#19).
+
+## Nachtrag (15.11.2026, Issue #19, #31)
+- Inaktive Sitzungen (Standard 30 min) werden aus dem Speicher verdrängt. Für die Idempotenz wirkt das wie ein
+  Neustart je Partie: Die Schlüssel im Speicher entfallen, ein Netz-Retry erhält `session.staleVersion`.
+- Verdrängt wird nur unter der Sitzungssperre (keine laufende Aktion). Eine verdrängte Sitzung schreibt nie wieder;
+  wer sie noch hält, erhält `session.staleVersion` und lädt nach. Damit bleibt es bei einem Schreiber je Partie.
+- `ProcessedActions` werden beim Spielende gelöscht (NF-15). Ein Retry der Siegaktion nach Verdrängung oder Neustart
+  erhält dann den Engine-Fehler `action.gameOver`; die Partie bleibt unverändert.
