@@ -3,7 +3,8 @@
 > Gilt für jede Änderung in diesem Repository. Verbindliche Quelle ist diese Datei zusammen mit den Entscheidungen des
 > Projektinhabers in `docs/requirements/DECISIONS.md`. Ein übergeordneter Projektauftrag existiert nicht (X-1, am
 > 15.11.2026 vom Projektinhaber geschlossen); die Regeln wurden aus `HANDOFF.md` §3–§4 und den Vorgaben des
-> Projektinhabers abgeleitet.
+> Projektinhabers abgeleitet. Bei Widersprüchen zwischen dieser Datei und `DECISIONS.md` gilt die jüngere Entscheidung
+> des Projektinhabers; der Widerspruch wird im PR gemeldet.
 
 ## 1. Grundsätze
 
