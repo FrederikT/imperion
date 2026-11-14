@@ -84,8 +84,8 @@ internal static class SimpleBot
             {
                 for (var c = b + 1; c < hand.Length; c++)
                 {
-                    var symbols = new[] { hand[a], hand[b], hand[c] }.Select(id => Scenario.Map.GetTerritory(id).Card).ToArray();
-                    if (EscalatingCardValues.Instance.IsValidSet(symbols))
+                    var symbols = new[] { hand[a], hand[b], hand[c] }.Select(id => CardDeck.SymbolOf(Scenario.Map, id)).ToArray();
+                    if (CardSets.IsValid(symbols))
                     {
                         return [hand[a], hand[b], hand[c]];
                     }

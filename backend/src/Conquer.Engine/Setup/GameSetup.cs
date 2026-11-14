@@ -95,9 +95,9 @@ public static class GameSetup
             .ToImmutableArray();
         events.AddRange(players.Select(p => new StartingArmiesGranted(p.Id, p.StartingArmies, p.ArmiesToPlace)));
 
-        // §1 / GR-A-07: 42 Länderkarten (je Land eine) gemischt als Nachziehstapel. Nach der Länderverteilung gemischt,
-        // damit die Verteilung zu einem Seed unverändert bleibt.
-        var deck = random.Shuffle(map.Territories.Select(t => t.Id).Order(StringComparer.Ordinal)).ToImmutableArray();
+        // §1 / GR-A-07: 42 Länderkarten (je Land eine), mit Option Joker zusätzlich 2 Joker (GR-K-06), gemischt als
+        // Nachziehstapel. Nach der Länderverteilung gemischt, damit die Verteilung zu einem Seed unverändert bleibt.
+        var deck = random.Shuffle(CardDeck.All(map, rules)).ToImmutableArray();
 
         // GR-S-08: Missionen nach dem Stapel, damit Verteilung und Stapel zu einem Seed in beiden Modi gleich bleiben.
         ImmutableArray<MissionAssignment> missions = rules.Victory == VictoryRule.Missions
