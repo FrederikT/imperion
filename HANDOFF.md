@@ -1,7 +1,7 @@
 # Übergabe an Claude Code: VPR Rework nach Phase 1
 
 > **Historisch:** Stand vor den Entscheidungen E-1 … E-9 vom 14.11.2026. Maßgeblich sind jetzt
-> `docs/requirements/DECISIONS.md` und `AGENTS.md`.
+> `docs/requirements/DECISIONS.md` und `AGENTS.md`. Der hier genannte Projektauftrag existiert nicht (X-1, geschlossen 15.11.2026).
 >
 > Stand: 13.11.2026. Lies diese Datei vollständig, bevor du irgendetwas anlegst. Sie ersetzt eine erneute Legacy-Analyse. Der Projektauftrag (`VPR Rework – Projektauftrag für autonome Coding-Agents`) bleibt die übergeordnete Quelle. Bei Widersprüchen gilt der Auftrag, und du meldest den Widerspruch.
 
