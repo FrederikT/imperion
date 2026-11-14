@@ -3,7 +3,7 @@
 | Modus | Beschreibung | Meilenstein |
 |---|---|---|
 | **Hotseat** | Ein Browser steuert alle menschlichen Sitze nacheinander. Läuft über den Server (aktive Verbindung nötig, vom Projektinhaber akzeptiert) | M1 |
-| **Gegen KI** | Hotseat mit einem oder mehreren KI-Sitzen | M3 |
+| **Gegen KI** | Hotseat mit einem oder mehreren KI-Sitzen; bis dahin ist die Auswahl „KI“ im Setup ausgeblendet (E-13) | M3 |
 | **Online** | Jeder Mensch an eigenem Gerät, Lobby mit Einladungscode, KI-Sitze möglich | M4 |
 
 ## Siegbedingungen
@@ -11,7 +11,7 @@
 | Variante | Beschreibung | Meilenstein |
 |---|---|---|
 | **Weltherrschaft** (Standard, E-1) | Alle 42 Länder besitzen (GR-S-02) | M1 |
-| Missionen (Option) | Geheime Mission erfüllen (GR-S-03 … GR-S-06); Daten liegen strukturiert in `map.json` | M2 |
+| Missionen (Option) | Geheime Mission erfüllen (GR-S-03 … GR-S-10); Weltherrschaft gewinnt zusätzlich (E-11); Daten liegen strukturiert in `map.json` | M2 |
 
 ## Regeloptionen (`RuleSet`)
 
@@ -20,12 +20,12 @@ Eine Option ist ein Wert im `RuleSet`; hinter jeder Option steht in der Engine e
 
 | Option | Werte (implementiert / vorgesehen) | Standard | Entscheidung |
 |---|---|---|---|
-| `Victory` | `WorldDomination` / `Missions` | `WorldDomination` | E-1 |
+| `Victory` | `WorldDomination` / `Missions` (M2) | `WorldDomination` | E-1, E-11; im Setup wählbar (E-12) |
 | `Fortify` | `ConnectedOnce` / `AdjacentOnce`, `Unlimited` | `ConnectedOnce` | E-3 |
-| `CardValues` | `Escalating` (4, 6, 8, 10, 12, 15, +5) / `Fixed` | `Escalating` | E-4 |
-| `Jokers` | `None` / `Classic` (2 Joker, ersetzen jedes Symbol) | `None` | E-4 |
-| `DefenderDice` | `AutomaticMax` / `Manual`, KI-Strategien | `AutomaticMax` | E-6, ADR-0005 |
-| `TwoPlayer` | `NoNeutral` (40 je Spieler) / `NeutralArmy` | `NoNeutral` | E-5 |
+| `CardValues` | `Escalating` (4, 6, 8, 10, 12, 15, +5) / `Fixed` (M2) | `Escalating` | E-4, E-10; im Setup wählbar (E-12) |
+| `Jokers` | `None` / `Classic` (2 Joker, ersetzen jedes Symbol, M2) | `None` | E-4, E-14; im Setup wählbar (E-12) |
+| `DefenderDice` | `AutomaticMax` / `Manual` (nach M4), KI-Strategien | `AutomaticMax` | E-6, E-10, ADR-0005 |
+| `TwoPlayer` | `NoNeutral` (40 je Spieler) / `NeutralArmy` (nach M3) | `NoNeutral` | E-5, E-10 |
 | `InitialPlacementPerTurn` | 1 … 5 | 1 | – |
 
 „Vorgesehen“ heißt: Der Wert ist im Modell benannt und die Erweiterungsstelle existiert, die Regel selbst wird
