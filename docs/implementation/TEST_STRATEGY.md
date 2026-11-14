@@ -30,6 +30,8 @@
 - Exakte Würfel über `ScriptedRandomSource` und die interne Überladung `GameRules.Apply(…, IRandomSource)`
   (`InternalsVisibleTo` nur für `Conquer.Engine.Tests`); der Test prüft, dass alle Skriptwerte verbraucht sind.
 - Würfelverteilung gegen exakte Wahrscheinlichkeiten (3 gegen 2, 1 gegen 1) mit festem Seed und Toleranz.
+- Ganze Partien mit dem deterministischen Test-Bot `SimpleBot` (2–6 Spieler, feste Seeds): Terminierung, genau ein Sieger
+  mit allen Ländern, alle anderen ausgeschieden, kein Ausgeschiedener am Zug. Der Bot ist keine KI im Sinne von `AI.md`.
 - Architekturtest `EngineDeterminismTests`: keine nichtdeterministischen APIs (`System.Random`, `Guid.NewGuid`,
   Uhrzeit, `TimeProvider`, `RandomNumberGenerator`, `GetHashCode`) im Engine-Quelltext ohne Kommentare und Strings;
   der Detektor selbst ist mit Positiv- und Negativbeispielen getestet.

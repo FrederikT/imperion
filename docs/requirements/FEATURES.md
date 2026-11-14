@@ -26,17 +26,17 @@
 | F-14 | L-14 | Initiale Setzrunde | TEIL | IN ARBEIT | M1 | GR-G-05; Engine fertig (Schritt 7.2), UI folgt |
 | F-15 | L-15 | Verstärkung pro Zug | DEFEKT | IN ARBEIT | M1 | GR-V-01, GR-V-04; Engine fertig (Schritt 7.2), Kartentausch GR-V-03 mit 7.6 |
 | F-16 | L-16 | Kontinentbonus | FEHLT | IN ARBEIT | M1 | GR-V-02; Engine fertig (Schritt 7.2), UI folgt |
-| F-17 | L-17 | Phasensteuerung | TEIL | IN ARBEIT | M1 | Zustandsmaschine; Setzrunde → Verstärken → Angreifen ⇄ Nachrücken → Bewegen → Zugende umgesetzt (7.2–7.4), Spielende ab 7.5 |
+| F-17 | L-17 | Phasensteuerung | TEIL | IN ARBEIT | M1 | Zustandsmaschine; Setzrunde → Verstärken → Angreifen ⇄ Nachrücken → Bewegen → Zugende → Spielende umgesetzt (7.2–7.5); Engine fertig |
 | F-18 | L-18 | Angriff auf Nachbarland | OK | IN ARBEIT | M1 | GR-A-01, GR-A-05; Engine fertig (7.3), UI folgt |
 | F-19 | L-19 | Würfelkampf | OK | IN ARBEIT | M1 | GR-A-02 … GR-A-04, seedbar (AB-15); Engine fertig (7.3), Kampf-Overlay folgt |
 | F-20 | L-20 | Angriffs-/Verteidigungsstärke wählen | TEIL | IN ARBEIT | M1 | Angreifer wählt Würfel je Runde, Verteidiger über Strategie der Engine (E-6, AB-08); Engine fertig (7.3) |
 | F-21 | L-21 | Eroberung und Nachrücken | TEIL | IN ARBEIT | M1 | GR-A-06, freie Wahl ab Mindestzahl (AB-09); Engine fertig (7.3) |
 | F-22 | L-22 | Truppenbewegung | TEIL | IN ARBEIT | M1 | GR-B-01 … GR-B-03: verbundene Kette eigener Länder (E-3, AB-11); Engine fertig (7.4) |
-| F-23 | L-23 | Spielerwechsel | TEIL | IN ARBEIT | M1 | Zugwechsel reihum umgesetzt (7.4); Ausgeschiedene übersprungen ab 7.5 |
+| F-23 | L-23 | Spielerwechsel | TEIL | IN ARBEIT | M1 | Zugwechsel reihum, Ausgeschiedene übersprungen; Engine fertig (7.4/7.5) |
 | F-24 | L-24 | Karten ziehen und tauschen | FEHLT | GEPLANT | M1 | `GAME_RULES.md` §6, steigende Werte (E-4) |
 | F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-06 |
-| F-26 | L-26 | Siegbedingung | FEHLT | GEPLANT | M1 | Weltherrschaft als Standard (E-1), Missionen als Option in M2 |
-| F-27 | L-27 | Ausscheiden | FEHLT | GEPLANT | M1 | GR-S-01 |
+| F-26 | L-26 | Siegbedingung | FEHLT | IN ARBEIT | M1 | Weltherrschaft als Standard (E-1), Engine fertig (7.5); Missionen als Option in M2 |
+| F-27 | L-27 | Ausscheiden | FEHLT | IN ARBEIT | M1 | GR-S-01; Engine fertig (7.5), Kartenübergabe mit 7.6 |
 | F-28 | L-28 | Online-Synchronisierung | DEFEKT | GEPLANT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub |
 | F-29 | L-29 | Hover-Info, Nachbarn hervorheben | OK (nur Host) | GEPLANT | M1 | Auch per Tastaturfokus |
 | F-30 | L-30 | Einheitenanzeige, Seewege | OK | IN ARBEIT | M1 | Daten fertig (`map.json`: Label-Positionen, 17 Seewege), Darstellung folgt |

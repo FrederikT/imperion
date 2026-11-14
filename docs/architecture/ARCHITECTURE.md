@@ -68,7 +68,8 @@ Ein Architekturtest erzwingt, dass `Conquer.Engine` keine Referenz auf `Microsof
   - Sitzarten `Human`, `Ai` und vorgesehen `Neutral` (E-5): Eine neutrale Armee ist ein Sitz ohne eigenen Zug. Für
     `TwoPlayer = NeutralArmy` betrifft das Aufbau und Zugreihenfolge, zusätzlich ignoriert `IVictoryCondition` den
     neutralen Sitz (er muss nicht eliminiert werden), und er verteidigt mit einer eigenen `IDefenderDiceStrategy`.
-  - Siegbedingung `IVictoryCondition` (E-1): Standard Weltherrschaft; Missionen (Daten in `map.json`) vorgesehen.
+  - Siegbedingung `IVictoryCondition` (E-1): Standard Weltherrschaft (umgesetzt in 7.5, geprüft bei jeder Eroberung); Missionen (Daten in `map.json`) vorgesehen.
+  - Ausgeschiedene Spieler (GR-S-01) bleiben in `TurnOrder` und sind markiert (`Eliminated`); der Zugwechsel überspringt sie.
 - **Kartendaten** sind von Geometrie und Grafiken getrennt: Die Engine liest nur `logic` (ADR-0003); SVG-Pfade und
   Legacy-Grafiken nutzt ausschließlich das Frontend (E-9).
 

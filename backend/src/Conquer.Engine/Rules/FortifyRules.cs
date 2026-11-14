@@ -137,12 +137,17 @@ internal static class FortifyRules
     };
 }
 
-/// <summary>Zugende und Zugwechsel. Ausscheiden und Sieg folgen in Schritt 7.5, das Kartenziehen in 7.6.</summary>
+/// <summary>Zugende und Zugwechsel (GR-B-03, GR-S-01). Das Kartenziehen am Zugende folgt in 7.6.</summary>
 internal static class TurnRules
 {
     public static (GameState State, ImmutableArray<GameEvent> Events) EndTurn(MapDefinition map, GameState state, int playerId)
     {
-        var nextIndex = (state.TurnIndex + 1) % state.TurnOrder.Length;
+        // GR-S-01: Ausgeschiedene werden übersprungen. Es gibt immer einen aktiven Nachfolger, sonst wäre die Partie
+        // bereits mit einem Sieg beendet (GR-S-02).
+        var count = state.TurnOrder.Length;
+        var nextIndex = Enumerable.Range(1, count)
+            .Select(step => (state.TurnIndex + step) % count)
+            .First(i => !state.Players[state.TurnOrder[i]].Eliminated);
         var started = PlacementRules.StartTurn(map, state, nextIndex, state.Turn + 1);
         return (started.State, [new TurnEnded(playerId, state.Turn), .. started.Events]);
     }

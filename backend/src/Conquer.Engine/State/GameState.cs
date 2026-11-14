@@ -12,7 +12,7 @@ public enum SeatKind
     Neutral,
 }
 
-/// <summary>Phase der Partie (Zustandsmaschine, ARCHITECTURE §2.1). Spielende folgt mit Schritt 7.5.</summary>
+/// <summary>Phase der Partie (Zustandsmaschine, ARCHITECTURE §2.1).</summary>
 public enum GamePhase
 {
     /// <summary>GR-G-05: reihum Einheiten aus dem Startkontingent setzen.</summary>
@@ -29,6 +29,9 @@ public enum GamePhase
 
     /// <summary>GR-B-01 … GR-B-03: höchstens eine Truppenbewegung, danach (oder bei Verzicht) Zugende.</summary>
     Fortify,
+
+    /// <summary>GR-S-02: Partie beendet; <see cref="GameState.Winner"/> ist gesetzt, keine Aktion mehr möglich.</summary>
+    GameOver,
 }
 
 /// <summary>
@@ -47,7 +50,8 @@ public sealed record PendingOccupation(string From, string To, int MinArmies, in
 /// <param name="StartingArmies">Startkontingent inklusive der beim Verteilen gesetzten Einheiten (GR-G-04).</param>
 /// <param name="ArmiesToPlace">Noch zu setzende Einheiten: in der initialen Setzrunde der Rest des Startkontingents,
 /// im Zug die noch nicht gesetzten Verstärkungen.</param>
-public sealed record PlayerState(int Id, SeatKind Kind, int ColorId, int StartingArmies, int ArmiesToPlace);
+/// <param name="Eliminated">GR-S-01: ohne Länder ausgeschieden; bleibt in <see cref="GameState.TurnOrder"/>, wird aber übersprungen.</param>
+public sealed record PlayerState(int Id, SeatKind Kind, int ColorId, int StartingArmies, int ArmiesToPlace, bool Eliminated = false);
 
 /// <summary>Besitz und Truppen eines Landes.</summary>
 public sealed record TerritoryState(int Owner, int Armies);
@@ -95,6 +99,9 @@ public sealed record GameState
 
     /// <summary>Ob der aktive Spieler in diesem Zug mindestens ein Land erobert hat (für GR-A-07, Schritt 7.6).</summary>
     public bool ConqueredThisTurn { get; init; }
+
+    /// <summary>GR-S-02: Sieger, nur in Phase <see cref="GamePhase.GameOver"/>.</summary>
+    public int? Winner { get; init; }
 
     public required RandomState Random { get; init; }
 

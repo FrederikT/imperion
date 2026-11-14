@@ -94,9 +94,9 @@ internal static class PlacementRules
 
     /// <summary>Zugbeginn: Phase Verstärken mit berechneter Verstärkung (GR-V-01/GR-V-02).</summary>
     /// <remarks>
-    /// Offen für 7.5 (Zugwechsel): Ausgeschiedene Spieler (ohne Länder, GR-S-01) und neutrale Sitze (E-5) dürfen hier
-    /// nie ankommen; der Zugwechsel überspringt sie. Verstärkung ist wegen GR-V-01 immer ≥ 3, eine Quote 0 kommt
-    /// daher nicht vor. Neutrale Sitze würden auch in <see cref="BeginInitialPlacement"/> übersprungen werden müssen.
+    /// Ausgeschiedene Spieler (GR-S-01) kommen hier nie an; <c>TurnRules.EndTurn</c> überspringt sie. Verstärkung ist
+    /// wegen GR-V-01 immer ≥ 3, eine Quote 0 kommt daher nicht vor. Neutrale Sitze (E-5, noch nicht implementiert)
+    /// müssten zusätzlich hier und in <see cref="BeginInitialPlacement"/> übersprungen werden.
     /// </remarks>
     public static (GameState State, ImmutableArray<GameEvent> Events) StartTurn(MapDefinition map, GameState state, int turnIndex, int turn)
     {

@@ -28,6 +28,7 @@ public static class ActionErrors
     public const string InvalidDice = "action.invalidDice";
     public const string SameTerritory = "action.sameTerritory";
     public const string NotConnected = "action.notConnected";
+    public const string GameOver = "action.gameOver";
 }
 
 /// <summary>
@@ -68,6 +69,11 @@ public static class GameRules
         if (playerId < 0 || playerId >= state.Players.Length)
         {
             return Fail(ActionErrors.UnknownPlayer, $"Unbekannter Spieler {playerId}.");
+        }
+
+        if (state.Phase == GamePhase.GameOver)
+        {
+            return Fail(ActionErrors.GameOver, $"Die Partie ist beendet; Sieger ist Spieler {state.Winner}.");
         }
 
         var result = action switch
