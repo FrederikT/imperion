@@ -1,0 +1,94 @@
+<app-pattern-defs prefix="p-" />
+<svg
+  class="map"
+  viewBox="0 0 1920 1080"
+  role="group"
+  aria-label="Weltkarte: Pfeiltasten wechseln zum Nachbarland, Enter wählt aus"
+>
+  <rect class="sea" width="1920" height="1080" />
+
+  @for (r of seaRoutes(); track $index) {
+    <line
+      class="sea-route"
+      [attr.x1]="r.x1"
+      [attr.y1]="r.y1"
+      [attr.x2]="r.x2"
+      [attr.y2]="r.y2"
+      aria-hidden="true"
+    />
+  }
+
+  <g [attr.transform]="transform()">
+    @for (t of models(); track t.id) {
+      <g
+        #territory
+        class="territory"
+        role="button"
+        [attr.tabindex]="t.id === tabStop() ? 0 : -1"
+        [attr.aria-label]="t.ariaLabel"
+        [attr.aria-pressed]="t.id === selected()"
+        [attr.data-territory]="t.id"
+        (click)="activated.emit(t.id)"
+        (keydown)="onKeydown($event, t.id)"
+        (focus)="setFocused(t.id)"
+        (blur)="keyboardFocus.set(null)"
+        (mouseenter)="hovered.emit(t.id)"
+      >
+        <path class="land" [attr.d]="t.path" [attr.fill]="t.fill" />
+        @if (t.pattern !== 'p-none') {
+          <path
+            class="pattern"
+            [attr.d]="t.path"
+            [attr.fill]="'url(#' + t.pattern + ')'"
+            aria-hidden="true"
+          />
+        }
+      </g>
+    }
+
+    <!--
+      Markierungen über allen Ländern. Der Fokus wird zuerst und am breitesten gezeichnet (dunkel–hell–dunkel), Ziel und
+      Auswahl darüber; so bleibt bei Fokus = Auswahl/Ziel jede Markierung sichtbar (der Fokus als äußerer Rand).
+    -->
+    <g class="overlay" aria-hidden="true">
+      @if (focusedModel(); as f) {
+        <path class="mark-outer focus" [attr.d]="f.path" />
+        <path class="mark-halo focus" [attr.d]="f.path" />
+        <path class="mark focus" [attr.d]="f.path" />
+      }
+      @for (t of targetModels(); track t.id) {
+        <path class="mark-halo target" [attr.d]="t.path" />
+        <path class="mark target" [attr.d]="t.path" />
+      }
+      @if (selectedModel(); as s) {
+        <path class="mark-halo selected" [attr.d]="s.path" />
+        <path class="mark selected" [attr.d]="s.path" />
+      }
+    </g>
+  </g>
+
+  @for (t of models(); track t.id) {
+    <g
+      class="badge"
+      [attr.transform]="
+        'translate(' + (t.label[0] + labelOffset()) + ' ' + (t.label[1] + labelOffset()) + ')'
+      "
+      aria-hidden="true"
+    >
+      @if (t.id === keyboardFocus()) {
+        <circle class="focus-ring-outer" r="31" />
+        <circle class="focus-ring" r="31" />
+      }
+      @if (isTarget(t.id)) {
+        <circle class="target-ring-halo" r="25" />
+        <circle class="target-ring" r="25" />
+      }
+      @if (t.id === selected()) {
+        <circle class="selected-ring" r="24" />
+      }
+      <circle r="20" [attr.fill]="t.fill" />
+      <text class="symbol" y="-3">{{ t.symbol }}</text>
+      <text class="count" y="15">{{ t.armies }}</text>
+    </g>
+  }
+</svg>

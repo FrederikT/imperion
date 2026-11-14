@@ -29,7 +29,7 @@ Feature-Branches in dieser Reihenfolge, jeweils mit deterministischen Tests:
 | 7.7a | `feat/app-session` | Anwendungsschicht: GameSession (Version, Idempotenz, ein Schreiber), Sicht-Projektion ohne verdeckte Daten, JSON-Protokoll, Sitzungstokens, Wiederaufnahme | ADR-0002 | ☑ [#17](https://github.com/FrederikT/conquer-rework/pull/17) |
 | 7.7b | `feat/server-local-game` | SignalR-Hub, Kartendaten-Endpunkt, SQLite-Snapshot (EF Core), eine lokale Partie Ende-zu-Ende | ADR-0002, ADR-0004 | ☑ [#18](https://github.com/FrederikT/conquer-rework/pull/18) |
 | 7.8a | `feat/frontend-client` | GameClient (SignalR, Versionsreihenfolge, Snapshot bei Lücke, Reconnect), Kartendaten, Token-Speicher, Partie-Setup, Partie-Seite | UI_DESIGN §1 | ☑ [#20](https://github.com/FrederikT/conquer-rework/pull/20) |
-| 7.8b | `feat/frontend-map` | SVG-Karte mit Farben und Mustern, Einheiten, Seewege, Tastatur und Screenreader | UI_DESIGN §2, §4 | ☐ |
+| 7.8b | `feat/frontend-map` | SVG-Karte mit Farben und Mustern, Einheiten, Seewege, Tastatur und Screenreader | UI_DESIGN §2, §4 | ☑ [#21](https://github.com/FrederikT/conquer-rework/pull/21) |
 | 7.8c | `feat/frontend-play` | Phasen und Aktionen, Kampf, Nachrücken, Bewegen, Kartentausch, Übergabebildschirm, Spielende; Server liefert das Frontend aus | UI_DESIGN §2, §3 | ☐ |
 | 7.9 | `test/e2e-hotseat` | Playwright: verkürzte 3-Spieler-Partie mit festem Seed | – | ☐ |
 

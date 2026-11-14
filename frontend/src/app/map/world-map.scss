@@ -1,0 +1,145 @@
+:host {
+  display: block;
+}
+
+.map {
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+}
+
+.sea {
+  fill: #1d6fa5;
+}
+
+.sea-route {
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+  opacity: 0.8;
+}
+
+.territory {
+  cursor: pointer;
+  outline: none;
+
+  .land {
+    stroke: #ffffff;
+    stroke-width: 1;
+  }
+}
+
+.pattern {
+  pointer-events: none;
+}
+
+/* Markierungen: eigene Ebene über allen Ländern, Doppelkontur mit Farben außerhalb der Spielerpalette */
+.overlay {
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke-linejoin: round;
+  }
+
+  .mark-halo {
+    stroke: #ffffff;
+  }
+
+  .mark-halo.target {
+    stroke-width: 9;
+  }
+
+  .mark.target {
+    stroke: #1b1b1b;
+    stroke-width: 4;
+    stroke-dasharray: 10 6;
+  }
+
+  .mark-halo.selected {
+    stroke-width: 13;
+  }
+
+  .mark.selected {
+    stroke: #1b1b1b;
+    stroke-width: 7;
+  }
+
+  /* Fokus: breiteste Markierung, dunkel–hell–dunkel; außen bleibt ein dunkler Rand (3:1 gegen Weiß und jede
+     helle Spielerfarbe), innen eine weiße Linie (21:1 gegen Schwarz). */
+  .mark-outer.focus {
+    stroke: #1b1b1b;
+    stroke-width: 25;
+  }
+
+  .mark-halo.focus {
+    stroke-width: 17;
+  }
+
+  .mark.focus {
+    stroke: #1b1b1b;
+    stroke-width: 5;
+    stroke-dasharray: 2 5;
+  }
+}
+
+.badge {
+  pointer-events: none;
+
+  circle {
+    stroke: #111111;
+    stroke-width: 2;
+  }
+
+  .target-ring-halo,
+  .target-ring,
+  .selected-ring,
+  .focus-ring-outer,
+  .focus-ring {
+    fill: none;
+  }
+
+  .target-ring-halo {
+    stroke: #ffffff;
+    stroke-width: 7;
+  }
+
+  .target-ring {
+    stroke: #1b1b1b;
+    stroke-width: 3;
+    stroke-dasharray: 6 4;
+  }
+
+  .selected-ring {
+    stroke: #1b1b1b;
+    stroke-width: 5;
+  }
+
+  .focus-ring-outer {
+    stroke: #1b1b1b;
+    stroke-width: 8;
+  }
+
+  .focus-ring {
+    stroke: #ffffff;
+    stroke-width: 3;
+  }
+
+  text {
+    text-anchor: middle;
+    font-family: system-ui, sans-serif;
+    font-weight: 700;
+    fill: #111111;
+    paint-order: stroke;
+    stroke: #ffffff;
+    stroke-width: 3px;
+  }
+
+  .symbol {
+    font-size: 15px;
+  }
+
+  .count {
+    font-size: 16px;
+  }
+}

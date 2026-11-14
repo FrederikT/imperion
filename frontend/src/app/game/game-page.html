@@ -1,3 +1,4 @@
+<app-pattern-defs prefix="lg-" />
 <main class="game">
   <p class="connection" aria-live="assertive">{{ view() ? connectionLabel() : '' }}</p>
   @if (loadError(); as message) {
@@ -13,10 +14,28 @@
         <span>
           Am Zug:
           <span class="swatch" [style.background]="colorHex(p.colorId)" aria-hidden="true"></span>
+          <span class="symbol" aria-hidden="true">{{ symbol(p.id) }}</span>
           <strong>{{ p.name }}</strong>
         </span>
       }
     </header>
+
+    @if (mapData(); as data) {
+      <app-world-map
+        [data]="data"
+        [territories]="v.territories"
+        [players]="v.players"
+        (activated)="focusedTerritory.set($event)"
+        (focusedChange)="focusedTerritory.set($event)"
+        (hovered)="focusedTerritory.set($event)"
+      />
+    }
+    <p class="info">
+      @if (focusedInfo(); as info) {
+        <strong>{{ info.name }}</strong> ({{ info.continent }}) · {{ info.owner }} ·
+        {{ info.armies }} {{ info.armies === 1 ? 'Einheit' : 'Einheiten' }}
+      }
+    </p>
 
     <table class="players">
       <caption>
@@ -35,12 +54,22 @@
         @for (p of v.players; track p.id) {
           <tr [class.active]="p.id === v.currentPlayer">
             <th scope="row">
-              <span
-                class="swatch"
-                [style.background]="colorHex(p.colorId)"
-                aria-hidden="true"
-              ></span>
+              <svg class="legend" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="24" height="24" rx="4" [attr.fill]="colorHex(p.colorId)" />
+                @if (pattern(p.id) !== 'p-none') {
+                  <rect
+                    width="24"
+                    height="24"
+                    rx="4"
+                    [attr.fill]="'url(#lg-' + pattern(p.id).slice(2) + ')'"
+                  />
+                }
+              </svg>
+              <span class="symbol" aria-hidden="true">{{ symbol(p.id) }}</span>
               {{ p.name }}
+              <span class="visually-hidden"
+                >(Symbol {{ symbol(p.id) }}, {{ patternName[pattern(p.id)] }})</span
+              >
             </th>
             <td>{{ p.territories }}</td>
             <td>{{ p.armies }}</td>
