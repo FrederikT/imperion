@@ -1,6 +1,6 @@
 # Frontend (Angular)
 
-Web-Client für CONQUER (Arbeitstitel). Enthält **keine Spielregeln**; alle Regeln laufen serverseitig
+Web-Client für „Risiko - die bib Version“ (E-8). Enthält **keine Spielregeln**; alle Regeln laufen serverseitig
 (`docs/architecture/ARCHITECTURE.md`).
 
 | Befehl                 | Zweck                                 |
