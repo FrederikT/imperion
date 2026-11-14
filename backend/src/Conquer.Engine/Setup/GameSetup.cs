@@ -95,9 +95,9 @@ public static class GameSetup
             .ToImmutableArray();
         events.AddRange(players.Select(p => new StartingArmiesGranted(p.Id, p.StartingArmies, p.ArmiesToPlace)));
 
-        // §1 / GR-A-07: 42 Länderkarten (je Land eine) gemischt als Nachziehstapel. Nach der Länderverteilung gemischt,
-        // damit die Verteilung zu einem Seed unverändert bleibt.
-        var deck = random.Shuffle(map.Territories.Select(t => t.Id).Order(StringComparer.Ordinal)).ToImmutableArray();
+        // §1 / GR-A-07: 42 Länderkarten (je Land eine), mit Option Joker zusätzlich 2 Joker (GR-K-06), gemischt als
+        // Nachziehstapel. Nach der Länderverteilung gemischt, damit die Verteilung zu einem Seed unverändert bleibt.
+        var deck = random.Shuffle(CardDeck.All(map, rules)).ToImmutableArray();
 
         // GR-S-08: Missionen nach dem Stapel, damit Verteilung und Stapel zu einem Seed in beiden Modi gleich bleiben.
         ImmutableArray<MissionAssignment> missions = rules.Victory == VictoryRule.Missions
@@ -171,6 +171,12 @@ public static class GameSetup
         {
             return new EngineError(SetupErrors.InitialPlacement,
                 $"InitialPlacementPerTurn muss zwischen {RuleSet.MinInitialPlacementPerTurn} und {RuleSet.MaxInitialPlacementPerTurn} liegen.");
+        }
+
+        // GR-K-07: Joker-IDs dürfen keine Land-IDs sein
+        if (rules.Jokers == JokerRule.Classic && map.Territories.Any(t => CardDeck.IsJoker(t.Id)))
+        {
+            return new EngineError(SetupErrors.MapTooSmall, $"Karte '{map.Id}' verwendet eine Joker-ID als Land.");
         }
 
         // GR-S-08: jeder Sitz braucht eine eigene Mission

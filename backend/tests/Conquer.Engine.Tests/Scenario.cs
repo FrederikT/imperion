@@ -83,12 +83,13 @@ internal static class Scenario
     public static string[] CardsOf(CardSymbol symbol) =>
         [.. Map.Territories.Where(t => t.Card == symbol).Select(t => t.Id).Order(StringComparer.Ordinal)];
 
-    /// <summary>Alle 42 Karten liegen genau einmal in Händen, Nachzieh- oder Ablagestapel.</summary>
+    /// <summary>Alle Karten (42, mit Joker 44) liegen genau einmal in Händen, Nachzieh- oder Ablagestapel.</summary>
     public static void AssertCardsConserved(GameState state)
     {
         var all = state.Hands.SelectMany(h => h).Concat(state.DrawPile).Concat(state.DiscardPile).ToList();
-        Assert.Equal(Map.Territories.Count, all.Count);
-        Assert.Equal(Map.Territories.Select(t => t.Id).Order(StringComparer.Ordinal), all.Order(StringComparer.Ordinal));
+        var expected = CardDeck.All(Map, state.Rules);
+        Assert.Equal(expected.Length, all.Count);
+        Assert.Equal(expected, all.Order(StringComparer.Ordinal));
     }
 
     /// <summary>Setzt Besitzer und Truppen einzelner Länder (für Kampfszenarien).</summary>

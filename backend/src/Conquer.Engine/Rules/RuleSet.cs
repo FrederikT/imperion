@@ -45,7 +45,8 @@ public enum TwoPlayerRule
 
 /// <summary>
 /// Regeloptionen einer Partie (`GAME_MODES.md`). Beim Partiestart festgelegt und danach unveränderlich.
-/// Implementiert sind die Standards und <see cref="VictoryRule.Missions"/> (M2); <see cref="Unsupported"/> nennt vorgesehene, aber noch
+/// Implementiert sind die Standards sowie <see cref="VictoryRule.Missions"/>, <see cref="CardValueRule.Fixed"/> und
+/// <see cref="JokerRule.Classic"/> (M2); <see cref="Unsupported"/> nennt vorgesehene, aber noch
 /// nicht umgesetzte Werte, die beim Partiestart abgelehnt werden.
 /// </summary>
 public sealed record RuleSet
@@ -78,16 +79,6 @@ public sealed record RuleSet
         if (Fortify != FortifyRule.ConnectedOnce)
         {
             list.Add($"{nameof(Fortify)}={Fortify}");
-        }
-
-        if (CardValues != CardValueRule.Escalating)
-        {
-            list.Add($"{nameof(CardValues)}={CardValues}");
-        }
-
-        if (Jokers != JokerRule.None)
-        {
-            list.Add($"{nameof(Jokers)}={Jokers}");
         }
 
         if (DefenderDice != DefenderDiceRule.AutomaticMax)

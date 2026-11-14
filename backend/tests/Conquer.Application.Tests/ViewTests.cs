@@ -103,6 +103,20 @@ public class ViewTests
     }
 
     [Fact]
+    public void View_NextTradeValueIsUnknownForFixedValues()
+    {
+        // GR-K-03: feste Werte hängen von den Symbolen ab, die Sicht nennt dann keinen einzelnen nächsten Wert.
+        var rules = Engine.Rules.RuleSet.Classic with { CardValues = Engine.Rules.CardValueRule.Fixed, Jokers = Engine.Rules.JokerRule.Classic };
+        var state = GameSetup.Create(TestGame.Map, [new(SeatKind.Human, 1), new(SeatKind.Human, 2)], rules, 3).Value.State;
+
+        var view = ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B"], 0);
+
+        Assert.Null(view.NextTradeValue);
+        Assert.Equal(44, view.DrawPileCount);
+        Assert.Equal(Engine.Rules.JokerRule.Classic, view.Rules.Jokers);
+    }
+
+    [Fact]
     public void Events_EveryPrivateEngineEventHasARedaction()
     {
         // Neue private Ereignisse dürfen nicht unbemerkt ungeschwärzt bleiben.

@@ -72,8 +72,8 @@ public class CardTests
     [Fact]
     public void GR_K02_EscalatingValues()
     {
-        Assert.Equal([4, 6, 8, 10, 12, 15, 20, 25, 30, 35], Enumerable.Range(1, 10).Select(EscalatingCardValues.Instance.Value));
-        Assert.Throws<ArgumentOutOfRangeException>(() => EscalatingCardValues.Instance.Value(0));
+        Assert.Equal([4, 6, 8, 10, 12, 15, 20, 25, 30, 35], Enumerable.Range(1, 10).Select(EscalatingCardValues.ValueAt));
+        Assert.Throws<ArgumentOutOfRangeException>(() => EscalatingCardValues.ValueAt(0));
     }
 
     [Fact]

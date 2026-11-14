@@ -1,11 +1,12 @@
 namespace Conquer.Engine.Maps;
 
-/// <summary>Kartentyp (Symbol) einer Länderkarte.</summary>
+/// <summary>Kartentyp (Symbol) einer Karte. <see cref="Joker"/> gehört zu keinem Land (GR-K-06/GR-K-07).</summary>
 public enum CardSymbol
 {
     Infantry,
     Cavalry,
     Artillery,
+    Joker,
 }
 
 /// <summary>Kontinent mit stabiler ID und Bonus für vollständigen Besitz.</summary>

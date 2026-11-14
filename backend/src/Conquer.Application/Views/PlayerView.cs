@@ -61,8 +61,8 @@ public sealed record PlayerView
 
     public required int TradeCount { get; init; }
 
-    /// <summary>Einheiten für den nächsten Tausch (GR-K-02).</summary>
-    public required int NextTradeValue { get; init; }
+    /// <summary>Einheiten für den nächsten Tausch (GR-K-02); <c>null</c> bei festen Werten, die von den Symbolen abhängen (GR-K-03).</summary>
+    public required int? NextTradeValue { get; init; }
 
     public required bool TradeBonusUsedThisTurn { get; init; }
 
@@ -120,7 +120,7 @@ public static class ViewFactory
             DrawPileCount = state.DrawPile.Length,
             DiscardPileCount = state.DiscardPile.Length,
             TradeCount = state.TradeCount,
-            NextTradeValue = EscalatingCardValues.Instance.Value(state.TradeCount + 1),
+            NextTradeValue = CardDeck.ValueRule(state.Rules).NextValue(state.TradeCount + 1),
             TradeBonusUsedThisTurn = state.TradeBonusUsedThisTurn,
             Hand = viewer is { } v ? state.Hands[v] : [],
             Rules = state.Rules,
