@@ -15,8 +15,8 @@
 | F-03 | L-03 | Lobby erstellen | OK | GEPLANT | M4 | Server-Lobby, Einladungscode |
 | F-04 | L-04 | Lobby-Liste | TEIL | GEPLANT | M4 | Nur offene Lobbys, Live-Aktualisierung |
 | F-05 | L-05 | Lobby beitreten | TEIL | GEPLANT | M4 | Prüfung auf laufende Partie und volle Lobby |
-| F-06 | L-06 | Spielername (max. 15 Zeichen) | TEIL | IN ARBEIT | M1 | Serverseitig validiert, kein Injection-Risiko; Namen max. 15 Zeichen serverseitig geprüft (7.7a) |
-| F-07 | L-07 | Spielerfarbe (6, eindeutig) | TEIL | IN ARBEIT | M1 | Eindeutigkeit prüft die Engine beim Aufbau (7.1); atomar serverseitig, zusätzlich Muster/Symbol je Spieler (Barrierefreiheit) |
+| F-06 | L-06 | Spielername (max. 15 Zeichen) | TEIL | IN ARBEIT | M1 | Setup-Formular mit Prüfung (7.8a); Serverseitig validiert, kein Injection-Risiko; Namen max. 15 Zeichen serverseitig geprüft (7.7a) |
+| F-07 | L-07 | Spielerfarbe (6, eindeutig) | TEIL | IN ARBEIT | M1 | Farbwahl im Setup (7.8a); Eindeutigkeit prüft die Engine beim Aufbau (7.1); atomar serverseitig, zusätzlich Muster/Symbol je Spieler (Barrierefreiheit) |
 | F-08 | L-08 | Spieler entfernen | DEFEKT | GEPLANT | M4 | Nur Lobby-Leiter, nur vor Spielstart |
 | F-09 | L-09 | Lobby verlassen | DEFEKT | GEPLANT | M4 | Sauberes Verlassen, Leiterwechsel |
 | F-10 | L-10 | Chat (Lobby, Partie) | TEIL | GEPLANT | M4 | SignalR, Längenlimit, Rate-Limit, nur neue Nachrichten |
