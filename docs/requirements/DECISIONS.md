@@ -6,6 +6,8 @@
 >
 > **Quelle der Entscheidungen E-1 … E-9:** Vorgabe des Projektinhabers vom 14.11.2026, unverändert abgelegt unter
 > [`decisions/2026-11-14-E1-E9-UMSETZUNG.md`](decisions/2026-11-14-E1-E9-UMSETZUNG.md). Bei Abweichungen gilt diese Datei.
+> **Quelle von E-10 … E-13 und dem Namen (E-8):** Antwort des Projektinhabers vom 14.11.2026, abgelegt unter
+> [`decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md`](decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md).
 >
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer
 > Entscheidung keinen Umbau erfordert (`ARCHITECTURE.md` §2.1, `GAME_MODES.md`).
@@ -19,8 +21,14 @@
 | E-5 | 2 Spieler | **ENTSCHIEDEN** (14.11.2026) | Legacy-Variante: 40 Starteinheiten je Spieler, keine neutrale Armee; bewusst als Abweichung vom Classic dokumentiert (KL-03). Architektur erlaubt später eine Zwei-Spieler-Regel mit neutraler Armee | Schritt 7.1 (GR-G-04, GR-G-06) |
 | E-6 | Verteidigerwürfel | **ENTSCHIEDEN** (14.11.2026) | Standard: automatisch die maximal erlaubte Zahl, `min(2, Einheiten)`. Entscheidet die Engine über die Verteidigungsstrategie, **nie der angreifende Client**. Strategie erweiterbar (manuelle Wahl, KI-Strategien) | Schritt 7.3 (GR-A-03, ADR-0005) |
 | E-7 | Einseitige Nachbarschaften | **ENTSCHIEDEN** (14.11.2026) | Mittelamerika ↔ Venezuela und Ukraine ↔ Skandinavien korrigieren. Alle Verbindungen per Test auf Konsistenz, Vollständigkeit und Bidirektionalität prüfen | Schritt 6 (umgesetzt), Referenztest aller 83 Kanten |
-| E-8 | Name/Branding | **ENTSCHIEDEN** (14.11.2026) | Vorläufiger Projektname „CONQUER“, endgültiger Name folgt. Repo `conquer-rework` bleibt privat. Offizielle Risiko-Marken, Logos und geschütztes Branding nicht ungeprüft für eine Veröffentlichung verwenden | umgesetzt (README, NF-12, NF-16) |
+| E-8 | Name/Branding | **ENTSCHIEDEN** (14.11.2026, Name geändert) | Name des Spiels: **„Risiko - die bib Version“**. Repo `conquer-rework` bleibt privat. Technische Bezeichner (`Conquer.*`, Repo-Name, Konfigurationsschlüssel `Conquer:*`) bleiben unverändert. Offizielle Risiko-Marken, Logos und geschütztes Branding nicht ungeprüft veröffentlichen; da der Name die Marke „Risiko“ (Hasbro) enthält, braucht jede Veröffentlichung vorher eine markenrechtliche Prüfung (NF-16) | Anzeigename im Frontend (Schritt 8.1), README, NF-16 |
 | E-9 | Assets | **ENTSCHIEDEN** (14.11.2026) | Vorhandene Assets möglichst vollständig erhalten. Manifest mit Herkunft, Lizenzstatus und Verwendungszweck. Ungeklärte Rechte bleiben markiert und werden nicht ungeprüft veröffentlicht. Keine Zugangsdaten/Secrets. Grafiken und SVG-Daten sind visuelle Grundlage, **nicht fest an die Engine gekoppelt** | Asset-PR (alle Ressourcen + relevante Historie), Engine liest nur `logic` (ADR-0003) |
+| E-10 | Umfang M2 | **ENTSCHIEDEN** (14.11.2026) | M2 umfasst **Missionen, Joker und feste Tauschwerte**. Neutrale Armee bei 2 Spielern folgt **nach M3**, manuelle Verteidigerwahl **nach M4** (online) | M2 (Schritte 8.2 … 8.4) |
+| E-11 | Missionen | **ENTSCHIEDEN** (14.11.2026) | Im Missionsmodus gewinnt **auch die Weltherrschaft**. Bei Spielende werden **alle Missionen aufgedeckt** (Protokoll, Sieger-Anzeige). Im Hotseat erscheint die eigene Mission erst **nach der Übergabe**, wie die Handkarten | GR-S-03, GR-S-08 … GR-S-10 |
+| E-12 | Regeloptionen im Setup | **ENTSCHIEDEN** (14.11.2026) | Wählbar: **Siegbedingung, Kartenwerte, Joker**; Standard wie bisher (Weltherrschaft, steigend, ohne Joker). Übrige Optionen bleiben fest, bis sie implementiert sind | Schritt 8.4 |
+| E-13 | KI-Auswahl | **ENTSCHIEDEN** (14.11.2026) | Auswahl „KI“ im Setup **ausblenden, bis die KI kommt (M3)** | Schritt 8.1 |
+| E-14 | Joker-Details | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | 2 Joker zusätzlich (44 Karten). Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert. Joker zählen nicht für den +2-Bonus | GR-K-06, GR-K-07 |
+| E-15 | Missionsvergabe | VORSCHLAG (14.11.2026, Arbeitsgrundlage) | Jeder Spieler erhält beim Aufbau zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion des aktiven Spielers; nur dessen Mission kann dadurch erfüllt werden | GR-S-08 |
 
 ## Begründungen und Anmerkungen
 
@@ -45,7 +53,16 @@ Eliminierung ab 6 Karten (GR-V-03, GR-K-05).
 
 **E-7.** Beide Kanten sind in der Standardkarte beidseitig; einseitige Kanten sind Datenfehler.
 
-**E-8.** „CONQUER“ ist der Legacy-Titel (Logo A-31). GitHub leitet nach einer Umbenennung des Repos weiter.
+**E-8.** Bis 14.11.2026 galt der Arbeitstitel „CONQUER“ (Legacy-Titel, Logo A-31). Der Projektinhaber hat den Namen
+„Risiko - die bib Version“ festgelegt. „Risiko“ ist eine eingetragene Marke von Hasbro; für das private Repo und den
+Schulgebrauch ist das unkritisch, vor jeder Veröffentlichung ist eine markenrechtliche Prüfung nötig. Technische
+Bezeichner bleiben, weil eine Umbenennung von Namespaces, Repo und Konfiguration keinen Nutzen bringt.
+
+**E-10.** Neutrale Armee und manuelle Verteidigung verändern den Ablauf (nicht gesteuerter Sitz bzw. Eingabe des
+Verteidigers mitten im Zug des Angreifers) und passen besser zu KI (M3) und Online (M4).
+
+**E-14, E-15.** Technische Präzisierungen, die E-4, E-10 und E-11 umsetzen; sie gelten als Arbeitsgrundlage, bis
+der Projektinhaber anders entscheidet.
 
 **E-9.** Für ein privates Repo unkritisch. Musik ist CC BY 4.0 (Credits-Screen Pflicht). Ungeklärt sind
 Teamgrafiken, Klänge und SVG-Geometrie (Status `PRÜFEN`); vor einer Veröffentlichung ist Klärung oder Neuzeichnung

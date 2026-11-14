@@ -22,7 +22,7 @@
 
 - Karte `classic`: 42 Länder, 6 Kontinente mit Bonus Nordamerika 5, Südamerika 2, Europa 5, Afrika 3, Asien 7, Australien 2.
   Nachbarschaft ungerichtet (`MAP_DATA.md`).
-- 42 Länderkarten, je Land eine, Symbol Infanterie/Kavallerie/Artillerie (14/14/14), **keine Joker** (Joker als spätere Option, E-4).
+- 42 Länderkarten, je Land eine, Symbol Infanterie/Kavallerie/Artillerie (14/14/14). Standard ohne Joker; mit der Option `Jokers = Classic` zusätzlich 2 Joker ohne Land (E-4, E-10, E-14).
 - 15 Missionen für den späteren Missionsmodus (§8); im Standardmodus ungenutzt.
 - 6 Spielerfarben: gelb, rot, grün, blau, schwarz, rosa. Jede Farbe höchstens einmal je Partie.
 
@@ -69,8 +69,10 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 |---|---|
 | GR-K-01 | Tauschbar sind 3 Karten mit gleichem Symbol oder 3 Karten mit drei verschiedenen Symbolen |
 | GR-K-02 | Tauschwerte [**steigend** / fest] (E-4): Der partieweit gezählte 1. bis 6. Tausch bringt 4, 6, 8, 10, 12, 15 Einheiten, jeder weitere 5 mehr als der vorherige (7. = 20, 8. = 25 …). Der Zähler gilt für alle Spieler gemeinsam, unabhängig von der Kombination |
-| GR-K-03 | Feste Werte (Option, nicht in M1): 3× Infanterie = 4, 3× Kavallerie = 6, 3× Artillerie = 8, je eine = 10 |
+| GR-K-03 | Feste Werte (Option, M2, E-10): 3× Infanterie = 4, 3× Kavallerie = 6, 3× Artillerie = 8, je eine = 10 |
 | GR-K-04 | Gehört dem Spieler ein Land einer getauschten Karte, erhält er auf genau eines dieser Länder 2 zusätzliche Einheiten (höchstens einmal je Zug, auch wenn im Zug mehrfach getauscht wird) |
+| GR-K-06 | Joker (Option, M2, E-14): Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert der Kombination (z. B. Joker + Infanterie + Infanterie = 4, Joker + zwei verschiedene = 10) |
+| GR-K-07 | Joker gehören zu keinem Land und zählen nicht für den +2-Bonus (GR-K-04); sie werden wie andere Karten gezogen, getauscht, abgelegt und übergeben |
 | GR-K-05 | Ein Spieler, der einen anderen eliminiert, erhält dessen Handkarten. Hat er danach 6 oder mehr Karten, muss er sofort tauschen, bis er weniger als 5 hat, und setzt die Einheiten sofort |
 
 ## 7. Bewegen
@@ -87,10 +89,13 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 |---|---|
 | GR-S-01 | Ein Spieler ohne Länder scheidet aus und wird aus der Zugreihenfolge entfernt |
 | GR-S-02 | **Modus Weltherrschaft** (Standard, E-1): Sieger ist, wer alle 42 Länder besitzt |
-| GR-S-03 | **Modus Missionen** (Option, M2): Jeder Spieler erhält verdeckt eine Mission. Sieger ist, wer seine Mission erfüllt; geprüft wird nach jeder Aktion des aktiven Spielers |
+| GR-S-03 | **Modus Missionen** (Option, M2): Jeder Spieler erhält verdeckt eine Mission. Sieger ist, wer seine Mission erfüllt; geprüft wird nach jeder Aktion des aktiven Spielers. Die Weltherrschaft (GR-S-02) gewinnt auch in diesem Modus (E-11) |
 | GR-S-04 | Missionen 1–3: Der „Kontinent nach Wahl“ ist erfüllt, sobald irgendein dritter Kontinent vollständig besessen wird |
 | GR-S-05 | Missionen 10–15 („Farbe X vernichten“): Ist die Farbe nicht im Spiel, ist es die eigene Farbe oder wird sie von einem anderen Spieler eliminiert, gilt der Ersatzauftrag „24 Länder“ |
 | GR-S-06 | Mission 9: mindestens 18 Länder mit jeweils mindestens 2 Einheiten |
+| GR-S-08 | Missionsvergabe (E-15): Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen. Eine Aktion kann nur die Mission des aktiven Spielers erfüllen |
+| GR-S-09 | Die eigene Mission ist nur dem eigenen Sitz sichtbar; im Hotseat erst nach der Übergabe (E-11) |
+| GR-S-10 | Bei Spielende werden alle Missionen aufgedeckt (E-11) |
 | GR-S-07 | Ein Mensch, der die Partie verlässt, kann zurückkehren (Reconnect); bleibt er weg, kann der Sitz an eine KI übergeben werden (`MULTIPLAYER.md`) |
 
 ## 9. Abweichungen vom Legacy-Ist-Stand (AB)
@@ -117,7 +122,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 
 | # | Klassisch | Hier | Begründung |
 |---|---|---|---|
-| KL-01 | 44 Karten inkl. 2 Joker | 42 Karten ohne Joker (§1, GR-K-01) | Legacy-Daten R-21 enthalten keine Joker; E-4. Option `Jokers = Classic` vorgesehen |
+| KL-01 | 44 Karten inkl. 2 Joker | 42 Karten ohne Joker (§1, GR-K-01) | Legacy-Daten R-21 enthalten keine Joker; E-4. Option `Jokers = Classic` ab M2 (GR-K-06) |
 | KL-02 | Verteidiger wählt 1 oder 2 Würfel | Automatisch `min(2, Einheiten)` (GR-A-03) | Online sonst Wartezeit bei jedem Angriff; E-6, ADR-0005 |
 | KL-03 | 2 Spieler je nach Ausgabe mit neutraler Armee | 2 Spieler à 40 ohne Neutrale (GR-G-06) | Bewusste Abweichung (E-5), Legacy-Tabelle R-03. Option `TwoPlayer = NeutralArmy` vorgesehen |
 | KL-04 | Missionskarten der jeweiligen Auflage | Die 15 Missionen der Legacy-Daten (R-22) | Daten sind maßgeblich (E-1); Texte vor Veröffentlichung neu formulieren (E-9) |

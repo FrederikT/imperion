@@ -4,7 +4,9 @@
 
 ## 1. Screens
 Titel → (Neue Partie: Hotseat-Setup | Online: Lobby erstellen/beitreten → Lobby) → Partie → Ergebnis. Dazu Regeln,
-Einstellungen, Credits.
+Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
+- **Setup:** Spieler, Farben; Regeloptionen Siegbedingung, Kartenwerte, Joker (E-12). Die Auswahl „KI“ erscheint
+  erst mit M3 (E-13).
 
 ## 2. Partie-Layout (Basis 1920×1080, proportional skaliert)
 - **Karte** zentral: 42 SVG-Länder in Spielerfarbe, Einheiten-Badges, Seewege als gestrichelte Linien.
@@ -20,6 +22,7 @@ Einstellungen, Credits.
 - Klick auf eigenes Land → Auswahl; gültige Ziele werden hervorgehoben (Nachbarn bzw. erreichbare Länder).
 - Zahlenwahl über Stepper/Schieberegler statt freier Texteingabe (vermeidet F-4).
 - Hotseat: Übergabebildschirm zwischen Zügen menschlicher Spieler, damit Karten/Missionen verdeckt bleiben.
+- Missionsmodus: eigene Mission im Missions-Panel (nach der Übergabe); bei Spielende alle Missionen aufgedeckt (E-11).
 
 ## 4. Barrierefreiheit (Anforderung, kein Legacy)
 - Karte per Tastatur bedienbar: Tab/Pfeiltasten zwischen Ländern (Nachbarschaftsnavigation), Enter wählt.

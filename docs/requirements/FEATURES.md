@@ -34,7 +34,7 @@
 | F-22 | L-22 | Truppenbewegung | TEIL | FERTIG | M1 | GR-B-01 … GR-B-03: verbundene Kette eigener Länder (E-3, AB-11); Engine fertig (7.4), UI mit Hervorhebung verbundener Ziele (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-23 | L-23 | Spielerwechsel | TEIL | FERTIG | M1 | Zugwechsel reihum, Ausgeschiedene übersprungen; Engine fertig (7.4/7.5), Übergabebildschirm (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-24 | L-24 | Karten ziehen und tauschen | FEHLT | FERTIG | M1 | `GAME_RULES.md` §6, steigende Werte (E-4, AB-10); Engine fertig (7.6), Hand und Tausch in der Partie (7.8c); im E2E-Test über den Hub (Bot) durchlaufen, UI per Komponententest (7.9) |
-| F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-06 |
+| F-25 | L-25 | Missionen | FEHLT | GEPLANT | M2 | GR-S-03 … GR-S-10; Weltherrschaft gewinnt zusätzlich, Aufdecken bei Spielende (E-11) |
 | F-26 | L-26 | Siegbedingung | FEHLT | FERTIG | M1 | Weltherrschaft als Standard (E-1), Engine fertig (7.5); Missionen als Option in M2; Sieger-Anzeige (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-27 | L-27 | Ausscheiden | FEHLT | FERTIG | M1 | GR-S-01, Kartenübergabe GR-K-05; Engine fertig (7.5/7.6); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-28 | L-28 | Online-Synchronisierung | DEFEKT | IN ARBEIT | M1/M4 | SignalR + Versionen (ADR-0002); M1 nutzt bereits denselben Hub; Versionen, Idempotenz, ein Schreiber, gefilterte Sichten (7.7a), SignalR-Hub mit Sicht je Verbindung (7.7b) |
@@ -54,13 +54,13 @@
 | F | Funktion | Neu | MS | Anmerkung |
 |---|---|---|---|---|
 | F-50 | Hotseat-Partie (mehrere Sitze an einem Gerät) | FERTIG | M1 | Über denselben Server-Core; alle Sitze an einem Gerät, Übergabebildschirm verdeckt die Karten (7.8c), E2E-Test mit 7.9; im E2E-Test der ganzen Partie geprüft (7.9) |
-| F-51 | Einfache KI (`AI.md`) | GEPLANT | M3 | Deterministisch bei festem Seed |
+| F-51 | Einfache KI (`AI.md`) | GEPLANT | M3 | Deterministisch bei festem Seed; bis dahin ist „KI“ im Setup ausgeblendet (E-13) |
 | F-52 | Online-Partie mit getrennten Geräten | GEPLANT | M4 | Lobby, Einladungscode |
 | F-53 | Reconnect nach Verbindungsabbruch | GEPLANT | M5 | Sitzungstoken |
 | F-54 | Wiederaufnahme nach Serverneustart | IN ARBEIT | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite-Snapshot und Neustart-Test (7.7b) |
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |
 | F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
 | F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | IN ARBEIT | M1 (Basis) / M6 | `UI_DESIGN.md` §4; Karte: ein Tab-Stopp, Pfeiltasten, Enter, zugängliche Namen, Muster und Symbole zusätzlich zur Farbe (7.8b); Fokus dunkel–hell–dunkel, Ringe am Abzeichen, Stepper statt freier Eingabe, Ansagen per Live-Region (7.8c) |
-| F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | GEPLANT | M2 | `RuleSet`, Erweiterungsstellen ab M1 (`ARCHITECTURE.md` §2.1) |
+| F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | GEPLANT | M2 | M2: Siegbedingung, feste Tauschwerte, Joker im Setup (E-10, E-12); Neutrale nach M3, manuelle Verteidigung nach M4 |
 | F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | FERTIG | M1 | Ersetzt fehlendes Feedback; deutsches Protokoll und Live-Region für Screenreader (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-60 | Zug-Timer (online, optional) | GEPLANT | M4 | – |

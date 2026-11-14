@@ -17,4 +17,4 @@
 | NF-13 | Betrieb | Ein Prozess (Server liefert Frontend aus), SQLite-Datei, Konfiguration über Umgebungsvariablen |
 | NF-14 | Logging | Strukturiertes Logging (`ILogger`), keine Tokens/Personendaten in Logs |
 | NF-15 | Aufbewahrung | Beendete Partien samt Ereignissen 30 Tage, verwaiste Lobbys 24 h, `ProcessedActions` bis Partieende; Chat nur im Speicher. Bereinigung per Hintergrunddienst (Gegenmittel zu Legacy-Befund D-4) |
-| NF-16 | Branding | Projektname „CONQUER“ vorläufig; keine offiziellen Risiko-Marken, Logos oder geschützten Gestaltungselemente in veröffentlichten Ständen ohne Prüfung (E-8) |
+| NF-16 | Branding | Name „Risiko - die bib Version“ (E-8). Der Name enthält die Marke „Risiko“ (Hasbro): nur privat bzw. im Schulkontext; vor jeder Veröffentlichung markenrechtliche Prüfung. Keine offiziellen Risiko-Logos oder geschützten Gestaltungselemente in veröffentlichten Ständen ohne Prüfung |
