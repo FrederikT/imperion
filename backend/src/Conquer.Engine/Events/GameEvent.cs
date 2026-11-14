@@ -53,3 +53,9 @@ public sealed record ArmiesMoved(int PlayerId, string From, string To, int Total
 
 /// <summary>Ein Zug endet (GR-B-03); danach folgt <see cref="TurnStarted"/> des nächsten Spielers.</summary>
 public sealed record TurnEnded(int PlayerId, int Turn) : GameEvent;
+
+/// <summary>GR-S-01: Spieler ohne Länder ist ausgeschieden.</summary>
+public sealed record PlayerEliminated(int PlayerId, int EliminatedBy) : GameEvent;
+
+/// <summary>GR-S-02: Partie gewonnen.</summary>
+public sealed record GameWon(int PlayerId, int Turn) : GameEvent;

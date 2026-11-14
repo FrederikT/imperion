@@ -91,6 +91,23 @@ internal static class AttackRules
             ConqueredThisTurn = true,
         };
         events.Add(new TerritoryConquered(playerId, defenderId, action.From, action.To, occupation.MinArmies, occupation.MaxArmies));
+
+        // GR-S-01: Wer kein Land mehr hat, scheidet aus (Kartenübergabe GR-K-05 folgt in 7.6).
+        if (conquered.TerritoryCount(defenderId) == 0)
+        {
+            var defender = conquered.Players[defenderId];
+            conquered = conquered with { Players = conquered.Players.SetItem(defenderId, defender with { Eliminated = true, ArmiesToPlace = 0 }) };
+            events.Add(new PlayerEliminated(defenderId, playerId));
+        }
+
+        // GR-S-02: Sieg sofort bei der Eroberung; ein Nachrücken ist dann nicht mehr nötig.
+        if (VictoryRules.For(conquered).Winner(map, conquered) is { } winner)
+        {
+            events.Add(new PhaseChanged(playerId, GamePhase.Attack, GamePhase.GameOver));
+            events.Add(new GameWon(winner, conquered.Turn));
+            return Success(conquered with { Phase = GamePhase.GameOver, Occupation = null, Winner = winner }, events);
+        }
+
         events.Add(new PhaseChanged(playerId, GamePhase.Attack, GamePhase.Occupy));
         return Success(conquered, events);
     }
