@@ -33,7 +33,13 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(view);
-        var me = view.CurrentPlayer;
+        // Nur die Sicht des eigenen Sitzes, und nur wenn dieser am Zug ist (AI.md, Review #32)
+        var me = view.Viewer ?? throw new InvalidOperationException("Die KI braucht die Sicht ihres eigenen Sitzes, keine Zuschauersicht.");
+        if (me != view.CurrentPlayer)
+        {
+            throw new InvalidOperationException($"Sitz {me} ist nicht am Zug (am Zug: {view.CurrentPlayer}).");
+        }
+
         var board = new Board(map, view);
 
         return view.Phase switch
@@ -144,9 +150,10 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
     {
         var o = view.Occupation ?? throw new InvalidOperationException("Nachrücken ohne offene Eroberung.");
 
-        // Hat das Quellland danach keine fremden Nachbarn mehr, rückt alles bis auf 1 nach (Ziel gehört schon uns).
+        // AI.md 3: Hat das Quellland danach keine fremden Nachbarn mehr, rückt alles bis auf 1 nach (Ziel gehört schon uns),
+        // sonst max(Würfelzahl der letzten Runde, Hälfte der verfügbaren Einheiten); MinArmies ist die Würfelzahl (GR-A-06).
         var sourceSafe = !board.ForeignNeighbors(o.From, me).Any();
-        var armies = sourceSafe ? o.MaxArmies : Math.Max(o.MinArmies, (o.MaxArmies + o.MinArmies) / 2);
+        var armies = sourceSafe ? o.MaxArmies : Math.Max(o.MinArmies, (o.MaxArmies + 1) / 2);
         return new Occupy(Math.Clamp(armies, o.MinArmies, o.MaxArmies));
     }
 

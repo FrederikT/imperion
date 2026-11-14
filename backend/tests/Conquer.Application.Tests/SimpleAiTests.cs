@@ -14,7 +14,7 @@ public class SimpleAiTests
 {
     private const int ActionLimit = 30_000;
 
-    private sealed record Result(int Winner, int Turn, int Actions, string Canonical, double AverageMs, double SlowestMs);
+    private sealed record Result(int Winner, int Turn, int Actions, string Canonical, double AverageMs, double P99Ms);
 
     private static Result Play(int players, ulong seed, RuleSet? rules = null)
     {
@@ -25,7 +25,7 @@ public class SimpleAiTests
         var ais = seats.Select((_, i) => new SimpleAi(seed * 31 + (ulong)i)).ToArray();
         var actions = 0;
         var total = TimeSpan.Zero;
-        var slowest = TimeSpan.Zero;
+        var durations = new List<double>();
 
         while (state.Phase != GamePhase.GameOver)
         {
@@ -37,9 +37,9 @@ public class SimpleAiTests
             var action = ais[seat].NextAction(TestGame.Map, view);
             watch.Stop();
             total += watch.Elapsed;
-            if (actions > 50 && watch.Elapsed > slowest)
+            if (actions > 50)
             {
-                slowest = watch.Elapsed; // die ersten Aufrufe enthalten JIT-Zeit
+                durations.Add(watch.Elapsed.TotalMilliseconds); // die ersten Aufrufe enthalten JIT-Zeit
             }
 
             var result = GameRules.Apply(TestGame.Map, state, seat, action);
@@ -47,7 +47,9 @@ public class SimpleAiTests
             state = result.Value.State;
         }
 
-        return new Result(state.Winner!.Value, state.Turn, actions, state.ToCanonicalString(), total.TotalMilliseconds / actions, slowest.TotalMilliseconds);
+        durations.Sort();
+        var p99 = durations.Count == 0 ? 0 : durations[(int)(durations.Count * 0.99)];
+        return new Result(state.Winner!.Value, state.Turn, actions, state.ToCanonicalString(), total.TotalMilliseconds / actions, p99);
     }
 
     public static TheoryData<int, ulong> HundredGames()
@@ -94,10 +96,11 @@ public class SimpleAiTests
     [Fact]
     public void DecisionsStayWithinTheTimeBudget()
     {
-        // AI.md: ≤ 50 ms je Entscheidung auf dem Server (großzügig gemessen, ohne JIT-Anlauf)
+        // AI.md: ≤ 50 ms je Entscheidung auf dem Server. Geprüft wird das 99. Perzentil ohne JIT-Anlauf, damit ein
+        // einzelner GC-Lauf auf einem geteilten CI-Läufer den Test nicht sporadisch reißt (Review #32).
         var result = Play(6, 3001);
 
-        Assert.True(result.SlowestMs < 50, $"langsamste Entscheidung {result.SlowestMs:F1} ms");
+        Assert.True(result.P99Ms < 50, $"99. Perzentil {result.P99Ms:F1} ms");
     }
 
     [Fact]
@@ -133,6 +136,93 @@ public class SimpleAiTests
         var attack = Assert.IsType<Attack>(new SimpleAi(1).NextAction(TestGame.Map, ViewFactory.Create(Guid.Empty, TestGame.Map, arranged, ["A", "B"], me)));
         Assert.Equal((source, 3), (attack.From, attack.Dice));
         Assert.NotEqual(me, territories[attack.To].Owner);
-        Assert.Contains(target, TestGame.Map.NeighborsOf(source));
+        Assert.Equal(3, territories[attack.To].Armies);
+        Assert.Contains(attack.To, TestGame.Map.NeighborsOf(source));
+    }
+
+    // ------------------------------------------------------------------ gezielte Lagen (Review #32)
+
+    private static (GameState State, int Me) InPhase(GamePhase phase, ulong seed = 9)
+    {
+        var state = GameSetup.Create(TestGame.Map, [new(SeatKind.Ai, 1), new(SeatKind.Ai, 2)], RuleSet.Classic, seed).Value.State;
+        while (state.Phase != GamePhase.Attack)
+        {
+            state = GameRules.Apply(TestGame.Map, state, state.CurrentPlayer, TestGame.NextSimpleAction(state)).Value.State;
+        }
+
+        return (state with { Phase = phase }, state.CurrentPlayer);
+    }
+
+    private static GameState Arrange(GameState state, params (string Id, int Owner, int Armies)[] territories) =>
+        state with
+        {
+            Territories = territories.Aggregate(state.Territories, (acc, t) => acc.SetItem(t.Id, new TerritoryState(t.Owner, t.Armies))),
+        };
+
+    private static GameAction Decide(GameState state, int me) =>
+        new SimpleAi(1).NextAction(TestGame.Map, ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B"], me));
+
+    [Fact]
+    public void Occupy_MovesEverythingWhenTheSourceIsSafeOtherwiseHalf()
+    {
+        var (state, me) = InPhase(GamePhase.Occupy);
+        var other = 1 - me;
+        // Ostaustralien und Neuguinea gehören uns, Westaustralien wurde von Neuguinea aus erobert
+        var all = state.Territories.Keys.Select(id => (id, other, 2)).ToArray();
+        state = Arrange(state, all);
+        state = Arrange(state, ("new-guinea", me, 1), ("western-australia", me, 3), ("eastern-australia", me, 3), ("indonesia", me, 3));
+        var safe = state with { Occupation = new PendingOccupation("new-guinea", "western-australia", 3, 8) };
+        Assert.Equal(8, Assert.IsType<Occupy>(Decide(safe, me)).Armies);
+
+        // Indonesien fremd: Neuguinea bleibt Front → max(3, ⌈8/2⌉) = 4
+        var unsafeState = Arrange(safe, ("indonesia", other, 2));
+        Assert.Equal(4, Assert.IsType<Occupy>(Decide(unsafeState, me)).Armies);
+    }
+
+    [Fact]
+    public void Fortify_MovesTheStrongestInteriorToTheFrontOrEndsTheTurn()
+    {
+        var (state, me) = InPhase(GamePhase.Fortify);
+        var other = 1 - me;
+        state = Arrange(state, [.. state.Territories.Keys.Select(id => (id, other, 1))]);
+        // Australien gehört uns: Ostaustralien ist Binnenland (nur eigene Nachbarn), Indonesien ist Front zu Siam
+        state = Arrange(state, ("eastern-australia", me, 6), ("western-australia", me, 1), ("new-guinea", me, 1), ("indonesia", me, 1));
+
+        var move = Assert.IsType<Fortify>(Decide(state, me));
+        Assert.Equal(("eastern-australia", "indonesia", 5), (move.From, move.To, move.Armies));
+
+        // Ohne Binnenland mit Einheiten: Zug beenden
+        Assert.IsType<EndTurn>(Decide(Arrange(state, ("eastern-australia", me, 1)), me));
+    }
+
+    [Fact]
+    public void Reinforce_TradesFirstWhenHoldingFiveCardsAndAlsoInForcedTrade()
+    {
+        var (state, me) = InPhase(GamePhase.Reinforce);
+        var cards = TestGame.Map.Territories.Select(t => t.Id).Take(5).ToArray();
+        state = state with
+        {
+            PlacementQuota = 3,
+            Hands = state.Hands.SetItem(me, [.. cards]),
+            DrawPile = [.. state.DrawPile.Where(c => !cards.Contains(c))],
+        };
+        state = state with { Players = state.Players.SetItem(me, state.Players[me] with { ArmiesToPlace = 3 }) };
+
+        var trade = Assert.IsType<TradeCards>(Decide(state, me));
+        Assert.True(GameRules.Apply(TestGame.Map, state, me, trade).IsSuccess);
+
+        // Pflichttausch mit Quote 0: ebenfalls zuerst tauschen
+        var forced = state with { Phase = GamePhase.ForcedTrade, PlacementQuota = 0, Players = state.Players.SetItem(me, state.Players[me] with { ArmiesToPlace = 0 }) };
+        Assert.IsType<TradeCards>(Decide(forced, me));
+    }
+
+    [Fact]
+    public void RefusesForeignOrSpectatorViews()
+    {
+        var (state, me) = InPhase(GamePhase.Attack);
+        var ai = new SimpleAi(1);
+
+        Assert.Throws<InvalidOperationException>(() => ai.NextAction(TestGame.Map, ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B"], 1 - me)));
+        Assert.Throws<InvalidOperationException>(() => ai.NextAction(TestGame.Map, ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B"], viewer: null)));
     }
 }

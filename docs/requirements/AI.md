@@ -26,7 +26,9 @@
 - Verstärken: Frontland mit höchster Bedrohung, Vorrang für Kontinente mit ≥ 50 % eigenem Besitz; alles auf ein Land.
 - Angreifen: nur mit eigenen Einheiten ≥ Ziel + 2, maximale Würfel; Vorrang für Ziele, die einen Kontinent vervollständigen
   (+50) oder einen fremden Kontinentbonus brechen (+25). Die Bedingung wird vor jeder Kampfrunde neu geprüft (Abbruch).
-- Nachrücken: alles, wenn das Quellland danach keine fremden Nachbarn hat, sonst Mitte zwischen Minimum und Maximum.
+- Nachrücken: alles, wenn das Quellland danach keine fremden Nachbarn hat, sonst `max(Würfelzahl, ⌈Hälfte⌉)` der
+  verfügbaren Einheiten (wie oben unter 3).
+- Die KI arbeitet nur mit der Sicht ihres eigenen Sitzes, wenn dieser am Zug ist; sonst löst sie eine Ausnahme aus.
 - Bewegen: stärkstes Binnenland an das verbundene Frontland mit dem größten Rückstand zur Bedrohung.
 - Karten: erster gültiger Satz sofort (auch mit Joker). Missionen beachtet die Stufe noch nicht.
 
