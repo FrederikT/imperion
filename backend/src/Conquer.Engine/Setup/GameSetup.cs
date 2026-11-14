@@ -99,6 +99,12 @@ public static class GameSetup
         // damit die Verteilung zu einem Seed unverändert bleibt.
         var deck = random.Shuffle(map.Territories.Select(t => t.Id).Order(StringComparer.Ordinal)).ToImmutableArray();
 
+        // GR-S-08: Missionen nach dem Stapel, damit Verteilung und Stapel zu einem Seed in beiden Modi gleich bleiben.
+        ImmutableArray<MissionAssignment> missions = rules.Victory == VictoryRule.Missions
+            ? MissionRules.Assign(map, [.. seats.Select(s => s.ColorId)], random)
+            : [];
+        events.AddRange(missions.Select((m, seat) => new MissionAssigned(seat, m.MissionId, m.Fallback)));
+
         var state = new GameState
         {
             Version = 0,
@@ -115,6 +121,7 @@ public static class GameSetup
             DrawPile = deck,
             DiscardPile = [],
             Random = random.State,
+            Missions = missions,
         };
 
         // GR-G-05: Die Setzrunde beginnt beim Ersten der Zugreihenfolge, der noch Einheiten hat.
@@ -164,6 +171,12 @@ public static class GameSetup
         {
             return new EngineError(SetupErrors.InitialPlacement,
                 $"InitialPlacementPerTurn muss zwischen {RuleSet.MinInitialPlacementPerTurn} und {RuleSet.MaxInitialPlacementPerTurn} liegen.");
+        }
+
+        // GR-S-08: jeder Sitz braucht eine eigene Mission
+        if (rules.Victory == VictoryRule.Missions && map.Missions.Count(m => MissionRules.IsAvailable(m, seats.Count)) < seats.Count)
+        {
+            return new EngineError(SetupErrors.MapTooSmall, $"Karte '{map.Id}' hat zu wenige Missionen für {seats.Count} Spieler.");
         }
 
         // Jeder Spieler braucht mindestens ein Land, und das Kontingent muss für die verteilten Länder reichen.

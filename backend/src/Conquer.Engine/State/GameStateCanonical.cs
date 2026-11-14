@@ -10,7 +10,10 @@ namespace Conquer.Engine.State;
 /// </summary>
 public static class GameStateCanonical
 {
-    /// <summary>Schemaversion der Textform; erhöhen, wenn sich das Format ändert.</summary>
+    /// <summary>
+    /// Schemaversion der Textform; erhöhen, wenn sich das Format ändert. Format 5 enthält die Zeile <c>missions=</c> nur im
+    /// Missionsmodus, sodass Zustände ohne Missionen (und ihre Golden-Werte) unverändert bleiben.
+    /// </summary>
     public const int FormatVersion = 5;
 
     public static string ToCanonicalString(this GameState state)
@@ -53,6 +56,11 @@ public static class GameStateCanonical
         sb.Append(inv, $"draw={string.Join(',', state.DrawPile)}\n");
         sb.Append(inv, $"discard={string.Join(',', state.DiscardPile)}\n");
         sb.Append(inv, $"trades={state.TradeCount},{state.TradeBonusUsedThisTurn}\n");
+        if (!state.Missions.IsDefaultOrEmpty)
+        {
+            sb.Append(inv, $"missions={string.Join(',', state.Missions.Select(m => string.Create(inv, $"{m.MissionId}{(m.Fallback ? "*" : "")}")))}\n");
+        }
+
         var rnd = state.Random;
         sb.Append(inv, $"random={rnd.S0:X16},{rnd.S1:X16},{rnd.S2:X16},{rnd.S3:X16}\n");
         return sb.ToString();

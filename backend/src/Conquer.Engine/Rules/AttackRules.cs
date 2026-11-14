@@ -99,6 +99,11 @@ internal static class AttackRules
             conquered = conquered with { Players = conquered.Players.SetItem(defenderId, defender with { Eliminated = true, ArmiesToPlace = 0 }) };
             events.Add(new PlayerEliminated(defenderId, playerId));
 
+            // GR-S-05: Missionen auf diese Farbe wechseln für alle anderen zum Ersatzauftrag
+            var missionChange = MissionRules.OnEliminated(map, conquered, defenderId, playerId);
+            conquered = missionChange.State;
+            events.AddRange(missionChange.Events);
+
             // GR-K-05: Handkarten gehen an den Eliminierer (auch beim Sieg, damit der Endzustand vollständig ist).
             var transfer = CardRules.TransferHand(conquered, defenderId, playerId);
             conquered = transfer.State;

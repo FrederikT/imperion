@@ -59,6 +59,11 @@ public sealed record PendingOccupation(string From, string To, int MinArmies, in
 /// <param name="Eliminated">GR-S-01: ohne Länder ausgeschieden; bleibt in <see cref="GameState.TurnOrder"/>, wird aber übersprungen.</param>
 public sealed record PlayerState(int Id, SeatKind Kind, int ColorId, int StartingArmies, int ArmiesToPlace, bool Eliminated = false);
 
+/// <summary>
+/// GR-S-08: Mission eines Sitzes (ID aus der Karte). <paramref name="Fallback"/>: Ersatzauftrag nach GR-S-05 gilt.
+/// </summary>
+public sealed record MissionAssignment(int MissionId, bool Fallback);
+
 /// <summary>Besitz und Truppen eines Landes.</summary>
 public sealed record TerritoryState(int Owner, int Armies);
 
@@ -126,6 +131,12 @@ public sealed record GameState
     public int? Winner { get; init; }
 
     public required RandomState Random { get; init; }
+
+    /// <summary>
+    /// GR-S-08: Missionen je Spieler-ID; leer außerhalb des Missionsmodus. Verdeckt: nur der eigene Sitz sieht die
+    /// eigene Mission, bis Spielende (GR-S-09/GR-S-10).
+    /// </summary>
+    public ImmutableArray<MissionAssignment> Missions { get; init; } = [];
 
     public int CurrentPlayer => TurnOrder[TurnIndex];
 

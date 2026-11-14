@@ -68,6 +68,15 @@ public sealed record PlayerView
 
     /// <summary>Nur die eigene Hand des Betrachters; leer für Zuschauer.</summary>
     public required ImmutableArray<string> Hand { get; init; }
+
+    /// <summary>Regeloptionen der Partie (öffentlich, `GAME_MODES.md`).</summary>
+    public required RuleSet Rules { get; init; }
+
+    /// <summary>GR-S-09: nur die eigene Mission des Betrachters; <c>null</c> für Zuschauer und ohne Missionsmodus.</summary>
+    public required MissionAssignment? Mission { get; init; }
+
+    /// <summary>GR-S-10: alle Missionen (Index = Spieler-ID), erst bei Spielende; sonst leer.</summary>
+    public required ImmutableArray<MissionAssignment> RevealedMissions { get; init; }
 }
 
 /// <summary>Karte in einer Ereignisfassung ohne Kartenidentität (für andere Sitze).</summary>
@@ -114,10 +123,16 @@ public static class ViewFactory
             NextTradeValue = EscalatingCardValues.Instance.Value(state.TradeCount + 1),
             TradeBonusUsedThisTurn = state.TradeBonusUsedThisTurn,
             Hand = viewer is { } v ? state.Hands[v] : [],
+            Rules = state.Rules,
+            Mission = viewer is { } own && !state.Missions.IsDefaultOrEmpty ? state.Missions[own] : null,
+            RevealedMissions = state.Phase == GamePhase.GameOver && !state.Missions.IsDefaultOrEmpty ? state.Missions : [],
         };
     }
 
-    /// <summary>Ereignisse für einen Empfänger: private Ereignisse anderer Sitze werden geschwärzt.</summary>
+    /// <summary>
+    /// Ereignisse für einen Empfänger: private Ereignisse anderer Sitze werden geschwärzt; Missionsereignisse anderer
+    /// Sitze entfallen ganz (GR-S-09), weil schon ihr Zeitpunkt nichts verraten soll, was nicht ohnehin öffentlich ist.
+    /// </summary>
     public static ImmutableArray<GameEvent> EventsFor(IEnumerable<GameEvent> events, int? viewer)
     {
         ArgumentNullException.ThrowIfNull(events);
@@ -126,8 +141,9 @@ public static class ViewFactory
             PrivateGameEvent p when p.Recipient == viewer => e,
             CardDrawn d => new CardDrawnRedacted(d.PlayerId),
             CardsTransferred t => new CardsTransferredRedacted(t.FromPlayer, t.ToPlayer, t.Cards.Length),
+            MissionAssigned or MissionChanged => null,
             PrivateGameEvent => throw new InvalidOperationException($"Privates Ereignis {e.GetType().Name} ohne Schwärzung."),
             _ => e,
-        })];
+        }).OfType<GameEvent>()];
     }
 }
