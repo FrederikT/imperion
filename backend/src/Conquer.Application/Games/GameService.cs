@@ -112,8 +112,8 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
             }
 
             // Nach einem Persistenzfehler neu aus der Datenbank laden (Speicher und Datenbank stimmen dann überein).
+            // Nicht verwerfen: ein Aufrufer könnte die Sitzung noch halten (Sperre freigeben muss möglich bleiben, Review #31).
             _sessions.TryRemove(new KeyValuePair<Guid, GameSession>(gameId, session));
-            session.Dispose();
         }
 
         var loaded = await repository.LoadAsync(gameId, cancellationToken).ConfigureAwait(false);
@@ -124,9 +124,15 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
 
         var restored = new GameSession(gameId, Map, l.State, l.Seats, repository) { LastUsed = _clock.GetUtcNow() };
         var winner = _sessions.GetOrAdd(gameId, restored);
+        if (winner.Evicted || winner.Faulted)
+        {
+            // Zwischen Markieren und Entfernen gefunden: durch die frisch geladene Sitzung ersetzen (Review #31)
+            winner = _sessions.TryUpdate(gameId, restored, winner) ? restored : _sessions.GetOrAdd(gameId, restored);
+        }
+
         if (!ReferenceEquals(winner, restored))
         {
-            restored.Dispose();
+            restored.Dispose(); // nie herausgegeben, daher gefahrlos
         }
 
         return winner;

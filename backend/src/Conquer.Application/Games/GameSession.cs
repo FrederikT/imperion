@@ -118,7 +118,7 @@ public sealed class GameSession : IDisposable
     /// </summary>
     public bool TryMarkEvicted()
     {
-        if (!_lock.Wait(0))
+        if (Faulted || !_lock.Wait(0))
         {
             return false;
         }
