@@ -1,0 +1,84 @@
+:host {
+  display: block;
+}
+
+.map {
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+}
+
+.sea {
+  fill: #1d6fa5;
+}
+
+.sea-route {
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+  opacity: 0.8;
+}
+
+.territory {
+  cursor: pointer;
+  outline: none;
+
+  .land {
+    stroke: #ffffff;
+    stroke-width: 1;
+  }
+
+  &:focus-visible .land,
+  &:hover .land {
+    stroke: #111111;
+    stroke-width: 4;
+  }
+
+  &.target .land {
+    stroke: #ffd800;
+    stroke-width: 5;
+    stroke-dasharray: 8 4;
+  }
+
+  &.selected .land {
+    stroke: #000000;
+    stroke-width: 7;
+  }
+}
+
+.pattern {
+  pointer-events: none;
+}
+
+.badge {
+  pointer-events: none;
+
+  circle {
+    stroke: #111111;
+    stroke-width: 2;
+  }
+
+  text {
+    text-anchor: middle;
+    font-family: system-ui, sans-serif;
+    font-weight: 700;
+    fill: #111111;
+    paint-order: stroke;
+    stroke: #ffffff;
+    stroke-width: 3px;
+  }
+
+  .symbol {
+    font-size: 11px;
+  }
+
+  .count {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

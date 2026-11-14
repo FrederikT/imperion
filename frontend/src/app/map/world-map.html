@@ -1,0 +1,87 @@
+<svg
+  class="map"
+  viewBox="0 0 1920 1080"
+  role="group"
+  aria-label="Weltkarte: Pfeiltasten wechseln zum Nachbarland, Enter wählt aus"
+>
+  <defs>
+    <pattern
+      id="p-stripes"
+      width="8"
+      height="8"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(45)"
+    >
+      <rect width="3" height="8" fill="rgba(0,0,0,0.35)" />
+    </pattern>
+    <pattern id="p-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.6" fill="rgba(0,0,0,0.4)" />
+    </pattern>
+    <pattern id="p-cross" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 0L10 10M10 0L0 10" stroke="rgba(0,0,0,0.35)" stroke-width="1.5" />
+    </pattern>
+    <pattern id="p-grid" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 0H9M0 0V9" stroke="rgba(0,0,0,0.35)" stroke-width="1.5" />
+    </pattern>
+    <pattern id="p-wave" width="12" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 3Q3 0 6 3T12 3" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="1.5" />
+    </pattern>
+  </defs>
+
+  <rect class="sea" width="1920" height="1080" />
+
+  @for (r of seaRoutes(); track $index) {
+    <line
+      class="sea-route"
+      [attr.x1]="r.x1"
+      [attr.y1]="r.y1"
+      [attr.x2]="r.x2"
+      [attr.y2]="r.y2"
+      aria-hidden="true"
+    />
+  }
+
+  <g [attr.transform]="transform()">
+    @for (t of models(); track t.id) {
+      <g
+        #territory
+        class="territory"
+        role="button"
+        [attr.tabindex]="t.id === tabStop() ? 0 : -1"
+        [attr.aria-label]="t.ariaLabel"
+        [attr.aria-pressed]="t.id === selected()"
+        [attr.data-territory]="t.id"
+        [class.selected]="t.id === selected()"
+        [class.target]="isTarget(t.id)"
+        (click)="activated.emit(t.id)"
+        (keydown)="onKeydown($event, t.id)"
+        (focus)="setFocused(t.id)"
+        (mouseenter)="setFocused(t.id)"
+      >
+        <path class="land" [attr.d]="t.path" [attr.fill]="t.fill" />
+        @if (t.pattern !== 'p-none') {
+          <path
+            class="pattern"
+            [attr.d]="t.path"
+            [attr.fill]="'url(#' + t.pattern + ')'"
+            aria-hidden="true"
+          />
+        }
+      </g>
+    }
+  </g>
+
+  @for (t of models(); track t.id) {
+    <g
+      class="badge"
+      [attr.transform]="
+        'translate(' + (t.label[0] + labelOffset()) + ' ' + (t.label[1] + labelOffset()) + ')'
+      "
+      aria-hidden="true"
+    >
+      <circle r="17" [attr.fill]="t.fill" />
+      <text class="symbol" y="-4">{{ t.symbol }}</text>
+      <text class="count" y="11">{{ t.armies }}</text>
+    </g>
+  }
+</svg>

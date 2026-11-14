@@ -1,0 +1,163 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { TestBed } from '@angular/core/testing';
+import { ColorsJson, MapData, MapJson } from '../core/map-data';
+import { PlayerSummary, TerritoryView } from '../core/protocol';
+import { WorldMap, neighborInDirection } from './world-map';
+
+const root = join(process.cwd(), '..', 'data');
+const mapJson = JSON.parse(
+  readFileSync(join(root, 'maps', 'classic', 'map.json'), 'utf-8'),
+) as MapJson;
+const colorsJson = JSON.parse(
+  readFileSync(join(root, 'themes', 'classic', 'colors.json'), 'utf-8'),
+) as ColorsJson;
+const data = new MapData(mapJson, colorsJson);
+
+const players: PlayerSummary[] = [
+  {
+    id: 0,
+    name: 'Anna',
+    kind: 'human',
+    colorId: 1,
+    eliminated: false,
+    territories: 21,
+    armies: 30,
+    cards: 0,
+    armiesToPlace: 0,
+  },
+  {
+    id: 1,
+    name: 'Ben',
+    kind: 'human',
+    colorId: 2,
+    eliminated: false,
+    territories: 21,
+    armies: 30,
+    cards: 0,
+    armiesToPlace: 0,
+  },
+];
+const territories: TerritoryView[] = mapJson.logic.territories.map((t, i) => ({
+  id: t.id,
+  owner: i % 2,
+  armies: 1 + (i % 3),
+}));
+const labels = Object.fromEntries(
+  Object.entries(mapJson.geometry.territories).map(([id, g]) => [id, g.labelPosition]),
+) as Record<string, [number, number]>;
+
+describe('neighborInDirection', () => {
+  it('finds plausible neighbors by direction', () => {
+    expect(neighborInDirection('alaska', 'ArrowRight', data.neighbors.get('alaska')!, labels)).toBe(
+      'northwest-territory',
+    );
+    expect(neighborInDirection('brazil', 'ArrowRight', data.neighbors.get('brazil')!, labels)).toBe(
+      'north-africa',
+    );
+    // Venezuela liegt von Mittelamerika aus rechts (leicht unterhalb), die westlichen USA oben.
+    const ca = data.neighbors.get('central-america')!;
+    expect(neighborInDirection('central-america', 'ArrowRight', ca, labels)).toBe('venezuela');
+    expect(neighborInDirection('central-america', 'ArrowUp', ca, labels)).toBe(
+      'western-united-states',
+    );
+  });
+
+  it('wraps across the map edge between Alaska and Kamchatka', () => {
+    expect(neighborInDirection('alaska', 'ArrowLeft', data.neighbors.get('alaska')!, labels)).toBe(
+      'kamchatka',
+    );
+    expect(
+      neighborInDirection('kamchatka', 'ArrowRight', data.neighbors.get('kamchatka')!, labels),
+    ).toBe('alaska');
+  });
+
+  it('returns null when no neighbor lies in that direction', () => {
+    expect(
+      neighborInDirection('argentina', 'ArrowDown', data.neighbors.get('argentina')!, labels),
+    ).toBeNull();
+  });
+
+  it('only ever returns real neighbors', () => {
+    for (const [id, neighbors] of data.neighbors) {
+      for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'] as const) {
+        const next = neighborInDirection(id, key, neighbors, labels);
+        if (next) {
+          expect(data.areAdjacent(id, next)).toBe(true);
+        }
+      }
+    }
+  });
+});
+
+describe('WorldMap', () => {
+  async function render(selected: string | null = null, targets: string[] = []) {
+    await TestBed.configureTestingModule({ imports: [WorldMap] }).compileComponents();
+    const fixture = TestBed.createComponent(WorldMap);
+    fixture.componentRef.setInput('data', data);
+    fixture.componentRef.setInput('territories', territories);
+    fixture.componentRef.setInput('players', players);
+    fixture.componentRef.setInput('selected', selected);
+    fixture.componentRef.setInput('targets', targets);
+    await fixture.whenStable();
+    return fixture;
+  }
+
+  it('renders 42 accessible territories with owner and armies', async () => {
+    const fixture = await render();
+    const element = fixture.nativeElement as HTMLElement;
+    const nodes = element.querySelectorAll('[data-territory]');
+
+    expect(nodes.length).toBe(42);
+    expect(element.querySelector('[data-territory="alaska"]')?.getAttribute('aria-label')).toBe(
+      'Alaska, Anna (gelb), 1 Einheit',
+    );
+    expect(element.querySelectorAll('.sea-route').length).toBe(17);
+  });
+
+  it('distinguishes players not only by color but by symbol and pattern', async () => {
+    const fixture = await render();
+    const element = fixture.nativeElement as HTMLElement;
+    const symbols = new Set(
+      [...element.querySelectorAll('.badge .symbol')].map((n) => n.textContent),
+    );
+
+    expect(symbols).toEqual(new Set(['●', '▲']));
+    expect(element.querySelectorAll('.pattern').length).toBe(21); // Spieler 2 hat Streifen, Spieler 1 kein Muster
+  });
+
+  it('has exactly one tab stop and marks selection and targets', async () => {
+    const fixture = await render('brazil', ['peru', 'venezuela']);
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelectorAll('[tabindex="0"]').length).toBe(1);
+    expect(element.querySelector('[tabindex="0"]')?.getAttribute('data-territory')).toBe('brazil');
+    expect(element.querySelector('[data-territory="brazil"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(element.querySelectorAll('.target').length).toBe(2);
+  });
+
+  it('emits activation on Enter and click and moves focus with arrow keys', async () => {
+    const fixture = await render('alaska');
+    const map = fixture.componentInstance;
+    const activated: string[] = [];
+    map.activated.subscribe((id) => activated.push(id));
+    const alaska = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-territory="alaska"]',
+    ) as SVGGElement;
+
+    alaska.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    alaska.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    alaska.dispatchEvent(new MouseEvent('click'));
+    await fixture.whenStable();
+
+    expect(activated).toEqual(['alaska', 'alaska']);
+    expect(map.focused()).toBe('northwest-territory');
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('[tabindex="0"]')
+        ?.getAttribute('data-territory'),
+    ).toBe('northwest-territory');
+  });
+});

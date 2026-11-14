@@ -18,6 +18,22 @@
       }
     </header>
 
+    @if (mapData(); as data) {
+      <app-world-map
+        [data]="data"
+        [territories]="v.territories"
+        [players]="v.players"
+        (activated)="focusedTerritory.set($event)"
+        (focusedChange)="focusedTerritory.set($event)"
+      />
+    }
+    <p class="info" aria-live="polite">
+      @if (focusedInfo(); as info) {
+        <strong>{{ info.name }}</strong> ({{ info.continent }}) · {{ info.owner }} ·
+        {{ info.armies }} {{ info.armies === 1 ? 'Einheit' : 'Einheiten' }}
+      }
+    </p>
+
     <table class="players">
       <caption>
         Spieler
