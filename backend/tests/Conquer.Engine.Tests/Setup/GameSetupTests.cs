@@ -200,6 +200,9 @@ public class GameSetupTests
 
     public static TheoryData<RuleSet> UnsupportedRules() =>
     [
+        RuleSet.Classic with { CardValues = (CardValueRule)7 },
+        RuleSet.Classic with { Victory = (VictoryRule)5 },
+        RuleSet.Classic with { Jokers = (JokerRule)(-1) },
         RuleSet.Classic with { Fortify = FortifyRule.AdjacentOnce },
         RuleSet.Classic with { DefenderDice = DefenderDiceRule.Manual },
     ];

@@ -161,6 +161,13 @@ public static class GameSetup
             return new EngineError(SetupErrors.Color, "Jede Farbe darf nur einmal vergeben werden.");
         }
 
+        // Undefinierte Werte (z. B. eine Zahl außerhalb der Enum aus dem JSON-Protokoll) nie annehmen (Review #29)
+        if (!Enum.IsDefined(rules.Victory) || !Enum.IsDefined(rules.Fortify) || !Enum.IsDefined(rules.CardValues)
+            || !Enum.IsDefined(rules.Jokers) || !Enum.IsDefined(rules.DefenderDice) || !Enum.IsDefined(rules.TwoPlayer))
+        {
+            return new EngineError(SetupErrors.UnsupportedRule, "Unbekannter Wert einer Regeloption.");
+        }
+
         var unsupported = rules.Unsupported();
         if (unsupported.Count > 0)
         {

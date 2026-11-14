@@ -21,12 +21,17 @@ export function missionText(data: MapData, assignment: MissionAssignment): strin
     }
     case 'territories':
       return territoriesText(mission.count, mission.minArmiesEach);
-    case 'eliminateColor':
+    case 'eliminateColor': {
+      const color = capitalize(data.colorName(mission.colorId));
+      // Neutral formuliert, weil der Text bei Spielende auch für andere aufgedeckt wird (GR-S-10)
       return assignment.fallback
-        ? `${territoriesText(mission.fallback.count, mission.fallback.minArmiesEach)} (Ersatzauftrag: Die Farbe ${data.colorName(mission.colorId)} ist nicht im Spiel, ist deine eigene oder wurde von jemand anderem besiegt.)`
-        : `Besiege alle Armeen der Farbe ${data.colorName(mission.colorId)}.`;
+        ? `Ersatzauftrag: ${territoriesText(mission.fallback.count, mission.fallback.minArmiesEach)} (ursprünglich: Besiege alle Armeen der Farbe ${color}.)`
+        : `Besiege alle Armeen der Farbe ${color}.`;
+    }
   }
 }
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function territoriesText(count: number, minArmies: number): string {
   return minArmies > 1

@@ -192,7 +192,8 @@
         @if (view().nextTradeValue !== null) {
           {{ view().nextTradeValue }} Einheiten
         } @else {
-          je nach Kombination (3× Infanterie 4, 3× Kavallerie 6, 3× Artillerie 8, je eine 10)
+          je nach Kombination (3× Infanterie 4, 3× Kavallerie 6, 3× Artillerie 8, je eine 10; mit
+          Joker der höchste mögliche Wert)
         }
       </legend>
       @for (card of view().hand; track card) {
@@ -209,7 +210,11 @@
       @if (canAct() && (view().phase === 'reinforce' || view().phase === 'forcedTrade')) {
         <button type="button" (click)="trade()" [disabled]="!canTrade() || busy()">Tauschen</button>
         @if (chosenCards().length === 3 && !validSet()) {
-          <span role="alert">Drei gleiche oder drei verschiedene Symbole wählen.</span>
+          <span role="alert"
+            >Drei gleiche oder drei verschiedene Symbole wählen{{
+              view().rules.jokers === 'classic' ? ' oder einen Joker dazunehmen' : ''
+            }}.</span
+          >
         }
       }
     </fieldset>

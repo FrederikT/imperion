@@ -4,6 +4,7 @@ using System.Text.Json;
 using Conquer.Application.Games;
 using Conquer.Engine.State;
 using Conquer.Server.Hubs;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
 
 namespace Conquer.Server.Tests;
@@ -217,9 +218,18 @@ public sealed class GameHubTests : IAsyncDisposable
         Assert.Equal("worldDomination", view.GetProperty("rules").GetProperty("victory").GetString());
         Assert.Equal(JsonValueKind.Null, view.GetProperty("mission").ValueKind);
 
-        // Nicht wählbare Optionen (z. B. neutrale Armee) gibt es im Protokoll nicht
-        await Assert.ThrowsAnyAsync<Exception>(() => c.InvokeAsync<JsonElement>("CreateGame",
+        // Nicht wählbare Optionen (z. B. neutrale Armee) gibt es im Protokoll nicht: Bindung schlägt fehl
+        await Assert.ThrowsAsync<HubException>(() => c.InvokeAsync<JsonElement>("CreateGame",
             new { seats = Hub.ThreeSeats, options = new { twoPlayer = "neutralArmy" } }));
+
+        // Gegenprobe: dieselbe Anfrage mit gültigen Optionen wird angenommen
+        var ok = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { victory = "missions" } });
+        Assert.True(ok.GetProperty("ok").GetBoolean(), ok.ToString());
+
+        // Zahlen außerhalb der Enum werden vom Aufbau abgelehnt, statt eine unspielbare Partie anzulegen
+        var numeric = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { cardValues = 7 } });
+        Assert.False(numeric.GetProperty("ok").GetBoolean());
+        Assert.Equal("setup.unsupportedRule", numeric.GetProperty("errorCode").GetString());
     }
 
     [Fact]

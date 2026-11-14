@@ -20,10 +20,12 @@ describe('missionText', () => {
 
   it('describes colour missions and their fallback', () => {
     expect(missionText(data, { missionId: 10, fallback: false })).toBe(
-      'Besiege alle Armeen der Farbe rot.',
+      'Besiege alle Armeen der Farbe Rot.',
     );
     expect(missionText(data, { missionId: 10, fallback: true })).toContain('Besitze 24 Länder.');
-    expect(missionText(data, { missionId: 10, fallback: true })).toContain('Ersatzauftrag');
+    expect(missionText(data, { missionId: 10, fallback: true })).toBe(
+      'Ersatzauftrag: Besitze 24 Länder. (ursprünglich: Besiege alle Armeen der Farbe Rot.)',
+    );
   });
 
   it('falls back to the id for unknown missions', () => {
