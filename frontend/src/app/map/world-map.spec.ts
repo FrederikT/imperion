@@ -172,6 +172,52 @@ describe('WorldMap', () => {
     element.remove();
   });
 
+  it('keeps the selection visible when focus is on the same territory', async () => {
+    const fixture = await render('brazil', ['brazil']);
+    const element = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(element);
+    const brazil = element.querySelector('[data-territory="brazil"]') as SVGGElement;
+
+    brazil.focus();
+    brazil.dispatchEvent(new FocusEvent('focus'));
+    await fixture.whenStable();
+
+    // Reihenfolge: Fokus zuerst, danach Ziel und Auswahl; so verdeckt der Fokus nichts.
+    const order = [...element.querySelectorAll('.overlay path')].map((p) =>
+      p.getAttribute('class'),
+    );
+    expect(order).toEqual([
+      'mark-outer focus',
+      'mark-halo focus',
+      'mark focus',
+      'mark-halo target',
+      'mark target',
+      'mark-halo selected',
+      'mark selected',
+    ]);
+    // Fokus breiter als jede andere Markierung, damit er als äußerer Rand sichtbar bleibt
+    const width = (selector: string) =>
+      parseFloat(getComputedStyle(element.querySelector(selector)!).strokeWidth);
+    expect(width('.mark-halo.focus')).toBeGreaterThan(width('.mark-halo.selected'));
+    expect(width('.mark-outer.focus')).toBeGreaterThan(width('.mark-halo.focus'));
+    // Zusätzlich am Abzeichen: Fokus-, Ziel- und Auswahlring
+    const badge =
+      element.querySelectorAll('.badge')[
+        mapJson.logic.territories.findIndex((t) => t.id === 'brazil')
+      ];
+    expect(badge.querySelector('.focus-ring')).not.toBeNull();
+    expect(badge.querySelector('.target-ring')).not.toBeNull();
+    expect(badge.querySelector('.selected-ring')).not.toBeNull();
+    element.remove();
+  });
+
+  it('renders its pattern defs with the given prefix', async () => {
+    const fixture = await render(null);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('pattern#p-stripes')).not.toBeNull();
+    expect(element.querySelectorAll('app-pattern-defs pattern').length).toBe(5);
+  });
+
   it('activates on Enter, Space and click and moves real focus with arrow keys', async () => {
     const fixture = await render('alaska');
     const element = fixture.nativeElement as HTMLElement;

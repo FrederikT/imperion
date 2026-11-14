@@ -13,6 +13,7 @@ import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { GamePhase } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
+import { PatternDefs } from '../map/pattern-defs';
 import { WorldMap, playerPattern, playerSymbol } from '../map/world-map';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,7 +31,7 @@ export const PHASE_LABELS: Record<GamePhase, string> = {
 /** Partie-Seite: bindet sich mit den gespeicherten Tokens an die Partie. Karte und Aktionen folgen in 7.8b/7.8c. */
 @Component({
   selector: 'app-game-page',
-  imports: [RouterLink, WorldMap],
+  imports: [RouterLink, WorldMap, PatternDefs],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

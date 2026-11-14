@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { MapData } from '../core/map-data';
 import { PlayerSummary, TerritoryView } from '../core/protocol';
+import { PatternDefs } from './pattern-defs';
 
 /** Symbole je Sitz, damit Spieler nicht nur über die Farbe unterscheidbar sind (UI_DESIGN §4). */
 export const PLAYER_SYMBOLS = ['●', '▲', '■', '◆', '★', '✚'];
@@ -79,6 +80,7 @@ export function neighborInDirection(
  */
 @Component({
   selector: 'app-world-map',
+  imports: [PatternDefs],
   templateUrl: './world-map.html',
   styleUrl: './world-map.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

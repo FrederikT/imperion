@@ -1,3 +1,4 @@
+<app-pattern-defs prefix="lg-" />
 <main class="game">
   <p class="connection" aria-live="assertive">{{ view() ? connectionLabel() : '' }}</p>
   @if (loadError(); as message) {
@@ -56,7 +57,12 @@
               <svg class="legend" viewBox="0 0 24 24" aria-hidden="true">
                 <rect width="24" height="24" rx="4" [attr.fill]="colorHex(p.colorId)" />
                 @if (pattern(p.id) !== 'p-none') {
-                  <rect width="24" height="24" rx="4" [attr.fill]="'url(#' + pattern(p.id) + ')'" />
+                  <rect
+                    width="24"
+                    height="24"
+                    rx="4"
+                    [attr.fill]="'url(#lg-' + pattern(p.id).slice(2) + ')'"
+                  />
                 }
               </svg>
               <span class="symbol" aria-hidden="true">{{ symbol(p.id) }}</span>
