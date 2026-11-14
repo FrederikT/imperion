@@ -15,4 +15,8 @@
     <ProjectReference Include="..\..\src\Conquer.Application\Conquer.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\..\data\**\*.json" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

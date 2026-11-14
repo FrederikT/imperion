@@ -1,0 +1,185 @@
+using Conquer.Application.Games;
+using Conquer.Engine;
+using Conquer.Engine.Actions;
+using Conquer.Engine.State;
+
+namespace Conquer.Application.Tests;
+
+/// <summary>ADR-0002 und MULTIPLAYER §1: Version, Idempotenz, Serialisierung, Autorisierung, Wiederaufnahme.</summary>
+public class SessionTests
+{
+    [Fact]
+    public async Task Submit_AcceptedActionIncrementsVersionAndPersists()
+    {
+        var (_, repo, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+
+        var result = await session.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state));
+
+        Assert.True(result.Accepted);
+        Assert.Equal(state.Version + 1, result.Version);
+        Assert.Equal(result.Version, session.State.Version);
+        Assert.NotEmpty(result.Events);
+        Assert.Equal(1, repo.SaveCount);
+    }
+
+    [Fact]
+    public async Task Submit_StaleVersionIsRejected()
+    {
+        var (_, repo, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+
+        var result = await session.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version + 5, TestGame.NextSimpleAction(state));
+
+        Assert.False(result.Accepted);
+        Assert.Equal(SessionErrors.StaleVersion, result.ErrorCode);
+        Assert.Equal(state.Version, result.Version);
+        Assert.Equal(0, repo.SaveCount);
+    }
+
+    [Fact]
+    public async Task Submit_SameActionIdIsAppliedExactlyOnce()
+    {
+        var (_, repo, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+        var id = Guid.NewGuid();
+        var action = TestGame.NextSimpleAction(state);
+
+        var first = await session.SubmitAsync(state.CurrentPlayer, id, state.Version, action);
+        var again = await session.SubmitAsync(state.CurrentPlayer, id, state.Version, action);
+
+        Assert.Same(first, again);
+        Assert.Equal(1, repo.SaveCount);
+        Assert.Equal(state.Version + 1, session.State.Version);
+    }
+
+    [Fact]
+    public async Task Submit_EngineRejectionReturnsEngineCode()
+    {
+        var (_, _, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+        var other = state.TurnOrder.First(p => p != state.CurrentPlayer);
+
+        var result = await session.SubmitAsync(other, Guid.NewGuid(), state.Version, new EndTurn());
+
+        Assert.False(result.Accepted);
+        Assert.Equal(ActionErrors.NotYourTurn, result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task Submit_UnknownSeatIsRejected()
+    {
+        var (_, _, _, session) = await TestGame.CreateAsync();
+
+        var result = await session.SubmitAsync(7, Guid.NewGuid(), session.State.Version, new EndTurn());
+
+        Assert.Equal(SessionErrors.UnknownSeat, result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task Submit_ConcurrentSubmissionsAreSerialized()
+    {
+        var (_, repo, _, session) = await TestGame.CreateAsync();
+        var state = session.State;
+        var action = TestGame.NextSimpleAction(state);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ =>
+            Task.Run(() => session.SubmitAsync(state.CurrentPlayer, Guid.NewGuid(), state.Version, action))));
+
+        Assert.Single(results, r => r.Accepted);
+        Assert.Equal(19, results.Count(r => r.ErrorCode == SessionErrors.StaleVersion));
+        Assert.Equal(1, repo.SaveCount);
+    }
+
+    [Fact]
+    public async Task Submit_IdempotencyKeysAreBounded()
+    {
+        var (_, _, _, session) = await TestGame.CreateAsync();
+        var first = Guid.NewGuid();
+        await session.SubmitAsync(9, first, 0, new EndTurn()); // abgelehnt, aber gemerkt
+        for (var i = 0; i < GameSession.ProcessedActionCapacity; i++)
+        {
+            await session.SubmitAsync(9, Guid.NewGuid(), 0, new EndTurn());
+        }
+
+        var state = session.State;
+        var reused = await session.SubmitAsync(state.CurrentPlayer, first, state.Version, TestGame.NextSimpleAction(state));
+
+        Assert.True(reused.Accepted); // ältester Schlüssel verdrängt → neu verarbeitet
+    }
+
+    [Fact]
+    public async Task Service_RejectsInvalidNamesAndPassesEngineErrors()
+    {
+        var service = new GameService(TestGame.Map, new InMemoryGameRepository());
+
+        var emptyName = await service.CreateGameAsync([new SeatRequest(" ", SeatKind.Human, 1), new SeatRequest("B", SeatKind.Human, 2)]);
+        var longName = await service.CreateGameAsync([new SeatRequest(new string('x', 16), SeatKind.Human, 1), new SeatRequest("B", SeatKind.Human, 2)]);
+        var onePlayer = await service.CreateGameAsync([new SeatRequest("A", SeatKind.Human, 1)]);
+
+        Assert.Equal("game.invalidName", emptyName.Error!.Code);
+        Assert.Equal("game.invalidName", longName.Error!.Code);
+        Assert.Equal(Engine.Setup.SetupErrors.PlayerCount, onePlayer.Error!.Code);
+    }
+
+    [Fact]
+    public async Task Service_TokensAreUniqueHashedAndAuthorizeOnlyTheirSeat()
+    {
+        var (_, _, game, session) = await TestGame.CreateAsync();
+
+        Assert.Equal(3, game.Tokens.Distinct().Count());
+        Assert.All(game.Tokens, t => Assert.True(t.Length >= 43)); // 256 Bit Base64url
+        Assert.All(session.Seats, s => Assert.DoesNotContain(game.Tokens, t => s.TokenHash.Contains(t, StringComparison.Ordinal)));
+        Assert.Equal([1], GameService.AuthorizedSeats(session, [game.Tokens[1]]).ToArray());
+        Assert.Equal([0, 2], GameService.AuthorizedSeats(session, [game.Tokens[0], game.Tokens[2], "falsch"]).ToArray());
+        Assert.Empty(GameService.AuthorizedSeats(session, ["falsch", ""]));
+    }
+
+    [Fact]
+    public async Task Service_SubmitRequiresTokenOfSeat()
+    {
+        var (_, _, game, session) = await TestGame.CreateAsync();
+        var state = session.State;
+        var p = state.CurrentPlayer;
+        var wrong = game.Tokens[(p + 1) % 3];
+
+        var denied = await GameService.SubmitAsync(session, [wrong], p, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state));
+        var allowed = await GameService.SubmitAsync(session, [game.Tokens[p]], p, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state));
+
+        Assert.Equal(SessionErrors.NotAuthorized, denied.ErrorCode);
+        Assert.True(allowed.Accepted);
+    }
+
+    [Fact]
+    public async Task Service_RestoresGameFromRepositoryAfterRestart()
+    {
+        var (_, repo, game, session) = await TestGame.CreateAsync();
+        for (var i = 0; i < 10; i++)
+        {
+            var s = session.State;
+            Assert.True((await session.SubmitAsync(s.CurrentPlayer, Guid.NewGuid(), s.Version, TestGame.NextSimpleAction(s))).Accepted);
+        }
+
+        var restarted = new GameService(TestGame.Map, repo);
+        var restored = await restarted.GetAsync(game.GameId);
+
+        Assert.NotNull(restored);
+        Assert.Equal(session.State.ToCanonicalString(), restored.State.ToCanonicalString());
+        Assert.Equal(session.Seats.ToArray(), restored.Seats.ToArray());
+        Assert.Null(await restarted.GetAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task Service_CreatedGamesWithoutSeedDiffer()
+    {
+        var service = new GameService(TestGame.Map, new InMemoryGameRepository());
+        var a = (await service.CreateGameAsync(TestGame.Seats(3))).Value;
+        var b = (await service.CreateGameAsync(TestGame.Seats(3))).Value;
+
+        var sa = (await service.GetAsync(a.GameId))!.State;
+        var sb = (await service.GetAsync(b.GameId))!.State;
+
+        Assert.NotEqual(sa.Random, sb.Random);
+        Assert.NotEqual(a.GameId, b.GameId);
+    }
+}
