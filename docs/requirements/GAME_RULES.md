@@ -94,7 +94,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-S-05 | Missionen 10–15 („Farbe X vernichten“): Ist die Farbe nicht im Spiel, ist es die eigene Farbe oder wird sie von einem anderen Spieler eliminiert, gilt der Ersatzauftrag „24 Länder“ |
 | GR-S-06 | Mission 9: mindestens 18 Länder mit jeweils mindestens 2 Einheiten |
 | GR-S-07 | Ein Mensch, der die Partie verlässt, kann zurückkehren (Reconnect); bleibt er weg, kann der Sitz an eine KI übergeben werden (`MULTIPLAYER.md`) |
-| GR-S-08 | Missionsvergabe (E-15, E-16): Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen; bei 2 Spielern wird Mission 9 nicht vergeben. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag „24 Länder“ nach fremder Eliminierung, GR-S-05); ist sie erfüllt, gewinnt er sofort. Missionen zählen erst ab dem ersten Zug, nicht in der Setzrunde |
+| GR-S-08 | Missionsvergabe (E-15, E-16): Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen; bei 2 Spielern wird Mission 9 nicht vergeben (umgesetzt als: keine Ländermission mit mindestens 2 Einheiten je Land). Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag „24 Länder“ nach fremder Eliminierung, GR-S-05); ist sie erfüllt, gewinnt er sofort. Missionen zählen erst ab dem ersten Zug, nicht in der Setzrunde |
 | GR-S-09 | Die eigene Mission ist bis Spielende nur dem eigenen Sitz sichtbar; im Hotseat erst nach der Übergabe (E-11) |
 | GR-S-10 | Bei Spielende werden alle Missionen aufgedeckt (E-11) |
 
