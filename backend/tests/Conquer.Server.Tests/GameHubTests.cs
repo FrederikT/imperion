@@ -1,0 +1,248 @@
+using System.Collections.Immutable;
+using System.Net;
+using System.Text.Json;
+using Conquer.Application.Games;
+using Conquer.Engine.State;
+using Conquer.Server.Hubs;
+using Microsoft.AspNetCore.SignalR.Client;
+
+namespace Conquer.Server.Tests;
+
+/// <summary>Hub Ende-zu-Ende ohne Browser (TEST_STRATEGY: Server-Integration), SQLite-Datei je Test.</summary>
+public sealed class GameHubTests : IAsyncDisposable
+{
+    private readonly ConquerFactory _factory = new(ConquerFactory.NewDatabasePath());
+
+    public async ValueTask DisposeAsync()
+    {
+        await _factory.DisposeAsync();
+        TryDelete(_factory.DatabasePath);
+    }
+
+    [Fact]
+    public async Task MapAndThemeEndpointsServeData()
+    {
+        using var client = _factory.CreateClient();
+
+        using var map = JsonDocument.Parse(await client.GetStringAsync(new Uri("/api/maps/classic", UriKind.Relative)));
+        using var colors = JsonDocument.Parse(await client.GetStringAsync(new Uri("/api/themes/classic/colors", UriKind.Relative)));
+        using var missing = await client.GetAsync(new Uri("/api/maps/atlantis", UriKind.Relative));
+
+        Assert.Equal(42, map.RootElement.GetProperty("logic").GetProperty("territories").GetArrayLength());
+        Assert.Equal(42, map.RootElement.GetProperty("geometry").GetProperty("territories").EnumerateObject().Count());
+        Assert.Equal(6, colors.RootElement.GetProperty("colors").GetArrayLength());
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    [Fact]
+    public async Task LocalGame_CreateAttachSubmitAndReceiveStateChanged()
+    {
+        await using var c = await _factory.ConnectAsync();
+        var changes = new List<JsonElement>();
+        var received = new TaskCompletionSource();
+        c.On<JsonElement>(GameHub.StateChanged, m =>
+        {
+            changes.Add(m);
+            received.TrySetResult();
+        });
+
+        var (gameId, tokens) = await Hub.CreateAsync(c);
+        var attach = await Hub.AttachAsync(c, gameId, tokens);
+        Assert.True(attach.GetProperty("ok").GetBoolean());
+        Assert.Equal([0, 1, 2], attach.GetProperty("seats").EnumerateArray().Select(s => s.GetInt32()));
+        var view = attach.GetProperty("view");
+        Assert.Equal(0, view.GetProperty("version").GetInt64());
+        Assert.Equal("initialPlacement", view.GetProperty("phase").GetString());
+        Assert.Equal(view.GetProperty("currentPlayer").GetInt32(), view.GetProperty("viewer").GetInt32()); // Hotseat: aktiver Sitz
+
+        var (seat, action) = Hub.PlaceFirst(view);
+        var result = await Hub.SubmitAsync(c, gameId, seat, 0, action);
+
+        Assert.True(result.GetProperty("accepted").GetBoolean(), result.ToString());
+        Assert.Equal(1, result.GetProperty("version").GetInt64());
+        await received.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var change = Assert.Single(changes);
+        Assert.Equal(1, change.GetProperty("version").GetInt64());
+        Assert.Contains(change.GetProperty("events").EnumerateArray(), e => e.GetProperty("type").GetString() == "armiesPlaced");
+        Assert.Equal(change.GetProperty("view").GetProperty("currentPlayer").GetInt32(), change.GetProperty("view").GetProperty("viewer").GetInt32());
+    }
+
+    [Fact]
+    public async Task Submit_StaleVersionAndInvalidActionAreRejected()
+    {
+        await using var c = await _factory.ConnectAsync();
+        var (gameId, tokens) = await Hub.CreateAsync(c);
+        var view = (await Hub.AttachAsync(c, gameId, tokens)).GetProperty("view");
+        var (seat, action) = Hub.PlaceFirst(view);
+
+        var stale = await Hub.SubmitAsync(c, gameId, seat, 5, action);
+        var defenderChoice = await Hub.SubmitAsync(c, gameId, seat, 0, new { type = "attack", from = "alaska", to = "kamchatka", dice = 1, defenderDice = 1 });
+        var unknown = await Hub.SubmitAsync(c, gameId, seat, 0, new { type = "teleport" });
+        var engine = await Hub.SubmitAsync(c, gameId, seat, 0, new { type = "endTurn" });
+
+        Assert.Equal(SessionErrors.StaleVersion, stale.GetProperty("errorCode").GetString());
+        Assert.Equal(SessionErrors.InvalidAction, defenderChoice.GetProperty("errorCode").GetString());
+        Assert.Equal(SessionErrors.InvalidAction, unknown.GetProperty("errorCode").GetString());
+        Assert.Equal("action.wrongPhase", engine.GetProperty("errorCode").GetString());
+    }
+
+    [Fact]
+    public async Task Submit_SameActionIdIsAppliedOnce()
+    {
+        await using var c = await _factory.ConnectAsync();
+        var (gameId, tokens) = await Hub.CreateAsync(c);
+        var view = (await Hub.AttachAsync(c, gameId, tokens)).GetProperty("view");
+        var (seat, action) = Hub.PlaceFirst(view);
+        var id = Guid.NewGuid();
+
+        var first = await Hub.SubmitAsync(c, gameId, seat, 0, action, id);
+        var again = await Hub.SubmitAsync(c, gameId, seat, 0, action, id);
+        var snapshot = await c.InvokeAsync<JsonElement>("GetSnapshot", gameId);
+
+        Assert.True(first.GetProperty("accepted").GetBoolean());
+        Assert.True(again.GetProperty("accepted").GetBoolean());
+        Assert.Equal(1, again.GetProperty("version").GetInt64());
+        Assert.Equal(1, snapshot.GetProperty("version").GetInt64());
+    }
+
+    [Fact]
+    public async Task Authorization_TokenOnlyGrantsItsSeat()
+    {
+        await using var owner = await _factory.ConnectAsync();
+        await using var other = await _factory.ConnectAsync();
+        var (gameId, tokens) = await Hub.CreateAsync(owner);
+        var view = (await Hub.AttachAsync(owner, gameId, tokens)).GetProperty("view");
+        var (seat, action) = Hub.PlaceFirst(view);
+        var otherSeat = (seat + 1) % 3;
+
+        var attachOther = await Hub.AttachAsync(other, gameId, tokens[otherSeat]);
+        var denied = await Hub.SubmitAsync(other, gameId, seat, 0, action);
+        var wrongToken = await Hub.AttachAsync(other, gameId, "falsch");
+        await using var stranger = await _factory.ConnectAsync();
+        var notAttached = await Hub.SubmitAsync(stranger, gameId, seat, 0, action);
+
+        Assert.Equal([otherSeat], attachOther.GetProperty("seats").EnumerateArray().Select(s => s.GetInt32()));
+        Assert.Equal(otherSeat, attachOther.GetProperty("view").GetProperty("viewer").GetInt32()); // eigene Sicht, nicht die des Aktiven
+        Assert.Equal(SessionErrors.NotAuthorized, denied.GetProperty("errorCode").GetString());
+        Assert.False(wrongToken.GetProperty("ok").GetBoolean());
+        Assert.Equal(SessionErrors.NotAuthorized, notAttached.GetProperty("errorCode").GetString());
+    }
+
+    [Fact]
+    public async Task Views_NeverContainHiddenServerState()
+    {
+        await using var c = await _factory.ConnectAsync();
+        var (gameId, tokens) = await Hub.CreateAsync(c);
+        var attach = await Hub.AttachAsync(c, gameId, tokens);
+        var raw = attach.GetRawText();
+
+        Assert.DoesNotContain("random", raw, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("drawPile\"", raw, StringComparison.Ordinal);
+        Assert.DoesNotContain("tokenHash", raw, StringComparison.OrdinalIgnoreCase);
+        foreach (var token in tokens)
+        {
+            Assert.DoesNotContain(token, raw, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task UnknownGameIsReported()
+    {
+        await using var c = await _factory.ConnectAsync();
+
+        var attach = await Hub.AttachAsync(c, Guid.NewGuid(), "x");
+
+        Assert.Equal(SessionErrors.UnknownGame, attach.GetProperty("errorCode").GetString());
+    }
+
+    [Fact]
+    public async Task Restart_GameContinuesFromSqliteSnapshot()
+    {
+        Guid gameId;
+        string[] tokens;
+        long version;
+        await using (var c = await _factory.ConnectAsync())
+        {
+            (gameId, tokens) = await Hub.CreateAsync(c);
+            var view = (await Hub.AttachAsync(c, gameId, tokens)).GetProperty("view");
+            for (var i = 0; i < 5; i++)
+            {
+                var (seat, action) = Hub.PlaceFirst(view);
+                var r = await Hub.SubmitAsync(c, gameId, seat, view.GetProperty("version").GetInt64(), action);
+                Assert.True(r.GetProperty("accepted").GetBoolean());
+                view = await c.InvokeAsync<JsonElement>("GetSnapshot", gameId);
+            }
+
+            version = view.GetProperty("version").GetInt64();
+        }
+
+        await using var restarted = new ConquerFactory(_factory.DatabasePath);
+        await using var c2 = await restarted.ConnectAsync();
+        var resumed = await Hub.AttachAsync(c2, gameId, tokens);
+
+        Assert.True(resumed.GetProperty("ok").GetBoolean());
+        Assert.Equal(version, resumed.GetProperty("view").GetProperty("version").GetInt64());
+        var (s2, a2) = Hub.PlaceFirst(resumed.GetProperty("view"));
+        Assert.True((await Hub.SubmitAsync(c2, gameId, s2, version, a2)).GetProperty("accepted").GetBoolean());
+    }
+
+    [Fact]
+    public async Task FixedSeedIsOnlyAllowedWhenConfigured()
+    {
+        await using var strict = new ConquerFactory(ConquerFactory.NewDatabasePath(), allowFixedSeed: false);
+        await using var c = await strict.ConnectAsync();
+
+        var withSeed = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, seed = 1 });
+        var withoutSeed = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats });
+
+        Assert.Equal("game.fixedSeedNotAllowed", withSeed.GetProperty("errorCode").GetString());
+        Assert.True(withoutSeed.GetProperty("ok").GetBoolean());
+        await strict.DisposeAsync();
+        TryDelete(strict.DatabasePath);
+    }
+
+    [Fact]
+    public async Task CreateGame_InvalidSeatsAreRejected()
+    {
+        await using var c = await _factory.ConnectAsync();
+
+        var one = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = new[] { new { name = "A", kind = "human", colorId = 1 } } });
+        var longName = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = new[] { new { name = new string('x', 16), kind = "human", colorId = 1 }, new { name = "B", kind = "human", colorId = 2 } } });
+
+        Assert.Equal("setup.playerCount", one.GetProperty("errorCode").GetString());
+        Assert.Equal("game.invalidName", longName.GetProperty("errorCode").GetString());
+    }
+
+    [Theory]
+    [InlineData(new[] { 0, 1, 2 }, 1, 1)] // Hotseat: aktiver Sitz
+    [InlineData(new[] { 0, 2 }, 1, 0)]    // aktiver Sitz nicht gehalten: erster gehaltener
+    [InlineData(new[] { 2 }, 2, 2)]
+    public void ViewerFor_PrefersActiveSeat(int[] seats, int current, int expected)
+    {
+        var state = TestState(current);
+
+        Assert.Equal(expected, GameHub.ViewerFor(state, [.. seats]));
+    }
+
+    private static GameState TestState(int current)
+    {
+        var map = Engine.Maps.MapLoader.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", "maps", "classic", "map.json")));
+        var state = Engine.Setup.GameSetup.Create(map, [new(SeatKind.Human, 1), new(SeatKind.Human, 2), new(SeatKind.Human, 3)], Engine.Rules.RuleSet.Classic, 1).Value.State;
+        return state with { TurnOrder = [0, 1, 2], TurnIndex = current };
+    }
+
+    private static void TryDelete(string path)
+    {
+        foreach (var file in new[] { path, path + "-shm", path + "-wal" })
+        {
+            try
+            {
+                File.Delete(file);
+            }
+            catch (IOException)
+            {
+                // Datei noch geöffnet: Temp-Verzeichnis räumt später auf
+            }
+        }
+    }
+}
