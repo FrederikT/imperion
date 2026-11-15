@@ -85,6 +85,12 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
             return Conquer.Engine.EngineResult<CreatedGame>.Failure("game.invalidName", $"Namen sind Pflicht und höchstens {MaxNameLength} Zeichen lang (F-06).");
         }
 
+        // E-20: mindestens ein Mensch; reine KI-Partien gibt es nicht (niemand würde sie bedienen)
+        if (!seats.Any(s => s.Kind == SeatKind.Human))
+        {
+            return Conquer.Engine.EngineResult<CreatedGame>.Failure("game.noHuman", "Mindestens ein Sitz muss ein Mensch sein.");
+        }
+
         var setup = GameSetup.Create(Map, [.. seats.Select(s => new SeatDefinition(s.Kind, s.ColorId))], rules ?? RuleSet.Classic,
             seed ?? BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(8)));
         if (!setup.IsSuccess)
@@ -92,8 +98,11 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
             return Conquer.Engine.EngineResult<CreatedGame>.Failure(setup.Error!.Code, setup.Error.Message);
         }
 
-        var tokens = seats.Select(_ => NewToken()).ToImmutableArray();
-        var seatInfos = seats.Select((s, i) => new SeatInfo(i, s.Name.Trim(), s.Kind, s.ColorId, HashToken(tokens[i]))).ToImmutableArray();
+        // KI-Sitze spielt der Server (E-17): Sie bekommen kein ausgegebenes Token. Gespeichert wird der Hash eines
+        // nie herausgegebenen Tokens, damit niemand mit ihnen eine Sicht (Hand, Mission) erhält (Review #33).
+        var tokens = seats.Select(s => s.Kind == SeatKind.Ai ? string.Empty : NewToken()).ToImmutableArray();
+        var seatInfos = seats.Select((s, i) => new SeatInfo(i, s.Name.Trim(), s.Kind, s.ColorId,
+            HashToken(s.Kind == SeatKind.Ai ? NewToken() : tokens[i]))).ToImmutableArray();
         var gameId = Guid.NewGuid();
         await repository.CreateAsync(gameId, setup.Value.State, seatInfos, cancellationToken).ConfigureAwait(false);
         _sessions[gameId] = new GameSession(gameId, Map, setup.Value.State, seatInfos, repository) { LastUsed = _clock.GetUtcNow() };
@@ -152,9 +161,15 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
         GameAction action, AcceptedCallback? onAccepted = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return AuthorizedSeats(session, tokens).Contains(seat)
-            ? session.SubmitAsync(seat, actionId, expectedVersion, action, onAccepted, cancellationToken)
-            : Task.FromResult(SubmitResult.Fail(session.State.Version, SessionErrors.NotAuthorized, $"Kein Token für Sitz {seat}."));
+        if (!AuthorizedSeats(session, tokens).Contains(seat))
+        {
+            return Task.FromResult(SubmitResult.Fail(session.State.Version, SessionErrors.NotAuthorized, $"Kein Token für Sitz {seat}."));
+        }
+
+        // E-17: KI-Sitze spielt nur der Server; Clients dürfen für sie keine Aktionen senden
+        return seat >= 0 && seat < session.State.Players.Length && session.State.Players[seat].Kind == SeatKind.Ai
+            ? Task.FromResult(SubmitResult.Fail(session.State.Version, SessionErrors.AiSeat, $"Sitz {seat} wird von der KI gespielt."))
+            : session.SubmitAsync(seat, actionId, expectedVersion, action, onAccepted, cancellationToken);
     }
 
     /// <summary>Sitzungstoken: 256 Bit aus dem CSPRNG (nie über die Spiel-Zufallsquelle), Base64url.</summary>

@@ -217,6 +217,31 @@ public class SimpleAiTests
     }
 
     [Fact]
+    public void MissionFocus_PrefersTargetsInMissionContinents()
+    {
+        // Brasilien (5) grenzt an Argentinien, Peru, Venezuela (Südamerika) und Nordafrika (Afrika), alle fremd mit 3.
+        // Ohne Mission sind alle vier gleichwertig; mit Mission 4 (Asien und Afrika) wählt die KI Nordafrika (E-19).
+        var (state, me) = InPhase(GamePhase.Attack);
+        var other = 1 - me;
+        state = Arrange(state, [.. state.Territories.Keys.Select(id => (id, other, 3))]);
+        // Ägypten (1, nicht angriffsfähig) gehört uns, damit kein fremder Kontinentbonus in Afrika zu brechen ist
+        state = Arrange(state, ("brazil", me, 5), ("egypt", me, 1));
+
+        var withMission = state with { Missions = [new MissionAssignment(4, false), new MissionAssignment(4, false)] };
+        for (ulong seed = 1; seed <= 10; seed++)
+        {
+            var attack = Assert.IsType<Attack>(new SimpleAi(seed).NextAction(TestGame.Map, ViewFactory.Create(Guid.Empty, TestGame.Map, withMission, ["A", "B"], me)));
+            Assert.Equal(("brazil", "north-africa"), (attack.From, attack.To));
+        }
+
+        // Ohne Mission entscheidet der Zufall der KI zwischen den gleichwertigen Zielen
+        var targets = Enumerable.Range(1, 20)
+            .Select(seed => ((Attack)new SimpleAi((ulong)seed).NextAction(TestGame.Map, ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B"], me))).To)
+            .ToHashSet();
+        Assert.True(targets.Count > 1);
+    }
+
+    [Fact]
     public void RefusesForeignOrSpectatorViews()
     {
         var (state, me) = InPhase(GamePhase.Attack);

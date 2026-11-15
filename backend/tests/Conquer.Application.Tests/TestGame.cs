@@ -12,7 +12,7 @@ internal static class TestGame
         MapLoader.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", "maps", "classic", "map.json")));
 
     public static SeatRequest[] Seats(int count) =>
-        [.. Enumerable.Range(1, count).Select(i => new SeatRequest($"Spieler {i}", i == 2 ? SeatKind.Ai : SeatKind.Human, i))];
+        [.. Enumerable.Range(1, count).Select(i => new SeatRequest($"Spieler {i}", SeatKind.Human, i))];
 
     public static async Task<(GameService Service, InMemoryGameRepository Repository, CreatedGame Game, GameSession Session)> CreateAsync(int players = 3, ulong seed = 42)
     {

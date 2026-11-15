@@ -50,6 +50,7 @@ export default defineConfig({
       // Der Bot sendet Tausende Aufrufe in Sekunden; die Begrenzung selbst prüfen die Servertests (Issue #19)
       Conquer__CallsPerSecond: '100000',
       Conquer__CreateGamesPerMinute: '1000',
+      Conquer__AiActionDelayMs: '0',
       ConnectionStrings__Conquer: `Data Source=${database}`,
     },
   },

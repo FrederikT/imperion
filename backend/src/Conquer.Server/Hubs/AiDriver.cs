@@ -1,0 +1,211 @@
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using Conquer.Application.Ai;
+using Conquer.Application.Games;
+using Conquer.Application.Views;
+using Conquer.Engine.Maps;
+using Conquer.Engine.Rules;
+using Conquer.Engine.State;
+using Microsoft.Extensions.Options;
+
+namespace Conquer.Server.Hubs;
+
+/// <summary>
+/// Führt KI-Züge auf dem Server aus (E-17): Ist ein KI-Sitz am Zug, spielt der Treiber dessen Aktionen nacheinander,
+/// mit einer kurzen Pause je Aktion (E-18, <c>Conquer:AiActionDelayMs</c>), bis wieder ein Mensch am Zug ist oder die
+/// Partie endet. Je Partie läuft höchstens ein Durchlauf. Die KI sieht nur die Sicht ihres Sitzes; jede Aktion prüft
+/// die Engine. Der Zufall der KI wird je Entscheidung aus Partie, Sitz und Version abgeleitet: zustandslos und auch
+/// nach einem Neustart reproduzierbar (Review #32).
+/// </summary>
+internal sealed partial class AiDriver(
+    GameService games,
+    GameBroadcaster broadcaster,
+    IOptions<ConquerOptions> options,
+    TimeProvider clock,
+    IHostApplicationLifetime lifetime,
+    ILogger<AiDriver> logger)
+{
+    /// <summary>KI je Entscheidung (Seed → Spieler); austauschbar für Tests.</summary>
+    public Func<ulong, IAiPlayer> CreateAi { get; set; } = seed => new SimpleAi(seed);
+
+    private readonly ConcurrentDictionary<Guid, Task> _running = new();
+
+    /// <summary>Startet einen Durchlauf, falls ein KI-Sitz am Zug ist und noch keiner läuft.</summary>
+    public void Kick(Guid gameId)
+    {
+        var started = new TaskCompletionSource();
+        if (!_running.TryAdd(gameId, started.Task))
+        {
+            return;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            var completed = false;
+            try
+            {
+                completed = await RunAsync(gameId, lifetime.ApplicationStopping).ConfigureAwait(false);
+            }
+            finally
+            {
+                _running.TryRemove(gameId, out _);
+                started.SetResult();
+            }
+
+            // Nur nach einem normalen Ende (Mensch am Zug): Zwischen Prüfung und Entfernen kann ein Mensch gehandelt
+            // haben. Nach Fehler, Ablehnung oder Schutzgrenze nicht neu starten, sonst entstünde eine Endlosschleife
+            // (Review #33); das nächste Attach oder die nächste Aktion stößt wieder an.
+            if (completed && !lifetime.ApplicationStopping.IsCancellationRequested && await AiToMoveAsync(gameId).ConfigureAwait(false))
+            {
+                Kick(gameId);
+            }
+        });
+    }
+
+    /// <summary>Wartet auf einen laufenden Durchlauf (Tests).</summary>
+    public Task WhenIdleAsync(Guid gameId) => _running.TryGetValue(gameId, out var task) ? task : Task.CompletedTask;
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        Justification = "Läuft in einem nicht beobachteten Task; Fehler werden geloggt statt verloren zu gehen.")]
+    private async Task<bool> AiToMoveAsync(Guid gameId)
+    {
+        try
+        {
+            var session = await games.GetAsync(gameId).ConfigureAwait(false);
+            return session is not null && IsAiTurn(session.State);
+        }
+        catch (Exception ex)
+        {
+            LogFailed(logger, ex, gameId);
+            return false;
+        }
+    }
+
+    private static bool IsAiTurn(GameState state) =>
+        state.Phase != GamePhase.GameOver && state.Players[state.CurrentPlayer].Kind == SeatKind.Ai;
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        Justification = "Ein Fehler im KI-Durchlauf darf den Server nicht beenden; er wird geloggt, die Partie bleibt beim nächsten Anstoß spielbar.")]
+    /// <summary>Spielt KI-Züge; <c>true</c> bei normalem Ende (Mensch am Zug, Spielende, Partie unbekannt).</summary>
+    private async Task<bool> RunAsync(Guid gameId, CancellationToken stopping)
+    {
+        var o = options.Value;
+        try
+        {
+            for (var i = 0; i < o.AiMaxActionsPerRun; i++)
+            {
+                var session = await games.GetAsync(gameId, stopping).ConfigureAwait(false);
+                if (session is null || !IsAiTurn(session.State))
+                {
+                    return true;
+                }
+
+                if (o.AiActionDelayMs > 0)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(o.AiActionDelayMs), clock, stopping).ConfigureAwait(false);
+                }
+
+                var state = session.State;
+                var seat = state.CurrentPlayer;
+                var view = ViewFactory.Create(session.Id, session.Map, state, session.Names, seat);
+                var action = CreateAi(Seed(gameId, seat, state.Version)).NextAction(session.Map, view);
+                var result = await Submit(session, seat, state.Version, action, stopping).ConfigureAwait(false);
+                if (!result.Accepted && result.ErrorCode != SessionErrors.StaleVersion)
+                {
+                    // Abgelehnte KI-Aktion: einmal die sichere Ersatzaktion der Phase versuchen (von der Engine geprüft),
+                    // damit die Partie nicht an einem KI-Fehler hängen bleibt (Review #33).
+                    LogRejected(logger, gameId, seat, result.ErrorCode ?? "?");
+                    var fallback = FallbackAction(session.Map, state);
+                    if (fallback is null || !(await Submit(session, seat, state.Version, fallback, stopping).ConfigureAwait(false)).Accepted)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            LogLimit(logger, gameId, o.AiMaxActionsPerRun);
+            return false;
+        }
+        catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+        {
+            // Server fährt herunter; nach dem Neustart stößt das nächste Attach die KI wieder an.
+            return false;
+        }
+        catch (Exception ex)
+        {
+            LogFailed(logger, ex, gameId);
+            return false;
+        }
+    }
+
+    private Task<SubmitResult> Submit(GameSession session, int seat, long version, Conquer.Engine.Actions.GameAction action, CancellationToken stopping) =>
+        session.SubmitAsync(seat, Guid.NewGuid(), version, action, (accepted, next) => broadcaster.BroadcastAsync(session, accepted, next), stopping);
+
+    /// <summary>
+    /// Sichere Ersatzaktion je Phase (Review #33): Phase beenden, mit Minimum nachrücken, bei Tauschpflicht den ersten
+    /// gültigen Satz tauschen (ab 5 Karten gibt es immer einen), sonst das Kontingent auf das erste eigene Land setzen.
+    /// </summary>
+    internal static Conquer.Engine.Actions.GameAction? FallbackAction(MapDefinition map, GameState state)
+    {
+        // GR-V-03/GR-K-05: ab dieser Handgröße muss vor dem Setzen getauscht werden
+        const int MandatoryTradeHandSize = 5;
+        var me = state.CurrentPlayer;
+        var hand = state.Hands[me];
+        var first = state.Territories.FirstOrDefault(t => t.Value.Owner == me).Key;
+        var placing = state.Phase is GamePhase.InitialPlacement or GamePhase.Reinforce or GamePhase.ForcedTrade;
+        var tradeNeeded = state.Phase is GamePhase.Reinforce or GamePhase.ForcedTrade
+                          && (hand.Length >= MandatoryTradeHandSize || state.PlacementQuota == 0);
+
+        if (tradeNeeded)
+        {
+            return FirstSet(map, hand) is { } set ? new Conquer.Engine.Actions.TradeCards(set[0], set[1], set[2]) : null;
+        }
+
+        return state.Phase switch
+        {
+            GamePhase.Attack => new Conquer.Engine.Actions.EndAttack(),
+            GamePhase.Fortify => new Conquer.Engine.Actions.EndTurn(),
+            GamePhase.Occupy when state.Occupation is { } o => new Conquer.Engine.Actions.Occupy(o.MinArmies),
+            _ when placing && first is not null && state.PlacementQuota > 0 => new Conquer.Engine.Actions.PlaceArmies(first, state.PlacementQuota),
+            _ => null,
+        };
+    }
+
+    private static string[]? FirstSet(MapDefinition map, IReadOnlyList<string> hand)
+    {
+        for (var a = 0; a < hand.Count; a++)
+        {
+            for (var b = a + 1; b < hand.Count; b++)
+            {
+                for (var c = b + 1; c < hand.Count; c++)
+                {
+                    if (CardSets.IsValid([CardDeck.SymbolOf(map, hand[a]), CardDeck.SymbolOf(map, hand[b]), CardDeck.SymbolOf(map, hand[c])]))
+                    {
+                        return [hand[a], hand[b], hand[c]];
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Seed je Entscheidung aus Partie, Sitz und Version (deterministisch, ohne gespeicherten KI-Zustand).</summary>
+    internal static ulong Seed(Guid gameId, int seat, long version)
+    {
+        Span<byte> input = stackalloc byte[16 + sizeof(int) + sizeof(long)];
+        gameId.TryWriteBytes(input);
+        BitConverter.TryWriteBytes(input[16..], seat);
+        BitConverter.TryWriteBytes(input[(16 + sizeof(int))..], version);
+        return BitConverter.ToUInt64(SHA256.HashData(input));
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "KI-Aktion in Partie {GameId} für Sitz {Seat} abgelehnt: {ErrorCode}")]
+    private static partial void LogRejected(ILogger logger, Guid gameId, int seat, string errorCode);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "KI-Durchlauf in Partie {GameId} nach {Limit} Aktionen beendet (Schutzgrenze)")]
+    private static partial void LogLimit(ILogger logger, Guid gameId, int limit);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "KI-Durchlauf in Partie {GameId} fehlgeschlagen")]
+    private static partial void LogFailed(ILogger logger, Exception exception, Guid gameId);
+}

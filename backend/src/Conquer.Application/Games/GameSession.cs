@@ -38,6 +38,9 @@ public static class SessionErrors
     public const string InvalidAction = "session.invalidAction";
     public const string UnknownGame = "session.unknownGame";
     public const string ActionIdReused = "session.actionIdReused";
+
+    /// <summary>E-17: Aktion für einen KI-Sitz von einem Client.</summary>
+    public const string AiSeat = "session.aiSeat";
 }
 
 /// <summary>

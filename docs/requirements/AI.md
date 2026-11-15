@@ -7,7 +7,8 @@
   öffentliche Engine-Schnittstelle arbeitet: Sicht des eigenen Sitzes → nächste Aktion.
 - Sie sieht nur, was ein menschlicher Spieler an diesem Sitz sieht (keine fremden Karten/Missionen).
 - Deterministisch: eigene seedbare Zufallsquelle, getrennt vom Spielzufall.
-- Zeitbudget je Entscheidung ≤ 50 ms auf dem Server; kleine künstliche Verzögerung nur im Frontend für Lesbarkeit.
+- Zeitbudget je Entscheidung ≤ 50 ms auf dem Server. Für die Lesbarkeit pausiert der Server vor jeder KI-Aktion kurz
+  (E-18, `Conquer:AiActionDelayMs`, Standard 400 ms); so sehen alle Bildschirme dasselbe Tempo.
 
 ## Stufe „Einfach“ (M3)
 1. **Verstärken:** Länder mit fremden Nachbarn priorisieren, besonders in Kontinenten, die zu ≥ 50 % besessen sind.
@@ -30,7 +31,24 @@
   verfügbaren Einheiten (wie oben unter 3).
 - Die KI arbeitet nur mit der Sicht ihres eigenen Sitzes, wenn dieser am Zug ist; sonst löst sie eine Ausnahme aus.
 - Bewegen: stärkstes Binnenland an das verbundene Frontland mit dem größten Rückstand zur Bedrohung.
-- Karten: erster gültiger Satz sofort (auch mit Joker). Missionen beachtet die Stufe noch nicht.
+- Karten: erster gültiger Satz sofort (auch mit Joker).
+- Missionen (E-19): Länder in Kontinenten der eigenen Mission +60 beim Verstärken, Ziele dort +40 beim Angriff;
+  bei „Farbe vernichten“ (ohne Ersatzauftrag) Frontländer an der Zielfarbe +40 und deren Länder als Ziel +40.
+
+## Ausführung (Schritt 9.2, E-17)
+- `AiDriver` im Server: Ist nach `CreateGame`, `Attach` oder einer angenommenen Aktion ein KI-Sitz am Zug, spielt der
+  Server dessen Aktionen nacheinander, bis wieder ein Mensch am Zug ist oder die Partie endet. Je Partie läuft
+  höchstens ein Durchlauf; Schutzgrenze `Conquer:AiMaxActionsPerRun`. Verteilt wird wie bei Client-Aktionen.
+- Der KI-Zufall entsteht je Entscheidung aus Partie, Sitz und Version (zustandslos, nach einem Neustart gleich).
+- Clients dürfen für KI-Sitze nicht handeln: KI-Sitze bekommen kein Token (niemand erhält ihre Sicht mit Hand und
+  Mission), zusätzlich lehnt der Server Aktionen für sie ab (`session.aiSeat`). Eine Partie braucht mindestens einen
+  Menschen (`game.noHuman`, E-20).
+- Lehnt die Engine eine KI-Aktion ab, setzt der Server einmal eine sichere Ersatzaktion der Phase (Phase beenden,
+  Minimum nachrücken, bei Tauschpflicht den ersten gültigen Satz tauschen, sonst Kontingent auf das erste eigene Land).
+  Scheitert auch die oder wirft die KI eine Ausnahme, endet der Durchlauf ohne automatischen Neustart (keine
+  Endlosschleife); die Partie steht dann, bis ein Attach oder eine Aktion erneut anstößt, und das Server-Log nennt den
+  Grund. Gleiches gilt nach der Schutzgrenze `Conquer:AiMaxActionsPerRun`. Eine Meldung an die Clients fehlt noch
+  (Issue #34).
 
 ## Tests
 - KI spielt gegen KI 100 Partien mit festen Seeds ohne ungültige Aktion und ohne Endlosschleife (Zuglimit).

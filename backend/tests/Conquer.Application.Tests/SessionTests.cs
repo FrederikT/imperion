@@ -295,6 +295,40 @@ public class SessionTests
     }
 
     [Fact]
+    public async Task Service_NeedsAHumanAndIssuesNoTokensForAiSeats()
+    {
+        // E-20 und Review #33: reine KI-Partien gibt es nicht; KI-Sitze bekommen kein Token
+        var service = new GameService(TestGame.Map, new InMemoryGameRepository());
+
+        var aiOnly = await service.CreateGameAsync([new SeatRequest("A", SeatKind.Ai, 1), new SeatRequest("B", SeatKind.Ai, 2)]);
+        var mixed = await service.CreateGameAsync([new SeatRequest("A", SeatKind.Human, 1), new SeatRequest("B", SeatKind.Ai, 2)]);
+
+        Assert.Equal("game.noHuman", aiOnly.Error!.Code);
+        Assert.NotEmpty(mixed.Value.Tokens[0]);
+        Assert.Empty(mixed.Value.Tokens[1]);
+        var session = (await service.GetAsync(mixed.Value.GameId))!;
+        Assert.Equal([0], GameService.AuthorizedSeats(session, mixed.Value.Tokens).ToArray());
+    }
+
+    [Fact]
+    public async Task Service_RejectsClientActionsForAiSeatsEvenWithAToken()
+    {
+        // Zusätzliche Sperre (E-17): z. B. Partien aus der Zeit vor Review #33, in denen KI-Sitze noch Tokens hatten
+        var state = Engine.Setup.GameSetup.Create(TestGame.Map, [new Engine.Setup.SeatDefinition(SeatKind.Ai, 1), new Engine.Setup.SeatDefinition(SeatKind.Human, 2)], Engine.Rules.RuleSet.Classic, 7).Value.State;
+        var token = GameService.NewToken();
+        var seats = System.Collections.Immutable.ImmutableArray.Create(
+            new SeatInfo(0, "KI", SeatKind.Ai, 1, GameService.HashToken(token)),
+            new SeatInfo(1, "Ben", SeatKind.Human, 2, GameService.HashToken(GameService.NewToken())));
+        var repository = new InMemoryGameRepository();
+        using var session = new GameSession(Guid.NewGuid(), TestGame.Map, state, seats, repository);
+        await repository.CreateAsync(session.Id, state, seats, CancellationToken.None);
+
+        var result = await GameService.SubmitAsync(session, [token], 0, Guid.NewGuid(), state.Version, TestGame.NextSimpleAction(state));
+
+        Assert.Equal(SessionErrors.AiSeat, result.ErrorCode);
+    }
+
+    [Fact]
     public async Task Service_RejectsInvalidNamesAndPassesEngineErrors()
     {
         var service = new GameService(TestGame.Map, new InMemoryGameRepository());
