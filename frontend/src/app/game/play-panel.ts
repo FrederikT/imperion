@@ -28,6 +28,8 @@ export class PlayPanel {
   readonly selection = input.required<Selection>();
   readonly canAct = input.required<boolean>();
   readonly busy = input(false);
+  /** Ein KI-Sitz ist am Zug (E-17: der Server spielt ihn). */
+  readonly aiToMove = input(false);
 
   readonly act = output<GameAction>();
   readonly cancelSelection = output<void>();

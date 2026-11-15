@@ -3,6 +3,8 @@
 
   @if (view().phase === 'gameOver') {
     <p>Die Partie ist beendet.</p>
+  } @else if (aiToMove()) {
+    <p>Die KI ist am Zug …</p>
   } @else if (!canAct()) {
     <p>Warte auf den Zug eines anderen Spielers.</p>
   } @else {

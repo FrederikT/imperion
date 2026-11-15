@@ -44,6 +44,7 @@ describe('GamePage hotseat handover', () => {
       error: signal<string | null>(null),
       currentPlayer: computed(() => view()?.players.find((p) => p.id === view()?.currentPlayer)),
       canAct: computed(() => !!view() && seats().includes(view()!.currentPlayer)),
+      aiToMove: computed(() => false),
       attach: async () => ({ ok: true }),
       disconnect: async () => undefined,
       submit: async () => ({ accepted: true }),
@@ -166,6 +167,22 @@ describe('GamePage hotseat handover', () => {
     expect(element.querySelector('[role="dialog"]')).toBeNull();
     expect(element.querySelector('.mission')).toBeNull();
     expect(element.textContent).not.toContain('Asien und Afrika');
+  });
+
+  it('clears the selection after every placement, even when versions are skipped', async () => {
+    // Nach schnellen KI-Zügen kommt per Snapshot wieder dieselbe Menschin am Zug an (gleicher Spieler, neue Version)
+    const { fixture, element, view } = await render(
+      makeView({ turn: 0, phase: 'initialPlacement', placementQuota: 1 }),
+    );
+    fixture.componentInstance.onActivated('brazil');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.selection().source).toBe('brazil');
+
+    view.set(makeView({ version: 4, turn: 0, phase: 'initialPlacement', placementQuota: 1 }));
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.selection().source).toBeNull();
+    expect(element.textContent).toContain('Wähle ein eigenes Land');
   });
 
   it('does not hand over during the initial placement', async () => {

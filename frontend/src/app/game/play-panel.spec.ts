@@ -27,6 +27,21 @@ describe('PlayPanel', () => {
     return { fixture, element, actions, button, click };
   }
 
+  it('tells the human that the AI is on the move and offers no actions', async () => {
+    await TestBed.configureTestingModule({ imports: [PlayPanel] }).compileComponents();
+    const fixture = TestBed.createComponent(PlayPanel);
+    fixture.componentRef.setInput('view', makeView({ currentPlayer: 1 }));
+    fixture.componentRef.setInput('data', data);
+    fixture.componentRef.setInput('selection', { source: null, target: null });
+    fixture.componentRef.setInput('canAct', false);
+    fixture.componentRef.setInput('aiToMove', true);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.textContent).toContain('Die KI ist am Zug');
+    expect(element.querySelectorAll('button').length).toBe(0);
+  });
+
   it('waits while another player is on the move', async () => {
     const { element } = await render(makeView(), { source: null, target: null }, false);
     expect(element.textContent).toContain('Warte auf den Zug eines anderen Spielers.');

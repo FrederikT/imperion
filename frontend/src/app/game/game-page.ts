@@ -74,6 +74,8 @@ export const ERROR_TEXTS: Record<string, string> = {
   'session.unknownGame': 'Partie nicht gefunden.',
   'session.actionIdReused': 'Diese Aktion wurde bereits gesendet.',
   'session.invalidAction': 'Ungültige Aktion.',
+  'session.aiSeat': 'Diesen Sitz spielt die KI.',
+  'game.noHuman': 'Mindestens ein Sitz muss ein Mensch sein.',
   'action.unknownTerritory': 'Unbekanntes Land.',
   'action.unknownAction': 'Unbekannte Aktion.',
   'action.unknownPlayer': 'Unbekannter Spieler.',
@@ -283,8 +285,10 @@ export class GamePage implements OnInit, OnDestroy {
       }
       this.lastTurnKey = turnKey;
     }
-    // Auswahl nach jeder Änderung von Phase oder aktivem Spieler zurücksetzen (z. B. Verstärken → Angreifen)
-    const phaseKey = `${turnKey}:${v.phase}`;
+    // Auswahl nach jeder Änderung von Phase oder aktivem Spieler zurücksetzen (z. B. Verstärken → Angreifen). In der
+    // Startaufstellung ist jede Version eine eigene Setzaktion: Springt der Client nach schnellen KI-Zügen per Snapshot
+    // über mehrere Versionen, sähe er sonst denselben Spieler wieder und behielte die alte Auswahl.
+    const phaseKey = `${turnKey}:${v.phase}:${v.phase === 'initialPlacement' ? v.version : ''}`;
     if (phaseKey !== this.lastPhaseKey) {
       this.lastPhaseKey = phaseKey;
       this.selection.set({ source: null, target: null });
