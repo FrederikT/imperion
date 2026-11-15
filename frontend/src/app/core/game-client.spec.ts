@@ -95,6 +95,41 @@ describe('GameClient', () => {
     expect(hub.calls[0]).toEqual({ method: 'Attach', args: ['g', ['t0', 't1']] });
   });
 
+  it('offers no actions while an AI seat is on the move, even with its token (E-17)', () => {
+    const players = [
+      {
+        id: 0,
+        name: 'Anna',
+        kind: 'human' as const,
+        colorId: 1,
+        eliminated: false,
+        territories: 21,
+        armies: 30,
+        cards: 0,
+        armiesToPlace: 0,
+      },
+      {
+        id: 1,
+        name: 'KI',
+        kind: 'ai' as const,
+        colorId: 2,
+        eliminated: false,
+        territories: 21,
+        armies: 30,
+        cards: 0,
+        armiesToPlace: 0,
+      },
+    ];
+    hub.push({ version: 4, events: [], view: { ...view(4, 1), players } });
+
+    expect(client.canAct()).toBe(false);
+    expect(client.aiToMove()).toBe(true);
+
+    hub.push({ version: 5, events: [], view: { ...view(5, 0), players } });
+    expect(client.canAct()).toBe(true);
+    expect(client.aiToMove()).toBe(false);
+  });
+
   it('applies only the next version and ignores older ones', () => {
     hub.push({ version: 4, events: [{ type: 'armiesPlaced' }], view: view(4) });
     hub.push({ version: 4, events: [{ type: 'duplicate' }], view: view(4) });

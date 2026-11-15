@@ -38,6 +38,17 @@
               }
             </select>
           </label>
+          <label>
+            Art
+            <select
+              [value]="seat.kind"
+              (change)="update(i, { kind: $any($event.target).value })"
+              [attr.aria-label]="'Art von Spieler ' + (i + 1)"
+            >
+              <option value="human" [selected]="seat.kind === 'human'">Mensch</option>
+              <option value="ai" [selected]="seat.kind === 'ai'">KI (einfach)</option>
+            </select>
+          </label>
           <button type="button" (click)="removeSeat(i)" [disabled]="seats().length <= 2">
             Entfernen<span class="visually-hidden"> Spieler {{ i + 1 }}</span>
           </button>

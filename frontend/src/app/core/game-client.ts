@@ -73,14 +73,28 @@ export class GameClient {
     return v ? (v.players.find((p) => p.id === v.currentPlayer) ?? null) : null;
   });
 
-  /** Ob diese Verbindung den aktiven Sitz hält (Hotseat: alle Sitze). */
+  /**
+   * Ob diese Verbindung den aktiven Sitz bedient (Hotseat: alle menschlichen Sitze). KI-Sitze spielt der Server
+   * (E-17); auch wenn das Gerät ihr Token hält, gibt es für sie keine Aktionen.
+   */
   readonly canAct = computed(() => {
     const v = this.view();
     return (
       !!v &&
       v.phase !== 'gameOver' &&
       this.state() === 'connected' &&
-      this.seats().includes(v.currentPlayer)
+      this.seats().includes(v.currentPlayer) &&
+      v.players.find((p) => p.id === v.currentPlayer)?.kind !== 'ai'
+    );
+  });
+
+  /** Ob gerade ein KI-Sitz am Zug ist (Anzeige „KI zieht …“). */
+  readonly aiToMove = computed(() => {
+    const v = this.view();
+    return (
+      !!v &&
+      v.phase !== 'gameOver' &&
+      v.players.find((p) => p.id === v.currentPlayer)?.kind === 'ai'
     );
   });
 

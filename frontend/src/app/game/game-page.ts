@@ -74,6 +74,8 @@ export const ERROR_TEXTS: Record<string, string> = {
   'session.unknownGame': 'Partie nicht gefunden.',
   'session.actionIdReused': 'Diese Aktion wurde bereits gesendet.',
   'session.invalidAction': 'Ungültige Aktion.',
+  'session.aiSeat': 'Diesen Sitz spielt die KI.',
+  'game.noHuman': 'Mindestens ein Sitz muss ein Mensch sein.',
   'action.unknownTerritory': 'Unbekanntes Land.',
   'action.unknownAction': 'Unbekannte Aktion.',
   'action.unknownPlayer': 'Unbekannter Spieler.',
@@ -219,13 +221,18 @@ export class GamePage implements OnInit, OnDestroy {
       : null;
   });
 
-  /** Ansage der letzten Version (Live-Region) und Protokoll der letzten Ereignisse. */
+  /**
+   * Ansage der letzten Version. Während KI-Züge laufen, schweigt die Live-Region (sonst käme alle 0,4 s eine Ansage,
+   * Review #35); ist wieder ein Mensch am Zug, wird der Zugbeginn angesagt, das Protokoll enthält alle KI-Züge.
+   */
   readonly announcement = computed(() =>
-    this.client
-      .lastEvents()
-      .map((e) => this.text(e))
-      .filter((t): t is string => !!t)
-      .join(' '),
+    this.client.aiToMove()
+      ? ''
+      : this.client
+          .lastEvents()
+          .map((e) => this.text(e))
+          .filter((t): t is string => !!t)
+          .join(' '),
   );
   readonly logLines = computed(() =>
     this.client
@@ -283,8 +290,10 @@ export class GamePage implements OnInit, OnDestroy {
       }
       this.lastTurnKey = turnKey;
     }
-    // Auswahl nach jeder Änderung von Phase oder aktivem Spieler zurücksetzen (z. B. Verstärken → Angreifen)
-    const phaseKey = `${turnKey}:${v.phase}`;
+    // Auswahl nach jeder Änderung von Phase oder aktivem Spieler zurücksetzen (z. B. Verstärken → Angreifen). In der
+    // Startaufstellung ist jede Version eine eigene Setzaktion: Springt der Client nach schnellen KI-Zügen per Snapshot
+    // über mehrere Versionen, sähe er sonst denselben Spieler wieder und behielte die alte Auswahl.
+    const phaseKey = `${turnKey}:${v.phase}:${v.phase === 'initialPlacement' ? v.version : ''}`;
     if (phaseKey !== this.lastPhaseKey) {
       this.lastPhaseKey = phaseKey;
       this.selection.set({ source: null, target: null });
@@ -314,13 +323,25 @@ export class GamePage implements OnInit, OnDestroy {
 
   async submit(action: GameAction): Promise<void> {
     this.busy.set(true);
+    // Phase vor dem Senden festhalten: Der Server verteilt den neuen Stand vor der Antwort; nach der letzten
+    // Setzaktion wäre die Sicht sonst schon in Zug 1 (Nachprüfung #35).
+    const phaseAtSubmit = this.view()?.phase;
     try {
       const result = await this.client.submit(action);
       if (result.accepted) {
+        // Nach dem Setzen die Quelle behalten (weitere Einheiten aufs selbe Land), außer in der Startaufstellung: Dort
+        // ist jede Setzaktion abgeschlossen, und bei schnellen KI-Zügen kann die Antwort nach dem neuen Spielstand
+        // ankommen; die Auswahl würde sonst das Zurücksetzen je Version wieder aufheben (Review #35).
         this.selection.update((s) =>
           action.type === 'attack'
             ? s
-            : { source: action.type === 'placeArmies' ? s.source : null, target: null },
+            : {
+                source:
+                  action.type === 'placeArmies' && phaseAtSubmit !== 'initialPlacement'
+                    ? s.source
+                    : null,
+                target: null,
+              },
         );
       }
     } catch {

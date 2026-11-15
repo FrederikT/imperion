@@ -5,8 +5,12 @@
 ## 1. Screens
 Titel → (Neue Partie: Hotseat-Setup | Online: Lobby erstellen/beitreten → Lobby) → Partie → Ergebnis. Dazu Regeln,
 Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
-- **Setup:** Spieler, Farben; Regeloptionen Siegbedingung, Kartenwerte, Joker (E-12). Die Auswahl „KI“ erscheint
-  erst mit M3 (E-13).
+- **Setup:** Spieler, Farben, Art (Mensch oder KI, mindestens ein Mensch, E-20); Regeloptionen Siegbedingung,
+  Kartenwerte, Joker (E-12).
+- **Partie mit KI:** KI-Sitze tragen „(KI)“ in Kopfzeile und Spielertabelle; ist eine KI am Zug, zeigt das
+  Aktionsfeld „Die KI ist am Zug …“ ohne Bedienelemente. Übergaben gibt es nur zwischen Menschen. Während die KI zieht,
+  zeigt ein Gerät mit mehreren menschlichen Sitzen keine Hand und keine Mission (Zuschauersicht), und die
+  Live-Regionen schweigen; das Protokoll enthält alle KI-Züge, angesagt wird der nächste menschliche Zugbeginn.
 
 ## 2. Partie-Layout (Basis 1920×1080, proportional skaliert)
 - **Karte** zentral: 42 SVG-Länder in Spielerfarbe, Einheiten-Badges, Seewege als gestrichelte Linien.

@@ -37,3 +37,14 @@ describe('parseSeed', () => {
     expect(parseSeed('1234567890123456')).toBeUndefined();
   });
 });
+
+describe('validateSeats with AI seats (E-20)', () => {
+  const seat = (name: string, colorId: number, kind: 'human' | 'ai') => ({ name, kind, colorId });
+
+  it('requires at least one human seat', () => {
+    expect(validateSeats([seat('A', 1, 'human'), seat('B', 2, 'ai')])).toEqual([]);
+    expect(validateSeats([seat('A', 1, 'ai'), seat('B', 2, 'ai')])).toEqual([
+      'Mindestens ein Sitz muss ein Mensch sein.',
+    ]);
+  });
+});

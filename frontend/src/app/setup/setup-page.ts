@@ -49,10 +49,14 @@ export function validateSeats(seats: SeatForm[]): string[] {
   if (new Set(seats.map((s) => s.colorId)).size !== seats.length) {
     errors.push('Jede Farbe darf nur einmal vergeben werden.');
   }
+  // E-20: mindestens ein Mensch (der Server prüft dasselbe)
+  if (seats.length > 0 && !seats.some((s) => s.kind === 'human')) {
+    errors.push('Mindestens ein Sitz muss ein Mensch sein.');
+  }
   return errors;
 }
 
-/** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben (KI-Auswahl ab M3, E-13). */
+/** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben, Mensch oder KI (E-20). */
 @Component({
   selector: 'app-setup-page',
   templateUrl: './setup-page.html',
@@ -68,7 +72,6 @@ export class SetupPage {
   readonly appName = APP_NAME;
   readonly maxName = MAX_NAME_LENGTH;
   readonly mapData = signal<MapData | null>(null);
-  /** Alle Sitze sind Menschen, bis die KI kommt (E-13, M3); die Art bleibt im Protokoll für später erhalten. */
   readonly seats = signal<SeatForm[]>([
     { name: 'Spieler 1', kind: 'human', colorId: 1 },
     { name: 'Spieler 2', kind: 'human', colorId: 2 },

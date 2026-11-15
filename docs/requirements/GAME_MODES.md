@@ -3,7 +3,7 @@
 | Modus | Beschreibung | Meilenstein |
 |---|---|---|
 | **Hotseat** | Ein Browser steuert alle menschlichen Sitze nacheinander. Läuft über den Server (aktive Verbindung nötig, vom Projektinhaber akzeptiert) | M1 |
-| **Gegen KI** | Hotseat mit einem oder mehreren KI-Sitzen; bis dahin ist die Auswahl „KI“ im Setup ausgeblendet (E-13) | M3 |
+| **Gegen KI** | Hotseat mit einem oder mehreren KI-Sitzen, mindestens ein Mensch (E-20); der Server spielt die KI-Sitze (E-17) | M3 |
 | **Online** | Jeder Mensch an eigenem Gerät, Lobby mit Einladungscode, KI-Sitze möglich | M4 |
 
 ## Siegbedingungen
