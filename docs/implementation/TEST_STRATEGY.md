@@ -14,7 +14,7 @@
 | Server-Integration | xUnit + `WebApplicationFactory` + SignalR-Client (Long Polling), SQLite-Datei je Test im Temp-Verzeichnis (nötig für den Neustart-Test) | Hub-Abläufe Ende-zu-Ende ohne Browser, mehrere Verbindungen | ja |
 | Frontend-Unit | Angular-Test-Runner | Komponenten, `GameClient` (Versionslücken, Reconnect) | ja |
 | E2E | Playwright (Chromium), `e2e/` | verkürzte Hotseat-Partie mit festem Seed: Setup, ganze Startaufstellung und erste Runde über die Oberfläche (Karte per Tastatur, Übergabe), Rest per deterministischem Bot über den Hub bis zum Sieg, danach Sieger-Anzeige im Browser; zweite Partie mit Missionen, festen Werten und Jokern (Optionen im Setup, Mission erst nach der Übergabe, Aufdecken bei Spielende) | ab M1 (Workflow `e2e`), nur bei Änderungen an `frontend/`, `backend/src/`, `data/` oder `e2e/` |
-| KI-Simulation | xUnit | 100 KI-Partien mit festen Seeds | ab M3, nightly oder manuell (Actions-Minuten) |
+| KI-Simulation | xUnit | 100 KI-Partien mit festen Seeds, ohne abgelehnte Aktion | ab M3 im normalen CI-Lauf: rund 5 s Laufzeit, daher kein eigener Nightly-Lauf nötig |
 
 ## 2. Konventionen
 - Testnamen enthalten die Regel-ID: `GR_A04_TieGoesToDefender`.
