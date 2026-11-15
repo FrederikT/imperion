@@ -10,6 +10,8 @@
 > **Quelle von E-10 … E-16 und dem Namen (E-8):** Antworten des Projektinhabers vom 14.11.2026 (E-8, E-10 … E-13) und
 > 15.11.2026 (E-14 … E-16, Nachtrag), abgelegt unter
 > [`decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md`](decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md).
+> **Quelle von E-17 … E-20:** Antwort des Projektinhabers vom 15.11.2026, abgelegt unter
+> [`decisions/2026-11-15-M3-ENTSCHEIDUNGEN.md`](decisions/2026-11-15-M3-ENTSCHEIDUNGEN.md).
 >
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer
 > Entscheidung keinen Umbau erfordert (`ARCHITECTURE.md` §2.1, `GAME_MODES.md`).
@@ -28,10 +30,14 @@
 | E-10 | Umfang M2 | **ENTSCHIEDEN** (14.11.2026) | M2 umfasst **Missionen, Joker und feste Tauschwerte**. Neutrale Armee bei 2 Spielern folgt **nach M3**, manuelle Verteidigerwahl **nach M4** (online) | M2 (Schritte 8.2 … 8.4) |
 | E-11 | Missionen | **ENTSCHIEDEN** (14.11.2026) | Im Missionsmodus gewinnt **auch die Weltherrschaft**. Bei Spielende werden **alle Missionen aufgedeckt** (Protokoll, Sieger-Anzeige). Im Hotseat erscheint die eigene Mission erst **nach der Übergabe**, wie die Handkarten | GR-S-03, GR-S-08 … GR-S-10 |
 | E-12 | Regeloptionen im Setup | **ENTSCHIEDEN** (14.11.2026) | Wählbar: **Siegbedingung, Kartenwerte, Joker**; Standard wie bisher (Weltherrschaft, steigend, ohne Joker). Übrige Optionen bleiben fest, bis sie implementiert sind | Schritt 8.4 |
-| E-13 | KI-Auswahl | **ENTSCHIEDEN** (14.11.2026) | Auswahl „KI“ im Setup **ausblenden, bis die KI kommt (M3)** | Schritt 8.1 |
+| E-13 | KI-Auswahl | **ENTSCHIEDEN** (14.11.2026), mit M3 durch E-20 abgelöst | Auswahl „KI“ im Setup **ausblenden, bis die KI kommt (M3)** | Schritt 8.1 |
 | E-14 | Joker-Details | **ENTSCHIEDEN** (15.11.2026) | 2 Joker zusätzlich (44 Karten). Ein Joker ersetzt jedes Symbol; jede Dreierkombination mit mindestens einem Joker ist tauschbar. Bei festen Werten zählt der höchste mögliche Wert. Joker zählen nicht für den +2-Bonus | GR-K-06, GR-K-07 |
 | E-15 | Missionsvergabe | **ENTSCHIEDEN** (15.11.2026) | Jeder Spieler erhält beim Aufbau zufällig (Seed) eine andere der 15 Missionen. Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag nach fremder Eliminierung, GR-S-05); erst ab dem ersten Zug, nicht in der Setzrunde | GR-S-08 |
 | E-16 | Mission 9 bei 2 Spielern | **ENTSCHIEDEN** (15.11.2026) | Bei 2 Spielern wird Mission 9 (18 Länder mit je 2 Einheiten) nicht vergeben: Mit 21 Ländern und 40 Einheiten je Spieler wäre sie nach der Setzrunde fast immer erfüllt | GR-S-08 |
+| E-17 | KI-Ausführung | **ENTSCHIEDEN** (15.11.2026) | Der **Server** spielt KI-Sitze selbst, sobald sie am Zug sind (auch online in M4). Clients dürfen für KI-Sitze keine Aktionen senden | Schritt 9.2 |
+| E-18 | KI-Tempo | **ENTSCHIEDEN** (15.11.2026) | Kurze, einstellbare **Pause auf dem Server** vor jeder KI-Aktion (Standard 0,4 s, Tests 0); alle Bildschirme sehen dasselbe Tempo. Ersetzt die frühere Vorgabe „Verzögerung nur im Frontend“ in AI.md | Schritt 9.2 |
+| E-19 | KI und Missionen | **ENTSCHIEDEN** (15.11.2026) | Die einfache KI hat **leichte Missionskenntnis**: Sie bevorzugt Kontinente ihrer Mission und Länder ihrer Zielfarbe | Schritt 9.2 |
+| E-20 | KI im Setup | **ENTSCHIEDEN** (15.11.2026) | Die Auswahl „KI“ kommt zurück (beendet E-13); **mindestens ein Sitz muss ein Mensch sein** | Schritt 9.2 (Server), 9.3 (Setup) |
 
 ## Begründungen und Anmerkungen
 

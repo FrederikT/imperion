@@ -27,6 +27,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IGameRepository, EfGameRepository>();
 builder.Services.AddSingleton<GameService>();
 builder.Services.AddSingleton<ConnectionRegistry>();
+builder.Services.AddSingleton<GameBroadcaster>();
+builder.Services.AddSingleton<AiDriver>();
 builder.Services.AddSingleton<RateLimitHubFilter>();
 builder.Services.AddSingleton<MaintenanceService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MaintenanceService>());

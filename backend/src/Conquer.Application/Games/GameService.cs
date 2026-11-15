@@ -85,6 +85,12 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
             return Conquer.Engine.EngineResult<CreatedGame>.Failure("game.invalidName", $"Namen sind Pflicht und höchstens {MaxNameLength} Zeichen lang (F-06).");
         }
 
+        // E-20: mindestens ein Mensch; reine KI-Partien gibt es nicht (niemand würde sie bedienen)
+        if (!seats.Any(s => s.Kind == SeatKind.Human))
+        {
+            return Conquer.Engine.EngineResult<CreatedGame>.Failure("game.noHuman", "Mindestens ein Sitz muss ein Mensch sein.");
+        }
+
         var setup = GameSetup.Create(Map, [.. seats.Select(s => new SeatDefinition(s.Kind, s.ColorId))], rules ?? RuleSet.Classic,
             seed ?? BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(8)));
         if (!setup.IsSuccess)
@@ -152,9 +158,15 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
         GameAction action, AcceptedCallback? onAccepted = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return AuthorizedSeats(session, tokens).Contains(seat)
-            ? session.SubmitAsync(seat, actionId, expectedVersion, action, onAccepted, cancellationToken)
-            : Task.FromResult(SubmitResult.Fail(session.State.Version, SessionErrors.NotAuthorized, $"Kein Token für Sitz {seat}."));
+        if (!AuthorizedSeats(session, tokens).Contains(seat))
+        {
+            return Task.FromResult(SubmitResult.Fail(session.State.Version, SessionErrors.NotAuthorized, $"Kein Token für Sitz {seat}."));
+        }
+
+        // E-17: KI-Sitze spielt nur der Server; Clients dürfen für sie keine Aktionen senden
+        return seat >= 0 && seat < session.State.Players.Length && session.State.Players[seat].Kind == SeatKind.Ai
+            ? Task.FromResult(SubmitResult.Fail(session.State.Version, SessionErrors.AiSeat, $"Sitz {seat} wird von der KI gespielt."))
+            : session.SubmitAsync(seat, actionId, expectedVersion, action, onAccepted, cancellationToken);
     }
 
     /// <summary>Sitzungstoken: 256 Bit aus dem CSPRNG (nie über die Spiel-Zufallsquelle), Base64url.</summary>

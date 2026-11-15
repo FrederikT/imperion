@@ -49,13 +49,13 @@ durch Weltherrschaft, inklusive Karten, E2E-Test grün. Für M1 wird je Regelopt
 **M2 erreicht (15.11.2026, Schritt 8.4):** Missionsmodus, feste Tauschwerte und Joker im Setup wählbar und im Browser spielbar sind,
 mit Engine-Tests je Regel und einem E2E-Test einer Missionspartie.
 
-## M3 – Einfache KI (AI.md, E-10)
+## M3 – Einfache KI (AI.md, E-10, E-17 … E-20)
 
 | # | Branch | Inhalt | Regeln | Stand |
 |---|---|---|---|---|
-| 9.1 | `feat/ai-simple` | KI-Kern Stufe „Einfach“ (`SimpleAi`) nur auf Basis der Sitzsicht, 100 KI-gegen-KI-Partien, Zeitbudget | AI.md | ◐ |
-| 9.2 | – | KI-Züge im Spielablauf (wer führt aus, Tempo) | AI.md | ☐ Entscheidung offen |
-| 9.3 | – | Auswahl „KI“ im Setup, Anzeige der KI-Züge, E2E gegen KI | E-13 | ☐ Entscheidung offen |
+| 9.1 | `feat/ai-simple` | KI-Kern Stufe „Einfach“ (`SimpleAi`) nur auf Basis der Sitzsicht, 100 KI-gegen-KI-Partien, Zeitbudget | AI.md | ☑ [#32](https://github.com/FrederikT/conquer-rework/pull/32) |
+| 9.2 | `feat/ai-server` | KI-Züge auf dem Server mit Pause, KI-Sitze nicht von Clients spielbar, mindestens ein Mensch, leichte Missionskenntnis | E-17 … E-20 | ◐ |
+| 9.3 | `feat/frontend-ai` | Auswahl „KI“ im Setup, Anzeige der KI-Züge, E2E gegen KI | E-20 | ☐ |
 | 9.4 | – | Neutrale Armee bei 2 Spielern | E-5, E-10 | ☐ |
 
 ## Danach

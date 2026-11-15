@@ -54,7 +54,7 @@
 | F | Funktion | Neu | MS | Anmerkung |
 |---|---|---|---|---|
 | F-50 | Hotseat-Partie (mehrere Sitze an einem Gerät) | FERTIG | M1 | Über denselben Server-Core; alle Sitze an einem Gerät, Übergabebildschirm verdeckt die Karten (7.8c), E2E-Test mit 7.9; im E2E-Test der ganzen Partie geprüft (7.9) |
-| F-51 | Einfache KI (`AI.md`) | IN ARBEIT | M3 | Deterministisch bei festem Seed; KI-Kern `SimpleAi` (9.1); bis zur Einbindung ist „KI“ im Setup ausgeblendet (E-13) |
+| F-51 | Einfache KI (`AI.md`) | IN ARBEIT | M3 | Deterministisch bei festem Seed; KI-Kern `SimpleAi` (9.1); der Server spielt KI-Sitze mit Pause und leichter Missionskenntnis (9.2, E-17 … E-19); Auswahl im Setup folgt mit 9.3 (E-20) |
 | F-52 | Online-Partie mit getrennten Geräten | GEPLANT | M4 | Lobby, Einladungscode |
 | F-53 | Reconnect nach Verbindungsabbruch | GEPLANT | M5 | Sitzungstoken |
 | F-54 | Wiederaufnahme nach Serverneustart | IN ARBEIT | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite-Snapshot und Neustart-Test (7.7b) |

@@ -18,6 +18,14 @@ public sealed class ConquerOptions
     /// <summary>Erlaubt einen festen Seed beim Anlegen (nur Entwicklung/E2E-Tests, nie produktiv).</summary>
     public bool AllowFixedSeed { get; set; }
 
+    /// <summary>E-18: Pause vor jeder KI-Aktion, damit Menschen die Züge verfolgen können (Tests: 0).</summary>
+    [System.ComponentModel.DataAnnotations.Range(0, 5000)]
+    public int AiActionDelayMs { get; set; } = 400;
+
+    /// <summary>Schutzgrenze: höchstens so viele KI-Aktionen je Durchlauf (verhindert Endlosschleifen, Review #32).</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, 1_000_000)]
+    public int AiMaxActionsPerRun { get; set; } = 20_000;
+
     /// <summary>Issue #19: neue Partien je IP-Adresse und Minute.</summary>
     [System.ComponentModel.DataAnnotations.Range(1, 100_000)]
     public int CreateGamesPerMinute { get; set; } = 10;
@@ -86,7 +94,8 @@ public sealed class ConnectionRegistry
 /// verteilt je Verbindung gefilterte Sichten. Hotseat: Hält eine Verbindung mehrere Sitze, sieht sie die Sicht des
 /// aktiven Sitzes (MULTIPLAYER §5).
 /// </summary>
-internal sealed partial class GameHub(GameService games, ConnectionRegistry connections, IOptions<ConquerOptions> options, ILogger<GameHub> logger) : Hub
+internal sealed class GameHub(GameService games, ConnectionRegistry connections, GameBroadcaster broadcaster, AiDriver ai,
+    IOptions<ConquerOptions> options) : Hub
 {
     public const string StateChanged = "StateChanged";
 
@@ -106,9 +115,13 @@ internal sealed partial class GameHub(GameService games, ConnectionRegistry conn
         var seats = request.Seats.IsDefault ? [] : request.Seats;
         var created = await games.CreateGameAsync([.. seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId))],
             rules: (request.Options ?? new GameOptionsDto()).ToRuleSet(), seed: request.Seed, cancellationToken: Context.ConnectionAborted).ConfigureAwait(false);
-        return created.IsSuccess
-            ? new CreateGameResponse(true, created.Value.GameId, created.Value.Tokens, null, null)
-            : new CreateGameResponse(false, Guid.Empty, [], created.Error!.Code, created.Error.Message);
+        if (!created.IsSuccess)
+        {
+            return new CreateGameResponse(false, Guid.Empty, [], created.Error!.Code, created.Error.Message);
+        }
+
+        ai.Kick(created.Value.GameId); // beginnt ein KI-Sitz die Setzrunde, spielt er sofort (E-17)
+        return new CreateGameResponse(true, created.Value.GameId, created.Value.Tokens, null, null);
     }
 
     /// <summary>Bindet die Verbindung an die Sitze, deren Tokens sie vorlegt (Reconnect: erneut aufrufen).</summary>
@@ -129,6 +142,7 @@ internal sealed partial class GameHub(GameService games, ConnectionRegistry conn
 
         // Verteilt wird über die Registry je Verbindung (eigene Sicht), nicht über SignalR-Gruppen (ADR-0002, Nachtrag 7.7b).
         connections.Attach(Context.ConnectionId, gameId, safeTokens, seats);
+        ai.Kick(gameId); // z. B. nach einem Neustart, wenn ein KI-Sitz am Zug war
         return new AttachResponse(true, seats, View(session, seats), null);
     }
 
@@ -154,7 +168,11 @@ internal sealed partial class GameHub(GameService games, ConnectionRegistry conn
 
         var tokens = connections.Get(Context.ConnectionId)!.Value.Tokens;
         var result = await GameService.SubmitAsync(session, tokens, seat, actionId, expectedVersion, parsed,
-            (accepted, state) => BroadcastAsync(session, accepted, state), Context.ConnectionAborted).ConfigureAwait(false);
+            (accepted, state) => broadcaster.BroadcastAsync(session, accepted, state), Context.ConnectionAborted).ConfigureAwait(false);
+        if (result.Accepted)
+        {
+            ai.Kick(gameId); // nach einem Zugende kann ein KI-Sitz an der Reihe sein (E-17)
+        }
 
         return new SubmitResponse(result.Accepted, result.Version, result.ErrorCode, result.Message);
     }
@@ -182,37 +200,4 @@ internal sealed partial class GameHub(GameService games, ConnectionRegistry conn
 
         return (await games.GetAsync(gameId, Context.ConnectionAborted).ConfigureAwait(false), a.Seats);
     }
-
-    /// <summary>
-    /// Läuft innerhalb der Sitzungssperre (Versionsreihenfolge je Partie) mit genau dem Folgezustand der Aktion.
-    /// Gesendet wird ohne Abbruch durch den Einreicher; ein Fehler bei einem Empfänger hält die anderen nicht auf.
-    /// </summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
-        Justification = "Die Aktion ist bereits gespeichert; ein Fehler bei einem Empfänger darf weder andere Empfänger noch den Einreicher treffen.")]
-    private async Task BroadcastAsync(GameSession session, SubmitResult result, GameState state)
-    {
-        foreach (var (connectionId, seats) in connections.ForGame(session.Id))
-        {
-            // Zeitgrenze je Empfänger: ein Client, der nicht liest, darf die Partie (Sitzungssperre) nicht blockieren.
-            // Wer eine Version verpasst, erkennt die Lücke an der Versionsnummer und lädt den Snapshot (ADR-0002).
-            using var timeout = new CancellationTokenSource(SendTimeout);
-            try
-            {
-                var viewer = ViewerFor(state, seats);
-                var message = new StateChangedMessage(result.Version, ViewFactory.EventsFor(result.Events, viewer),
-                    ViewFactory.Create(session.Id, session.Map, state, session.Names, viewer));
-                await Clients.Client(connectionId).SendAsync(StateChanged, message, timeout.Token).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                LogSendFailed(logger, ex, session.Id, result.Version);
-            }
-        }
-    }
-
-    /// <summary>Höchste Wartezeit je Empfänger beim Verteilen.</summary>
-    internal static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(5);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "StateChanged für Partie {GameId}, Version {Version} konnte nicht zugestellt werden")]
-    private static partial void LogSendFailed(ILogger logger, Exception exception, Guid gameId, long version);
 }

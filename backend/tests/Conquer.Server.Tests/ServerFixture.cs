@@ -23,6 +23,7 @@ public sealed class ConquerFactory(string databasePath, bool allowFixedSeed = tr
             // Tests spielen viele Aktionen in kurzer Zeit; die Begrenzung selbst prüft MaintenanceTests mit kleinen Werten.
             ["Conquer:CallsPerSecond"] = "100000",
             ["Conquer:CreateGamesPerMinute"] = "100000",
+            ["Conquer:AiActionDelayMs"] = "0",
         };
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {
@@ -54,7 +55,7 @@ internal static class Hub
     public static readonly object[] ThreeSeats =
     [
         new { name = "Anna", kind = "human", colorId = 1 },
-        new { name = "Ben", kind = "ai", colorId = 2 },
+        new { name = "Ben", kind = "human", colorId = 2 },
         new { name = "Cem", kind = "human", colorId = 3 },
     ];
 

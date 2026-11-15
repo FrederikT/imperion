@@ -28,6 +28,7 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
     public const int AttackMargin = 2;
 
     private readonly SeededRandomSource _random = new(seed);
+    private MissionFocus _focus = MissionFocus.None;
 
     public GameAction NextAction(MapDefinition map, PlayerView view)
     {
@@ -41,6 +42,7 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
         }
 
         var board = new Board(map, view);
+        _focus = MissionFocus.From(map, view);
 
         return view.Phase switch
         {
@@ -108,7 +110,9 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
         {
             var threat = board.ForeignNeighbors(t, me).Max(board.Armies);
             var share = board.ContinentShare(board.ContinentOf(t), me);
-            return (share >= 0.5 ? 100 + (share * 100) : 0) + threat - board.Armies(t) * 0.5;
+            var mission = (_focus.Continents.Contains(board.ContinentOf(t)) ? 60 : 0)
+                          + (_focus.TargetPlayer is { } target && board.ForeignNeighbors(t, me).Any(n => board.Owner(n) == target) ? 40 : 0);
+            return (share >= 0.5 ? 100 + (share * 100) : 0) + mission + threat - board.Armies(t) * 0.5;
         });
     }
 
@@ -139,6 +143,17 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
             if (board.OwnerOfWholeContinent(continent) is { } owner && owner != me)
             {
                 score += 25; // fremden Bonus brechen
+            }
+
+            // E-19: leichte Missionskenntnis
+            if (_focus.Continents.Contains(continent))
+            {
+                score += 40;
+            }
+
+            if (_focus.TargetPlayer == board.Owner(o.Target))
+            {
+                score += 40;
             }
 
             return score;
@@ -188,6 +203,31 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
         var best = items.Max(score);
         var top = items.Where(i => score(i) >= best - 1e-9).ToList();
         return top.Count == 1 ? top[0] : top[_random.NextInt(top.Count)];
+    }
+
+    /// <summary>
+    /// E-19: leichte Missionskenntnis aus der eigenen Mission (nur die eigene steht in der Sicht): Kontinente der
+    /// Mission und der Spieler der Zielfarbe. Ländermissionen brauchen keinen Schwerpunkt; ohne Mission ist alles leer.
+    /// </summary>
+    private sealed record MissionFocus(IReadOnlySet<string> Continents, int? TargetPlayer)
+    {
+        public static readonly MissionFocus None = new(new HashSet<string>(StringComparer.Ordinal), null);
+
+        public static MissionFocus From(MapDefinition map, PlayerView view)
+        {
+            if (view.Mission is not { } own || map.Missions.FirstOrDefault(m => m.Id == own.MissionId) is not { } mission)
+            {
+                return None;
+            }
+
+            return mission switch
+            {
+                ContinentsMission c => new MissionFocus(c.ContinentIds.ToHashSet(StringComparer.Ordinal), null),
+                EliminateColorMission e when !own.Fallback =>
+                    new MissionFocus(None.Continents, view.Players.FirstOrDefault(p => p.ColorId == e.ColorId && !p.Eliminated)?.Id),
+                _ => None,
+            };
+        }
     }
 
     /// <summary>Lagebild aus der Sicht (keine verdeckten Daten).</summary>
