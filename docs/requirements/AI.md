@@ -44,8 +44,11 @@
   Mission), zusätzlich lehnt der Server Aktionen für sie ab (`session.aiSeat`). Eine Partie braucht mindestens einen
   Menschen (`game.noHuman`, E-20).
 - Lehnt die Engine eine KI-Aktion ab, setzt der Server einmal eine sichere Ersatzaktion der Phase (Phase beenden,
-  Minimum nachrücken, Kontingent auf das erste eigene Land); scheitert auch die, endet der Durchlauf ohne automatischen
-  Neustart (keine Endlosschleife). Neu angestoßen wird nur nach einem normalen Ende oder durch das nächste Attach.
+  Minimum nachrücken, bei Tauschpflicht den ersten gültigen Satz tauschen, sonst Kontingent auf das erste eigene Land).
+  Scheitert auch die oder wirft die KI eine Ausnahme, endet der Durchlauf ohne automatischen Neustart (keine
+  Endlosschleife); die Partie steht dann, bis ein Attach oder eine Aktion erneut anstößt, und das Server-Log nennt den
+  Grund. Gleiches gilt nach der Schutzgrenze `Conquer:AiMaxActionsPerRun`. Eine Meldung an die Clients fehlt noch
+  (Issue #34).
 
 ## Tests
 - KI spielt gegen KI 100 Partien mit festen Seeds ohne ungültige Aktion und ohne Endlosschleife (Zuglimit).

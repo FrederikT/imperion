@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using Conquer.Application.Ai;
 using Conquer.Application.Games;
 using Conquer.Application.Views;
+using Conquer.Engine.Maps;
+using Conquer.Engine.Rules;
 using Conquer.Engine.State;
 using Microsoft.Extensions.Options;
 
@@ -113,7 +115,7 @@ internal sealed partial class AiDriver(
                     // Abgelehnte KI-Aktion: einmal die sichere Ersatzaktion der Phase versuchen (von der Engine geprüft),
                     // damit die Partie nicht an einem KI-Fehler hängen bleibt (Review #33).
                     LogRejected(logger, gameId, seat, result.ErrorCode ?? "?");
-                    var fallback = FallbackAction(state);
+                    var fallback = FallbackAction(session.Map, state);
                     if (fallback is null || !(await Submit(session, seat, state.Version, fallback, stopping).ConfigureAwait(false)).Accepted)
                     {
                         return false;
@@ -140,22 +142,52 @@ internal sealed partial class AiDriver(
         session.SubmitAsync(seat, Guid.NewGuid(), version, action, (accepted, next) => broadcaster.BroadcastAsync(session, accepted, next), stopping);
 
     /// <summary>
-    /// Sichere Ersatzaktion je Phase: Phase beenden, mit Minimum nachrücken bzw. das Kontingent auf das erste eigene Land
-    /// setzen. Pflichttausch hat keine regelfreie Ersatzaktion (dann bleibt es bei der Ablehnung).
+    /// Sichere Ersatzaktion je Phase (Review #33): Phase beenden, mit Minimum nachrücken, bei Tauschpflicht den ersten
+    /// gültigen Satz tauschen (ab 5 Karten gibt es immer einen), sonst das Kontingent auf das erste eigene Land setzen.
     /// </summary>
-    internal static Conquer.Engine.Actions.GameAction? FallbackAction(GameState state)
+    internal static Conquer.Engine.Actions.GameAction? FallbackAction(MapDefinition map, GameState state)
     {
+        // GR-V-03/GR-K-05: ab dieser Handgröße muss vor dem Setzen getauscht werden
+        const int MandatoryTradeHandSize = 5;
         var me = state.CurrentPlayer;
+        var hand = state.Hands[me];
         var first = state.Territories.FirstOrDefault(t => t.Value.Owner == me).Key;
+        var placing = state.Phase is GamePhase.InitialPlacement or GamePhase.Reinforce or GamePhase.ForcedTrade;
+        var tradeNeeded = state.Phase is GamePhase.Reinforce or GamePhase.ForcedTrade
+                          && (hand.Length >= MandatoryTradeHandSize || state.PlacementQuota == 0);
+
+        if (tradeNeeded)
+        {
+            return FirstSet(map, hand) is { } set ? new Conquer.Engine.Actions.TradeCards(set[0], set[1], set[2]) : null;
+        }
+
         return state.Phase switch
         {
             GamePhase.Attack => new Conquer.Engine.Actions.EndAttack(),
             GamePhase.Fortify => new Conquer.Engine.Actions.EndTurn(),
             GamePhase.Occupy when state.Occupation is { } o => new Conquer.Engine.Actions.Occupy(o.MinArmies),
-            GamePhase.InitialPlacement or GamePhase.Reinforce when first is not null && state.PlacementQuota > 0 && state.Hands[me].Length < 5 =>
-                new Conquer.Engine.Actions.PlaceArmies(first, state.PlacementQuota),
+            _ when placing && first is not null && state.PlacementQuota > 0 => new Conquer.Engine.Actions.PlaceArmies(first, state.PlacementQuota),
             _ => null,
         };
+    }
+
+    private static string[]? FirstSet(MapDefinition map, IReadOnlyList<string> hand)
+    {
+        for (var a = 0; a < hand.Count; a++)
+        {
+            for (var b = a + 1; b < hand.Count; b++)
+            {
+                for (var c = b + 1; c < hand.Count; c++)
+                {
+                    if (CardSets.IsValid([CardDeck.SymbolOf(map, hand[a]), CardDeck.SymbolOf(map, hand[b]), CardDeck.SymbolOf(map, hand[c])]))
+                    {
+                        return [hand[a], hand[b], hand[c]];
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Seed je Entscheidung aus Partie, Sitz und Version (deterministisch, ohne gespeicherten KI-Zustand).</summary>

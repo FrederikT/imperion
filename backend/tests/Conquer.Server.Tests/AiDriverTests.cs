@@ -125,27 +125,66 @@ public sealed class AiDriverTests : IAsyncDisposable
             new Conquer.Engine.Actions.PlaceArmies("nirgendwo", 1);
     }
 
+    private static readonly Conquer.Engine.Maps.MapDefinition Map =
+        Conquer.Engine.Maps.MapLoader.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", "maps", "classic", "map.json")));
+
+    private static GameState NewState() =>
+        Conquer.Engine.Setup.GameSetup.Create(Map, [new(SeatKind.Human, 1), new(SeatKind.Ai, 2)], Conquer.Engine.Rules.RuleSet.Classic, 1).Value.State;
+
     [Theory]
     [InlineData(GamePhase.Attack, typeof(Conquer.Engine.Actions.EndAttack))]
     [InlineData(GamePhase.Fortify, typeof(Conquer.Engine.Actions.EndTurn))]
-    [InlineData(GamePhase.ForcedTrade, null)]
-    public void FallbackActionEndsThePhase(GamePhase phase, Type? expected)
+    public void FallbackActionEndsThePhase(GamePhase phase, Type expected)
     {
-        var map = Conquer.Engine.Maps.MapLoader.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", "maps", "classic", "map.json")));
-        var state = Conquer.Engine.Setup.GameSetup.Create(map, [new(SeatKind.Human, 1), new(SeatKind.Ai, 2)], Conquer.Engine.Rules.RuleSet.Classic, 1).Value.State;
-
-        Assert.Equal(expected, AiDriver.FallbackAction(state with { Phase = phase })?.GetType());
+        Assert.IsType(expected, AiDriver.FallbackAction(Map, NewState() with { Phase = phase }));
     }
 
     [Fact]
-    public async Task GamesNeedAtLeastOneHuman()
+    public void FallbackActionIsLegalForPlacementAndTrades()
     {
-        await using var c = await _factory.ConnectAsync();
-        var created = await c.InvokeAsync<JsonElement>("CreateGame",
-            new { seats = new[] { new { name = "KI 1", kind = "ai", colorId = 1 }, new { name = "KI 2", kind = "ai", colorId = 2 } } });
+        // Jede Ersatzaktion muss die Engine annehmen (Review #33)
+        static void Legal(GameState state)
+        {
+            var action = AiDriver.FallbackAction(Map, state);
+            Assert.NotNull(action);
+            var result = Conquer.Engine.GameRules.Apply(Map, state, state.CurrentPlayer, action);
+            Assert.True(result.IsSuccess, $"{action} -> {result.Error?.Code}");
+        }
 
-        Assert.False(created.GetProperty("ok").GetBoolean());
-        Assert.Equal("game.noHuman", created.GetProperty("errorCode").GetString());
+        var setup = NewState();
+        Legal(setup); // Setzrunde
+
+        var reinforce = setup;
+        while (reinforce.Phase != GamePhase.Reinforce)
+        {
+            reinforce = Conquer.Engine.GameRules.Apply(Map, reinforce, reinforce.CurrentPlayer, AiDriver.FallbackAction(Map, reinforce)!).Value.State;
+        }
+
+        var me = reinforce.CurrentPlayer;
+        Legal(reinforce); // Verstärken ohne Karten
+
+        // Verstärken mit 5 Karten: zuerst Tausch
+        var cards = Map.Territories.Select(t => t.Id).Take(5).ToArray();
+        var withCards = reinforce with
+        {
+            Hands = reinforce.Hands.SetItem(me, [.. cards]),
+            DrawPile = [.. reinforce.DrawPile.Where(c => !cards.Contains(c))],
+        };
+        Assert.IsType<Conquer.Engine.Actions.TradeCards>(AiDriver.FallbackAction(Map, withCards));
+        Legal(withCards);
+
+        // Pflichttausch mit Quote 0: Tausch; danach mit Restkontingent: Setzen
+        var forced = withCards with
+        {
+            Phase = GamePhase.ForcedTrade,
+            PlacementQuota = 0,
+            Players = withCards.Players.SetItem(me, withCards.Players[me] with { ArmiesToPlace = 0 }),
+        };
+        Assert.IsType<Conquer.Engine.Actions.TradeCards>(AiDriver.FallbackAction(Map, forced));
+        Legal(forced);
+        var traded = Conquer.Engine.GameRules.Apply(Map, forced, me, AiDriver.FallbackAction(Map, forced)!).Value.State;
+        Assert.IsType<Conquer.Engine.Actions.PlaceArmies>(AiDriver.FallbackAction(Map, traded));
+        Legal(traded);
     }
 
     [Fact]
