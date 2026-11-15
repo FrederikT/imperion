@@ -199,6 +199,28 @@ describe('GamePage hotseat handover', () => {
     expect(fixture.componentInstance.selection().source).toBeNull();
   });
 
+  it('does not restore the selection when the last placement already started turn 1', async () => {
+    // Der Server verteilt den neuen Stand vor der Antwort: beim Eintreffen der Antwort ist schon Verstärken
+    const { fixture, view } = await render(
+      makeView({ turn: 0, phase: 'initialPlacement', placementQuota: 1 }),
+    );
+    const client = TestBed.inject(GameClient) as unknown as { submit: () => Promise<unknown> };
+    client.submit = async () => {
+      view.set(makeView({ version: 5, turn: 1, phase: 'reinforce', currentPlayer: 1 }));
+      await fixture.whenStable();
+      return { accepted: true };
+    };
+    fixture.componentInstance.onActivated('brazil');
+
+    await fixture.componentInstance.submit({
+      type: 'placeArmies',
+      territoryId: 'brazil',
+      count: 1,
+    });
+
+    expect(fixture.componentInstance.selection().source).toBeNull();
+  });
+
   it('keeps the screen reader quiet while the AI moves', async () => {
     const { fixture, element } = await render(makeView({ turn: 1 }));
     const client = TestBed.inject(GameClient) as unknown as {

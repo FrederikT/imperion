@@ -221,7 +221,6 @@ export class GamePage implements OnInit, OnDestroy {
       : null;
   });
 
-  /** Ansage der letzten Version (Live-Region) und Protokoll der letzten Ereignisse. */
   /**
    * Ansage der letzten Version. Während KI-Züge laufen, schweigt die Live-Region (sonst käme alle 0,4 s eine Ansage,
    * Review #35); ist wieder ein Mensch am Zug, wird der Zugbeginn angesagt, das Protokoll enthält alle KI-Züge.
@@ -324,6 +323,9 @@ export class GamePage implements OnInit, OnDestroy {
 
   async submit(action: GameAction): Promise<void> {
     this.busy.set(true);
+    // Phase vor dem Senden festhalten: Der Server verteilt den neuen Stand vor der Antwort; nach der letzten
+    // Setzaktion wäre die Sicht sonst schon in Zug 1 (Nachprüfung #35).
+    const phaseAtSubmit = this.view()?.phase;
     try {
       const result = await this.client.submit(action);
       if (result.accepted) {
@@ -335,7 +337,7 @@ export class GamePage implements OnInit, OnDestroy {
             ? s
             : {
                 source:
-                  action.type === 'placeArmies' && this.view()?.phase !== 'initialPlacement'
+                  action.type === 'placeArmies' && phaseAtSubmit !== 'initialPlacement'
                     ? s.source
                     : null,
                 target: null,
