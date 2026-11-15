@@ -98,8 +98,11 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
             return Conquer.Engine.EngineResult<CreatedGame>.Failure(setup.Error!.Code, setup.Error.Message);
         }
 
-        var tokens = seats.Select(_ => NewToken()).ToImmutableArray();
-        var seatInfos = seats.Select((s, i) => new SeatInfo(i, s.Name.Trim(), s.Kind, s.ColorId, HashToken(tokens[i]))).ToImmutableArray();
+        // KI-Sitze spielt der Server (E-17): Sie bekommen kein ausgegebenes Token. Gespeichert wird der Hash eines
+        // nie herausgegebenen Tokens, damit niemand mit ihnen eine Sicht (Hand, Mission) erhält (Review #33).
+        var tokens = seats.Select(s => s.Kind == SeatKind.Ai ? string.Empty : NewToken()).ToImmutableArray();
+        var seatInfos = seats.Select((s, i) => new SeatInfo(i, s.Name.Trim(), s.Kind, s.ColorId,
+            HashToken(s.Kind == SeatKind.Ai ? NewToken() : tokens[i]))).ToImmutableArray();
         var gameId = Guid.NewGuid();
         await repository.CreateAsync(gameId, setup.Value.State, seatInfos, cancellationToken).ConfigureAwait(false);
         _sessions[gameId] = new GameSession(gameId, Map, setup.Value.State, seatInfos, repository) { LastUsed = _clock.GetUtcNow() };

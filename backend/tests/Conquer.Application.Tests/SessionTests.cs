@@ -295,6 +295,22 @@ public class SessionTests
     }
 
     [Fact]
+    public async Task Service_NeedsAHumanAndIssuesNoTokensForAiSeats()
+    {
+        // E-20 und Review #33: reine KI-Partien gibt es nicht; KI-Sitze bekommen kein Token
+        var service = new GameService(TestGame.Map, new InMemoryGameRepository());
+
+        var aiOnly = await service.CreateGameAsync([new SeatRequest("A", SeatKind.Ai, 1), new SeatRequest("B", SeatKind.Ai, 2)]);
+        var mixed = await service.CreateGameAsync([new SeatRequest("A", SeatKind.Human, 1), new SeatRequest("B", SeatKind.Ai, 2)]);
+
+        Assert.Equal("game.noHuman", aiOnly.Error!.Code);
+        Assert.NotEmpty(mixed.Value.Tokens[0]);
+        Assert.Empty(mixed.Value.Tokens[1]);
+        var session = (await service.GetAsync(mixed.Value.GameId))!;
+        Assert.Equal([0], GameService.AuthorizedSeats(session, mixed.Value.Tokens).ToArray());
+    }
+
+    [Fact]
     public async Task Service_RejectsInvalidNamesAndPassesEngineErrors()
     {
         var service = new GameService(TestGame.Map, new InMemoryGameRepository());

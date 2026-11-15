@@ -40,8 +40,12 @@
   Server dessen Aktionen nacheinander, bis wieder ein Mensch am Zug ist oder die Partie endet. Je Partie läuft
   höchstens ein Durchlauf; Schutzgrenze `Conquer:AiMaxActionsPerRun`. Verteilt wird wie bei Client-Aktionen.
 - Der KI-Zufall entsteht je Entscheidung aus Partie, Sitz und Version (zustandslos, nach einem Neustart gleich).
-- Clients dürfen für KI-Sitze nicht handeln (`session.aiSeat`); eine Partie braucht mindestens einen Menschen
-  (`game.noHuman`, E-20).
+- Clients dürfen für KI-Sitze nicht handeln: KI-Sitze bekommen kein Token (niemand erhält ihre Sicht mit Hand und
+  Mission), zusätzlich lehnt der Server Aktionen für sie ab (`session.aiSeat`). Eine Partie braucht mindestens einen
+  Menschen (`game.noHuman`, E-20).
+- Lehnt die Engine eine KI-Aktion ab, setzt der Server einmal eine sichere Ersatzaktion der Phase (Phase beenden,
+  Minimum nachrücken, Kontingent auf das erste eigene Land); scheitert auch die, endet der Durchlauf ohne automatischen
+  Neustart (keine Endlosschleife). Neu angestoßen wird nur nach einem normalen Ende oder durch das nächste Attach.
 
 ## Tests
 - KI spielt gegen KI 100 Partien mit festen Seeds ohne ungültige Aktion und ohne Endlosschleife (Zuglimit).

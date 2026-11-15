@@ -23,6 +23,9 @@ internal sealed partial class AiDriver(
     IHostApplicationLifetime lifetime,
     ILogger<AiDriver> logger)
 {
+    /// <summary>KI je Entscheidung (Seed → Spieler); austauschbar für Tests.</summary>
+    public Func<ulong, IAiPlayer> CreateAi { get; set; } = seed => new SimpleAi(seed);
+
     private readonly ConcurrentDictionary<Guid, Task> _running = new();
 
     /// <summary>Startet einen Durchlauf, falls ein KI-Sitz am Zug ist und noch keiner läuft.</summary>
@@ -36,9 +39,10 @@ internal sealed partial class AiDriver(
 
         _ = Task.Run(async () =>
         {
+            var completed = false;
             try
             {
-                await RunAsync(gameId, lifetime.ApplicationStopping).ConfigureAwait(false);
+                completed = await RunAsync(gameId, lifetime.ApplicationStopping).ConfigureAwait(false);
             }
             finally
             {
@@ -46,8 +50,10 @@ internal sealed partial class AiDriver(
                 started.SetResult();
             }
 
-            // Ein Mensch kann während des Endes dieses Durchlaufs gehandelt haben; dann erneut prüfen.
-            if (!lifetime.ApplicationStopping.IsCancellationRequested && await AiToMoveAsync(gameId).ConfigureAwait(false))
+            // Nur nach einem normalen Ende (Mensch am Zug): Zwischen Prüfung und Entfernen kann ein Mensch gehandelt
+            // haben. Nach Fehler, Ablehnung oder Schutzgrenze nicht neu starten, sonst entstünde eine Endlosschleife
+            // (Review #33); das nächste Attach oder die nächste Aktion stößt wieder an.
+            if (completed && !lifetime.ApplicationStopping.IsCancellationRequested && await AiToMoveAsync(gameId).ConfigureAwait(false))
             {
                 Kick(gameId);
             }
@@ -57,10 +63,20 @@ internal sealed partial class AiDriver(
     /// <summary>Wartet auf einen laufenden Durchlauf (Tests).</summary>
     public Task WhenIdleAsync(Guid gameId) => _running.TryGetValue(gameId, out var task) ? task : Task.CompletedTask;
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        Justification = "Läuft in einem nicht beobachteten Task; Fehler werden geloggt statt verloren zu gehen.")]
     private async Task<bool> AiToMoveAsync(Guid gameId)
     {
-        var session = await games.GetAsync(gameId).ConfigureAwait(false);
-        return session is not null && IsAiTurn(session.State);
+        try
+        {
+            var session = await games.GetAsync(gameId).ConfigureAwait(false);
+            return session is not null && IsAiTurn(session.State);
+        }
+        catch (Exception ex)
+        {
+            LogFailed(logger, ex, gameId);
+            return false;
+        }
     }
 
     private static bool IsAiTurn(GameState state) =>
@@ -68,7 +84,8 @@ internal sealed partial class AiDriver(
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
         Justification = "Ein Fehler im KI-Durchlauf darf den Server nicht beenden; er wird geloggt, die Partie bleibt beim nächsten Anstoß spielbar.")]
-    private async Task RunAsync(Guid gameId, CancellationToken stopping)
+    /// <summary>Spielt KI-Züge; <c>true</c> bei normalem Ende (Mensch am Zug, Spielende, Partie unbekannt).</summary>
+    private async Task<bool> RunAsync(Guid gameId, CancellationToken stopping)
     {
         var o = options.Value;
         try
@@ -78,7 +95,7 @@ internal sealed partial class AiDriver(
                 var session = await games.GetAsync(gameId, stopping).ConfigureAwait(false);
                 if (session is null || !IsAiTurn(session.State))
                 {
-                    return;
+                    return true;
                 }
 
                 if (o.AiActionDelayMs > 0)
@@ -89,26 +106,56 @@ internal sealed partial class AiDriver(
                 var state = session.State;
                 var seat = state.CurrentPlayer;
                 var view = ViewFactory.Create(session.Id, session.Map, state, session.Names, seat);
-                var action = new SimpleAi(Seed(gameId, seat, state.Version)).NextAction(session.Map, view);
-                var result = await session.SubmitAsync(seat, Guid.NewGuid(), state.Version, action,
-                    (accepted, next) => broadcaster.BroadcastAsync(session, accepted, next), stopping).ConfigureAwait(false);
+                var action = CreateAi(Seed(gameId, seat, state.Version)).NextAction(session.Map, view);
+                var result = await Submit(session, seat, state.Version, action, stopping).ConfigureAwait(false);
                 if (!result.Accepted && result.ErrorCode != SessionErrors.StaleVersion)
                 {
+                    // Abgelehnte KI-Aktion: einmal die sichere Ersatzaktion der Phase versuchen (von der Engine geprüft),
+                    // damit die Partie nicht an einem KI-Fehler hängen bleibt (Review #33).
                     LogRejected(logger, gameId, seat, result.ErrorCode ?? "?");
-                    return;
+                    var fallback = FallbackAction(state);
+                    if (fallback is null || !(await Submit(session, seat, state.Version, fallback, stopping).ConfigureAwait(false)).Accepted)
+                    {
+                        return false;
+                    }
                 }
             }
 
             LogLimit(logger, gameId, o.AiMaxActionsPerRun);
+            return false;
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
             // Server fährt herunter; nach dem Neustart stößt das nächste Attach die KI wieder an.
+            return false;
         }
         catch (Exception ex)
         {
             LogFailed(logger, ex, gameId);
+            return false;
         }
+    }
+
+    private Task<SubmitResult> Submit(GameSession session, int seat, long version, Conquer.Engine.Actions.GameAction action, CancellationToken stopping) =>
+        session.SubmitAsync(seat, Guid.NewGuid(), version, action, (accepted, next) => broadcaster.BroadcastAsync(session, accepted, next), stopping);
+
+    /// <summary>
+    /// Sichere Ersatzaktion je Phase: Phase beenden, mit Minimum nachrücken bzw. das Kontingent auf das erste eigene Land
+    /// setzen. Pflichttausch hat keine regelfreie Ersatzaktion (dann bleibt es bei der Ablehnung).
+    /// </summary>
+    internal static Conquer.Engine.Actions.GameAction? FallbackAction(GameState state)
+    {
+        var me = state.CurrentPlayer;
+        var first = state.Territories.FirstOrDefault(t => t.Value.Owner == me).Key;
+        return state.Phase switch
+        {
+            GamePhase.Attack => new Conquer.Engine.Actions.EndAttack(),
+            GamePhase.Fortify => new Conquer.Engine.Actions.EndTurn(),
+            GamePhase.Occupy when state.Occupation is { } o => new Conquer.Engine.Actions.Occupy(o.MinArmies),
+            GamePhase.InitialPlacement or GamePhase.Reinforce when first is not null && state.PlacementQuota > 0 && state.Hands[me].Length < 5 =>
+                new Conquer.Engine.Actions.PlaceArmies(first, state.PlacementQuota),
+            _ => null,
+        };
     }
 
     /// <summary>Seed je Entscheidung aus Partie, Sitz und Version (deterministisch, ohne gespeicherten KI-Zustand).</summary>

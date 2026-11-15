@@ -78,20 +78,63 @@ public sealed class AiDriverTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task ClientsCannotActForAiSeats()
+    public async Task AiSeatsGetNoTokenSoNobodySeesTheirHandOrActsForThem()
     {
         await using var c = await _factory.ConnectAsync();
         var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = OneHumanTwoAi, seed = 12 });
         var gameId = created.GetProperty("gameId").GetGuid();
         var tokens = created.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!).ToArray();
-        await Hub.AttachAsync(c, gameId, tokens);
+
+        // Nur der Mensch bekommt ein Token (Review #33)
+        Assert.NotEmpty(tokens[0]);
+        Assert.Equal(["", ""], tokens[1..]);
+        var attach = await Hub.AttachAsync(c, gameId, tokens);
+        Assert.Equal([0], attach.GetProperty("seats").EnumerateArray().Select(x => x.GetInt32()));
         var state = await WaitForHumanAsync(gameId);
 
-        // Auch mit dem Token des KI-Sitzes darf ein Client nicht für ihn handeln
+        // Für einen KI-Sitz zu handeln scheitert schon an der fehlenden Berechtigung
         var result = await Hub.SubmitAsync(c, gameId, 1, state.Version, new { type = "endTurn" });
-
         Assert.False(result.GetProperty("accepted").GetBoolean());
-        Assert.Equal(SessionErrors.AiSeat, result.GetProperty("errorCode").GetString());
+        Assert.Equal(SessionErrors.NotAuthorized, result.GetProperty("errorCode").GetString());
+    }
+
+    [Fact]
+    public async Task RejectedAiActionFallsBackToASafeActionInsteadOfLooping()
+    {
+        // Eine KI, die nur ungültige Aktionen liefert: Der Treiber setzt die sichere Ersatzaktion, die Partie läuft weiter.
+        var driver = _factory.Services.GetRequiredService<AiDriver>();
+        driver.CreateAi = _ => new BrokenAi();
+        await using var c = await _factory.ConnectAsync();
+        var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = OneHumanTwoAi, seed = 14 });
+        var gameId = created.GetProperty("gameId").GetGuid();
+        var token = created.GetProperty("tokens")[0].GetString()!;
+        await Hub.AttachAsync(c, gameId, token);
+
+        var state = await WaitForHumanAsync(gameId);
+        var own = state.Territories.First(t => t.Value.Owner == 0).Key;
+        await Hub.SubmitAsync(c, gameId, 0, state.Version, new { type = "placeArmies", territoryId = own, count = state.PlacementQuota });
+        var after = await WaitForHumanAsync(gameId);
+
+        Assert.True(after.Version >= state.Version + 3, $"Version {after.Version}"); // Mensch + zwei KI-Ersatzaktionen
+        Assert.Equal(0, after.CurrentPlayer);
+    }
+
+    private sealed class BrokenAi : Conquer.Application.Ai.IAiPlayer
+    {
+        public Conquer.Engine.Actions.GameAction NextAction(Conquer.Engine.Maps.MapDefinition map, Conquer.Application.Views.PlayerView view) =>
+            new Conquer.Engine.Actions.PlaceArmies("nirgendwo", 1);
+    }
+
+    [Theory]
+    [InlineData(GamePhase.Attack, typeof(Conquer.Engine.Actions.EndAttack))]
+    [InlineData(GamePhase.Fortify, typeof(Conquer.Engine.Actions.EndTurn))]
+    [InlineData(GamePhase.ForcedTrade, null)]
+    public void FallbackActionEndsThePhase(GamePhase phase, Type? expected)
+    {
+        var map = Conquer.Engine.Maps.MapLoader.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", "maps", "classic", "map.json")));
+        var state = Conquer.Engine.Setup.GameSetup.Create(map, [new(SeatKind.Human, 1), new(SeatKind.Ai, 2)], Conquer.Engine.Rules.RuleSet.Classic, 1).Value.State;
+
+        Assert.Equal(expected, AiDriver.FallbackAction(state with { Phase = phase })?.GetType());
     }
 
     [Fact]
@@ -108,22 +151,49 @@ public sealed class AiDriverTests : IAsyncDisposable
     [Fact]
     public async Task AiTurnsResumeAfterRestartWhenSomeoneAttaches()
     {
+        // Erste Instanz mit langer KI-Pause: Nach der Setzaktion der Menschin ist eine KI am Zug, als der Server endet.
+        var path = ConquerFactory.NewDatabasePath();
         Guid gameId;
         string token;
+        long version;
+        await using (var first = new ConquerFactory(path, settings: new Dictionary<string, string?> { ["Conquer:AiActionDelayMs"] = "5000" }))
         {
-            // Erste Instanz: Partie anlegen, die KI-Durchläufe abwarten, dann „Neustart“ (neue Instanz, gleiche Datei)
-            await using var c = await _factory.ConnectAsync();
-            var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = OneHumanTwoAi, seed = 13 });
+            await using var c = await first.ConnectAsync();
+            // Seed, bei dem die Menschin die Setzrunde beginnt (sonst wartet schon die erste KI-Aktion 5 s)
+            var map = Conquer.Engine.Maps.MapLoader.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", "maps", "classic", "map.json")));
+            var seed = Enumerable.Range(1, 100).First(x => Conquer.Engine.Setup.GameSetup.Create(map,
+                [new(SeatKind.Human, 1), new(SeatKind.Ai, 2), new(SeatKind.Ai, 3)], Conquer.Engine.Rules.RuleSet.Classic, (ulong)x).Value.State.CurrentPlayer == 0);
+            var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = OneHumanTwoAi, seed });
             gameId = created.GetProperty("gameId").GetGuid();
             token = created.GetProperty("tokens")[0].GetString()!;
-            await WaitForHumanAsync(gameId);
+            var view = (await Hub.AttachAsync(c, gameId, token)).GetProperty("view");
+            Assert.Equal(0, view.GetProperty("currentPlayer").GetInt32());
+            var (seat, action) = Hub.PlaceFirst(view);
+            await Hub.SubmitAsync(c, gameId, seat, view.GetProperty("version").GetInt64(), action);
+            var games = first.Services.GetRequiredService<GameService>();
+            var state = (await games.GetAsync(gameId))!.State;
+            Assert.Equal(SeatKind.Ai, state.Players[state.CurrentPlayer].Kind);
+            version = state.Version;
         }
 
-        await using var restarted = new ConquerFactory(_factory.DatabasePath);
+        // Neustart ohne Pause: Attach stößt die KI an, bis die Menschin wieder dran ist
+        await using var restarted = new ConquerFactory(path);
         await using var c2 = await restarted.ConnectAsync();
-        var attach = await Hub.AttachAsync(c2, gameId, token);
-        Assert.True(attach.GetProperty("ok").GetBoolean());
-        Assert.Equal(0, attach.GetProperty("view").GetProperty("currentPlayer").GetInt32());
+        Assert.True((await Hub.AttachAsync(c2, gameId, token)).GetProperty("ok").GetBoolean());
+        var games2 = restarted.Services.GetRequiredService<GameService>();
+        for (var i = 0; i < 200; i++)
+        {
+            var s = (await games2.GetAsync(gameId))!.State;
+            if (s.Players[s.CurrentPlayer].Kind == SeatKind.Human)
+            {
+                Assert.True(s.Version > version);
+                return;
+            }
+
+            await Task.Delay(25);
+        }
+
+        Assert.Fail("Die KI wurde nach dem Neustart nicht fortgesetzt.");
     }
 
     [Fact]
