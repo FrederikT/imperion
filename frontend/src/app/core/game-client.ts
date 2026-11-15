@@ -73,7 +73,6 @@ export class GameClient {
     return v ? (v.players.find((p) => p.id === v.currentPlayer) ?? null) : null;
   });
 
-  /** Ob diese Verbindung den aktiven Sitz hält (Hotseat: alle Sitze). */
   /**
    * Ob diese Verbindung den aktiven Sitz bedient (Hotseat: alle menschlichen Sitze). KI-Sitze spielt der Server
    * (E-17); auch wenn das Gerät ihr Token hält, gibt es für sie keine Aktionen.

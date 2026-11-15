@@ -44,7 +44,7 @@ describe('GamePage hotseat handover', () => {
       error: signal<string | null>(null),
       currentPlayer: computed(() => view()?.players.find((p) => p.id === view()?.currentPlayer)),
       canAct: computed(() => !!view() && seats().includes(view()!.currentPlayer)),
-      aiToMove: computed(() => false),
+      aiToMove: signal(false),
       attach: async () => ({ ok: true }),
       disconnect: async () => undefined,
       submit: async () => ({ accepted: true }),
@@ -183,6 +183,39 @@ describe('GamePage hotseat handover', () => {
 
     expect(fixture.componentInstance.selection().source).toBeNull();
     expect(element.textContent).toContain('Wähle ein eigenes Land');
+  });
+
+  it('drops the selection after an initial placement even if the answer arrives late', async () => {
+    const { fixture } = await render(
+      makeView({ turn: 0, phase: 'initialPlacement', placementQuota: 1 }),
+    );
+    fixture.componentInstance.onActivated('brazil');
+    await fixture.componentInstance.submit({
+      type: 'placeArmies',
+      territoryId: 'brazil',
+      count: 1,
+    });
+
+    expect(fixture.componentInstance.selection().source).toBeNull();
+  });
+
+  it('keeps the screen reader quiet while the AI moves', async () => {
+    const { fixture, element } = await render(makeView({ turn: 1 }));
+    const client = TestBed.inject(GameClient) as unknown as {
+      aiToMove: ReturnType<typeof signal<boolean>>;
+      lastEvents: ReturnType<typeof signal<GameEvent[]>>;
+    };
+    client.lastEvents.set([{ type: 'turnEnded', playerId: 0 }]);
+    client.aiToMove.set(true);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.announcement()).toBe('');
+    expect(element.querySelector('header.status')?.getAttribute('aria-live')).toBe('off');
+
+    client.aiToMove.set(false);
+    await fixture.whenStable();
+    expect(fixture.componentInstance.announcement()).toContain('beendet den Zug');
+    expect(element.querySelector('header.status')?.getAttribute('aria-live')).toBe('polite');
   });
 
   it('does not hand over during the initial placement', async () => {

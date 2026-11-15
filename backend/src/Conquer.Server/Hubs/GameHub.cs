@@ -183,9 +183,14 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
         return base.OnDisconnectedAsync(exception);
     }
 
-    /// <summary>Betrachter einer Verbindung: der aktive Sitz, falls gehalten (Hotseat), sonst der erste gehaltene.</summary>
+    /// <summary>
+    /// Betrachter einer Verbindung: der aktive Sitz, falls gehalten (Hotseat); hält sie genau einen Sitz, dieser (online).
+    /// Hält sie mehrere Sitze und ist keiner davon am Zug (z. B. eine KI zieht im Hotseat), gibt es die Zuschauersicht:
+    /// Am geteilten Gerät darf keine Hand und keine Mission eines Menschen sichtbar sein, der gerade nicht dran ist
+    /// (Review #35, MULTIPLAYER §5).
+    /// </summary>
     internal static int? ViewerFor(GameState state, ImmutableArray<int> seats) =>
-        seats.Contains(state.CurrentPlayer) ? state.CurrentPlayer : seats.IsEmpty ? null : seats[0];
+        seats.Contains(state.CurrentPlayer) ? state.CurrentPlayer : seats.Length == 1 ? seats[0] : null;
 
     private static PlayerView View(GameSession session, ImmutableArray<int> seats) =>
         ViewFactory.Create(session.Id, session.Map, session.State, session.Names, ViewerFor(session.State, seats));

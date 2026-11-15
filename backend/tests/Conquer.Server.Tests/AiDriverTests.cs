@@ -188,6 +188,69 @@ public sealed class AiDriverTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task WithTwoHumansAndAnAiNoHumanHandOrMissionIsShownWhileTheAiMoves()
+    {
+        // Review #35: Das Gerät hält zwei menschliche Sitze; während die KI zieht, darf es keine der beiden Hände oder
+        // Missionen sehen (Zuschauersicht), danach wieder die des Menschen am Zug.
+        await using var c = await _factory.ConnectAsync();
+        var views = new ConcurrentQueue<JsonElement>();
+        c.On<JsonElement>("StateChanged", m => views.Enqueue(m.GetProperty("view").Clone()));
+        var seats = new object[]
+        {
+            new { name = "Anna", kind = "human", colorId = 1 },
+            new { name = "Ben", kind = "human", colorId = 2 },
+            new { name = "KI", kind = "ai", colorId = 3 },
+        };
+        var created = await c.InvokeAsync<JsonElement>("CreateGame",
+            new { seats, seed = 21, options = new { victory = "missions" } });
+        var gameId = created.GetProperty("gameId").GetGuid();
+        var tokens = created.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!).ToArray();
+        await Hub.AttachAsync(c, gameId, tokens);
+
+        // Zwei Menschen setzen über den Hub, bis Zug 1 begonnen hat und die KI mindestens einmal gezogen hat
+        var state = await WaitForHumanAsync(gameId);
+        for (var guard = 0; guard < 200 && (state.Turn < 2 || state.Phase == GamePhase.InitialPlacement); guard++)
+        {
+            var me = state.CurrentPlayer;
+            object action = state.Phase switch
+            {
+                GamePhase.InitialPlacement or GamePhase.Reinforce => new { type = "placeArmies", territoryId = state.Territories.First(t => t.Value.Owner == me).Key, count = state.PlacementQuota },
+                GamePhase.Attack => new { type = "endAttack" },
+                _ => new { type = "endTurn" },
+            };
+            await Hub.SubmitAsync(c, gameId, me, state.Version, action);
+            state = await WaitForHumanAsync(gameId);
+        }
+
+        for (var i = 0; i < 100 && views.Count < state.Version; i++)
+        {
+            await Task.Delay(25);
+        }
+
+        var aiViews = views.Where(v => v.GetProperty("currentPlayer").GetInt32() == 2).ToList();
+        Assert.NotEmpty(aiViews);
+        Assert.All(aiViews, v =>
+        {
+            Assert.Equal(JsonValueKind.Null, v.GetProperty("viewer").ValueKind);
+            Assert.Empty(v.GetProperty("hand").EnumerateArray());
+            Assert.Equal(JsonValueKind.Null, v.GetProperty("mission").ValueKind);
+        });
+        var humanViews = views.Where(v => v.GetProperty("currentPlayer").GetInt32() != 2).ToList();
+        Assert.All(humanViews, v => Assert.Equal(v.GetProperty("currentPlayer").GetInt32(), v.GetProperty("viewer").GetInt32()));
+    }
+
+    [Fact]
+    public async Task GamesNeedAtLeastOneHuman()
+    {
+        await using var c = await _factory.ConnectAsync();
+        var created = await c.InvokeAsync<JsonElement>("CreateGame",
+            new { seats = new[] { new { name = "KI 1", kind = "ai", colorId = 1 }, new { name = "KI 2", kind = "ai", colorId = 2 } } });
+
+        Assert.False(created.GetProperty("ok").GetBoolean());
+        Assert.Equal("game.noHuman", created.GetProperty("errorCode").GetString());
+    }
+
+    [Fact]
     public async Task AiTurnsResumeAfterRestartWhenSomeoneAttaches()
     {
         // Erste Instanz mit langer KI-Pause: Nach der Setzaktion der Menschin ist eine KI am Zug, als der Server endet.

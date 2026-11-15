@@ -260,10 +260,11 @@ public sealed class GameHubTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData(new[] { 0, 1, 2 }, 1, 1)] // Hotseat: aktiver Sitz
-    [InlineData(new[] { 0, 2 }, 1, 0)]    // aktiver Sitz nicht gehalten: erster gehaltener
+    [InlineData(new[] { 0, 1, 2 }, 1, 1)]  // Hotseat: aktiver Sitz
+    [InlineData(new[] { 0, 2 }, 1, null)]  // mehrere Sitze, keiner am Zug (z. B. KI zieht): Zuschauersicht (Review #35)
+    [InlineData(new[] { 2 }, 1, 2)]        // genau ein Sitz (online): immer die eigene Sicht
     [InlineData(new[] { 2 }, 2, 2)]
-    public void ViewerFor_PrefersActiveSeat(int[] seats, int current, int expected)
+    public void ViewerFor_PrefersActiveSeat(int[] seats, int current, int? expected)
     {
         var state = TestState(current);
 

@@ -53,3 +53,7 @@ Standard 10) und `Conquer:CallsPerSecond` (je Verbindung, Standard 20, Stoß bis
 sich alle Geräte das `CreateGame`-Kontingent einer Adresse; neue Verbindungen erhalten ein neues Kontingent. Für M4
 (öffentlich erreichbar) kommen ein Limit für den Verbindungsaufbau je Adresse und die Zusammenfassung von IPv6 auf /64
 hinzu.
+
+**Nachtrag (15.11.2026, Review #35):** Hält eine Verbindung mehrere Sitze (Hotseat) und ist keiner davon am Zug
+(z. B. eine KI zieht), erhält sie die Zuschauersicht ohne Hand und Mission. Hält sie genau einen Sitz (online), sieht
+sie immer ihre eigene Sicht.

@@ -5,7 +5,11 @@
     <p role="alert">{{ message }}</p>
     <a routerLink="/">Zur Startseite</a>
   } @else if (view(); as v) {
-    <header class="status" aria-live="polite" [attr.inert]="handoverTo() ? '' : null">
+    <header
+      class="status"
+      [attr.aria-live]="client.aiToMove() ? 'off' : 'polite'"
+      [attr.inert]="handoverTo() ? '' : null"
+    >
       <span>Zug {{ v.turn }}</span>
       <span
         >Phase: <strong>{{ phaseLabel() }}</strong></span
