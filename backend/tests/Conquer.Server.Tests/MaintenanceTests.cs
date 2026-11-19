@@ -107,6 +107,26 @@ public sealed class MaintenanceTests
     }
 
     [Fact]
+    public async Task GameWithNeutralArmyReloadsFromStorageAfterEviction()
+    {
+        // Review #37: neutraler Sitz (Art Neutral, Farbe 0) übersteht Speichern, Verdrängung und Neuladen
+        await using var factory = Factory();
+        var games = factory.Services.GetRequiredService<GameService>();
+        var created = (await games.CreateGameAsync([new("Anna", SeatKind.Human, 1), new("Ben", SeatKind.Human, 2)],
+            RuleSet.Classic with { TwoPlayer = TwoPlayerRule.NeutralArmy }, seed: 6)).Value;
+        var before = (await games.GetAsync(created.GameId))!.State;
+
+        Assert.Equal(1, games.EvictIdle(TimeSpan.FromSeconds(-1)));
+        var reloaded = (await games.GetAsync(created.GameId))!;
+
+        Assert.True(before.ContentEquals(reloaded.State));
+        Assert.Equal(3, reloaded.Seats.Length);
+        Assert.Equal((GameService.NeutralName, SeatKind.Neutral, 0), (reloaded.Seats[2].Name, reloaded.Seats[2].Kind, reloaded.Seats[2].ColorId));
+        Assert.Equal(2, created.Tokens.Length);
+        Assert.Equal([0, 1], GameService.AuthorizedSeats(reloaded, created.Tokens).ToArray()); // der neutrale Sitz 2 nie
+    }
+
+    [Fact]
     public async Task FinishedGamesAreDeletedAfterRetentionRunningOnesNever()
     {
         await using var factory = Factory(("Conquer:FinishedGameRetentionDays", "30"));

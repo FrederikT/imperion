@@ -17,7 +17,7 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GameAction, GameEvent, GamePhase, PlayerView } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { PatternDefs } from '../map/pattern-defs';
-import { WorldMap, patternOf, symbolOf } from '../map/world-map';
+import { NEUTRAL_HEX, WorldMap, isNeutral, patternOf, symbolOf } from '../map/world-map';
 import { describeEvent } from './event-text';
 import { missionText } from './missions';
 import { Selection, highlightTargets, select } from './interaction';
@@ -169,7 +169,11 @@ export class GamePage implements OnInit, OnDestroy {
     return {
       name: data.territoryName(id),
       continent: data.continentName(continent),
-      owner: owner ? `${owner.name} (${data.colorName(owner.colorId)})` : '–',
+      owner: !owner
+        ? '–'
+        : isNeutral(owner)
+          ? 'Neutral'
+          : `${owner.name} (${data.colorName(owner.colorId)})`,
       armies: t?.armies ?? 0,
     };
   });
@@ -187,7 +191,7 @@ export class GamePage implements OnInit, OnDestroy {
   };
 
   colorHex(colorId: number): string {
-    return this.mapData()?.color(colorId)?.hex ?? '#888888';
+    return this.mapData()?.color(colorId)?.hex ?? NEUTRAL_HEX;
   }
 
   // ------------------------------------------------------------------ Spielablauf (7.8c)

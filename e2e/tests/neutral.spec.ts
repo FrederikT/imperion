@@ -23,6 +23,6 @@ test('Zwei Spieler mit neutraler Armee', async ({ page }) => {
   expect(owners.filter((o) => o.startsWith('Spieler 1'))).toHaveLength(14);
   expect(owners.filter((o) => o.startsWith('Spieler 2'))).toHaveLength(14);
   await expect(page.locator('table.players')).toContainText('(neutrale Armee)');
-  // Die Neutralen sind nie am Zug
+  // Die Neutralen sind zu Beginn nicht am Zug (dass sie nie ziehen, prüfen die Engine-Tests)
   await expect(page.locator('header.status strong').nth(1)).not.toHaveText('Neutral');
 });

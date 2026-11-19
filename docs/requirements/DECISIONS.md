@@ -10,7 +10,8 @@
 > **Quelle von E-10 … E-16 und dem Namen (E-8):** Antworten des Projektinhabers vom 14.11.2026 (E-8, E-10 … E-13) und
 > 15.11.2026 (E-14 … E-16, Nachtrag), abgelegt unter
 > [`decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md`](decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md).
-> **Quelle von E-17 … E-21:** Antwort des Projektinhabers vom 15.11.2026, abgelegt unter
+> **Quelle von E-17 … E-21:** Antworten des Projektinhabers vom 15.11.2026 (E-17 … E-20) und 16.11.2026 (E-21,
+> Nachtrag), abgelegt unter
 > [`decisions/2026-11-15-M3-ENTSCHEIDUNGEN.md`](decisions/2026-11-15-M3-ENTSCHEIDUNGEN.md).
 >
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer

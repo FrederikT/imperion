@@ -48,7 +48,8 @@ public sealed class AiDriverTests : IAsyncDisposable
         Assert.True(created.GetProperty("ok").GetBoolean(), created.ToString());
         var gameId = created.GetProperty("gameId").GetGuid();
         var token = created.GetProperty("tokens")[0].GetString()!;
-        await Hub.AttachAsync(c, gameId, token);
+        // Beginnt eine KI die Setzrunde, zieht sie schon vor dem Attach; verteilt wird erst ab der Attach-Version (Review #37)
+        var attachedAt = (await Hub.AttachAsync(c, gameId, token)).GetProperty("view").GetProperty("version").GetInt64();
 
         // Die Menschin setzt, die KI-Sitze setzen von selbst, bis sie wieder dran ist – durch die ganze Setzrunde
         var state = await WaitForHumanAsync(gameId);
@@ -69,12 +70,13 @@ public sealed class AiDriverTests : IAsyncDisposable
         Assert.All(state.Players.Where(p => p.Kind == SeatKind.Ai), p => Assert.Equal(0, p.ArmiesToPlace));
 
         // Jede Version kam beim Client an, auch die der KI-Züge
-        for (var i = 0; i < 100 && versions.Distinct().Count() < state.Version; i++)
+        var expected = Enumerable.Range((int)attachedAt + 1, (int)(state.Version - attachedAt)).Select(v => (long)v).ToList();
+        for (var i = 0; i < 100 && versions.Distinct().Count(v => v > attachedAt) < expected.Count; i++)
         {
             await Task.Delay(50); // Zustellung an den Client ist asynchron
         }
 
-        Assert.Equal(Enumerable.Range(1, (int)state.Version).Select(v => (long)v), versions.Distinct().Order());
+        Assert.Equal(expected, versions.Distinct().Where(v => v > attachedAt).Order());
     }
 
     [Fact]

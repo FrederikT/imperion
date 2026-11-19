@@ -50,9 +50,8 @@ public sealed class ConquerOptions
 public sealed record SeatRequestDto(string Name, SeatKind Kind, int ColorId);
 
 /// <summary>
-/// Im Setup wählbare Regeloptionen (E-12, E-21): Siegbedingung, Kartenwerte, Joker, neutrale Armee bei 2 Spielern. Alle
-/// übrigen Optionen bleiben beim
-/// Classic-Standard, bis sie implementiert sind.
+/// Im Setup wählbare Regeloptionen (E-12, E-21): Siegbedingung, Kartenwerte, Joker, neutrale Armee bei 2 Spielern.
+/// Alle übrigen Optionen bleiben beim Classic-Standard, bis sie implementiert sind.
 /// </summary>
 public sealed record GameOptionsDto(
     VictoryRule Victory = VictoryRule.WorldDomination,

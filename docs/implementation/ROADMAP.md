@@ -56,9 +56,9 @@ mit Engine-Tests je Regel und einem E2E-Test einer Missionspartie.
 | 9.1 | `feat/ai-simple` | KI-Kern Stufe „Einfach“ (`SimpleAi`) nur auf Basis der Sitzsicht, 100 KI-gegen-KI-Partien, Zeitbudget | AI.md | ☑ [#32](https://github.com/FrederikT/conquer-rework/pull/32) |
 | 9.2 | `feat/ai-server` | KI-Züge auf dem Server mit Pause, KI-Sitze nicht von Clients spielbar, mindestens ein Mensch, leichte Missionskenntnis | E-17 … E-20 | ☑ [#33](https://github.com/FrederikT/conquer-rework/pull/33) |
 | 9.3 | `feat/frontend-ai` | Auswahl „KI“ im Setup (mindestens ein Mensch), Anzeige „(KI)“ und „Die KI ist am Zug“, keine Aktionen für KI-Sitze, E2E gegen KI | E-20 | ☑ |
-| 9.4 | `feat/neutral-army` | Neutrale Armee bei 2 Spielern, im Setup wählbar | E-5, E-10, E-21, GR-G-07 | ☑ |
+| 9.4 | `feat/neutral-army` | Neutrale Armee bei 2 Spielern, im Setup wählbar | E-5, E-10, E-21, GR-G-07 | ☑ [#37](https://github.com/FrederikT/conquer-rework/pull/37) |
 
-**M3 erreicht (16.11.2026, Schritt 9.4):** einfache KI im Spielablauf und im Setup wählbar, neutrale Armee bei 2
+**M3 erreicht (19.11.2026, Schritt 9.4):** einfache KI im Spielablauf und im Setup wählbar, neutrale Armee bei 2
 Spielern, 100 KI-gegen-KI-Partien und E2E-Tests gegen KI und mit Neutralen.
 
 ## Danach
