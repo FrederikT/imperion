@@ -17,7 +17,7 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GameAction, GameEvent, GamePhase, PlayerView } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { PatternDefs } from '../map/pattern-defs';
-import { WorldMap, playerPattern, playerSymbol } from '../map/world-map';
+import { WorldMap, patternOf, symbolOf } from '../map/world-map';
 import { describeEvent } from './event-text';
 import { missionText } from './missions';
 import { Selection, highlightTargets, select } from './interaction';
@@ -175,8 +175,8 @@ export class GamePage implements OnInit, OnDestroy {
   });
 
   /** Legende: Symbol und Muster je Sitz wie auf der Karte (Unterscheidung ohne Farbe, UI_DESIGN §4). */
-  readonly symbol = playerSymbol;
-  readonly pattern = playerPattern;
+  readonly symbol = symbolOf;
+  readonly pattern = patternOf;
   readonly patternName: Record<string, string> = {
     'p-none': 'ohne Muster',
     'p-stripes': 'Streifen',

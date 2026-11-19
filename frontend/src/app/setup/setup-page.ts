@@ -82,6 +82,7 @@ export class SetupPage {
     victory: 'worldDomination',
     cardValues: 'escalating',
     jokers: 'none',
+    twoPlayer: 'noNeutral',
   });
   readonly errors = computed(() => validateSeats(this.seats()));
   readonly busy = signal(false);
@@ -154,7 +155,12 @@ export class SetupPage {
     try {
       const seats: SeatRequest[] = this.seats().map((s) => ({ ...s, name: s.name.trim() }));
       const seed = parseSeed(this.route.snapshot.queryParamMap.get('seed'));
-      const created = await this.client.createGame(seats, seed, this.options());
+      // Neutrale Armee nur bei 2 Spielern (GR-G-07); bei mehr Sitzen ist die Auswahl ausgeblendet
+      const options = {
+        ...this.options(),
+        twoPlayer: seats.length === 2 ? this.options().twoPlayer : ('noNeutral' as const),
+      };
+      const created = await this.client.createGame(seats, seed, options);
       if (!created.ok) {
         this.serverError.set(created.message ?? created.errorCode ?? 'Unbekannter Fehler');
         return;

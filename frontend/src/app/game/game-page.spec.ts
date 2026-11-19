@@ -99,6 +99,7 @@ describe('GamePage hotseat handover', () => {
       victory: 'missions' as const,
       cardValues: 'escalating' as const,
       jokers: 'none' as const,
+      twoPlayer: 'noNeutral' as const,
     };
     const { fixture, element, view } = await render(
       makeView({ turn: 1, rules, mission: { missionId: 4, fallback: false } }),
@@ -155,6 +156,7 @@ describe('GamePage hotseat handover', () => {
       victory: 'missions' as const,
       cardValues: 'escalating' as const,
       jokers: 'none' as const,
+      twoPlayer: 'noNeutral' as const,
     };
     const { element } = await render(
       makeView({

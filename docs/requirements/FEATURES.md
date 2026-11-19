@@ -61,6 +61,6 @@
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |
 | F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
 | F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | IN ARBEIT | M1 (Basis) / M6 | `UI_DESIGN.md` §4; Karte: ein Tab-Stopp, Pfeiltasten, Enter, zugängliche Namen, Muster und Symbole zusätzlich zur Farbe (7.8b); Fokus dunkel–hell–dunkel, Ringe am Abzeichen, Stepper statt freier Eingabe, Ansagen per Live-Region (7.8c) |
-| F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | IN ARBEIT | M2 | M2 fertig: Siegbedingung, feste Tauschwerte, Joker im Setup (E-10, E-12, 8.4); offen: Neutrale nach M3, manuelle Verteidigung nach M4 |
+| F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | IN ARBEIT | M2/M3 | Fertig: Siegbedingung, feste Tauschwerte, Joker (8.4), neutrale Armee bei 2 Spielern (9.4, E-21); offen: manuelle Verteidigung nach M4, weitere Bewegungsregeln |
 | F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | FERTIG | M1 | Ersetzt fehlendes Feedback; deutsches Protokoll und Live-Region für Screenreader (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-60 | Zug-Timer (online, optional) | GEPLANT | M4 | – |

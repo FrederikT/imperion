@@ -35,7 +35,8 @@
 | GR-G-03 | Die 42 Länder werden zufällig und gleichmäßig reihum verteilt (Abweichung höchstens 1). Jedes Land erhält 1 Einheit |
 | GR-G-04 | Startkontingent je Spieler inklusive der bereits verteilten Einheiten: 2→40, 3→35, 4→30, 5→25, 6→20 |
 | GR-G-05 | Initiale Setzrunde: reihum setzt jeder Spieler [**1**] Einheit auf ein eigenes Land, bis alle Kontingente verbraucht sind. Spieler ohne Restkontingent werden übersprungen |
-| GR-G-06 | 2 Spieler: keine neutrale Armee (E-5) |
+| GR-G-06 | 2 Spieler: standardmäßig keine neutrale Armee (E-5) |
+| GR-G-07 | Option neutrale Armee (2 Spieler, E-21): Die Länder werden reihum auf die beiden Spieler und die Neutralen verteilt (je 14). Die Neutralen erhalten sofort 40 Einheiten, gleichmäßig auf ihre Länder (zwölf mit 3, zwei mit 2), stehen nicht in der Zugreihenfolge, setzen, ziehen und bewegen nie und verteidigen nach GR-A-03. Für die Weltherrschaft müssen auch ihre Länder erobert werden; eine Eroberung zählt wie sonst (Karte am Zugende, GR-A-07). Ihre Farbe ist grau und keine Spielerfarbe, deshalb gilt eine Mission „Farbe vernichten“ nie ihnen |
 
 ## 3. Zugablauf
 
@@ -124,7 +125,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 |---|---|---|---|
 | KL-01 | 44 Karten inkl. 2 Joker | 42 Karten ohne Joker (§1, GR-K-01) | Legacy-Daten R-21 enthalten keine Joker; E-4. Option `Jokers = Classic` ab M2 (GR-K-06) |
 | KL-02 | Verteidiger wählt 1 oder 2 Würfel | Automatisch `min(2, Einheiten)` (GR-A-03) | Online sonst Wartezeit bei jedem Angriff; E-6, ADR-0005 |
-| KL-03 | 2 Spieler je nach Ausgabe mit neutraler Armee | 2 Spieler à 40 ohne Neutrale (GR-G-06) | Bewusste Abweichung (E-5), Legacy-Tabelle R-03. Option `TwoPlayer = NeutralArmy` vorgesehen |
+| KL-03 | 2 Spieler je nach Ausgabe mit neutraler Armee | 2 Spieler à 40 ohne Neutrale (GR-G-06) | Bewusste Abweichung (E-5), Legacy-Tabelle R-03. Option `TwoPlayer = NeutralArmy` ab M3 wählbar (GR-G-07, E-21) |
 | KL-04 | Missionskarten der jeweiligen Auflage | Die 15 Missionen der Legacy-Daten (R-22) | Daten sind maßgeblich (E-1); Texte vor Veröffentlichung neu formulieren (E-9) |
 | KL-05 | Startaufstellung teils durch Länderwahl reihum | Zufällige Verteilung (GR-G-03) | Legacy-Verhalten L-12, zügiger Start |
 | KL-06 | Ausgabenabhängig: feste Werte je Kombination (deutsche Ausgabe, auf die R-24 verweist) oder partieweit steigende Werte (internationale Classic-Ausgaben) | Steigend 4, 6, 8, 10, 12, 15, +5 (GR-K-02), fest als Option | Entscheidung des Projektinhabers (E-4) |

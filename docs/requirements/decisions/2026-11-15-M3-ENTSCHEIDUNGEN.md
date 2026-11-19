@@ -17,3 +17,19 @@ Antwort des Projektinhabers, wörtlich:
 > Ja, Empfehlungen
 
 Damit gelten jeweils die Empfehlungen (a): E-17 bis E-20 in `../DECISIONS.md`.
+
+## Nachtrag 16.11.2026: neutrale Armee (E-21)
+
+Rückfrage an den Projektinhaber (Chat, 15.11.2026): „Wie soll die neutrale Armee bei 2 Spielern funktionieren?“ mit
+der Empfehlung:
+
+> Klassisch und wählbar: Bei 2 Spielern gibt es im Setup die Option „mit neutraler Armee“. Die Länder werden dann auf
+> drei Seiten verteilt; die Neutralen bekommen ihre Starteinheiten automatisch, ziehen nie, verstärken nie und
+> verteidigen sich nur. Wer ein neutrales Land erobert, bekommt dafür wie sonst auch eine Karte. Standard bleibt die
+> heutige Variante ohne Neutrale (E-5).
+
+Antwort des Projektinhabers, wörtlich:
+
+> Klassisch, wählbar
+
+Damit gilt E-21 in `../DECISIONS.md`.

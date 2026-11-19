@@ -25,7 +25,7 @@ Eine Option ist ein Wert im `RuleSet`; hinter jeder Option steht in der Engine e
 | `CardValues` | `Escalating` (4, 6, 8, 10, 12, 15, +5) / `Fixed` (M2) | `Escalating` | E-4, E-10; im Setup wählbar (E-12) |
 | `Jokers` | `None` / `Classic` (2 Joker, ersetzen jedes Symbol, M2) | `None` | E-4, E-14; im Setup wählbar (E-12) |
 | `DefenderDice` | `AutomaticMax` / `Manual` (nach M4), KI-Strategien | `AutomaticMax` | E-6, E-10, ADR-0005 |
-| `TwoPlayer` | `NoNeutral` (40 je Spieler) / `NeutralArmy` (nach M3) | `NoNeutral` | E-5, E-10 |
+| `TwoPlayer` | `NoNeutral` (40 je Spieler) / `NeutralArmy` (M3, GR-G-07) | `NoNeutral` | E-5, E-10, E-21; bei 2 Spielern im Setup wählbar |
 | `InitialPlacementPerTurn` | 1 … 5 | 1 | – |
 
 „Vorgesehen“ heißt: Der Wert ist im Modell benannt und die Erweiterungsstelle existiert, die Regel selbst wird

@@ -66,12 +66,15 @@ export interface PlayerView {
 export type VictoryRule = 'worldDomination' | 'missions';
 export type CardValueRule = 'escalating' | 'fixed';
 export type JokerRule = 'none' | 'classic';
+export type TwoPlayerRule = 'noNeutral' | 'neutralArmy';
 
 /** Im Setup wählbare Regeloptionen (E-12). */
 export interface GameOptions {
   victory: VictoryRule;
   cardValues: CardValueRule;
   jokers: JokerRule;
+  /** Nur bei 2 Spielern wählbar (GR-G-07, E-21). */
+  twoPlayer: TwoPlayerRule;
 }
 
 /** Regeloptionen der Partie (Server: RuleSet); weitere Felder sind für die Anzeige ohne Bedeutung. */

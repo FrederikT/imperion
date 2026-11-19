@@ -18,7 +18,7 @@
         <span>
           Am Zug:
           <span class="swatch" [style.background]="colorHex(p.colorId)" aria-hidden="true"></span>
-          <span class="symbol" aria-hidden="true">{{ symbol(p.id) }}</span>
+          <span class="symbol" aria-hidden="true">{{ symbol(p) }}</span>
           <strong>{{ p.name }}</strong>
           @if (p.kind === 'ai') {
             <span class="ai-badge">(KI)</span>
@@ -142,22 +142,24 @@
             <th scope="row">
               <svg class="legend" viewBox="0 0 24 24" aria-hidden="true">
                 <rect width="24" height="24" rx="4" [attr.fill]="colorHex(p.colorId)" />
-                @if (pattern(p.id) !== 'p-none') {
+                @if (pattern(p) !== 'p-none') {
                   <rect
                     width="24"
                     height="24"
                     rx="4"
-                    [attr.fill]="'url(#lg-' + pattern(p.id).slice(2) + ')'"
+                    [attr.fill]="'url(#lg-' + pattern(p).slice(2) + ')'"
                   />
                 }
               </svg>
-              <span class="symbol" aria-hidden="true">{{ symbol(p.id) }}</span>
+              <span class="symbol" aria-hidden="true">{{ symbol(p) }}</span>
               {{ p.name }}
               @if (p.kind === 'ai') {
                 <span class="ai-badge">(KI)</span>
+              } @else if (p.kind === 'neutral') {
+                <span class="ai-badge">(neutrale Armee)</span>
               }
               <span class="visually-hidden"
-                >(Symbol {{ symbol(p.id) }}, {{ patternName[pattern(p.id)] }})</span
+                >(Symbol {{ symbol(p) }}, {{ patternName[pattern(p)] }})</span
               >
             </th>
             <td>{{ p.territories }}</td>

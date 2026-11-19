@@ -19,6 +19,17 @@ export const PLAYER_PATTERNS = ['p-none', 'p-stripes', 'p-dots', 'p-cross', 'p-g
 /** Darstellung für Länder ohne Besitzer (z. B. künftige neutrale Armee). */
 export const NO_OWNER_SYMBOL = '?';
 
+/** Ob der Sitz die neutrale Armee ist (GR-G-07): grau, Symbol „?“, kein Muster. */
+export const isNeutral = (player: PlayerSummary | undefined) => player?.kind === 'neutral';
+
+/** Symbol eines Spielers bzw. der Neutralen. */
+export const symbolOf = (player: PlayerSummary | undefined) =>
+  player && !isNeutral(player) ? playerSymbol(player.id) : NO_OWNER_SYMBOL;
+
+/** Muster-ID eines Spielers bzw. der Neutralen. */
+export const patternOf = (player: PlayerSummary | undefined) =>
+  player && !isNeutral(player) ? playerPattern(player.id) : 'p-none';
+
 /** Symbol eines Sitzes (auch für Legenden außerhalb der Karte). */
 export const playerSymbol = (seat: number) => PLAYER_SYMBOLS[seat % PLAYER_SYMBOLS.length];
 /** Muster-ID eines Sitzes. */
@@ -141,7 +152,11 @@ export class WorldMap {
       const owner = players.find((p) => p.id === t.owner);
       const geometry = data.map.geometry.territories[t.id];
       const name = data.territoryName(t.id);
-      const ownerText = owner ? `${owner.name} (${data.colorName(owner.colorId)})` : 'niemand';
+      const ownerText = !owner
+        ? 'niemand'
+        : isNeutral(owner)
+          ? 'Neutral'
+          : `${owner.name} (${data.colorName(owner.colorId)})`;
       return {
         id: t.id,
         name,
@@ -150,8 +165,8 @@ export class WorldMap {
         owner,
         armies: t.armies,
         fill: owner ? (data.color(owner.colorId)?.hex ?? '#999999') : '#999999',
-        pattern: owner ? playerPattern(owner.id) : 'p-none',
-        symbol: owner ? playerSymbol(owner.id) : NO_OWNER_SYMBOL,
+        pattern: patternOf(owner),
+        symbol: symbolOf(owner),
         ariaLabel: `${name}, ${ownerText}, ${t.armies} ${t.armies === 1 ? 'Einheit' : 'Einheiten'}`,
       };
     });

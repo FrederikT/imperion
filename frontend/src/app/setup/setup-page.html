@@ -100,6 +100,22 @@
           <option value="classic" [selected]="options().jokers === 'classic'">Mit 2 Jokern</option>
         </select>
       </label>
+      @if (seats().length === 2) {
+        <label>
+          Neutrale Armee
+          <select
+            [value]="options().twoPlayer"
+            (change)="setOption('twoPlayer', $any($event.target).value)"
+          >
+            <option value="noNeutral" [selected]="options().twoPlayer === 'noNeutral'">
+              Ohne (je 21 Länder)
+            </option>
+            <option value="neutralArmy" [selected]="options().twoPlayer === 'neutralArmy'">
+              Mit neutraler Armee (klassisch)
+            </option>
+          </select>
+        </label>
+      }
     </fieldset>
 
     <div id="setup-errors" class="errors" role="alert" tabindex="-1" #errorRegion>
