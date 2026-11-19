@@ -45,6 +45,7 @@ describe('GamePage hotseat handover', () => {
       currentPlayer: computed(() => view()?.players.find((p) => p.id === view()?.currentPlayer)),
       canAct: computed(() => !!view() && seats().includes(view()!.currentPlayer)),
       aiToMove: signal(false),
+      aiStalled: signal<{ version: number; seat: number; reason: string } | null>(null),
       attach: async () => ({ ok: true }),
       disconnect: async () => undefined,
       submit: async () => ({ accepted: true }),
@@ -240,6 +241,21 @@ describe('GamePage hotseat handover', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.announcement()).toContain('beendet den Zug');
     expect(element.querySelector('header.status')?.getAttribute('aria-live')).toBe('polite');
+  });
+
+  it('announces a stalled AI with the seat name (Issue #34)', async () => {
+    const { fixture, element } = await render(makeView({ turn: 1 }));
+    const client = TestBed.inject(GameClient) as unknown as {
+      aiStalled: ReturnType<
+        typeof signal<{ version: number; seat: number; reason: string } | null>
+      >;
+    };
+    client.aiStalled.set({ version: 1, seat: 1, reason: 'ai.failed' });
+    await fixture.whenStable();
+
+    const alert = element.querySelector('.ai-stalled');
+    expect(alert?.getAttribute('role')).toBe('alert');
+    expect(alert?.textContent).toContain('kommt nicht weiter');
   });
 
   it('does not hand over during the initial placement', async () => {

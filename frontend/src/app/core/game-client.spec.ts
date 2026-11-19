@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { GameClient, HUB_FACTORY, HubLike, newActionId } from './game-client';
-import { PlayerView, StateChangedMessage } from './protocol';
+import { AiStalledMessage, PlayerView, StateChangedMessage } from './protocol';
 import { TokenStore } from './token-store';
 
 function view(version: number, currentPlayer = 0, gameId = 'g'): PlayerView {
@@ -76,6 +76,10 @@ class FakeHub implements HubLike {
     this.closed = handler;
   }
 
+  pushStalled(message: AiStalledMessage): void {
+    (this.handlers.get('AiStalled') as (m: AiStalledMessage) => void)(message);
+  }
+
   push(message: StateChangedMessage): void {
     (this.handlers.get('StateChanged') as (m: StateChangedMessage) => void)(message);
   }
@@ -133,6 +137,20 @@ describe('GameClient', () => {
     hub.push({ version: 5, events: [], view: { ...view(5, 0), players } });
     expect(client.canAct()).toBe(true);
     expect(client.aiToMove()).toBe(false);
+  });
+
+  it('shows a stalled AI until a newer version arrives (Issue #34)', () => {
+    const seat = { eliminated: false, territories: 21, armies: 30, cards: 0, armiesToPlace: 0 };
+    const players = [
+      { ...seat, id: 0, name: 'Anna', kind: 'human' as const, colorId: 1 },
+      { ...seat, id: 1, name: 'KI', kind: 'ai' as const, colorId: 2 },
+    ];
+    hub.push({ version: 4, events: [], view: { ...view(4, 1), players } });
+    hub.pushStalled({ version: 4, seat: 1, reason: 'ai.failed' });
+    expect(client.aiStalled()?.reason).toBe('ai.failed');
+
+    hub.push({ version: 5, events: [], view: { ...view(5, 1), players } });
+    expect(client.aiStalled()).toBeNull();
   });
 
   it('applies only the next version and ignores older ones', () => {

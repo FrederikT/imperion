@@ -30,6 +30,25 @@ internal sealed partial class AiDriver(
 
     private readonly ConcurrentDictionary<Guid, Task> _running = new();
 
+    /// <summary>Wie ein Durchlauf endete; alles außer <see cref="Normal"/> und <see cref="Stopped"/> hält die Partie an.</summary>
+    private enum RunEnd
+    {
+        /// <summary>Mensch am Zug, Spielende oder Partie unbekannt.</summary>
+        Normal,
+
+        /// <summary>Der Server fährt herunter.</summary>
+        Stopped,
+
+        /// <summary>KI-Aktion und Ersatzaktion abgelehnt.</summary>
+        Rejected,
+
+        /// <summary>Schutzgrenze <c>Conquer:AiMaxActionsPerRun</c> erreicht.</summary>
+        Limit,
+
+        /// <summary>Ausnahme in KI oder Treiber.</summary>
+        Failed,
+    }
+
     /// <summary>Startet einen Durchlauf, falls ein KI-Sitz am Zug ist und noch keiner läuft.</summary>
     public void Kick(Guid gameId)
     {
@@ -41,10 +60,10 @@ internal sealed partial class AiDriver(
 
         _ = Task.Run(async () =>
         {
-            var completed = false;
+            var end = RunEnd.Stopped;
             try
             {
-                completed = await RunAsync(gameId, lifetime.ApplicationStopping).ConfigureAwait(false);
+                end = await RunAsync(gameId, lifetime.ApplicationStopping).ConfigureAwait(false);
             }
             finally
             {
@@ -52,12 +71,25 @@ internal sealed partial class AiDriver(
                 started.SetResult();
             }
 
+            if (lifetime.ApplicationStopping.IsCancellationRequested || end == RunEnd.Stopped)
+            {
+                return;
+            }
+
             // Nur nach einem normalen Ende (Mensch am Zug): Zwischen Prüfung und Entfernen kann ein Mensch gehandelt
             // haben. Nach Fehler, Ablehnung oder Schutzgrenze nicht neu starten, sonst entstünde eine Endlosschleife
-            // (Review #33); das nächste Attach oder die nächste Aktion stößt wieder an.
-            if (completed && !lifetime.ApplicationStopping.IsCancellationRequested && await AiToMoveAsync(gameId).ConfigureAwait(false))
+            // (Review #33); das nächste Attach oder die nächste Aktion stößt wieder an. Die Clients erfahren, dass die
+            // Partie steht (Issue #34).
+            if (end == RunEnd.Normal)
             {
-                Kick(gameId);
+                if (await AiToMoveAsync(gameId).ConfigureAwait(false))
+                {
+                    Kick(gameId);
+                }
+            }
+            else
+            {
+                await NotifyStalledAsync(gameId, end).ConfigureAwait(false);
             }
         });
     }
@@ -81,13 +113,40 @@ internal sealed partial class AiDriver(
         }
     }
 
+    /// <summary>Meldet allen Verbindungen der Partie, dass die KI am Zug ist, aber nicht weiterkommt (Issue #34).</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        Justification = "Läuft in einem nicht beobachteten Task; Fehler werden geloggt statt verloren zu gehen.")]
+    private async Task NotifyStalledAsync(Guid gameId, RunEnd end)
+    {
+        try
+        {
+            var session = await games.GetAsync(gameId).ConfigureAwait(false);
+            if (session is null || !IsAiTurn(session.State))
+            {
+                return; // z. B. Schutzgrenze genau beim Zugwechsel zu einem Menschen: nichts hängt
+            }
+
+            var reason = end switch
+            {
+                RunEnd.Rejected => AiStalledReasons.Rejected,
+                RunEnd.Limit => AiStalledReasons.Limit,
+                _ => AiStalledReasons.Failed,
+            };
+            await broadcaster.AiStalledAsync(gameId, new AiStalledMessage(session.State.Version, session.State.CurrentPlayer, reason)).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            LogFailed(logger, ex, gameId);
+        }
+    }
+
     private static bool IsAiTurn(GameState state) =>
         state.Phase != GamePhase.GameOver && state.Players[state.CurrentPlayer].Kind == SeatKind.Ai;
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
         Justification = "Ein Fehler im KI-Durchlauf darf den Server nicht beenden; er wird geloggt, die Partie bleibt beim nächsten Anstoß spielbar.")]
-    /// <summary>Spielt KI-Züge; <c>true</c> bei normalem Ende (Mensch am Zug, Spielende, Partie unbekannt).</summary>
-    private async Task<bool> RunAsync(Guid gameId, CancellationToken stopping)
+    /// <summary>Spielt KI-Züge, bis ein Mensch am Zug ist, die Partie endet oder die KI nicht weiterkommt.</summary>
+    private async Task<RunEnd> RunAsync(Guid gameId, CancellationToken stopping)
     {
         var o = options.Value;
         try
@@ -97,7 +156,7 @@ internal sealed partial class AiDriver(
                 var session = await games.GetAsync(gameId, stopping).ConfigureAwait(false);
                 if (session is null || !IsAiTurn(session.State))
                 {
-                    return true;
+                    return RunEnd.Normal;
                 }
 
                 if (o.AiActionDelayMs > 0)
@@ -118,23 +177,23 @@ internal sealed partial class AiDriver(
                     var fallback = FallbackAction(session.Map, state);
                     if (fallback is null || !(await Submit(session, seat, state.Version, fallback, stopping).ConfigureAwait(false)).Accepted)
                     {
-                        return false;
+                        return RunEnd.Rejected;
                     }
                 }
             }
 
             LogLimit(logger, gameId, o.AiMaxActionsPerRun);
-            return false;
+            return RunEnd.Limit;
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
             // Server fährt herunter; nach dem Neustart stößt das nächste Attach die KI wieder an.
-            return false;
+            return RunEnd.Stopped;
         }
         catch (Exception ex)
         {
             LogFailed(logger, ex, gameId);
-            return false;
+            return RunEnd.Failed;
         }
     }
 

@@ -47,8 +47,10 @@
   Minimum nachrücken, bei Tauschpflicht den ersten gültigen Satz tauschen, sonst Kontingent auf das erste eigene Land).
   Scheitert auch die oder wirft die KI eine Ausnahme, endet der Durchlauf ohne automatischen Neustart (keine
   Endlosschleife); die Partie steht dann, bis ein Attach oder eine Aktion erneut anstößt, und das Server-Log nennt den
-  Grund. Gleiches gilt nach der Schutzgrenze `Conquer:AiMaxActionsPerRun`. Eine Meldung an die Clients fehlt noch
-  (Issue #34).
+  Grund. Gleiches gilt nach der Schutzgrenze `Conquer:AiMaxActionsPerRun`. Steht danach noch die KI am Zug, sendet
+  der Server `AiStalled(version, seat, reason)` an alle Verbindungen der Partie (`ai.rejected`, `ai.limit`,
+  `ai.failed`); die Oberfläche zeigt einen Hinweis, bis eine neuere Version eintrifft (Issue #34). Ob ein hängender
+  KI-Sitz aufgibt oder automatisch den Zug beendet, ist nicht entschieden.
 
 ## Tests
 - KI spielt gegen KI 100 Partien mit festen Seeds ohne ungültige Aktion und ohne Endlosschleife (Zuglimit).

@@ -304,6 +304,12 @@ export class GamePage implements OnInit, OnDestroy {
     }
   });
 
+  /** Hinweis, wenn die KI nicht weiterkommt (Issue #34); Neuladen stößt sie erneut an. */
+  stalledText(seat: number): string {
+    const name = this.view()?.players.find((p) => p.id === seat)?.name ?? 'Die KI';
+    return `${name} (KI) kommt nicht weiter, die Partie ist angehalten. Neu laden versucht den KI-Zug erneut.`;
+  }
+
   readonly errorText = computed(() => {
     const code = this.client.error();
     return code ? (ERROR_TEXTS[code] ?? `Aktion abgelehnt (${code}).`) : null;

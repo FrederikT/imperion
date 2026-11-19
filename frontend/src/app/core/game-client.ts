@@ -9,6 +9,7 @@ import {
   PlayerView,
   SeatRequest,
   StateChangedMessage,
+  AiStalledMessage,
   SubmitResponse,
 } from './protocol';
 
@@ -96,6 +97,15 @@ export class GameClient {
       v.phase !== 'gameOver' &&
       v.players.find((p) => p.id === v.currentPlayer)?.kind === 'ai'
     );
+  });
+
+  private readonly stalled = signal<AiStalledMessage | null>(null);
+
+  /** Meldung „KI hängt“ (Issue #34), solange keine neuere Version eingetroffen ist und die KI noch am Zug ist. */
+  readonly aiStalled = computed(() => {
+    const s = this.stalled();
+    const v = this.view();
+    return s && v && v.version <= s.version && this.aiToMove() ? s : null;
   });
 
   async createGame(
@@ -196,6 +206,7 @@ export class GameClient {
     this.lastEvents.set([]);
     this.log.set([]);
     this.error.set(null);
+    this.stalled.set(null);
   }
 
   private reloadSnapshot(): Promise<void> {
@@ -223,6 +234,11 @@ export class GameClient {
       this.state.set('connecting');
       const hub = this.createHub();
       hub.on('StateChanged', (message: StateChangedMessage) => this.applyStateChanged(message));
+      hub.on('AiStalled', (message: AiStalledMessage) => {
+        if (this.attached) {
+          this.stalled.set(message);
+        }
+      });
       hub.onreconnecting(() => this.state.set('reconnecting'));
       hub.onreconnected(() => {
         this.state.set('connected');

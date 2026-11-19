@@ -121,6 +121,70 @@ public sealed class AiDriverTests : IAsyncDisposable
         Assert.Equal(0, after.CurrentPlayer);
     }
 
+    [Fact]
+    public async Task ClientsAreToldWhenTheAiFailsAndTheGameStands()
+    {
+        // Issue #34: Wirft die KI, steht die Partie; alle Verbindungen erhalten AiStalled mit Version und Sitz.
+        var driver = _factory.Services.GetRequiredService<AiDriver>();
+        driver.CreateAi = _ => new ThrowingAi();
+        var (stalled, state) = await PlayUntilStalledAsync(_factory);
+
+        Assert.Equal("ai.failed", stalled.GetProperty("reason").GetString());
+        Assert.Equal(state.Version, stalled.GetProperty("version").GetInt64());
+        Assert.Equal(state.CurrentPlayer, stalled.GetProperty("seat").GetInt32());
+        Assert.Equal(SeatKind.Ai, state.Players[state.CurrentPlayer].Kind);
+    }
+
+    [Fact]
+    public async Task ClientsAreToldWhenTheAiHitsTheActionLimit()
+    {
+        // Schutzgrenze 1: Nach einer KI-Aktion ist die zweite KI dran, der Durchlauf endet ohne Neustart.
+        await using var factory = new ConquerFactory(ConquerFactory.NewDatabasePath(),
+            settings: new Dictionary<string, string?> { ["Conquer:AiMaxActionsPerRun"] = "1" });
+        var (stalled, state) = await PlayUntilStalledAsync(factory);
+
+        Assert.Equal("ai.limit", stalled.GetProperty("reason").GetString());
+        Assert.Equal(state.Version, stalled.GetProperty("version").GetInt64());
+        Assert.Equal(SeatKind.Ai, state.Players[state.CurrentPlayer].Kind);
+    }
+
+    /// <summary>Ein Mensch, zwei KI: Der Mensch setzt, wann immer er dran ist, bis <c>AiStalled</c> eintrifft.</summary>
+    private static async Task<(JsonElement Stalled, GameState State)> PlayUntilStalledAsync(ConquerFactory factory)
+    {
+        var games = factory.Services.GetRequiredService<GameService>();
+        var driver = factory.Services.GetRequiredService<AiDriver>();
+        await using var c = await factory.ConnectAsync();
+        var stalled = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
+        c.On<JsonElement>("AiStalled", m => stalled.TrySetResult(m));
+        var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = OneHumanTwoAi, seed = 15 });
+        var gameId = created.GetProperty("gameId").GetGuid();
+        await Hub.AttachAsync(c, gameId, created.GetProperty("tokens")[0].GetString()!); // stößt die KI ggf. erneut an
+
+        for (var i = 0; i < 10 && !stalled.Task.IsCompleted; i++)
+        {
+            await driver.WhenIdleAsync(gameId);
+            var state = (await games.GetAsync(gameId))!.State;
+            if (state.Players[state.CurrentPlayer].Kind == SeatKind.Human)
+            {
+                var own = state.Territories.First(t => t.Value.Owner == state.CurrentPlayer).Key;
+                await Hub.SubmitAsync(c, gameId, state.CurrentPlayer, state.Version, new { type = "placeArmies", territoryId = own, count = state.PlacementQuota });
+            }
+            else
+            {
+                await Task.WhenAny(stalled.Task, Task.Delay(200));
+            }
+        }
+
+        var message = await stalled.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        return (message, (await games.GetAsync(gameId))!.State);
+    }
+
+    private sealed class ThrowingAi : Conquer.Application.Ai.IAiPlayer
+    {
+        public Conquer.Engine.Actions.GameAction NextAction(Conquer.Engine.Maps.MapDefinition map, Conquer.Application.Views.PlayerView view) =>
+            throw new InvalidOperationException("KI defekt (Test)");
+    }
+
     private sealed class BrokenAi : Conquer.Application.Ai.IAiPlayer
     {
         public Conquer.Engine.Actions.GameAction NextAction(Conquer.Engine.Maps.MapDefinition map, Conquer.Application.Views.PlayerView view) =>
