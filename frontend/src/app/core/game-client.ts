@@ -235,7 +235,8 @@ export class GameClient {
       const hub = this.createHub();
       hub.on('StateChanged', (message: StateChangedMessage) => this.applyStateChanged(message));
       hub.on('AiStalled', (message: AiStalledMessage) => {
-        if (this.attached) {
+        // Nur für die angebundene Partie: Beim Partiewechsel kann eine Meldung der vorigen noch eintreffen
+        if (this.attached?.gameId === message.gameId) {
           this.stalled.set(message);
         }
       });

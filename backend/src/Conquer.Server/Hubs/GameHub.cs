@@ -74,10 +74,11 @@ public sealed record SubmitResponse(bool Accepted, long Version, string? ErrorCo
 public sealed record StateChangedMessage(long Version, ImmutableArray<GameEvent> Events, PlayerView View);
 
 /// <summary>
-/// Nachricht an alle Verbindungen, wenn ein KI-Durchlauf abbricht und die Partie in Version <paramref name="Version"/>
+/// Nachricht an alle Verbindungen der Partie <paramref name="GameId"/>, wenn ein KI-Durchlauf abbricht und sie in Version
+/// <paramref name="Version"/>
 /// mit dem KI-Sitz <paramref name="Seat"/> am Zug steht (Issue #34). Das nächste Attach oder Neuladen versucht es erneut.
 /// </summary>
-public sealed record AiStalledMessage(long Version, int Seat, string Reason);
+public sealed record AiStalledMessage(Guid GameId, long Version, int Seat, string Reason);
 
 /// <summary>Gründe in <see cref="AiStalledMessage.Reason"/>.</summary>
 public static class AiStalledReasons

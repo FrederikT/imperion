@@ -55,11 +55,14 @@ internal sealed partial class GameBroadcaster(IHubContext<GameHub> hub, Connecti
             }
             catch (Exception ex)
             {
-                LogSendFailed(logger, ex, gameId, message.Version);
+                LogStalledSendFailed(logger, ex, gameId, message.Version);
             }
         }
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "StateChanged für Partie {GameId}, Version {Version} konnte nicht zugestellt werden")]
     private static partial void LogSendFailed(ILogger logger, Exception exception, Guid gameId, long version);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "AiStalled für Partie {GameId}, Version {Version} konnte nicht zugestellt werden")]
+    private static partial void LogStalledSendFailed(ILogger logger, Exception exception, Guid gameId, long version);
 }

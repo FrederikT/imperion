@@ -146,10 +146,33 @@ describe('GameClient', () => {
       { ...seat, id: 1, name: 'KI', kind: 'ai' as const, colorId: 2 },
     ];
     hub.push({ version: 4, events: [], view: { ...view(4, 1), players } });
-    hub.pushStalled({ version: 4, seat: 1, reason: 'ai.failed' });
+    hub.pushStalled({ gameId: 'g', version: 4, seat: 1, reason: 'ai.failed' });
     expect(client.aiStalled()?.reason).toBe('ai.failed');
 
     hub.push({ version: 5, events: [], view: { ...view(5, 1), players } });
+    expect(client.aiStalled()).toBeNull();
+  });
+
+  it('ignores a stalled message of another game and forgets it on a game switch (Review #38)', async () => {
+    const seat = { eliminated: false, territories: 21, armies: 30, cards: 0, armiesToPlace: 0 };
+    const players = [
+      { ...seat, id: 0, name: 'Anna', kind: 'human' as const, colorId: 1 },
+      { ...seat, id: 1, name: 'KI', kind: 'ai' as const, colorId: 2 },
+    ];
+    hub.push({ version: 4, events: [], view: { ...view(4, 1), players } });
+    hub.pushStalled({ gameId: 'other', version: 4, seat: 1, reason: 'ai.failed' });
+    expect(client.aiStalled()).toBeNull();
+
+    hub.pushStalled({ gameId: 'g', version: 4, seat: 1, reason: 'ai.limit' });
+    expect(client.aiStalled()?.reason).toBe('ai.limit');
+
+    hub.responses.set('Attach', {
+      ok: true,
+      seats: [0],
+      view: { ...view(4, 1, 'g2'), players },
+      errorCode: null,
+    });
+    await client.attach('g2', ['t']);
     expect(client.aiStalled()).toBeNull();
   });
 

@@ -94,7 +94,10 @@ internal sealed partial class AiDriver(
         });
     }
 
-    /// <summary>Wartet auf einen laufenden Durchlauf (Tests).</summary>
+    /// <summary>
+    /// Wartet auf einen laufenden Durchlauf (Tests). Die Meldung <see cref="GameHub.AiStalled"/> kann danach noch unterwegs
+    /// sein, sie wird erst nach dem Ende des Durchlaufs versandt.
+    /// </summary>
     public Task WhenIdleAsync(Guid gameId) => _running.TryGetValue(gameId, out var task) ? task : Task.CompletedTask;
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
@@ -132,7 +135,7 @@ internal sealed partial class AiDriver(
                 RunEnd.Limit => AiStalledReasons.Limit,
                 _ => AiStalledReasons.Failed,
             };
-            await broadcaster.AiStalledAsync(gameId, new AiStalledMessage(session.State.Version, session.State.CurrentPlayer, reason)).ConfigureAwait(false);
+            await broadcaster.AiStalledAsync(gameId, new AiStalledMessage(gameId, session.State.Version, session.State.CurrentPlayer, reason)).ConfigureAwait(false);
         }
         catch (Exception ex)
         {

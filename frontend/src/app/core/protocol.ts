@@ -99,9 +99,10 @@ export interface StateChangedMessage {
 
 /** Push, wenn die KI in Version `version` am Zug ist, aber nicht weiterkommt (Issue #34). */
 export interface AiStalledMessage {
+  gameId: string;
   version: number;
   seat: number;
-  reason: 'ai.rejected' | 'ai.limit' | 'ai.failed' | string;
+  reason: 'ai.rejected' | 'ai.limit' | 'ai.failed';
 }
 
 export type GameAction =

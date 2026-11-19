@@ -127,11 +127,12 @@ public sealed class AiDriverTests : IAsyncDisposable
         // Issue #34: Wirft die KI, steht die Partie; alle Verbindungen erhalten AiStalled mit Version und Sitz.
         var driver = _factory.Services.GetRequiredService<AiDriver>();
         driver.CreateAi = _ => new ThrowingAi();
-        var (stalled, state) = await PlayUntilStalledAsync(_factory);
+        var (stalled, state, gameId) = await PlayUntilStalledAsync(_factory);
 
         Assert.Equal("ai.failed", stalled.GetProperty("reason").GetString());
         Assert.Equal(state.Version, stalled.GetProperty("version").GetInt64());
         Assert.Equal(state.CurrentPlayer, stalled.GetProperty("seat").GetInt32());
+        Assert.Equal(gameId, stalled.GetProperty("gameId").GetGuid());
         Assert.Equal(SeatKind.Ai, state.Players[state.CurrentPlayer].Kind);
     }
 
@@ -141,7 +142,7 @@ public sealed class AiDriverTests : IAsyncDisposable
         // Schutzgrenze 1: Nach einer KI-Aktion ist die zweite KI dran, der Durchlauf endet ohne Neustart.
         await using var factory = new ConquerFactory(ConquerFactory.NewDatabasePath(),
             settings: new Dictionary<string, string?> { ["Conquer:AiMaxActionsPerRun"] = "1" });
-        var (stalled, state) = await PlayUntilStalledAsync(factory);
+        var (stalled, state, _) = await PlayUntilStalledAsync(factory);
 
         Assert.Equal("ai.limit", stalled.GetProperty("reason").GetString());
         Assert.Equal(state.Version, stalled.GetProperty("version").GetInt64());
@@ -149,7 +150,7 @@ public sealed class AiDriverTests : IAsyncDisposable
     }
 
     /// <summary>Ein Mensch, zwei KI: Der Mensch setzt, wann immer er dran ist, bis <c>AiStalled</c> eintrifft.</summary>
-    private static async Task<(JsonElement Stalled, GameState State)> PlayUntilStalledAsync(ConquerFactory factory)
+    private static async Task<(JsonElement Stalled, GameState State, Guid GameId)> PlayUntilStalledAsync(ConquerFactory factory)
     {
         var games = factory.Services.GetRequiredService<GameService>();
         var driver = factory.Services.GetRequiredService<AiDriver>();
@@ -176,7 +177,7 @@ public sealed class AiDriverTests : IAsyncDisposable
         }
 
         var message = await stalled.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        return (message, (await games.GetAsync(gameId))!.State);
+        return (message, (await games.GetAsync(gameId))!.State, gameId);
     }
 
     private sealed class ThrowingAi : Conquer.Application.Ai.IAiPlayer
