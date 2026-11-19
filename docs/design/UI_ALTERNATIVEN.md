@@ -95,11 +95,12 @@ Die Karte hat links (x < 370), rechts (x > 1550) und unten (y > 930) freies Meer
 3. **Schriften lokal.** Die Mockups laden von Google Fonts; die Umsetzung darf das nicht. Einbinden über die
    `@fontsource`-Pakete (alle fünf Familien stehen unter der SIL Open Font License) oder als Dateien mit
    Manifest-Eintrag. UI_DESIGN §5 nennt bisher Roboto; die neue Schriftwahl wird dort im selben PR nachgezogen und
-   im PR unter „Regeländerungen/Abweichungen“ genannt.
+   im PR genannt. Den übrigen Abgleich von UI_DESIGN (Layout, Phasenleiste) macht Schritt 10.5.
 4. **Spielerfarben.** Farb-ID und Farbname bleiben (1 gelb … 6 rosa). Jeder Entwurf hat eigene, auf seinen
    Hintergrund abgestimmte Farbwerte (`window.MOCKUP.colors` in der HTML-Datei). `data/themes/classic/colors.json`
    ist generiert und wird nicht von Hand geändert. Empfehlung: Zuordnung Farb-ID → Farbwert des Entwurfs im
-   Frontend (eine Konstante neben `map-data.ts`), `colorHex()` liest von dort. Das ist eine kleine
+   Frontend (eine Konstante neben `map-data.ts`); alle Stellen, die heute `MapData.color(...).hex` lesen
+   (`game-page.ts` `colorHex()`, `world-map.ts` `models`, `setup-page.ts` `colorHex()`), lesen von dort. Das ist eine kleine
    Architekturfrage; im PR benennen.
 5. **Nicht nur Farbe.** Symbol je Sitz (●▲■◆★✚) und Muster je Sitz bleiben, wie in `world-map.ts` und
    `pattern-defs.ts`. Markierungen für Auswahl, Ziel und Fokus bleiben doppelt konturiert (Halo + Linie) in Farben
@@ -145,9 +146,14 @@ Klassen: die Spielertabelle (`<table>` mit Spaltenköpfen und Status „ausgesch
 Setup (`<select>` mit Beschriftung) und die Farbwahl. Wer stattdessen die Umschalter (`.seg`) und Farbfelder
 (`.swatches`) aus dem Mockup baut, macht daraus echte Radiogruppen mit denselben zugänglichen Namen
 („Siegbedingung“, „Kartenwerte“, „Joker“, „Art von Spieler n“, „Farbe von Spieler n“) und passt die E2E-Tests im
-selben PR an. Die Tests greifen heute auf `main.game`, `header.status strong`, `table.players`, `section.battle`,
-`section.gameover`, `.mission`, `.log`, `[data-territory]`, `app-play-panel`, `#panel-title` und die
-Knopfbeschriftungen zu (`e2e/tests/`).
+selben PR an. Die Tests greifen heute auf `main.game`, `header.status`, `header.status strong`,
+`header.status span`, `table.players` (auch die letzte Spalte), `section.battle`, `section.gameover`, `.mission`,
+`.mission p`, `.missions li`, `.log`, `[data-territory]`, `app-play-panel`, `#panel-title`, die Knopfbeschriftungen,
+die Beschriftungen im Setup (`getByLabel`: „Siegbedingung“, „Kartenwerte“, „Joker“, „Art von Spieler n“,
+„Neutrale Armee“) und auf `getByRole('dialog')` zu (`e2e/tests/`). **Achtung:** `getByRole('dialog')` meint heute
+nur den Übergabedialog; einige Tests erwarten dort genau 0 oder 1 Treffer. Die Kampfansicht ist ebenfalls ein
+Dialog. Die Tests müssen dann den Übergabedialog über seinen Namen suchen
+(`getByRole('dialog', { name: /Übergabe/ })`).
 
 ## 5. Bewegung und Effekte
 
@@ -162,7 +168,7 @@ Die Werte stehen in der jeweiligen CSS (`@keyframes` und `--t-*`); die Tabelle s
 | Mögliche Ziele | `.mark.target`, `.badge.is-target` | Magenta gestrichelt, Striche wandern (900 ms, endlos) | Bernstein gestrichelt, wandert (800 ms) und pulsiert (1,6 s) | Gelb gestrichelt, wandert (700 ms); Spielstein wackelt (900 ms) |
 | Ziel gewählt | `.mark.chosen-target`, `.attack-arrow` | Kurslinie zeichnet sich einmal (700 ms), bleibt stehen | leuchtende Linie fließt dauerhaft (600 ms je Durchlauf) | dicker Pfeil schnellt hin (380 ms) |
 | Bewegen: Ziel gewählt | `.move-arrow` | wie Angriff, in Tusche | wie Angriff, in Eisblau | wie Angriff, in Weiß |
-| `armiesPlaced`, `armiesMoved`, Verlust | `.badge.bump`, `text.float` | Marke wächst kurz (420 ms), Zahl „+3“ steigt auf (1,1 s) | wie A (380 ms), Zahl in Eisblau bzw. Rot | Spielstein hüpft (480 ms), Zahl springt auf |
+| `armiesPlaced`, `tradeBonusPlaced`, `armiesMoved`, `territoryConquered`, Verlust | `.badge.bump`, `text.float` | Marke wächst kurz (420 ms), Zahl „+3“ steigt auf (1,1 s) | wie A (380 ms), Zahl in Eisblau bzw. Rot | Spielstein hüpft (480 ms), Zahl springt auf |
 | `diceRolled`: Verlust auf einem Land | `.territory.hit` | Fläche blitzt weiß (500 ms) | weiß, dann rot (500 ms) | Land rüttelt (420 ms) |
 | `territoryConquered` | `.territory.conquered`, Farbwechsel der Fläche | weiß mit Magenta-Kontur, dann neue Farbe (1,4 s; Farbübergang 700 ms) | weiß mit Bernstein-Kontur, dann neue Farbe (1,4 s) | Land fällt von oben aufs Brett und federt nach (900 ms) |
 | Würfeln läuft | `.die.rolling` | Würfel drehen und hüpfen, 900 ms | Augen flackern, 800 ms | Würfel fliegen im Bogen mit Drehung, 1000 ms |
@@ -178,8 +184,11 @@ Die Werte stehen in der jeweiligen CSS (`@keyframes` und `--t-*`); die Tabelle s
 Umsetzungshinweise:
 
 - Die Effektklassen (`hit`, `conquered`, `bump`, `float`) entstehen aus den Ereignissen der letzten
-  `StateChangedMessage` (`diceRolled`, `territoryConquered`, `armiesPlaced`, `armiesMoved`), nicht aus einem
-  Vergleich alter und neuer Sicht. `game-page.ts` reicht sie als Eingabe an `app-world-map` weiter; die Karte setzt
+  `StateChangedMessage`, nicht aus einem Vergleich alter und neuer Sicht. Die angezeigte Änderung („+3“, „−2“):
+  `armiesPlaced` +`count` auf dem Land; `tradeBonusPlaced` +`armies`; `diceRolled` −`attackerLosses` auf `from`,
+  −`defenderLosses` auf `to`; `territoryConquered` +`minArmies` auf `to`, −`minArmies` auf `from`; `armiesMoved` bei
+  der Truppenbewegung ±`totalArmies` (bewegte Anzahl), beim Nachrücken aber ist `totalArmies` die **Gesamtzahl** im
+  eroberten Land: dort ±(`totalArmies` − `minArmies` des vorangehenden `territoryConquered`). `game-page.ts` reicht sie als Eingabe an `app-world-map` weiter; die Karte setzt
   die Klasse und entfernt sie nach Ablauf der Animation (`animationend`).
 - `transform` auf `.badge` würde die Position überschreiben. Deshalb liegt in jeder Marke eine innere Gruppe
   `.badge-body`; nur sie wird bewegt.
@@ -198,9 +207,9 @@ Umsetzungshinweise:
 
 | Thema | Heute | Im Entwurf | Hinweis |
 |---|---|---|---|
-| Kampf | Würfelwahl im Aktionsfeld, letzter Wurf als Zeile (`section.battle`) | eigene Kampfansicht mit beiden Ländern, Würfeln und Nachrück-Regler | steht so schon in UI_DESIGN §2. Neue Komponente. Öffnet, sobald Quelle und Ziel gewählt sind; „Würfeln“ sendet `attack`; das Ergebnis kommt aus `diceRolled`; bei Phase `occupy` erscheint der Regler mit `occupation.minArmies`/`maxArmies`; „Rückzug“ hebt nur die Auswahl auf. Die Rollphase läuft, solange `busy()` gilt, mindestens aber die Dauer aus §5. Verteidigerwürfel sind automatisch (ADR-0005) |
-| Phasenleiste | Phase als Text | drei Schritte Verstärken, Angreifen, Bewegen | reine Anzeige. `occupy` zählt zu Angreifen, `forcedTrade` zu Verstärken, `initialPlacement` zeigt statt der Leiste „Startaufstellung“ |
-| Kontinent-Übersicht | fehlt | Besitz je Kontinent mit Bonus | reine Anzeige aus `PlayerView.territories` und `map.logic.continents`. Als Feature in `FEATURES.md` eintragen; ohne Freigabe weglassen |
+| Kampf | Würfelwahl im Aktionsfeld, letzter Wurf als Zeile (`section.battle`) | eigene Kampfansicht mit beiden Ländern, Würfeln und Nachrück-Regler | steht so schon in UI_DESIGN §2. Neue Komponente. Öffnet über den Knopf „Kampf beginnen“, sobald Quelle und Ziel gewählt sind (wie im Mockup); „Würfeln“ sendet `attack`; das Ergebnis kommt aus `diceRolled`; bei Phase `occupy` erscheint der Regler mit `occupation.minArmies`/`maxArmies`; „Rückzug“ hebt nur die Auswahl auf. Die Rollphase läuft, solange `busy()` gilt, mindestens aber die Dauer aus §5. Verteidigerwürfel sind automatisch (ADR-0005) |
+| Phasenleiste | Phase als Text | drei Schritte Verstärken, Angreifen, Bewegen | reine Anzeige; weicht von UI_DESIGN §2 ab (dort Phasen-Buttons oben rechts): Phasenwechsel bleiben Knöpfe im Aktionsfeld („Angriff beenden“, „Zug beenden“). `occupy` zählt zu Angreifen, `forcedTrade` zu Verstärken, `initialPlacement` zeigt statt der Leiste „Startaufstellung“ |
+| Kontinent-Übersicht | fehlt | Besitz je Kontinent mit Bonus | reine Anzeige aus `PlayerView.territories` und `map.logic.continents`. Mit E-22 aufgenommen (F-62) |
 | Ansage bei Phasenwechsel | fehlt | `.banner` | dekorativ, siehe §5 |
 | Dimmen nicht wählbarer Länder | fehlt | `.has-hints` | aus `highlightTargets()`, keine neue Logik |
 | Angriffs- und Bewegungspfeil | fehlt | `.attack-arrow`, `.move-arrow` | Kurve zwischen den Markenpositionen, Formel in `core.js` → `arrowPath()` |
@@ -234,9 +243,9 @@ Mit E-22 (20.11.2026) entschieden: **Entwurf A**. Daraus abgeleitet (Auslegung, 
 1. Schriften Spectral und Barlow Semi Condensed statt Roboto, lokal eingebunden.
 2. Spielerfarben des Entwurfs werden im Frontend der Farb-ID zugeordnet; `colors.json` bleibt unverändert.
 3. Die Kontinent-Übersicht gehört dazu (F-62).
-4. Neutrale Armee (E-21, nach den Mockups entstanden): grau `#A3ABB0` ohne Muster mit „?“, wie bisher außerhalb
-   der Spielerpalette; in Spielerliste und Kampfansicht als „Neutral“ ohne Bestand und Hand.
-5. Offen bleibt nur der Ton: `assets/legacy/audio/menuClick.wav` und `menuHover.wav` liegen vor (Lizenzstatus prüfen). In den Entwürfen
+4. Neutrale Armee (E-21, nach den Mockups entstanden, in keinem Mockup gezeigt): neuer Grauwert `#A3ABB0` statt
+   `#999999`, auf das Kartenpapier abgestimmt; wie bisher ohne Muster, mit „?“ und außerhalb der Spielerpalette; in Spielerliste und Kampfansicht als „Neutral“ ohne Bestand und Hand.
+5. Kein Ton in diesen Schritten (E-22). Für später: `assets/legacy/audio/menuClick.wav` und `menuHover.wav` liegen vor (Lizenzstatus prüfen). In den Entwürfen
    nicht vorgesehen; bei Bedarf eigener Schritt mit Stummschalter.
 
 ## 9. Auftrag für die Umsetzung (zum Kopieren)

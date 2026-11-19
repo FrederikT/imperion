@@ -64,5 +64,5 @@
 | F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | IN ARBEIT | M2/M3 | Fertig: Siegbedingung, feste Tauschwerte, Joker (8.4), neutrale Armee bei 2 Spielern (9.4, E-21); offen: manuelle Verteidigung nach M4, weitere Bewegungsregeln |
 | F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | FERTIG | M1 | Ersetzt fehlendes Feedback; deutsches Protokoll und Live-Region für Screenreader (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-60 | Zug-Timer (online, optional) | GEPLANT | M4 | – |
-| F-61 | Gestaltung „Seekarte“ (Entwurf A) für Partie, Kampf, Setup, Übergabe und Ergebnis | GEPLANT | M3+ | E-22, `docs/design/UI_ALTERNATIVEN.md`; Schritte 10.1 … 10.5 |
-| F-62 | Kontinent-Übersicht im Bestand (Besitz und Bonus je Kontinent) | GEPLANT | M3+ | E-22; reine Anzeige aus der Sitzsicht, Schritt 10.3 |
+| F-61 | Gestaltung „Seekarte“ (Entwurf A) für Partie, Kampf, Setup, Übergabe und Ergebnis | GEPLANT | M6 | E-22, `docs/design/UI_ALTERNATIVEN.md`; Schritte 10.1 … 10.5 |
+| F-62 | Kontinent-Übersicht im Bestand (Besitz und Bonus je Kontinent) | GEPLANT | M6 | E-22; reine Anzeige aus der Sitzsicht, Schritt 10.3 |

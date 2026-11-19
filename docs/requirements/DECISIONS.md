@@ -42,7 +42,7 @@
 | E-19 | KI und Missionen | **ENTSCHIEDEN** (15.11.2026) | Die einfache KI hat **leichte Missionskenntnis**: Sie bevorzugt Kontinente ihrer Mission und Länder ihrer Zielfarbe | Schritt 9.2 |
 | E-20 | KI im Setup | **ENTSCHIEDEN** (15.11.2026) | Die Auswahl „KI“ kommt zurück (beendet E-13); **mindestens ein Sitz muss ein Mensch sein** | Schritt 9.2 (Server), 9.3 (Setup) |
 | E-21 | Neutrale Armee | **ENTSCHIEDEN** (16.11.2026) | Bei 2 Spielern **wählbar** (Standard ohne, E-5): Länder auf drei Seiten verteilt, die Neutralen erhalten das Startkontingent sofort, ziehen und verstärken nie und verteidigen nur; eine Eroberung bringt wie sonst eine Karte. Umsetzungsdetails (Arbeitsgrundlage): 40 Einheiten gleichmäßig auf die 14 neutralen Länder, eigene graue Farbe außerhalb der sechs Spielerfarben, keine Mission „Farbe vernichten“ auf die Neutralen | GR-G-07, Schritt 9.4 |
-| E-22 | Gestaltung der Oberfläche | **ENTSCHIEDEN** (20.11.2026) | Umgesetzt wird **Entwurf A „Seekarte“** aus `docs/design/UI_ALTERNATIVEN.md` mit den Mockups unter `docs/design/mockups/`. Auslegung als Arbeitsgrundlage (`VORSCHLAG`, aus dem gewählten Entwurf abgeleitet): seine Schriften Spectral und Barlow Semi Condensed statt Roboto (lokal eingebunden), seine Spielerfarben im Frontend, die Kontinent-Übersicht im Bestand; kein Ton | Schritte 10.1 … 10.5 |
+| E-22 | Gestaltung der Oberfläche | **ENTSCHIEDEN** (20.11.2026) | Umgesetzt wird **Entwurf A „Seekarte“** aus `docs/design/UI_ALTERNATIVEN.md` mit den Mockups unter `docs/design/mockups/`. Auslegung als Arbeitsgrundlage (`VORSCHLAG`, aus dem gewählten Entwurf abgeleitet): seine Schriften Spectral und Barlow Semi Condensed statt Roboto (lokal eingebunden), seine Spielerfarben im Frontend, die Kontinent-Übersicht im Bestand, Neutral-Grau `#A3ABB0` statt `#999999`; kein Ton | Schritte 10.1 … 10.5 |
 
 ## Begründungen und Anmerkungen
 
@@ -86,7 +86,7 @@ nötig. Gleiches gilt für die Missionstexte der Legacy-Daten: vor Veröffentlic
 werden Code und Binärbibliotheken (JDBC-Treiber, `style.css`, Javadoc) und die Schrift aus der Historie (frisch aus
 offizieller Quelle beziehen).
 
-**E-22.** Zur Wahl standen drei Entwürfe (A Seekarte, B Lagezentrum, C Spielbrett), siehe UI_ALTERNATIVEN §2. A liegt
+**E-22.** (Einschätzung des Agenten, nicht vom Projektinhaber begründet.) Zur Wahl standen drei Entwürfe (A Seekarte, B Lagezentrum, C Spielbrett), siehe UI_ALTERNATIVEN §2. A liegt
 am nächsten am Aufbau aus UI_DESIGN §2 und hat den geringsten Umsetzungsaufwand. Die offenen Fragen aus
 UI_ALTERNATIVEN §8 (Schrift, Farbzuordnung, Kontinent-Übersicht) sind mit der Wahl so ausgelegt, wie Entwurf A sie
 zeigt; widerspricht der Projektinhaber, wird nur die betroffene Einzelheit geändert.

@@ -1030,7 +1030,8 @@
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && S.battle && !S.battle.conquered) actions.retreat();
+    if (e.key === 'Escape' && S.battle && !S.battle.conquered && !S.battle.silent && !S.battle.rolled?.rolling)
+      actions.retreat();
   });
 
   fetch(CFG.mapUrl)
