@@ -27,7 +27,7 @@
 | C→S | `SubmitAction(gameId, seat, actionId, expectedVersion, action)` | → `Accepted(version)` oder `Rejected(code)` |
 | C→S | `GetSnapshot(gameId)` | → vollständige, gefilterte Sicht |
 | S→C | `StateChanged(version, events, view)` | an alle Sitze der Partie, je Empfänger gefiltert |
-| S→C | `AiStalled(version, seat, reason)` | KI-Durchlauf abgebrochen, Partie steht (Issue #34) |
+| S→C | `AiStalled(gameId, version, seat, reason)` | KI-Durchlauf abgebrochen, Partie steht (Issue #34) |
 | S→C | `LobbyChanged(lobby)` | Lobby-Änderungen |
 | S→C | `ChatMessage(…)` | Chat |
 
