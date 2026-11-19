@@ -22,6 +22,8 @@ export interface View {
   occupation: { minArmies: number; maxArmies: number } | null;
   winner: number | null;
   hand: string[];
+  turnOrder: number[];
+  players: { id: number; name: string; kind: string }[];
 }
 
 export interface MapLogic {
@@ -176,6 +178,12 @@ export async function playToEnd(
     let view = attached.view;
     let actions = 0;
     while (!until(view) && view.phase !== 'gameOver') {
+      if (view.players.find((p) => p.id === view.currentPlayer)?.kind === 'ai') {
+        // KI-Sitze spielt der Server (E-17); warten, bis wieder ein Mensch am Zug ist
+        await new Promise((r) => setTimeout(r, 50));
+        view = (await connection.invoke<View>('GetSnapshot', gameId))!;
+        continue;
+      }
       if (++actions > maxActions) {
         throw new Error(`Partie endet nicht (Zug ${view.turn})`);
       }
