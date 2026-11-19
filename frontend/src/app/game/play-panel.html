@@ -34,17 +34,19 @@
             <span
               >Auf <strong>{{ name(selection().source) }}</strong>:</span
             >
-            <button
-              type="button"
-              (click)="step(count, -1, 1, maxCount())"
-              aria-label="Eine weniger"
+            <span class="stepper"
+              ><button
+                type="button"
+                (click)="step(count, -1, 1, maxCount())"
+                aria-label="Eine weniger"
+              >
+                −
+              </button>
+              <output aria-live="polite">{{ count() }}</output>
+              <button type="button" (click)="step(count, 1, 1, maxCount())" aria-label="Eine mehr">
+                +
+              </button></span
             >
-              −
-            </button>
-            <output aria-live="polite">{{ count() }}</output>
-            <button type="button" (click)="step(count, 1, 1, maxCount())" aria-label="Eine mehr">
-              +
-            </button>
             <button type="button" class="primary" (click)="place()" [disabled]="busy()">
               Setzen
             </button>
@@ -63,17 +65,19 @@
             <span
               >Auf <strong>{{ name(selection().source) }}</strong>:</span
             >
-            <button
-              type="button"
-              (click)="step(count, -1, 1, maxCount())"
-              aria-label="Eine weniger"
+            <span class="stepper"
+              ><button
+                type="button"
+                (click)="step(count, -1, 1, maxCount())"
+                aria-label="Eine weniger"
+              >
+                −
+              </button>
+              <output aria-live="polite">{{ count() }}</output>
+              <button type="button" (click)="step(count, 1, 1, maxCount())" aria-label="Eine mehr">
+                +
+              </button></span
             >
-              −
-            </button>
-            <output aria-live="polite">{{ count() }}</output>
-            <button type="button" (click)="step(count, 1, 1, maxCount())" aria-label="Eine mehr">
-              +
-            </button>
             <button type="button" class="primary" (click)="place()" [disabled]="busy()">
               Setzen
             </button>
@@ -87,21 +91,23 @@
               <strong>{{ name(selection().source) }}</strong> greift
               <strong>{{ name(selection().target) }}</strong> an mit
             </span>
-            <button
-              type="button"
-              (click)="step(dice, -1, 1, maxDice())"
-              aria-label="Ein Würfel weniger"
+            <span class="stepper"
+              ><button
+                type="button"
+                (click)="step(dice, -1, 1, maxDice())"
+                aria-label="Ein Würfel weniger"
+              >
+                −
+              </button>
+              <output aria-live="polite">{{ dice() }} Würfel</output>
+              <button
+                type="button"
+                (click)="step(dice, 1, 1, maxDice())"
+                aria-label="Ein Würfel mehr"
+              >
+                +
+              </button></span
             >
-              −
-            </button>
-            <output aria-live="polite">{{ dice() }} Würfel</output>
-            <button
-              type="button"
-              (click)="step(dice, 1, 1, maxDice())"
-              aria-label="Ein Würfel mehr"
-            >
-              +
-            </button>
             <button type="button" class="primary" (click)="attack()" [disabled]="busy()">
               Angreifen
             </button>
@@ -125,21 +131,23 @@
             <span
               ><strong>{{ name(o.to) }}</strong> erobert! Nachrücken mit</span
             >
-            <button
-              type="button"
-              (click)="step(count, -1, minCount(), maxCount())"
-              aria-label="Eine weniger"
+            <span class="stepper"
+              ><button
+                type="button"
+                (click)="step(count, -1, minCount(), maxCount())"
+                aria-label="Eine weniger"
+              >
+                −
+              </button>
+              <output aria-live="polite">{{ count() }}</output>
+              <button
+                type="button"
+                (click)="step(count, 1, minCount(), maxCount())"
+                aria-label="Eine mehr"
+              >
+                +
+              </button></span
             >
-              −
-            </button>
-            <output aria-live="polite">{{ count() }}</output>
-            <button
-              type="button"
-              (click)="step(count, 1, minCount(), maxCount())"
-              aria-label="Eine mehr"
-            >
-              +
-            </button>
             <span>({{ o.minArmies }}–{{ o.maxArmies }})</span>
             <button
               type="button"
@@ -159,17 +167,19 @@
               Von <strong>{{ name(selection().source) }}</strong> nach
               <strong>{{ name(selection().target) }}</strong>:
             </span>
-            <button
-              type="button"
-              (click)="step(count, -1, 1, maxCount())"
-              aria-label="Eine weniger"
+            <span class="stepper"
+              ><button
+                type="button"
+                (click)="step(count, -1, 1, maxCount())"
+                aria-label="Eine weniger"
+              >
+                −
+              </button>
+              <output aria-live="polite">{{ count() }}</output>
+              <button type="button" (click)="step(count, 1, 1, maxCount())" aria-label="Eine mehr">
+                +
+              </button></span
             >
-              −
-            </button>
-            <output aria-live="polite">{{ count() }}</output>
-            <button type="button" (click)="step(count, 1, 1, maxCount())" aria-label="Eine mehr">
-              +
-            </button>
             <button type="button" class="primary" (click)="fortify()" [disabled]="busy()">
               Bewegen und Zug beenden
             </button>

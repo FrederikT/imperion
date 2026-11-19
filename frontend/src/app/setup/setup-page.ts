@@ -13,6 +13,7 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GameOptions, SeatKind, SeatRequest } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { APP_NAME } from '../core/app-name';
+import { playerColor } from '../core/theme';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
@@ -112,7 +113,7 @@ export class SetupPage {
   }
 
   colorHex(colorId: number): string {
-    return this.mapData()?.color(colorId)?.hex ?? '#888888';
+    return playerColor(colorId);
   }
 
   readonly colorIds = [1, 2, 3, 4, 5, 6];

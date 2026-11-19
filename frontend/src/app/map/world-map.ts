@@ -11,13 +11,12 @@ import {
 import { MapData } from '../core/map-data';
 import { PlayerSummary, TerritoryView } from '../core/protocol';
 import { PatternDefs } from './pattern-defs';
+import { playerColor } from '../core/theme';
 
 /** Symbole je Sitz, damit Spieler nicht nur über die Farbe unterscheidbar sind (UI_DESIGN §4). */
 export const PLAYER_SYMBOLS = ['●', '▲', '■', '◆', '★', '✚'];
 /** Muster-IDs je Sitz (SVG-Pattern im Template). */
 export const PLAYER_PATTERNS = ['p-none', 'p-stripes', 'p-dots', 'p-cross', 'p-grid', 'p-wave'];
-/** Grau für Länder ohne Besitzer und für die neutrale Armee (GR-G-07), überall gleich. */
-export const NEUTRAL_HEX = '#999999';
 
 /** Darstellung für Länder ohne Besitzer. */
 export const NO_OWNER_SYMBOL = '?';
@@ -167,7 +166,7 @@ export class WorldMap {
         label: geometry.labelPosition,
         owner,
         armies: t.armies,
-        fill: owner ? (data.color(owner.colorId)?.hex ?? NEUTRAL_HEX) : NEUTRAL_HEX,
+        fill: owner && !isNeutral(owner) ? playerColor(owner.colorId) : playerColor(undefined),
         pattern: patternOf(owner),
         symbol: symbolOf(owner),
         ariaLabel: `${name}, ${ownerText}, ${t.armies} ${t.armies === 1 ? 'Einheit' : 'Einheiten'}`,

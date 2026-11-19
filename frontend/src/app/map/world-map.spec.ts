@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ColorsJson, MapData, MapJson } from '../core/map-data';
 import { PlayerSummary, TerritoryView } from '../core/protocol';
 import { WorldMap, neighborInDirection } from './world-map';
+import { NEUTRAL_HEX } from '../core/theme';
 
 /** Sucht `data/` vom Arbeitsverzeichnis aufwärts (Tests laufen aus `frontend/` oder dem Repo-Wurzelverzeichnis). */
 function findDataDir(): string {
@@ -309,7 +310,7 @@ describe('WorldMap', () => {
 
     expect(element.querySelector('.badge .symbol')?.textContent).toBe('?');
     expect(element.querySelectorAll('.pattern').length).toBe(0);
-    expect(element.querySelector('.land')?.getAttribute('fill')).toBe('#999999');
+    expect(element.querySelector('.land')?.getAttribute('fill')).toBe(NEUTRAL_HEX);
     expect(element.querySelector('[data-territory="alaska"]')?.getAttribute('aria-label')).toBe(
       'Alaska, Neutral, 3 Einheiten',
     );

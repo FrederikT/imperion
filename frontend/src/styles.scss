@@ -1,4 +1,65 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Gestaltung „Seekarte“ (E-22, docs/design/UI_ALTERNATIVEN.md, Vorgabe: docs/design/mockups/a-seekarte.css).
+ * Hier stehen die Gestaltungsvariablen und die Bausteine, die mehrere Komponenten benutzen (Knöpfe, Stepper,
+ * Flächen). Komponenten-SCSS benutzt nur diese Variablen, keine festen Farbwerte.
+ */
+
+/* Schriften lokal (SIL Open Font License), nur der lateinische Zeichensatz */
+@import '@fontsource/spectral/latin-400.css';
+@import '@fontsource/spectral/latin-400-italic.css';
+@import '@fontsource/spectral/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-400.css';
+@import '@fontsource/barlow-semi-condensed/latin-500.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+
+:root {
+  /* Farben */
+  --paper: #f3f6f5; /* Kartenpapier, Flächen */
+  --paper-2: #e6ecec; /* abgesetzte Flächen */
+  --ink: #172b3a; /* Tusche: Text, Linien */
+  --ink-soft: #4d6170; /* Nebentext */
+  --rule: #9fb0ba; /* Haarlinien */
+  --sea: #dcebf0; /* Wasser */
+  --sea-line: #bcd5e0; /* Kartennetz */
+  --sea-label: #5d8499; /* Meeresnamen (Dekoration) */
+  --magenta: #a3195b; /* Auszeichnung: Auswahl, Kurslinien, Hauptknopf */
+  --magenta-dark: #861248;
+  --magenta-soft: #f3dbe6;
+  /* Schrift */
+  --serif: 'Spectral', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
+  /* Bewegung */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 140ms;
+  --t-mid: 320ms;
+  --t-slow: 700ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 400 1rem/1.4 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
 
 /* Nur für Screenreader sichtbar (UI_DESIGN §4) */
 .visually-hidden {
@@ -13,12 +74,107 @@
   border: 0;
 }
 
-body {
-  font-family: system-ui, sans-serif;
-  margin: 0;
+/* ---------- Knöpfe ---------- */
+button {
+  min-height: 2.25rem;
+  padding: 0.38rem 0.95rem;
+  font: 500 1rem/1.2 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    transform var(--t-fast);
+
+  &:hover:not(:disabled) {
+    background: var(--paper-2);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    color: var(--ink-soft);
+    border-color: var(--rule);
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+
+  &.primary {
+    color: #fff;
+    background: var(--magenta);
+    border-color: var(--magenta);
+
+    &:hover:not(:disabled) {
+      background: var(--magenta-dark);
+    }
+
+    &:disabled {
+      color: var(--ink-soft);
+      background: var(--paper);
+      border-color: var(--rule);
+    }
+  }
 }
 
-:focus-visible {
-  outline: 3px solid #1a5fb4;
-  outline-offset: 2px;
+a {
+  color: var(--magenta);
+}
+
+/* ---------- Eingaben ---------- */
+input[type='text'],
+select {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.5rem;
+  font: 500 1rem var(--sans);
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+
+input[type='checkbox'],
+input[type='range'] {
+  accent-color: var(--magenta);
+}
+
+/* Stepper: Minus, Wert, Plus als eine Einheit (Zahlenwahl ohne freie Eingabe, UI_DESIGN §3) */
+.stepper {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+
+  button {
+    min-width: 2.25rem;
+    padding: 0;
+    font-size: 1.2rem;
+    border: 0;
+    border-radius: 0;
+
+    &:disabled {
+      color: var(--rule);
+    }
+  }
+
+  output {
+    min-width: 3rem;
+    padding: 0.25rem 0.5rem;
+    text-align: center;
+    font: 600 1.15rem/1.6 var(--sans);
+    border-inline: 1.5px solid var(--ink);
+  }
+}
+
+/* Reduzierte Bewegung (UI_DESIGN §4): Zustände wechseln sofort, Bewegung entfällt */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
