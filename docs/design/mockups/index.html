@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UI-Entwürfe · Risiko - die bib Version</title>
+    <style>
+      body {
+        max-width: 68rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+        font: 1rem/1.5 system-ui, sans-serif;
+        color: #16202a;
+        background: #f6f7f8;
+      }
+      h1 {
+        margin: 0 0 0.3rem;
+        font-size: 1.9rem;
+      }
+      .lead {
+        max-width: 46rem;
+        margin: 0 0 2rem;
+        color: #44515e;
+      }
+      .entwurf {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+        gap: 1.5rem;
+        align-items: start;
+        padding: 1.5rem 0;
+        border-top: 2px solid #16202a;
+      }
+      iframe {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border: 1px solid #16202a;
+        background: #fff;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.4rem;
+      }
+      p {
+        margin: 0.4rem 0 0.8rem;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.2rem 0.9rem;
+        margin: 0 0 1rem;
+      }
+      dt {
+        font-weight: 600;
+      }
+      dd {
+        margin: 0;
+        color: #44515e;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      a {
+        color: #0b3d91;
+      }
+      nav a {
+        padding: 0.15rem 0.7rem;
+        border: 1px solid #0b3d91;
+        border-radius: 99px;
+        text-decoration: none;
+      }
+      nav a.main {
+        color: #fff;
+        background: #0b3d91;
+      }
+      a:focus-visible {
+        outline: 3px solid #0b3d91;
+        outline-offset: 2px;
+      }
+      @media (max-width: 800px) {
+        .entwurf {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Drei Entwürfe für die Oberfläche</h1>
+    <p class="lead">
+      Alle drei zeigen denselben Spielstand auf der echten Karte und lassen sich durchspielen: Einheiten setzen,
+      angreifen, würfeln, nachrücken, bewegen, Zug übergeben. Unten links sitzt in jedem Entwurf die Mockup-Steuerung,
+      die direkt in einen Zustand springt. Die Umsetzung beschreibt
+      <a href="../UI_ALTERNATIVEN.md">UI_ALTERNATIVEN.md</a>.
+    </p>
+
+    <section class="entwurf">
+      <iframe src="a-seekarte.html#attack" title="Vorschau Entwurf A" loading="lazy"></iframe>
+      <div>
+        <h2>A · Seekarte</h2>
+        <p>
+          Die Partie als Admiralitätskarte: Kartenpapier, Tuschelinien, Flachwassersaum, Magenta als einzige
+          Auszeichnungsfarbe. Ruhig, gut lesbar, am nächsten am Aufbau aus UI_DESIGN §2.
+        </p>
+        <dl>
+          <dt>Aufbau</dt>
+          <dd>Kopfzeile, zwei Seitenleisten, Karte im Rahmen mit Gradteilung</dd>
+          <dt>Kampf</dt>
+          <dd>Dialog über der Karte</dd>
+          <dt>Aufwand</dt>
+          <dd>am geringsten</dd>
+        </dl>
+        <nav>
+          <a class="main" href="a-seekarte.html">Öffnen</a><a href="a-seekarte.html#setup">Setup</a
+          ><a href="a-seekarte.html#attack">Angreifen</a><a href="a-seekarte.html#battle">Kampf</a
+          ><a href="a-seekarte.html#occupy">Nachrücken</a><a href="a-seekarte.html#handover">Übergabe</a
+          ><a href="a-seekarte.html#gameover">Sieg</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="entwurf">
+      <iframe src="b-lagezentrum.html#attack" title="Vorschau Entwurf B" loading="lazy"></iframe>
+      <div>
+        <h2>B · Lagezentrum</h2>
+        <p>
+          Die Karte füllt das Fenster, Bedienflächen liegen als Glas über den freien Meeresrändern. Bernstein leuchtet
+          überall dort, wo der Spieler handeln kann. Die Karte bleibt auch im Kampf sichtbar.
+        </p>
+        <dl>
+          <dt>Aufbau</dt>
+          <dd>Vollbildkarte mit schwebenden Flächen</dd>
+          <dt>Kampf</dt>
+          <dd>Konsole am unteren Rand mit Kräftebalken</dd>
+          <dt>Aufwand</dt>
+          <dd>mittel (Überlagerung, dunkle Spielerfarben prüfen)</dd>
+        </dl>
+        <nav>
+          <a class="main" href="b-lagezentrum.html">Öffnen</a><a href="b-lagezentrum.html#setup">Setup</a
+          ><a href="b-lagezentrum.html#attack">Angreifen</a><a href="b-lagezentrum.html#battle">Kampf</a
+          ><a href="b-lagezentrum.html#occupy">Nachrücken</a><a href="b-lagezentrum.html#handover">Übergabe</a
+          ><a href="b-lagezentrum.html#gameover">Sieg</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="entwurf">
+      <iframe src="c-spielbrett.html#attack" title="Vorschau Entwurf C" loading="lazy"></iframe>
+      <div>
+        <h2>C · Spielbrett</h2>
+        <p>
+          Ein Brettspiel zum Anfassen: dicke Konturen, harte Schatten, federnde Bewegung. Länder sind Pappteile,
+          Einheiten Spielsteine, die Hand liegt als Kartenfächer auf dem Tisch.
+        </p>
+        <dl>
+          <dt>Aufbau</dt>
+          <dd>Sitzreihe oben, Brett, Seitenspalte, Kartenablage unten</dd>
+          <dt>Kampf</dt>
+          <dd>Würfelschale als Dialog, Würfel fliegen</dd>
+          <dt>Aufwand</dt>
+          <dd>am höchsten (meiste Bewegung, Kartenfächer)</dd>
+        </dl>
+        <nav>
+          <a class="main" href="c-spielbrett.html">Öffnen</a><a href="c-spielbrett.html#setup">Setup</a
+          ><a href="c-spielbrett.html#attack">Angreifen</a><a href="c-spielbrett.html#battle">Kampf</a
+          ><a href="c-spielbrett.html#occupy">Nachrücken</a><a href="c-spielbrett.html#handover">Übergabe</a
+          ><a href="c-spielbrett.html#gameover">Sieg</a>
+        </nav>
+      </div>
+    </section>
+  </body>
+</html>

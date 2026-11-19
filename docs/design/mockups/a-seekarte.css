@@ -1,0 +1,1058 @@
+/*
+ * Entwurf A · Seekarte
+ * Die Partie als Admiralitätskarte: kühles Kartenpapier, Tuschelinien, Flachwassersaum an den Küsten,
+ * Magenta als einzige Auszeichnungsfarbe (auf echten Seekarten die Farbe für Kompassrosen und Hinweise).
+ * Der Kartenrahmen mit Gradteilung ist das eine auffällige Element; alles andere bleibt ruhig.
+ */
+:root {
+  /* Farben */
+  --paper: #f3f6f5; /* Kartenpapier, Flächen */
+  --paper-2: #e6ecec; /* abgesetzte Flächen, Zebra */
+  --ink: #172b3a; /* Tusche: Text, Linien */
+  --ink-soft: #4d6170; /* Nebentext */
+  --rule: #9fb0ba; /* Haarlinien */
+  --sea: #dcebf0; /* tiefes Wasser */
+  --sea-line: #bcd5e0; /* Kartennetz */
+  --magenta: #a3195b; /* Auszeichnung: Auswahl, Kurslinien, Hauptknopf */
+  --magenta-soft: #f3dbe6;
+  /* Schrift */
+  --serif: 'Spectral', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
+  /* Bewegung */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 140ms;
+  --t-mid: 320ms;
+  --t-slow: 700ms;
+}
+
+body {
+  font: 400 1rem/1.4 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
+h2,
+h3 {
+  font: 600 1rem/1.2 var(--serif);
+}
+
+/* ---------- Raster: Kopf, linke Leiste, Karte, rechte Leiste ---------- */
+.frame {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(13.5rem, 16rem) minmax(0, 1fr) minmax(14rem, 17rem);
+  gap: 0.75rem;
+  height: 100vh;
+  padding: 0.75rem;
+}
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 3px double var(--ink);
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  overflow: auto;
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------- Kopfzeile ---------- */
+.status {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+.status .turn {
+  color: var(--ink-soft);
+}
+.status .current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: 600 1.5rem/1 var(--serif);
+}
+.status .phase-name {
+  font: italic 400 1.15rem/1 var(--serif);
+  color: var(--magenta);
+}
+.p-token {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  font: 600 0.8em/1 var(--sans);
+  color: var(--on-c);
+  background: var(--c);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+.p-kind {
+  padding: 0 0.35em;
+  font: 500 0.75rem/1.5 var(--sans);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+/* Phasen als Kursabschnitte: Linie mit Wegpunkten */
+.phases {
+  display: flex;
+  gap: 0;
+}
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.9rem 0.2rem 0;
+  color: var(--ink-soft);
+}
+.phase + .phase::before {
+  content: '';
+  width: 2.2rem;
+  margin-right: 0.9rem;
+  border-top: 1.5px dashed var(--rule);
+}
+.phase-no {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-weight: 600;
+}
+.phase.done {
+  color: var(--ink);
+}
+.phase.done .phase-no {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.phase.current {
+  color: var(--magenta);
+  font-weight: 600;
+}
+.phase.current .phase-no {
+  color: #fff;
+  background: var(--magenta);
+  border-color: var(--magenta);
+  box-shadow: 0 0 0 3px var(--magenta-soft);
+}
+
+/* ---------- Flächen der Leisten: Legendenkästen der Karte ---------- */
+.panel:empty {
+  display: none;
+}
+.panel {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.panel.grow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 8rem;
+}
+.panel-title {
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+.panel-sub {
+  margin: 0.8rem 0 0.3rem;
+  font: italic 400 0.95rem/1.2 var(--serif);
+  color: var(--ink-soft);
+}
+.inv > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.15rem 0;
+}
+.inv dd {
+  font-weight: 600;
+}
+.inv-quota {
+  margin-bottom: 0.3rem;
+  padding: 0.3rem 0.5rem !important;
+  color: var(--magenta);
+  background: var(--magenta-soft);
+}
+.inv-quota dd {
+  font: 600 1.6rem/1 var(--serif);
+}
+.card-counts {
+  display: flex;
+  gap: 0.9rem;
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--rule);
+}
+.continents li {
+  display: grid;
+  grid-template-columns: 1fr auto 2.2rem;
+  gap: 0.1rem 0.5rem;
+  padding: 0.18rem 0;
+  font-size: 0.95rem;
+}
+.c-count {
+  color: var(--ink-soft);
+}
+.c-bonus {
+  text-align: right;
+  font-weight: 600;
+}
+.c-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+  background: linear-gradient(to right, var(--ink) calc(var(--share) * 100%), var(--paper-2) 0);
+}
+.continents .complete .c-bonus {
+  color: var(--magenta);
+}
+.continents .complete .c-bar {
+  background: var(--magenta);
+}
+.mission summary {
+  font: 600 1rem/1.2 var(--serif);
+  cursor: pointer;
+}
+.mission p {
+  margin-top: 0.4rem;
+  font: italic 400 1rem/1.35 var(--serif);
+}
+
+/* Karten: Karteikarten mit Symbol; gewählte Karte rückt heraus und bekommt die Magenta-Kante */
+.count-pill {
+  font: 500 0.85rem var(--sans);
+  color: var(--ink-soft);
+}
+.hand {
+  display: grid;
+  gap: 0.3rem;
+}
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.55rem;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--ink);
+  border-left-width: 4px;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    border-color var(--t-fast);
+}
+.card-icon {
+  grid-row: span 2;
+  align-self: center;
+  font-size: 1.5rem;
+}
+.card-land {
+  font: 600 0.95rem/1.2 var(--serif);
+}
+.card-type {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.card:hover {
+  transform: translateX(3px);
+}
+.card.chosen {
+  transform: translateX(8px);
+  border-color: var(--magenta);
+  background: var(--magenta-soft);
+}
+.trade {
+  margin-top: 0.5rem;
+}
+
+/* Spielerliste: Anteil der Länder als Tuschebalken */
+.player {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.15rem 0.45rem;
+  padding: 0.4rem 0.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+.player:last-child {
+  border-bottom: 0;
+}
+.player .p-name {
+  font: 600 1.05rem/1.2 var(--serif);
+}
+.player .p-kind {
+  justify-self: start;
+  grid-column: 3;
+}
+.p-stats {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: 0.9rem;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+.p-stat .icon {
+  margin-right: 0.2em;
+}
+.p-share {
+  grid-column: 1 / -1;
+  height: 4px;
+  background: linear-gradient(to right, var(--c) calc(var(--share) * 100%), var(--paper-2) 0);
+  outline: 1px solid var(--rule);
+}
+.player.active {
+  margin-inline: -0.3rem;
+  padding-inline: 0.6rem;
+  background: var(--paper-2);
+  box-shadow: inset 4px 0 0 var(--magenta);
+}
+
+/* Protokoll: Logbuch; neue Zeile wird kurz unterlegt */
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-size: 0.93rem;
+  line-height: 1.35;
+}
+.log li {
+  padding: 0.25rem 0 0.25rem 0.7rem;
+  border-left: 3px solid var(--c);
+  border-bottom: 1px dotted var(--rule);
+}
+.log li.new {
+  animation: log-in var(--t-slow) var(--ease-out);
+}
+@keyframes log-in {
+  from {
+    background: var(--magenta-soft);
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+
+/* ---------- Karte ---------- */
+.neatline {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 9px; /* Gradteilung: abwechselnd Tusche und Papier, rundum */
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    repeating-linear-gradient(90deg, var(--ink) 0 24px, var(--paper) 24px 48px) top / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, var(--paper) 0 24px, var(--ink) 24px 48px) bottom / 100% 6px no-repeat,
+    repeating-linear-gradient(0deg, var(--ink) 0 24px, var(--paper) 24px 48px) left / 6px 100% no-repeat,
+    repeating-linear-gradient(0deg, var(--paper) 0 24px, var(--ink) 24px 48px) right / 6px 100% no-repeat;
+  background-clip: content-box, border-box, border-box, border-box, border-box;
+  border: 1.5px solid var(--ink);
+  overflow: hidden;
+}
+.map-holder {
+  height: 100%;
+  border: 1px solid var(--ink);
+  background: var(--sea);
+}
+.sea {
+  fill: var(--sea);
+}
+.graticule {
+  stroke: var(--sea-line);
+  stroke-width: 1;
+}
+.rose circle {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 1.2;
+}
+.rose-point {
+  fill: var(--magenta);
+  stroke: var(--magenta);
+  stroke-width: 0.6;
+}
+.rose-point.light {
+  fill: var(--sea);
+}
+.rose text,
+.sea-name,
+.continent-label {
+  font: italic 400 22px var(--serif);
+  fill: #5d8499;
+  letter-spacing: 0.12em;
+}
+.rose text {
+  fill: var(--magenta);
+  letter-spacing: 0;
+}
+.continent-label {
+  font: 600 19px var(--serif);
+  fill: var(--ink);
+  letter-spacing: 0.04em;
+  paint-order: stroke;
+  stroke: var(--sea);
+  stroke-width: 5px;
+}
+.sea-route {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+.lands {
+  filter: url(#coast); /* Flachwassersaum in zwei Stufen */
+}
+.territory .land {
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  transition: fill var(--t-slow) var(--ease-out);
+}
+.territory .pattern {
+  opacity: 0.45;
+}
+.territory:hover .land {
+  fill: color-mix(in oklab, var(--c) 82%, white);
+}
+/* Wenn es etwas zu wählen gibt, treten alle anderen Länder zurück */
+.map.has-hints .territory:not(.can-act):not(.is-source) .land {
+  fill: color-mix(in oklab, var(--c) 45%, var(--paper));
+}
+.map.has-hints .territory:not(.can-act):not(.is-source) .pattern {
+  opacity: 0.15;
+}
+.territory.hit .land {
+  animation: hit 500ms var(--ease-out);
+}
+@keyframes hit {
+  30% {
+    fill: #fff;
+  }
+}
+.territory.conquered .land {
+  animation: conquered 1400ms var(--ease-out);
+}
+@keyframes conquered {
+  0%,
+  25% {
+    fill: #fff;
+    stroke: var(--magenta);
+    stroke-width: 6;
+  }
+  60% {
+    stroke: var(--magenta);
+    stroke-width: 6;
+  }
+}
+
+/* Markierungen: Halo in Papierweiß, Kontur darüber. Farben liegen außerhalb der Spielerpalette */
+.mark-halo {
+  stroke: #fff;
+  stroke-width: 11;
+}
+.mark.selected {
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.mark.target,
+.mark.chosen-target {
+  stroke: var(--magenta);
+  stroke-width: 4;
+  stroke-dasharray: 9 7;
+  animation: march 900ms linear infinite;
+}
+.mark.chosen-target {
+  stroke-dasharray: none;
+  stroke-width: 6;
+  animation: none;
+}
+@keyframes march {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.mark-outer.focus {
+  stroke: var(--ink);
+  stroke-width: 19;
+}
+.mark-halo.focus {
+  stroke-width: 14;
+}
+.mark.focus {
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+
+/* Einheiten-Marke: Papierscheibe mit Rand in Spielerfarbe, Zahl in Tusche (lesbar auf jeder Landfarbe) */
+.badge-shadow {
+  display: none;
+}
+.badge-bg {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.badge .symbol {
+  font: 12px var(--sans);
+  fill: var(--ink);
+}
+.badge .count {
+  font: 600 19px var(--sans);
+  fill: var(--ink);
+}
+.badge.dim {
+  opacity: 0.55;
+}
+.badge.is-source .badge-bg {
+  fill: var(--ink);
+}
+.badge.is-source text {
+  fill: #fff;
+}
+.badge.is-target .badge-bg {
+  stroke: var(--magenta);
+  stroke-width: 3.5;
+}
+.badge.bump .badge-body {
+  animation: bump 420ms var(--ease-out);
+}
+@keyframes bump {
+  35% {
+    transform: scale(1.45);
+  }
+}
+.float {
+  font: 600 26px var(--sans);
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+  animation: float 1100ms var(--ease-out) forwards;
+}
+.float.plus {
+  fill: var(--ink);
+}
+.float.minus {
+  fill: var(--magenta);
+}
+@keyframes float {
+  to {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+
+/* Angriff als abgesteckter Kurs: Linie zeichnet sich einmal, bleibt dann stehen */
+.attack-arrow,
+.move-arrow {
+  stroke: var(--magenta);
+  stroke-width: 5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: plot var(--t-slow) var(--ease-out) forwards;
+}
+.move-arrow {
+  stroke: var(--ink);
+}
+.arrowhead {
+  fill: var(--magenta);
+}
+@keyframes plot {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Ansage bei Phasen- und Zugwechsel: Kartusche fährt vom oberen Kartenrand ein */
+.banner {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  padding: 0.5rem 1.4rem 0.6rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 0;
+  box-shadow: inset 0 -4px 0 var(--c);
+  transform: translate(-50%, -110%);
+  visibility: hidden;
+  transition:
+    transform var(--t-mid) var(--ease-out),
+    visibility 0s var(--t-mid);
+  pointer-events: none;
+}
+.banner.show {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+.banner-text {
+  font: 600 1.5rem/1 var(--serif);
+}
+
+/* ---------- Aktionsfeld und Landinfo unter der Karte ---------- */
+.below {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+  min-height: 5.6rem;
+}
+.action {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--ink);
+  border-left: 5px solid var(--magenta);
+}
+.lead {
+  font: 400 1.15rem/1.3 var(--serif);
+}
+.hint {
+  font: italic 400 1rem/1.3 var(--serif);
+  color: var(--ink-soft);
+}
+.info {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 13rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--rule);
+}
+.info-name {
+  font: 600 1.15rem/1.2 var(--serif);
+}
+.info-continent {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.info-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.btn {
+  padding: 0.38rem 0.95rem;
+  font-weight: 500;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  transition:
+    background var(--t-fast),
+    transform var(--t-fast);
+}
+.btn:hover:not(:disabled) {
+  background: var(--paper-2);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn.primary {
+  color: #fff;
+  background: var(--magenta);
+  border-color: var(--magenta);
+}
+.btn.primary:hover:not(:disabled) {
+  background: #861248;
+}
+.btn:disabled {
+  color: var(--ink-soft);
+  border-color: var(--rule);
+  border-style: dashed;
+}
+.stepper {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+.stepper button {
+  width: 2.1rem;
+  background: var(--paper);
+  border: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.stepper button:disabled {
+  color: var(--rule);
+}
+.stepper output {
+  min-width: 2.6rem;
+  padding: 0.25rem 0.4rem;
+  text-align: center;
+  font: 600 1.15rem/1.3 var(--sans);
+  border-inline: 1.5px solid var(--ink);
+}
+.ai-thinking .dots i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: dot 1.2s infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes dot {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/* ---------- Überlagerungen ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(23 43 58 / 0.45);
+  animation: fade var(--t-mid) var(--ease-out);
+}
+.scrim.solid {
+  background: var(--sea);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.battle,
+.handover,
+.gameover {
+  width: min(44rem, 100%);
+  padding: 1.4rem 1.6rem;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -7px;
+}
+.balance {
+  display: none; /* Kräftebalken nur in Entwurf B */
+}
+.battle-title {
+  text-align: center;
+  font: 600 1.5rem/1.2 var(--serif);
+}
+.tray {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1rem;
+  align-items: stretch;
+  margin: 1rem 0;
+}
+.versus {
+  align-self: center;
+  font: italic 400 1.1rem var(--serif);
+  color: var(--ink-soft);
+}
+.side {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+  padding: 0.8rem;
+  border: 1px solid var(--ink);
+  border-top: 8px solid var(--c);
+}
+.side.defender {
+  justify-items: end;
+  text-align: right;
+}
+.side-role {
+  font: italic 400 0.95rem var(--serif);
+  color: var(--ink-soft);
+}
+.side-land {
+  font: 600 1.3rem/1.2 var(--serif);
+}
+.side-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.side-armies .num {
+  font: 600 1.6rem/1 var(--serif);
+}
+.dice {
+  display: flex;
+  gap: 0.5rem;
+  min-height: 3.4rem;
+  margin-top: 0.5rem;
+}
+.die {
+  --die-size: 3.2rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  transition:
+    opacity var(--t-mid),
+    box-shadow var(--t-mid),
+    transform var(--t-mid) var(--ease-out);
+}
+.attacker .die {
+  color: #fff;
+  background: var(--ink);
+}
+.die.idle {
+  opacity: 0.3;
+}
+.die.rolling {
+  animation: tumble 320ms linear infinite;
+}
+.die.rolling:nth-child(2) {
+  animation-duration: 260ms;
+  animation-direction: reverse;
+}
+@keyframes tumble {
+  25% {
+    transform: translateY(-9px) rotate(90deg);
+  }
+  50% {
+    transform: rotate(180deg);
+  }
+  75% {
+    transform: translateY(-5px) rotate(270deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+.die.win {
+  box-shadow: 0 0 0 4px var(--magenta);
+  transform: translateY(-4px);
+}
+.die.lose {
+  opacity: 0.35;
+}
+.battle-controls {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  min-height: 5.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
+.result {
+  font: 400 1.1rem var(--serif);
+}
+.conquered-text {
+  color: var(--magenta);
+  font-size: 1.35rem;
+}
+.occupy {
+  display: grid;
+  gap: 0.3rem;
+  width: min(22rem, 100%);
+  text-align: center;
+}
+input[type='range'] {
+  accent-color: var(--magenta);
+}
+.handover,
+.gameover {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+  text-align: center;
+  border-top: 10px solid var(--c);
+}
+.handover h2,
+.gameover h2 {
+  font: 600 2rem/1.15 var(--serif);
+}
+.handover > .p-token,
+.gameover > .p-token {
+  font-size: 2rem;
+}
+.handover p {
+  max-width: 30rem;
+  font: 400 1.1rem/1.4 var(--serif);
+}
+.missions {
+  display: grid;
+  gap: 0.4rem;
+  text-align: left;
+}
+.missions li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+/* ---------- Setup ---------- */
+.setup {
+  display: grid;
+  grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
+  min-height: 100vh;
+}
+.setup-head {
+  display: grid;
+  align-content: end;
+  padding: 3rem;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 79px, var(--sea-line) 79px 80px),
+    repeating-linear-gradient(90deg, transparent 0 79px, var(--sea-line) 79px 80px), var(--sea);
+  border-right: 3px double var(--ink);
+}
+.title-main {
+  display: block;
+  font: 600 clamp(3.5rem, 9vw, 7rem) / 0.9 var(--serif);
+  letter-spacing: -0.02em;
+}
+.title-sub {
+  display: block;
+  margin-top: 0.6rem;
+  font: italic 400 1.6rem var(--serif);
+  color: var(--magenta);
+}
+.setup-form {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  max-width: 46rem;
+  padding: 2.5rem 3rem;
+}
+.setup-form h2 {
+  font-size: 1.6rem;
+}
+.seat {
+  display: grid;
+  grid-template-columns: auto minmax(7rem, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.seat .p-token {
+  font-size: 1.1rem;
+}
+.seat input[type='text'] {
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  font: 600 1.1rem var(--serif);
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+.swatches {
+  display: flex;
+  gap: 0.3rem;
+}
+.swatch {
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  background: var(--c);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+.swatch[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4.5px var(--ink);
+}
+.swatch:disabled {
+  opacity: 0.25;
+}
+.seg {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+.seg > button,
+.seg label span {
+  display: block;
+  padding: 0.3rem 0.8rem;
+  background: var(--paper);
+  border: 0;
+  cursor: pointer;
+}
+.seg > * + * {
+  border-left: 1.5px solid var(--ink) !important;
+}
+.seg > button[aria-checked='true'],
+.seg input:checked + span {
+  color: var(--paper);
+  background: var(--ink);
+}
+.seg input {
+  position: absolute;
+  opacity: 0;
+}
+.seg input:focus-visible + span {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
+.btn.add {
+  justify-self: start;
+}
+.rules {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--ink);
+}
+.rules legend {
+  padding: 0 0.4rem;
+  font: 600 1.1rem var(--serif);
+}
+.rule {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.btn.big {
+  padding: 0.6rem 1.6rem;
+  font-size: 1.15rem;
+}
+
+/* ---------- Schmale Fenster: Leisten unter die Karte ---------- */
+@media (max-width: 1000px) {
+  .frame {
+    grid-template: auto auto auto auto / 1fr;
+    height: auto;
+  }
+  .chart {
+    grid-row: 2;
+  }
+  .neatline {
+    aspect-ratio: 1250 / 838;
+    flex: none;
+  }
+  .below,
+  .setup {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    flex-wrap: wrap;
+  }
+}

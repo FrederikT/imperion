@@ -61,6 +61,20 @@ mit Engine-Tests je Regel und einem E2E-Test einer Missionspartie.
 **M3 erreicht (19.11.2026, Schritt 9.4):** einfache KI im Spielablauf und im Setup wählbar, neutrale Armee bei 2
 Spielern, 100 KI-gegen-KI-Partien und E2E-Tests gegen KI und mit Neutralen.
 
+## Gestaltung „Seekarte“ (E-22, F-61, F-62)
+
+Umsetzung von Entwurf A nach [`docs/design/UI_ALTERNATIVEN.md`](../design/UI_ALTERNATIVEN.md) §7. Nur Frontend;
+Engine, Server und Protokoll bleiben unverändert.
+
+| # | Branch | Inhalt | Vorgabe | Stand |
+|---|---|---|---|---|
+| 10.0 | `docs/ui-entwuerfe` | Drei Entwürfe als Mockups, Umsetzungs-Spezifikation, Entscheidung E-22 | UI_ALTERNATIVEN | ☐ |
+| 10.1 | `feat/ui-seekarte-basis` | Gestaltungsvariablen, Schriften lokal, Spielerfarben des Entwurfs, Knöpfe und Stepper | §3, §7.1 | ☐ |
+| 10.2 | `feat/ui-seekarte-karte` | Karte: Kartennetz, Kompassrose, Küstensaum, Marken, Dimmen, Kurslinie, Effekte aus Ereignissen | §5, §7.2 | ☐ |
+| 10.3 | `feat/ui-seekarte-partie` | Partie-Layout: Kopf mit Phasenleiste, Bestand mit Kontinenten, Mission, Hand, Spieler, Protokoll, Landinfo | §4, §6, §7.3 | ☐ |
+| 10.4 | `feat/ui-seekarte-kampf` | Kampfansicht mit Würfeln und Nachrück-Regler, Ansage bei Phasenwechsel | §5, §6, §7.4 | ☐ |
+| 10.5 | `feat/ui-seekarte-setup` | Setup, Übergabe, Ergebnis; UI_DESIGN nachziehen | §7.5 | ☐ |
+
 ## Danach
 
 | MS | Inhalt |
