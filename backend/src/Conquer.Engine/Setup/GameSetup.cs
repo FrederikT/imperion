@@ -35,6 +35,9 @@ public static class GameSetup
     public const int MaxPlayers = 6;
     public const int ColorCount = 6;
 
+    /// <summary>GR-G-07: Farb-ID der neutralen Armee, außerhalb der sechs Spielerfarben (Anzeige grau).</summary>
+    public const int NeutralColorId = 0;
+
     /// <summary>GR-G-04: Startkontingent je Spielerzahl, inklusive der beim Verteilen gesetzten Einheiten.</summary>
     public static int StartingArmies(int playerCount) => playerCount switch
     {
@@ -73,18 +76,24 @@ public static class GameSetup
         var turnOrder = random.Shuffle(Enumerable.Range(0, seats.Count)).ToImmutableArray();
         events.Add(new TurnOrderDetermined(turnOrder));
 
+        // GR-G-07 (E-21): Mit neutraler Armee gibt es einen zusätzlichen Sitz (ID nach den gewählten Sitzen), der beim
+        // Austeilen als Letzter jeder Runde Länder erhält, aber nie in der Zugreihenfolge steht.
+        var neutral = rules.TwoPlayer == TwoPlayerRule.NeutralArmy;
+        var neutralId = seats.Count;
+        ImmutableArray<int> dealOrder = neutral ? [.. turnOrder, neutralId] : turnOrder;
+
         // GR-G-03: Länder mischen und reihum in Zugreihenfolge austeilen; je Land 1 Einheit.
         // Vor dem Mischen ordinal sortieren, damit das Ergebnis nicht von der Reihenfolge in map.json abhängt.
         var shuffled = random.Shuffle(map.Territories.Select(t => t.Id).Order(StringComparer.Ordinal));
         var territories = ImmutableSortedDictionary.CreateBuilder<string, TerritoryState>(StringComparer.Ordinal);
         for (var i = 0; i < shuffled.Count; i++)
         {
-            var owner = turnOrder[i % turnOrder.Length];
+            var owner = dealOrder[i % dealOrder.Length];
             territories.Add(shuffled[i], new TerritoryState(owner, 1));
             events.Add(new TerritoryAssigned(shuffled[i], owner, 1));
         }
 
-        // GR-G-04 / GR-G-06: Startkontingent inklusive gesetzter Einheiten; bei 2 Spielern 40, keine Neutralen.
+        // GR-G-04 / GR-G-06: Startkontingent inklusive gesetzter Einheiten; bei 2 Spielern 40.
         var starting = StartingArmies(seats.Count);
         var players = seats
             .Select((s, id) =>
@@ -93,6 +102,22 @@ public static class GameSetup
                 return new PlayerState(id, s.Kind, s.ColorId, starting, starting - owned);
             })
             .ToImmutableArray();
+
+        if (neutral)
+        {
+            // GR-G-07: Die Neutralen erhalten dasselbe Startkontingent, sofort gleichmäßig verteilt (reihum über ihre
+            // ordinal sortierten Länder, deterministisch). Sie setzen nie, ziehen nie und verteidigen nur.
+            var own = territories.Where(t => t.Value.Owner == neutralId).Select(t => t.Key).Order(StringComparer.Ordinal).ToList();
+            for (var extra = 0; extra < starting - own.Count; extra++)
+            {
+                var id = own[extra % own.Count];
+                territories[id] = territories[id] with { Armies = territories[id].Armies + 1 };
+            }
+
+            events.AddRange(own.Select(id => new ArmiesPlaced(neutralId, id, territories[id].Armies - 1, territories[id].Armies)));
+            players = players.Add(new PlayerState(neutralId, SeatKind.Neutral, NeutralColorId, starting, 0));
+        }
+
         events.AddRange(players.Select(p => new StartingArmiesGranted(p.Id, p.StartingArmies, p.ArmiesToPlace)));
 
         // §1 / GR-A-07: 42 Länderkarten (je Land eine), mit Option Joker zusätzlich 2 Joker (GR-K-06), gemischt als
@@ -166,6 +191,12 @@ public static class GameSetup
             || !Enum.IsDefined(rules.Jokers) || !Enum.IsDefined(rules.DefenderDice) || !Enum.IsDefined(rules.TwoPlayer))
         {
             return new EngineError(SetupErrors.UnsupportedRule, "Unbekannter Wert einer Regeloption.");
+        }
+
+        // GR-G-07: neutrale Armee nur bei 2 Spielern (E-5, E-21)
+        if (rules.TwoPlayer == TwoPlayerRule.NeutralArmy && seats.Count != 2)
+        {
+            return new EngineError(SetupErrors.PlayerCount, "Die neutrale Armee gibt es nur bei 2 Spielern.");
         }
 
         var unsupported = rules.Unsupported();

@@ -20,7 +20,7 @@ public class SimpleAiTests
     {
         var seats = Enumerable.Range(1, players).Select(c => new SeatDefinition(SeatKind.Ai, c)).ToArray();
         var state = GameSetup.Create(TestGame.Map, seats, rules ?? RuleSet.Classic, seed).Value.State;
-        var names = seats.Select((_, i) => $"KI {i + 1}").ToArray();
+        var names = Enumerable.Range(0, state.Players.Length).Select(i => $"KI {i + 1}").ToArray();
         // Eigene Zufallsquelle je Sitz, getrennt vom Spielzufall
         var ais = seats.Select((_, i) => new SimpleAi(seed * 31 + (ulong)i)).ToArray();
         var actions = 0;
@@ -85,6 +85,19 @@ public class SimpleAiTests
         var result = Play(players, seed, rules);
 
         Assert.InRange(result.Winner, 0, players - 1);
+    }
+
+    [Theory]
+    [InlineData(4001UL)]
+    [InlineData(4002UL)]
+    [InlineData(4003UL)]
+    public void AiVersusAi_WithNeutralArmy(ulong seed)
+    {
+        // Review #37: Die KI behandelt die Neutralen als fremd; sie müssen für den Sieg erobert werden (GR-G-07)
+        var result = Play(2, seed, RuleSet.Classic with { TwoPlayer = TwoPlayerRule.NeutralArmy });
+
+        Assert.InRange(result.Winner, 0, 1);
+        Assert.DoesNotContain("player=2,Neutral,0,40,0,False", result.Canonical, StringComparison.Ordinal); // ausgeschieden
     }
 
     [Fact]

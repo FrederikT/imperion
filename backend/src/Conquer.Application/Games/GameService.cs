@@ -42,6 +42,9 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
 {
     public const int MaxNameLength = 15;
 
+    /// <summary>Anzeigename des neutralen Sitzes (GR-G-07).</summary>
+    public const string NeutralName = "Neutral";
+
     private readonly ConcurrentDictionary<Guid, GameSession> _sessions = new();
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
@@ -103,6 +106,10 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
         var tokens = seats.Select(s => s.Kind == SeatKind.Ai ? string.Empty : NewToken()).ToImmutableArray();
         var seatInfos = seats.Select((s, i) => new SeatInfo(i, s.Name.Trim(), s.Kind, s.ColorId,
             HashToken(s.Kind == SeatKind.Ai ? NewToken() : tokens[i]))).ToImmutableArray();
+
+        // GR-G-07: Die Engine legt bei neutraler Armee einen zusätzlichen Sitz an; er bekommt einen Namen, aber nie ein Token.
+        seatInfos = seatInfos.AddRange(setup.Value.State.Players.Skip(seats.Count)
+            .Select(p => new SeatInfo(p.Id, NeutralName, p.Kind, p.ColorId, HashToken(NewToken()))));
         var gameId = Guid.NewGuid();
         await repository.CreateAsync(gameId, setup.Value.State, seatInfos, cancellationToken).ConfigureAwait(false);
         _sessions[gameId] = new GameSession(gameId, Map, setup.Value.State, seatInfos, repository) { LastUsed = _clock.GetUtcNow() };

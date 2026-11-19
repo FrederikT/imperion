@@ -6,7 +6,8 @@
 Titel → (Neue Partie: Hotseat-Setup | Online: Lobby erstellen/beitreten → Lobby) → Partie → Ergebnis. Dazu Regeln,
 Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
 - **Setup:** Spieler, Farben, Art (Mensch oder KI, mindestens ein Mensch, E-20); Regeloptionen Siegbedingung,
-  Kartenwerte, Joker (E-12).
+  Kartenwerte, Joker (E-12); bei 2 Spielern zusätzlich „Neutrale Armee“ (E-21). Die Neutralen erscheinen grau mit „?“
+  ohne Muster und als „(neutrale Armee)“ in der Spielertabelle.
 - **Partie mit KI:** KI-Sitze tragen „(KI)“ in Kopfzeile und Spielertabelle; ist eine KI am Zug, zeigt das
   Aktionsfeld „Die KI ist am Zug …“ ohne Bedienelemente. Übergaben gibt es nur zwischen Menschen. Während die KI zieht,
   zeigt ein Gerät mit mehreren menschlichen Sitzen keine Hand und keine Mission (Zuschauersicht), und die

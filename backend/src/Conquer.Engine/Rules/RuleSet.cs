@@ -46,7 +46,7 @@ public enum TwoPlayerRule
 /// <summary>
 /// Regeloptionen einer Partie (`GAME_MODES.md`). Beim Partiestart festgelegt und danach unveränderlich.
 /// Implementiert sind die Standards sowie <see cref="VictoryRule.Missions"/>, <see cref="CardValueRule.Fixed"/> und
-/// <see cref="JokerRule.Classic"/> (M2); <see cref="Unsupported"/> nennt vorgesehene, aber noch
+/// <see cref="JokerRule.Classic"/> (M2) und <see cref="TwoPlayerRule.NeutralArmy"/> (M3, E-21); <see cref="Unsupported"/> nennt vorgesehene, aber noch
 /// nicht umgesetzte Werte, die beim Partiestart abgelehnt werden.
 /// </summary>
 public sealed record RuleSet
@@ -84,11 +84,6 @@ public sealed record RuleSet
         if (DefenderDice != DefenderDiceRule.AutomaticMax)
         {
             list.Add($"{nameof(DefenderDice)}={DefenderDice}");
-        }
-
-        if (TwoPlayer != TwoPlayerRule.NoNeutral)
-        {
-            list.Add($"{nameof(TwoPlayer)}={TwoPlayer}");
         }
 
         return list;

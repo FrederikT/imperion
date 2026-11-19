@@ -10,7 +10,8 @@
 > **Quelle von E-10 … E-16 und dem Namen (E-8):** Antworten des Projektinhabers vom 14.11.2026 (E-8, E-10 … E-13) und
 > 15.11.2026 (E-14 … E-16, Nachtrag), abgelegt unter
 > [`decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md`](decisions/2026-11-14-M2-ENTSCHEIDUNGEN.md).
-> **Quelle von E-17 … E-20:** Antwort des Projektinhabers vom 15.11.2026, abgelegt unter
+> **Quelle von E-17 … E-21:** Antworten des Projektinhabers vom 15.11.2026 (E-17 … E-20) und 16.11.2026 (E-21,
+> Nachtrag), abgelegt unter
 > [`decisions/2026-11-15-M3-ENTSCHEIDUNGEN.md`](decisions/2026-11-15-M3-ENTSCHEIDUNGEN.md).
 >
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer
@@ -38,6 +39,7 @@
 | E-18 | KI-Tempo | **ENTSCHIEDEN** (15.11.2026) | Kurze, einstellbare **Pause auf dem Server** vor jeder KI-Aktion (Standard 0,4 s, Tests 0); alle Bildschirme sehen dasselbe Tempo. Ersetzt die frühere Vorgabe „Verzögerung nur im Frontend“ in AI.md | Schritt 9.2 |
 | E-19 | KI und Missionen | **ENTSCHIEDEN** (15.11.2026) | Die einfache KI hat **leichte Missionskenntnis**: Sie bevorzugt Kontinente ihrer Mission und Länder ihrer Zielfarbe | Schritt 9.2 |
 | E-20 | KI im Setup | **ENTSCHIEDEN** (15.11.2026) | Die Auswahl „KI“ kommt zurück (beendet E-13); **mindestens ein Sitz muss ein Mensch sein** | Schritt 9.2 (Server), 9.3 (Setup) |
+| E-21 | Neutrale Armee | **ENTSCHIEDEN** (16.11.2026) | Bei 2 Spielern **wählbar** (Standard ohne, E-5): Länder auf drei Seiten verteilt, die Neutralen erhalten das Startkontingent sofort, ziehen und verstärken nie und verteidigen nur; eine Eroberung bringt wie sonst eine Karte. Umsetzungsdetails (Arbeitsgrundlage): 40 Einheiten gleichmäßig auf die 14 neutralen Länder, eigene graue Farbe außerhalb der sechs Spielerfarben, keine Mission „Farbe vernichten“ auf die Neutralen | GR-G-07, Schritt 9.4 |
 
 ## Begründungen und Anmerkungen
 

@@ -181,12 +181,11 @@ public class GameSetupTests
     }
 
     [Fact]
-    public void GR_G06_NeutralArmyVariantIsNotYetSupported()
+    public void GR_G07_NeutralArmyOnlyWithTwoPlayers()
     {
-        var result = GameSetup.Create(Map, Seats(2), RuleSet.Classic with { TwoPlayer = TwoPlayerRule.NeutralArmy }, 1);
+        var result = GameSetup.Create(Map, Seats(3), RuleSet.Classic with { TwoPlayer = TwoPlayerRule.NeutralArmy }, 1);
 
-        Assert.Equal(SetupErrors.UnsupportedRule, result.Error!.Code);
-        Assert.Contains("TwoPlayer=NeutralArmy", result.Error.Message, StringComparison.Ordinal);
+        Assert.Equal(SetupErrors.PlayerCount, result.Error!.Code);
     }
 
     // ---------------------------------------------------------------- Regeloptionen und Zustand

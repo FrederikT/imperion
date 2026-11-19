@@ -290,4 +290,28 @@ describe('WorldMap', () => {
       'Alaska, niemand, 2 Einheiten',
     );
   });
+
+  it('shows the neutral army grey with "?" and no pattern (GR-G-07)', async () => {
+    await TestBed.configureTestingModule({ imports: [WorldMap] }).compileComponents();
+    const fixture = TestBed.createComponent(WorldMap);
+    const neutral: PlayerSummary = {
+      ...players[0],
+      id: 2,
+      name: 'Neutral',
+      kind: 'neutral',
+      colorId: 0,
+    };
+    fixture.componentRef.setInput('data', data);
+    fixture.componentRef.setInput('territories', [{ id: 'alaska', owner: 2, armies: 3 }]);
+    fixture.componentRef.setInput('players', [...players, neutral]);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.badge .symbol')?.textContent).toBe('?');
+    expect(element.querySelectorAll('.pattern').length).toBe(0);
+    expect(element.querySelector('.land')?.getAttribute('fill')).toBe('#999999');
+    expect(element.querySelector('[data-territory="alaska"]')?.getAttribute('aria-label')).toBe(
+      'Alaska, Neutral, 3 Einheiten',
+    );
+  });
 });

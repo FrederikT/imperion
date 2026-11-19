@@ -218,9 +218,9 @@ public sealed class GameHubTests : IAsyncDisposable
         Assert.Equal("worldDomination", view.GetProperty("rules").GetProperty("victory").GetString());
         Assert.Equal(JsonValueKind.Null, view.GetProperty("mission").ValueKind);
 
-        // Nicht wählbare Optionen (z. B. neutrale Armee) gibt es im Protokoll nicht: Bindung schlägt fehl
+        // Nicht wählbare Optionen (z. B. manuelle Verteidigung) gibt es im Protokoll nicht: Bindung schlägt fehl
         await Assert.ThrowsAsync<HubException>(() => c.InvokeAsync<JsonElement>("CreateGame",
-            new { seats = Hub.ThreeSeats, options = new { twoPlayer = "neutralArmy" } }));
+            new { seats = Hub.ThreeSeats, options = new { defenderDice = "manual" } }));
 
         // Gegenprobe: dieselbe Anfrage mit gültigen Optionen wird angenommen
         var ok = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { victory = "missions" } });
@@ -230,6 +230,27 @@ public sealed class GameHubTests : IAsyncDisposable
         var numeric = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { cardValues = 7 } });
         Assert.False(numeric.GetProperty("ok").GetBoolean());
         Assert.Equal("setup.unsupportedRule", numeric.GetProperty("errorCode").GetString());
+    }
+
+    [Fact]
+    public async Task CreateGame_WithNeutralArmyAddsANeutralSeatWithoutToken()
+    {
+        // GR-G-07 (E-21): nur bei 2 Spielern; der neutrale Sitz erscheint in der Sicht, bekommt aber kein Token
+        await using var c = await _factory.ConnectAsync();
+        var seats = new[] { new { name = "Anna", kind = "human", colorId = 1 }, new { name = "Ben", kind = "human", colorId = 2 } };
+        var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats, seed = 3, options = new { twoPlayer = "neutralArmy" } });
+        Assert.True(created.GetProperty("ok").GetBoolean(), created.ToString());
+        Assert.Equal(2, created.GetProperty("tokens").GetArrayLength());
+
+        var view = (await Hub.AttachAsync(c, created.GetProperty("gameId").GetGuid(), created.GetProperty("tokens")[0].GetString()!)).GetProperty("view");
+        var players = view.GetProperty("players").EnumerateArray().ToList();
+        Assert.Equal(3, players.Count);
+        Assert.Equal(("Neutral", "neutral", 0), (players[2].GetProperty("name").GetString(), players[2].GetProperty("kind").GetString(), players[2].GetProperty("colorId").GetInt32()));
+        Assert.Equal("neutralArmy", view.GetProperty("rules").GetProperty("twoPlayer").GetString());
+        Assert.DoesNotContain(2, view.GetProperty("turnOrder").EnumerateArray().Select(x => x.GetInt32()));
+
+        var three = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { twoPlayer = "neutralArmy" } });
+        Assert.Equal("setup.playerCount", three.GetProperty("errorCode").GetString());
     }
 
     [Fact]
