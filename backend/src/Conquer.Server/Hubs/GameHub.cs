@@ -73,6 +73,26 @@ public sealed record SubmitResponse(bool Accepted, long Version, string? ErrorCo
 /// <summary>Nachricht an einen Client nach jeder Zustandsänderung (ADR-0002), je Empfänger gefiltert.</summary>
 public sealed record StateChangedMessage(long Version, ImmutableArray<GameEvent> Events, PlayerView View);
 
+/// <summary>
+/// Nachricht an alle Verbindungen der Partie <paramref name="GameId"/>, wenn ein KI-Durchlauf abbricht und sie in Version
+/// <paramref name="Version"/>
+/// mit dem KI-Sitz <paramref name="Seat"/> am Zug steht (Issue #34). Das nächste Attach oder Neuladen versucht es erneut.
+/// </summary>
+public sealed record AiStalledMessage(Guid GameId, long Version, int Seat, string Reason);
+
+/// <summary>Gründe in <see cref="AiStalledMessage.Reason"/>.</summary>
+public static class AiStalledReasons
+{
+    /// <summary>Die KI-Aktion und die sichere Ersatzaktion wurden abgelehnt.</summary>
+    public const string Rejected = "ai.rejected";
+
+    /// <summary>Die Schutzgrenze <c>Conquer:AiMaxActionsPerRun</c> wurde erreicht.</summary>
+    public const string Limit = "ai.limit";
+
+    /// <summary>Die KI oder der Treiber hat eine Ausnahme geworfen.</summary>
+    public const string Failed = "ai.failed";
+}
+
 /// <summary>Welche Verbindung welche Sitze einer Partie hält.</summary>
 public sealed class ConnectionRegistry
 {
@@ -99,6 +119,9 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
     IOptions<ConquerOptions> options) : Hub
 {
     public const string StateChanged = "StateChanged";
+
+    /// <summary>Push, wenn die KI nicht weiterkommt (Issue #34).</summary>
+    public const string AiStalled = "AiStalled";
 
     /// <summary>Verbindungstest: liefert die übergebene Nachricht zurück.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",

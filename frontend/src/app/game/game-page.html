@@ -27,6 +27,10 @@
       }
     </header>
 
+    @if (client.aiStalled(); as s) {
+      <p class="error ai-stalled" role="alert">{{ stalledText(s.seat) }}</p>
+    }
+
     @if (winnerName(); as winner) {
       <section class="gameover" role="status">
         <h2>{{ winner }} gewinnt die Partie!</h2>
