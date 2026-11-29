@@ -8,6 +8,8 @@ import { MapLogic, View, playToEnd } from './bot';
  * Übergabe kommt erst beim nächsten Menschen. Die Züge der Menschen spielt der Bot über den Hub, der Browser zeigt sie.
  */
 const SEED = 20261120;
+/** Eine Eroberung je Zug genügt für eine Karte; mehr ließe den Bot früh eine Mission erfüllen (Spielende in Zug 3). */
+const CALM = { maxConquestsPerTurn: 1 };
 const slowAi = `http://127.0.0.1:${slowAiPort}`;
 test.use({ baseURL: slowAi });
 
@@ -45,7 +47,10 @@ test('Zwei Menschen und eine KI am selben Gerät', async ({ page, request }) => 
       kindOf(v, v.currentPlayer) === 'human' &&
       kindOf(v, successor(v)) === 'ai' &&
       v.hand.length > 0,
+    CALM,
   );
+  // Der Bot darf die Partie nicht vorher gewinnen (eine Missionspartie kann früh enden)
+  expect(view.phase).not.toBe('gameOver');
   const human = view.players.find((p) => p.id === view.currentPlayer)!.name;
 
   // Übergabe an den Menschen, danach seine Karten und seine Mission
@@ -64,6 +69,7 @@ test('Zwei Menschen und eine KI am selben Gerät', async ({ page, request }) => 
     map,
     20_000,
     (v) => kindOf(v, v.currentPlayer) === 'ai',
+    CALM,
   );
   expect(atAi.view.phase).not.toBe('gameOver');
   const ai = atAi.view.players.find((p) => p.id === atAi.view.currentPlayer)!.name;
