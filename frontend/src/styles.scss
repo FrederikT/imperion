@@ -1,7 +1,7 @@
 /*
  * Gestaltung „Seekarte“ (E-22, docs/design/UI_ALTERNATIVEN.md, Vorgabe: docs/design/mockups/a-seekarte.css).
  * Hier stehen die Gestaltungsvariablen und die Bausteine, die mehrere Komponenten benutzen (Knöpfe, Stepper,
- * Flächen). Komponenten-SCSS benutzt nur diese Variablen, keine festen Farbwerte.
+ * Flächen). Ziel: Komponenten-SCSS benutzt nur diese Variablen, keine festen Farbwerte (umgesetzt mit 10.2 bis 10.5).
  */
 
 /* Schriften lokal (SIL Open Font License), nur der lateinische Zeichensatz */

@@ -1,4 +1,4 @@
-import { NEUTRAL_HEX, SEEKARTE_COLORS, onColor, playerColor } from './theme';
+import { NEUTRAL_HEX, SEEKARTE_COLORS, contrast, onColor, playerColor } from './theme';
 
 describe('theme', () => {
   it('ordnet jeder der sechs Farb-IDs einen eigenen Wert zu', () => {
@@ -18,5 +18,16 @@ describe('theme', () => {
     expect(onColor(SEEKARTE_COLORS[5])).toBe('#FFFFFF'); // schwarz
     expect(onColor(SEEKARTE_COLORS[4])).toBe('#FFFFFF'); // blau
     expect(onColor('#FFFFFF')).toBe('#172B3A');
+  });
+
+  it('erreicht auf jeder Spielerfarbe und auf Neutral-Grau mindestens 4,5:1 (Review #41)', () => {
+    for (const hex of [...Object.values(SEEKARTE_COLORS), NEUTRAL_HEX]) {
+      expect(contrast(onColor(hex), hex)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('rechnet den Kontrast nach WCAG', () => {
+    expect(contrast('#FFFFFF', '#000000')).toBeCloseTo(21, 5);
+    expect(contrast('#777777', '#777777')).toBe(1);
   });
 });

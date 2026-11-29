@@ -19,13 +19,30 @@ export const NEUTRAL_HEX = '#A3ABB0';
 export const playerColor = (colorId: number | undefined): string =>
   (colorId !== undefined ? SEEKARTE_COLORS[colorId] : undefined) ?? NEUTRAL_HEX;
 
-/** Schwarz oder Weiß, je nachdem, was auf der Farbe besser lesbar ist (relative Leuchtdichte nach WCAG). */
-export function onColor(hex: string): string {
+/** Relative Leuchtdichte einer Farbe `#RRGGBB` nach WCAG 2.2. */
+export function luminance(hex: string): number {
   const channel = (i: number) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   };
-  const l = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-  // Kontrast zu Weiß (1,05)/(l+0,05) gegen Kontrast zu Schwarz (l+0,05)/0,05
-  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? '#FFFFFF' : '#172B3A';
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+/** Kontrastverhältnis zweier Farben nach WCAG 2.2 (1 … 21). */
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const INK = '#172B3A';
+
+/**
+ * Schriftfarbe auf einer Spielerfarbe (`--on-c`): Tusche, wenn sie mindestens 4,5:1 erreicht (UI_ALTERNATIVEN §3.8),
+ * sonst Weiß oder Schwarz, je nachdem, was stärker kontrastiert (Review #41: Grün erreicht mit Tusche nur 4,3:1).
+ */
+export function onColor(hex: string): string {
+  if (contrast(INK, hex) >= 4.5) {
+    return INK;
+  }
+  return contrast('#FFFFFF', hex) >= contrast('#000000', hex) ? '#FFFFFF' : '#000000';
 }
