@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Entwurf A · Seekarte</title>
+    <!-- Nur im Mockup von Google Fonts; in der Umsetzung lokal einbinden (Spezifikation §3) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="shared/base.css" />
+    <link rel="stylesheet" href="a-seekarte.css" />
+  </head>
+  <body>
+    <div data-slot="setup" hidden></div>
+
+    <div class="frame" data-screen-part="game">
+      <header class="topbar">
+        <div class="status" data-slot="status" aria-live="polite"></div>
+        <div data-slot="phases"></div>
+      </header>
+
+      <aside class="rail left">
+        <section class="panel" data-slot="inventory"></section>
+        <section class="panel" data-slot="mission"></section>
+        <section class="panel" data-slot="cards"></section>
+      </aside>
+
+      <main class="chart">
+        <div class="neatline">
+          <div class="map-holder" data-slot="map"></div>
+          <div class="banner" data-slot="banner" role="status"></div>
+        </div>
+        <div class="below">
+          <section class="action" data-slot="action"></section>
+          <p class="info" data-slot="info"></p>
+        </div>
+      </main>
+
+      <aside class="rail right">
+        <section class="panel" data-slot="players"></section>
+        <section class="panel grow" data-slot="log"></section>
+      </aside>
+    </div>
+
+    <div class="scrim" data-slot="battle" hidden></div>
+    <div class="scrim solid" data-slot="handover" hidden></div>
+    <div class="scrim" data-slot="gameover" hidden></div>
+
+    <script>
+      /* Kartennetz, Kompassrose und Meeresnamen: reine Dekoration unter den Ländern */
+      const lines = [];
+      for (let x = 240; x <= 1700; x += 121.5) lines.push(`<line class="graticule" x1="${x}" y1="0" x2="${x}" y2="1080"/>`);
+      for (let y = 60; y <= 1080; y += 121.5) lines.push(`<line class="graticule" x1="0" y1="${y}" x2="1920" y2="${y}"/>`);
+      const rose = Array.from({ length: 16 }, (_, i) => {
+        const long = i % 4 === 0;
+        const mid = i % 2 === 0;
+        const r = long ? 62 : mid ? 44 : 28;
+        return `<path class="rose-point ${long ? 'long' : ''}" transform="rotate(${i * 22.5})" d="M0 ${-r}L${long ? 7 : 4} 0L0 0Z"/><path class="rose-point light" transform="rotate(${i * 22.5})" d="M0 ${-r}L${long ? -7 : -4} 0L0 0Z"/>`;
+      }).join('');
+      window.MOCKUP = {
+        viewBox: '335 118 1250 838',
+        continentLabels: { 'south-america': [610, 938], africa: [1005, 944], australia: [1415, 938], asia: [1330, 142] },
+        rollMs: 900,
+        colors: { 1: '#E3B62E', 2: '#C2463B', 3: '#5F9A4B', 4: '#2E6FB0', 5: '#2A2F36', 6: '#D77FB2' },
+        defs: `
+          <filter id="coast" x="-5%" y="-5%" width="110%" height="110%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="13" result="far"/>
+            <feFlood flood-color="#C9E0EA"/><feComposite in2="far" operator="in" result="farBand"/>
+            <feMorphology in="SourceAlpha" operator="dilate" radius="6" result="near"/>
+            <feFlood flood-color="#B3D3E2"/><feComposite in2="near" operator="in" result="nearBand"/>
+            <feMerge><feMergeNode in="farBand"/><feMergeNode in="nearBand"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>`,
+        seaDecor: `${lines.join('')}
+          <g class="rose" transform="translate(468 838)"><circle r="74"/><circle r="66"/>${rose}<text y="-82">N</text></g>
+          <text class="sea-name" x="455" y="560">Pazifik</text>
+          <text class="sea-name" x="806" y="462">Atlantik</text>
+          <text class="sea-name" x="1262" y="800">Indischer Ozean</text>`,
+      };
+    </script>
+    <script src="shared/core.js"></script>
+  </body>
+</html>

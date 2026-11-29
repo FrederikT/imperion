@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Entwurf B · Lagezentrum</title>
+    <!-- Nur im Mockup von Google Fonts; in der Umsetzung lokal einbinden (Spezifikation §3) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="shared/base.css" />
+    <link rel="stylesheet" href="b-lagezentrum.css" />
+  </head>
+  <body>
+    <div data-slot="setup" hidden></div>
+
+    <!-- Karte füllt das Fenster; die Flächen liegen über den freien Meeresrändern (links, rechts, unten) -->
+    <main class="stage" data-screen-part="game">
+      <div class="map-holder" data-slot="map"></div>
+      <div class="sweep" aria-hidden="true"></div>
+    </main>
+
+    <div class="hud" data-screen-part="game">
+      <header class="hud-top">
+        <div class="status glass" data-slot="status" aria-live="polite"></div>
+        <div class="glass" data-slot="phases"></div>
+      </header>
+      <aside class="hud-left">
+        <section class="glass" data-slot="players"></section>
+        <section class="glass" data-slot="inventory"></section>
+        <section class="glass" data-slot="mission"></section>
+      </aside>
+      <aside class="hud-right">
+        <section class="glass grow" data-slot="log"></section>
+        <section class="glass" data-slot="cards"></section>
+      </aside>
+      <footer class="hud-bottom">
+        <p class="info glass" data-slot="info"></p>
+        <section class="dock glass" data-slot="action"></section>
+      </footer>
+    </div>
+
+    <div class="banner" data-slot="banner" role="status"></div>
+    <div class="battle-layer" data-slot="battle" hidden></div>
+    <div class="scrim solid" data-slot="handover" hidden></div>
+    <div class="scrim" data-slot="gameover" hidden></div>
+
+    <script>
+      /* Entfernungsringe um den Kartenmittelpunkt: Dekoration unter den Ländern */
+      const rings = [180, 360, 540, 720, 900].map((r) => `<circle class="ring" cx="960" cy="540" r="${r}"/>`).join('');
+      window.MOCKUP = {
+        rollMs: 800,
+        colors: { 1: '#FFCF33', 2: '#F2564B', 3: '#46C768', 4: '#3F8CFF', 5: '#1B2229', 6: '#F06FCB' },
+        defs: `
+          <pattern id="dotgrid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.3" fill="rgba(143,224,240,.22)"/></pattern>
+          <radialGradient id="depth" cx="50%" cy="48%" r="62%"><stop offset="0" stop-color="#17475C"/><stop offset="1" stop-color="#0B2530"/></radialGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+        seaDecor: `<rect x="-1000" y="-1000" width="3920" height="3080" fill="url(#dotgrid)"/>${rings}
+          <line class="ring" x1="960" y1="-400" x2="960" y2="1500"/><line class="ring" x1="-400" y1="540" x2="2400" y2="540"/>`,
+      };
+    </script>
+    <script src="shared/core.js"></script>
+  </body>
+</html>

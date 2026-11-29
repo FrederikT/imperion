@@ -13,6 +13,8 @@
 > **Quelle von E-17 … E-21:** Antworten des Projektinhabers vom 15.11.2026 (E-17 … E-20) und 16.11.2026 (E-21,
 > Nachtrag), abgelegt unter
 > [`decisions/2026-11-15-M3-ENTSCHEIDUNGEN.md`](decisions/2026-11-15-M3-ENTSCHEIDUNGEN.md).
+> **Quelle von E-22:** Antwort des Projektinhabers vom 20.11.2026 auf die Frage, welcher der drei Entwürfe aus
+> [`docs/design/UI_ALTERNATIVEN.md`](../design/UI_ALTERNATIVEN.md) umgesetzt wird, wörtlich: „A · Seekarte“.
 >
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer
 > Entscheidung keinen Umbau erfordert (`ARCHITECTURE.md` §2.1, `GAME_MODES.md`).
@@ -40,6 +42,7 @@
 | E-19 | KI und Missionen | **ENTSCHIEDEN** (15.11.2026) | Die einfache KI hat **leichte Missionskenntnis**: Sie bevorzugt Kontinente ihrer Mission und Länder ihrer Zielfarbe | Schritt 9.2 |
 | E-20 | KI im Setup | **ENTSCHIEDEN** (15.11.2026) | Die Auswahl „KI“ kommt zurück (beendet E-13); **mindestens ein Sitz muss ein Mensch sein** | Schritt 9.2 (Server), 9.3 (Setup) |
 | E-21 | Neutrale Armee | **ENTSCHIEDEN** (16.11.2026) | Bei 2 Spielern **wählbar** (Standard ohne, E-5): Länder auf drei Seiten verteilt, die Neutralen erhalten das Startkontingent sofort, ziehen und verstärken nie und verteidigen nur; eine Eroberung bringt wie sonst eine Karte. Umsetzungsdetails (Arbeitsgrundlage): 40 Einheiten gleichmäßig auf die 14 neutralen Länder, eigene graue Farbe außerhalb der sechs Spielerfarben, keine Mission „Farbe vernichten“ auf die Neutralen | GR-G-07, Schritt 9.4 |
+| E-22 | Gestaltung der Oberfläche | **ENTSCHIEDEN** (20.11.2026) | Umgesetzt wird **Entwurf A „Seekarte“** aus `docs/design/UI_ALTERNATIVEN.md` mit den Mockups unter `docs/design/mockups/`. Auslegung als Arbeitsgrundlage (`VORSCHLAG`, aus dem gewählten Entwurf abgeleitet): seine Schriften Spectral und Barlow Semi Condensed statt Roboto (lokal eingebunden), seine Spielerfarben im Frontend, die Kontinent-Übersicht im Bestand, Neutral-Grau `#A3ABB0` statt `#999999`; kein Ton | Schritte 10.1 … 10.5 |
 
 ## Begründungen und Anmerkungen
 
@@ -82,6 +85,11 @@ Teamgrafiken, Klänge und SVG-Geometrie (Status `PRÜFEN`); vor einer Veröffent
 nötig. Gleiches gilt für die Missionstexte der Legacy-Daten: vor Veröffentlichung neu formulieren. Nicht übernommen
 werden Code und Binärbibliotheken (JDBC-Treiber, `style.css`, Javadoc) und die Schrift aus der Historie (frisch aus
 offizieller Quelle beziehen).
+
+**E-22.** (Einschätzung des Agenten, nicht vom Projektinhaber begründet.) Zur Wahl standen drei Entwürfe (A Seekarte, B Lagezentrum, C Spielbrett), siehe UI_ALTERNATIVEN §2. A liegt
+am nächsten am Aufbau aus UI_DESIGN §2 und hat den geringsten Umsetzungsaufwand. Die offenen Fragen aus
+UI_ALTERNATIVEN §8 (Schrift, Farbzuordnung, Kontinent-Übersicht) sind mit der Wahl so ausgelegt, wie Entwurf A sie
+zeigt; widerspricht der Projektinhaber, wird nur die betroffene Einzelheit geändert.
 
 ## Weitere offene Punkte (keine Produktentscheidung, aber gemeldet)
 

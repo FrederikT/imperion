@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Entwurf C · Spielbrett</title>
+    <!-- Nur im Mockup von Google Fonts; in der Umsetzung lokal einbinden (Spezifikation §3) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="shared/base.css" />
+    <link rel="stylesheet" href="c-spielbrett.css" />
+  </head>
+  <body>
+    <div data-slot="setup" hidden></div>
+
+    <div class="table" data-screen-part="game">
+      <header class="seats-row">
+        <div data-slot="players"></div>
+        <div class="turn-box">
+          <div class="status" data-slot="status" aria-live="polite"></div>
+          <div data-slot="phases"></div>
+        </div>
+      </header>
+
+      <main class="board-wrap">
+        <div class="board">
+          <div class="map-holder" data-slot="map"></div>
+          <div class="banner" data-slot="banner" role="status"></div>
+          <p class="info" data-slot="info"></p>
+        </div>
+      </main>
+
+      <aside class="side-col">
+        <section class="tile action" data-slot="action"></section>
+        <section class="tile" data-slot="inventory"></section>
+        <section class="tile" data-slot="mission"></section>
+        <section class="tile grow" data-slot="log"></section>
+      </aside>
+
+      <footer class="tray-row" data-slot="cards"></footer>
+    </div>
+
+    <div class="scrim" data-slot="battle" hidden></div>
+    <div class="scrim solid" data-slot="handover" hidden></div>
+    <div class="scrim" data-slot="gameover" hidden></div>
+
+    <script>
+      window.MOCKUP = {
+        viewBox: '335 118 1250 838',
+        rollMs: 1000,
+        colors: { 1: '#FFC928', 2: '#EE4B3E', 3: '#36B85A', 4: '#3A78F0', 5: '#3A3352', 6: '#F56FC2' },
+        defs: `<pattern id="waves" width="64" height="32" patternUnits="userSpaceOnUse">
+            <path d="M0 16q8-9 16 0t16 0" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round"/></pattern>`,
+        seaDecor: `<rect x="-1000" y="-1000" width="3920" height="3080" fill="url(#waves)"/>`,
+      };
+    </script>
+    <script src="shared/core.js"></script>
+  </body>
+</html>
