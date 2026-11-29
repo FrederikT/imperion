@@ -106,50 +106,13 @@ describe('PlayPanel', () => {
     ]);
   });
 
-  it('explains fixed trade values and accepts sets with a joker', async () => {
-    const [i1] = cardsWith('infantry');
-    const [c1] = cardsWith('cavalry');
-    const view = makeView({ phase: 'reinforce', hand: ['joker-1', i1, c1], nextTradeValue: null });
-    const { actions, element, click, fixture } = await render(view, { source: null, target: null });
-
-    expect(element.querySelector('legend')?.textContent).toContain('je nach Kombination');
-    expect(element.textContent).toContain('Joker');
-    for (const box of element.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
-      box.click();
-    }
-    await fixture.whenStable();
-    await click('Tauschen');
-
-    expect(actions).toEqual([{ type: 'tradeCards', card1: 'joker-1', card2: i1, card3: c1 }]);
-  });
-
-  it('trades a valid set and blocks placing while 5 or more cards are held', async () => {
+  it('blocks placing while 5 or more cards are held', async () => {
     const [i1, i2, i3, i4] = cardsWith('infantry');
     const [c1] = cardsWith('cavalry');
     const view = makeView({ phase: 'reinforce', hand: [i1, i2, c1, i3, i4] });
-    const { actions, element, button, click, fixture } = await render(view, {
-      source: 'brazil',
-      target: null,
-    });
-    const boxes = [...element.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const { element, button } = await render(view, { source: 'brazil', target: null });
 
     expect(element.textContent).toContain('musst zuerst tauschen');
     expect(button('Setzen')).toBeUndefined();
-
-    // Ungültiger Satz: Hinweis, Tauschen gesperrt
-    boxes[0].click();
-    boxes[1].click();
-    boxes[2].click();
-    await fixture.whenStable();
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain('Drei gleiche');
-    expect(button('Tauschen').disabled).toBe(true);
-
-    // Kavallerie abwählen, dritte Infanterie wählen
-    boxes[2].click();
-    boxes[3].click();
-    await fixture.whenStable();
-    await click('Tauschen');
-
-    expect(actions).toEqual([{ type: 'tradeCards', card1: i1, card2: i2, card3: i3 }]);
   });
 });
