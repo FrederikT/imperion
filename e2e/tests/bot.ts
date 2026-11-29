@@ -33,11 +33,22 @@ export interface MapLogic {
 
 type Action = Record<string, unknown> & { type: string };
 
+/** Spielweise des Bots. */
+export interface BotOptions {
+  /** Höchstens so viele Eroberungen je Zug (Standard: unbegrenzt). Bremst den Bot, damit er nicht vorzeitig gewinnt. */
+  maxConquestsPerTurn?: number;
+}
+
 export class Bot {
   private readonly neighbors = new Map<string, string[]>();
   private readonly cards = new Map<string, string>();
+  private turnKey = '';
+  private conquests = 0;
 
-  constructor(map: MapLogic) {
+  constructor(
+    map: MapLogic,
+    private readonly options: BotOptions = {},
+  ) {
     for (const t of map.territories) {
       this.neighbors.set(t.id, []);
       this.cards.set(t.id, t.card);
@@ -57,6 +68,11 @@ export class Bot {
     const foreign = (id: string) => this.neighbors.get(id)!.filter((n) => at.get(n)!.owner !== me);
     const own = view.territories.filter((t) => t.owner === me);
     const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    const turnKey = `${view.turn}:${me}`;
+    if (turnKey !== this.turnKey) {
+      this.turnKey = turnKey;
+      this.conquests = 0;
+    }
 
     switch (view.phase) {
       case 'reinforce':
@@ -84,6 +100,9 @@ export class Bot {
         };
       }
       case 'attack': {
+        if (this.conquests >= (this.options.maxConquestsPerTurn ?? Infinity)) {
+          return { type: 'endAttack' };
+        }
         const options = own
           .filter((t) => t.armies >= 3)
           .flatMap((t) =>
@@ -108,6 +127,7 @@ export class Bot {
           : { type: 'endAttack' };
       }
       case 'occupy':
+        this.conquests++;
         return { type: 'occupy', armies: view.occupation!.maxArmies };
       case 'fortify': {
         // Binnenland mit den meisten Einheiten an ein benachbartes eigenes Frontland (direkt benachbart genügt hier)
@@ -162,6 +182,7 @@ export async function playToEnd(
   map: MapLogic,
   maxActions = 50_000,
   until: (view: View) => boolean = (v) => v.phase === 'gameOver',
+  options: BotOptions = {},
 ): Promise<{ view: View; actions: number }> {
   const connection = new signalR.HubConnectionBuilder()
     .withUrl(`${baseURL}/hubs/game`)
@@ -174,7 +195,7 @@ export async function playToEnd(
     if (!attached.ok) {
       throw new Error('Attach fehlgeschlagen');
     }
-    const bot = new Bot(map);
+    const bot = new Bot(map, options);
     let view = attached.view;
     let actions = 0;
     let aiSince = { version: -1, at: 0 };
