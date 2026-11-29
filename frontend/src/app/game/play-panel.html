@@ -1,32 +1,36 @@
-<section class="panel" aria-labelledby="panel-title">
+<section class="action" aria-labelledby="panel-title">
   <h2 id="panel-title" class="visually-hidden" tabindex="-1">Aktionen</h2>
 
   @if (view().phase === 'gameOver') {
-    <p>Die Partie ist beendet.</p>
+    <p class="hint">Die Partie ist beendet.</p>
   } @else if (aiToMove()) {
-    <p>Die KI ist am Zug …</p>
+    <p class="hint ai-thinking">
+      Die KI ist am Zug …<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </p>
   } @else if (!canAct()) {
-    <p>Warte auf den Zug eines anderen Spielers.</p>
+    <p class="hint">Warte auf den Zug eines anderen Spielers.</p>
   } @else {
     @switch (view().phase) {
       @case ('initialPlacement') {
-        <p>Startaufstellung: Setze {{ view().placementQuota }} Einheit(en) auf ein eigenes Land.</p>
+        <p class="lead">
+          Startaufstellung: Setze {{ view().placementQuota }} Einheit(en) auf ein eigenes Land.
+        </p>
         @if (selection().source) {
-          <p>
+          <p class="lead">
             Ausgewählt: <strong>{{ name(selection().source) }}</strong>
           </p>
           <button type="button" class="primary" (click)="place()" [disabled]="busy()">
             Hier setzen
           </button>
         } @else {
-          <p>Wähle ein eigenes Land auf der Karte.</p>
+          <p class="hint">Wähle ein eigenes Land auf der Karte.</p>
         }
       }
       @case ('reinforce') {
-        <p>
+        <p class="lead">
           Verstärken: noch <strong>{{ view().placementQuota }}</strong> Einheiten setzen.
           @if (tradeRequired()) {
-            <strong>Du hast 5 oder mehr Karten und musst zuerst tauschen.</strong>
+            <strong class="warn">Du hast 5 oder mehr Karten und musst zuerst tauschen.</strong>
           }
         </p>
         @if (selection().source && !tradeRequired()) {
@@ -52,11 +56,11 @@
             </button>
           </div>
         } @else if (!tradeRequired()) {
-          <p>Wähle ein eigenes Land auf der Karte.</p>
+          <p class="hint">Wähle ein eigenes Land auf der Karte.</p>
         }
       }
       @case ('forcedTrade') {
-        <p>
+        <p class="lead">
           Pflichttausch: Tausche, bis du weniger als 5 Karten hast, und setze danach
           <strong>{{ view().placementQuota }}</strong> Einheiten.
         </p>
@@ -114,12 +118,14 @@
             <button type="button" (click)="cancelSelection.emit()">Auswahl aufheben</button>
           </div>
         } @else if (selection().source) {
-          <p>
+          <p class="lead">
             Von <strong>{{ name(selection().source) }}</strong>: Wähle ein markiertes Nachbarland
             als Ziel.
           </p>
         } @else {
-          <p>Wähle ein markiertes eigenes Land als Angriffsquelle oder beende die Angriffsphase.</p>
+          <p class="hint">
+            Wähle ein markiertes eigenes Land als Angriffsquelle oder beende die Angriffsphase.
+          </p>
         }
         <button type="button" (click)="act.emit({ type: 'endAttack' })" [disabled]="busy()">
           Angriff beenden
@@ -186,7 +192,7 @@
             <button type="button" (click)="cancelSelection.emit()">Auswahl aufheben</button>
           </div>
         } @else {
-          <p>
+          <p class="hint">
             Optional: Wähle ein eigenes Land mit mindestens 2 Einheiten und ein verbundenes Ziel.
           </p>
         }
@@ -195,40 +201,5 @@
         </button>
       }
     }
-  }
-
-  @if (view().hand.length > 0) {
-    <fieldset class="cards">
-      <legend>
-        Deine Karten ({{ view().hand.length }}) – nächster Tausch:
-        @if (view().nextTradeValue !== null) {
-          {{ view().nextTradeValue }} Einheiten
-        } @else {
-          je nach Kombination (3× Infanterie 4, 3× Kavallerie 6, 3× Artillerie 8, je eine 10; mit
-          Joker der höchste mögliche Wert)
-        }
-      </legend>
-      @for (card of view().hand; track card) {
-        <label>
-          <input
-            type="checkbox"
-            [checked]="chosenCards().includes(card)"
-            (change)="toggleCard(card)"
-            [disabled]="!canAct()"
-          />
-          {{ cardName(card) }}
-        </label>
-      }
-      @if (canAct() && (view().phase === 'reinforce' || view().phase === 'forcedTrade')) {
-        <button type="button" (click)="trade()" [disabled]="!canTrade() || busy()">Tauschen</button>
-        @if (chosenCards().length === 3 && !validSet()) {
-          <span role="alert"
-            >Drei gleiche oder drei verschiedene Symbole wählen{{
-              view().rules.jokers === 'classic' ? ' oder einen Joker dazunehmen' : ''
-            }}.</span
-          >
-        }
-      }
-    </fieldset>
   }
 </section>

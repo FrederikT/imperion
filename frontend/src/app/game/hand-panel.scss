@@ -1,0 +1,70 @@
+/* Karten: Karteikarten mit Symbol; gewählte Karte rückt heraus und bekommt die Magenta-Kante (a-seekarte.css) */
+:host {
+  display: contents;
+}
+
+.count-pill {
+  font: 500 0.85rem var(--sans);
+  color: var(--ink-soft);
+}
+
+.hand {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.55rem;
+  width: 100%;
+  min-height: 0;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--ink);
+  border-left-width: 4px;
+  border-radius: 0;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    border-color var(--t-fast);
+
+  &:hover:not(:disabled) {
+    transform: translateX(3px);
+    background: #fff;
+  }
+
+  &.chosen {
+    transform: translateX(8px);
+    border-color: var(--magenta);
+    background: var(--magenta-soft);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 1;
+    border-style: solid;
+  }
+}
+
+.card-icon {
+  grid-row: span 2;
+  align-self: center;
+}
+
+.card-land {
+  font: 600 0.95rem/1.2 var(--serif);
+}
+
+.card-type {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.trade {
+  margin-top: 0.5rem;
+}

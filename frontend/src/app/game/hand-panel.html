@@ -1,0 +1,47 @@
+@if (view().hand.length > 0) {
+  <section class="panel hand-panel" aria-labelledby="hand-title">
+    <h2 id="hand-title" class="panel-title">
+      Deine Karten <span class="count-pill">({{ view().hand.length }})</span>
+    </h2>
+    <ul class="hand">
+      @for (card of cards(); track card.id) {
+        <li>
+          <button
+            type="button"
+            class="card"
+            [class.chosen]="chosenCards().includes(card.id)"
+            [attr.data-symbol]="card.symbol"
+            [attr.aria-pressed]="chosenCards().includes(card.id)"
+            [disabled]="!canAct()"
+            (click)="toggleCard(card.id)"
+          >
+            <app-card-icon class="card-icon" [symbol]="card.symbol" />
+            <span class="card-land">{{ card.land }}</span>
+            <span class="card-type">{{ card.type }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="hint">
+      Nächster Tausch:
+      @if (view().nextTradeValue !== null) {
+        {{ view().nextTradeValue }} Einheiten
+      } @else {
+        je nach Kombination (3× Infanterie 4, 3× Kavallerie 6, 3× Artillerie 8, je eine 10; mit
+        Joker der höchste mögliche Wert)
+      }
+    </p>
+    @if (canAct() && tradePhase()) {
+      <div class="row trade">
+        <button type="button" (click)="trade()" [disabled]="!canTrade() || busy()">Tauschen</button>
+      </div>
+      @if (chosenCards().length === 3 && !validSet()) {
+        <p class="hint warn" role="alert">
+          Drei gleiche oder drei verschiedene Symbole wählen{{
+            view().rules.jokers === 'classic' ? ' oder einen Joker dazunehmen' : ''
+          }}.
+        </p>
+      }
+    }
+  </section>
+}

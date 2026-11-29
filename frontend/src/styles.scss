@@ -170,6 +170,98 @@ input[type='range'] {
   }
 }
 
+/* ---------- Flächen: Legendenkästen der Karte (Partie-Layout, Schritt 10.3) ---------- */
+.panel {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+
+  h2,
+  h3,
+  p,
+  ul,
+  ol,
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.panel-title {
+  margin-bottom: 0.5rem !important;
+  padding-bottom: 0.3rem;
+  font-size: 1.15rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.panel-sub {
+  margin: 0.8rem 0 0.3rem !important;
+  font: italic 400 0.95rem/1.2 var(--serif);
+  color: var(--ink-soft);
+}
+
+.lead {
+  font: 400 1.15rem/1.3 var(--serif);
+}
+
+.hint {
+  font: italic 400 1rem/1.3 var(--serif);
+  color: var(--ink-soft);
+}
+
+/* Warnung: Magenta mit Symbol, nicht nur Farbe (UI_ALTERNATIVEN §6) */
+.warn {
+  color: var(--magenta);
+  font-style: normal;
+
+  &::before {
+    content: '⚠ ';
+  }
+}
+
+/* Meldung im Aktionsbereich: Fläche in Magenta-Hell mit Warnsymbol (.warn) */
+.alert {
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--magenta);
+  border-left-width: 5px;
+  background: var(--magenta-soft);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Spielermarke: Farbe mit Symbol (--c, --on-c am Element) */
+.p-token {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  font: 600 0.8em/1 var(--sans);
+  color: var(--on-c);
+  background: var(--c);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.p-kind {
+  padding: 0 0.35em;
+  font: 500 0.75rem/1.5 var(--sans);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
 /* Reduzierte Bewegung (UI_DESIGN §4): Zustände wechseln sofort, Bewegung entfällt */
 @media (prefers-reduced-motion: reduce) {
   *,

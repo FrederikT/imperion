@@ -1,0 +1,54 @@
+/* Phasen als Kursabschnitte: Linie mit Wegpunkten */
+.phases {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.9rem 0.2rem 0;
+  color: var(--ink-soft);
+}
+
+.phase + .phase::before {
+  content: '';
+  width: 2.2rem;
+  margin-right: 0.9rem;
+  border-top: 1.5px dashed var(--rule);
+}
+
+.phase-no {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.phase.done {
+  color: var(--ink);
+
+  .phase-no {
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+}
+
+.phase.current {
+  color: var(--magenta);
+  font-weight: 600;
+
+  .phase-no {
+    color: #fff;
+    background: var(--magenta);
+    border-color: var(--magenta);
+    box-shadow: 0 0 0 3px var(--magenta-soft);
+  }
+}
