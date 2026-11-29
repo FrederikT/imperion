@@ -8,7 +8,7 @@
 >
   <defs>
     <!-- Flachwassersaum in zwei Stufen (Entwurf A) -->
-    <filter id="coast" x="-5%" y="-5%" width="110%" height="110%">
+    <filter id="map-coast" x="-5%" y="-5%" width="110%" height="110%">
       <feMorphology in="SourceAlpha" operator="dilate" radius="13" result="far" />
       <feFlood class="coast-far" />
       <feComposite in2="far" operator="in" result="farBand" />
@@ -22,7 +22,7 @@
       </feMerge>
     </filter>
     <marker
-      id="arrowhead"
+      id="map-arrowhead"
       viewBox="0 0 10 10"
       refX="7"
       refY="5"
@@ -33,7 +33,7 @@
       <path class="arrowhead" d="M0 0L10 5L0 10z" />
     </marker>
     <marker
-      id="arrowhead-move"
+      id="map-arrowhead-move"
       viewBox="0 0 10 10"
       refX="7"
       refY="5"
@@ -156,7 +156,7 @@
           [class.move-arrow]="a.move"
           [attr.d]="a.d"
           pathLength="100"
-          [attr.marker-end]="a.move ? 'url(#arrowhead-move)' : 'url(#arrowhead)'"
+          [attr.marker-end]="a.move ? 'url(#map-arrowhead-move)' : 'url(#map-arrowhead)'"
         />
       }
     }
@@ -178,7 +178,6 @@
       <g
         class="badge"
         [style.--c]="t.fill"
-        [style.--on-c]="t.onFill"
         [class.dim]="hasHints() && !isActive(t.id)"
         [class.is-source]="t.id === selected()"
         [class.is-target]="isTarget(t.id)"

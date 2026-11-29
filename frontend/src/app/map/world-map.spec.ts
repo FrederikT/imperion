@@ -366,30 +366,79 @@ describe('WorldMap', () => {
     expect(labels).toContain('Australien +2');
   });
 
-  it('plays effects from events and removes them afterwards', async () => {
-    const fixture = await render();
-    const element = fixture.nativeElement as HTMLElement;
-    fixture.componentRef.setInput('effects', {
-      seq: 1,
-      list: [
-        { territoryId: 'peru', delta: -2, hit: true, conquered: false },
-        { territoryId: 'brazil', delta: 3, hit: false, conquered: true },
-      ],
-    });
-    await fixture.whenStable();
-    await new Promise((r) => setTimeout(r, 20));
-    await fixture.whenStable();
-    expect(element.querySelector('[data-territory="peru"]')?.classList).toContain('hit');
-    expect(element.querySelector('[data-territory="brazil"]')?.classList).toContain('conquered');
-    expect(element.querySelectorAll('.badge.bump').length).toBe(2);
-    expect([...element.querySelectorAll('.float')].map((n) => n.textContent?.trim())).toEqual([
-      '−2',
-      '+3',
-    ]);
-    expect(element.querySelector('.float.minus')).not.toBeNull();
+  describe('effects', () => {
+    afterEach(() => vi.useRealTimers());
 
-    await new Promise((r) => setTimeout(r, 1500));
-    await fixture.whenStable();
-    expect(element.querySelectorAll('.hit, .conquered, .bump, .float').length).toBe(0);
+    async function advance(fixture: Awaited<ReturnType<typeof render>>, ms: number) {
+      await vi.advanceTimersByTimeAsync(ms);
+      await fixture.whenStable();
+    }
+
+    it('plays effects from events and removes them afterwards', async () => {
+      const fixture = await render();
+      vi.useFakeTimers(); // erst nach dem Rendern, sonst wartet whenStable auf die angehaltenen Timer
+      const element = fixture.nativeElement as HTMLElement;
+      fixture.componentRef.setInput('effects', {
+        seq: 1,
+        list: [
+          { territoryId: 'peru', delta: -2, hit: true, conquered: false },
+          { territoryId: 'brazil', delta: 3, hit: false, conquered: true },
+        ],
+      });
+      await advance(fixture, 50);
+      expect(element.querySelector('[data-territory="peru"]')?.classList).toContain('hit');
+      expect(element.querySelector('[data-territory="brazil"]')?.classList).toContain('conquered');
+      expect(element.querySelectorAll('.badge.bump').length).toBe(2);
+      expect([...element.querySelectorAll('.float')].map((n) => n.textContent?.trim())).toEqual([
+        '−2',
+        '+3',
+      ]);
+      expect(element.querySelector('.float.minus')).not.toBeNull();
+
+      await advance(fixture, 1500);
+      expect(element.querySelectorAll('.hit, .conquered, .bump, .float').length).toBe(0);
+    });
+
+    it('keeps a running conquest when the next message follows quickly (Review #43)', async () => {
+      const fixture = await render();
+      vi.useFakeTimers(); // erst nach dem Rendern, sonst wartet whenStable auf die angehaltenen Timer
+      const element = fixture.nativeElement as HTMLElement;
+      const brazil = () => element.querySelector('[data-territory="brazil"]')!.classList;
+      fixture.componentRef.setInput('effects', {
+        seq: 1,
+        list: [{ territoryId: 'brazil', delta: 3, hit: false, conquered: true }],
+      });
+      await advance(fixture, 50);
+      expect(brazil()).toContain('conquered');
+
+      // 400 ms später (KI-Takt) eine Nachricht für ein anderes Land
+      await advance(fixture, 350);
+      fixture.componentRef.setInput('effects', {
+        seq: 2,
+        list: [{ territoryId: 'peru', delta: 1, hit: false, conquered: false }],
+      });
+      await advance(fixture, 600);
+      expect(brazil()).toContain('conquered'); // 1000 ms nach Beginn läuft die Eroberung noch
+
+      await advance(fixture, 500);
+      expect(brazil()).not.toContain('conquered');
+    });
+
+    it('stacks two numbers on the same territory instead of overlapping them', async () => {
+      const fixture = await render();
+      vi.useFakeTimers(); // erst nach dem Rendern, sonst wartet whenStable auf die angehaltenen Timer
+      const element = fixture.nativeElement as HTMLElement;
+      fixture.componentRef.setInput('effects', {
+        seq: 1,
+        list: [
+          { territoryId: 'brazil', delta: -1, hit: true, conquered: false },
+          { territoryId: 'brazil', delta: 3, hit: false, conquered: true },
+        ],
+      });
+      await advance(fixture, 50);
+      const ys = [...element.querySelectorAll('.float')].map((n) => Number(n.getAttribute('y')));
+      expect(ys.length).toBe(2);
+      expect(ys[0] - ys[1]).toBe(24);
+    });
   });
 });

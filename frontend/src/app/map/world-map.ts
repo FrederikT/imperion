@@ -15,7 +15,7 @@ import {
 import { MapData } from '../core/map-data';
 import { PlayerSummary, TerritoryView } from '../core/protocol';
 import { PatternDefs } from './pattern-defs';
-import { onColor, playerColor } from '../core/theme';
+import { playerColor } from '../core/theme';
 import { MapEffect, arrowPath } from './map-effects';
 
 /** Symbole je Sitz, damit Spieler nicht nur über die Farbe unterscheidbar sind (UI_DESIGN §4). */
@@ -50,8 +50,6 @@ export interface TerritoryModel {
   owner: PlayerSummary | undefined;
   armies: number;
   fill: string;
-  /** Schriftfarbe auf der Spielerfarbe (`--on-c`). */
-  onFill: string;
   pattern: string;
   symbol: string;
   ariaLabel: string;
@@ -66,6 +64,7 @@ export interface MapEffects {
 /** Aufsteigende Zahl über einer Marke („+3“/„−2“). */
 export interface FloatText {
   key: string;
+  territoryId: string;
   x: number;
   y: number;
   text: string;
@@ -82,8 +81,21 @@ const CONTINENT_LABELS: Record<string, [number, number]> = {
   australia: [1415, 938],
   asia: [1330, 142],
 };
-/** Dauer, nach der Effektklassen wieder entfernt werden (längste Animation: Eroberung 1,4 s). */
-const EFFECT_MS = 1400;
+type EffectKind = 'bump' | 'hit' | 'conquered';
+/** Dauer der Animationen je Effekt (a-seekarte.css), danach wird die Klasse entfernt. */
+const EFFECT_MS: Record<EffectKind, number> = { bump: 420, hit: 500, conquered: 1400 };
+/** Dauer der aufsteigenden Zahl (1,1 s) mit etwas Reserve. */
+const FLOAT_MS = 1200;
+
+const without = (set: ReadonlySet<string>, id: string) => {
+  const next = new Set(set);
+  next.delete(id);
+  return next;
+};
+
+/** Nächster Frame; ohne `requestAnimationFrame` (Tests ohne Rendering) ein kurzer Timer. */
+const nextFrame = (fn: () => void) =>
+  typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(fn, 16);
 
 export type ArrowKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
 
@@ -212,48 +224,84 @@ export class WorldMap {
     return { d: arrowPath(a, b), move: this.phase() === 'fortify' };
   });
 
+  /** Timer je Land und Effekt (`kind:land`) bzw. je aufsteigender Zahl; abgelaufene werden entfernt. */
+  private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private floatKey = 0;
+  private destroyed = false;
+
   constructor() {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    inject(DestroyRef).onDestroy(() => timers.forEach(clearTimeout));
-    effect(() => {
-      const { seq, list } = this.effects();
-      if (list.length === 0) {
-        return;
-      }
-      untracked(() => {
-        // Erst entfernen, dann neu setzen, damit eine laufende Animation von vorn beginnt
-        this.bumping.set(new Set());
-        this.hit.set(new Set());
-        this.conquered.set(new Set());
-        const floats = list
-          .filter((e) => e.delta !== 0)
-          .map((e, i) => {
-            const [x, y] = this.badgePosition(e.territoryId);
-            return {
-              key: `${seq}-${i}`,
-              x,
-              y: y - 30,
-              text: e.delta > 0 ? `+${e.delta}` : `−${-e.delta}`,
-              plus: e.delta > 0,
-            };
-          });
-        timers.push(
-          setTimeout(() => {
-            this.bumping.set(new Set(list.map((e) => e.territoryId)));
-            this.hit.set(new Set(list.filter((e) => e.hit).map((e) => e.territoryId)));
-            this.conquered.set(new Set(list.filter((e) => e.conquered).map((e) => e.territoryId)));
-            this.floats.update((f) => [...f, ...floats]);
-          }),
-          setTimeout(() => {
-            this.bumping.set(new Set());
-            this.hit.set(new Set());
-            this.conquered.set(new Set());
-            const keys = new Set(floats.map((f) => f.key));
-            this.floats.update((f) => f.filter((x) => !keys.has(x.key)));
-          }, EFFECT_MS),
-        );
-      });
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.timers.forEach(clearTimeout);
+      this.timers.clear();
     });
+    effect(() => {
+      const { list } = this.effects();
+      untracked(() => list.forEach((e) => this.playEffect(e)));
+    });
+  }
+
+  /**
+   * Startet die Effekte eines Landes. Jedes Land und jede Art hat einen eigenen Ablauf: Eine neue Nachricht bricht nur
+   * den gleichen Effekt auf demselben Land ab und startet ihn neu (Review #43: KI-Züge kommen alle 400 ms).
+   */
+  private playEffect(effect: MapEffect): void {
+    this.restart('bump', effect.territoryId);
+    if (effect.hit) {
+      this.restart('hit', effect.territoryId);
+    }
+    if (effect.conquered) {
+      this.restart('conquered', effect.territoryId);
+    }
+    if (effect.delta !== 0) {
+      const [x, y] = this.badgePosition(effect.territoryId);
+      // Mehrere Zahlen auf demselben Land (z. B. Verlust und Eroberung) übereinander statt deckungsgleich
+      const stacked = this.floats().filter((f) => f.territoryId === effect.territoryId).length;
+      const float: FloatText = {
+        key: `f${++this.floatKey}`,
+        territoryId: effect.territoryId,
+        x,
+        y: y - 30 - stacked * 24,
+        text: effect.delta > 0 ? `+${effect.delta}` : `−${-effect.delta}`,
+        plus: effect.delta > 0,
+      };
+      this.floats.update((f) => [...f, float]);
+      this.schedule(float.key, FLOAT_MS, () =>
+        this.floats.update((f) => f.filter((x) => x.key !== float.key)),
+      );
+    }
+  }
+
+  private restart(kind: EffectKind, id: string): void {
+    const set = this.effectSet(kind);
+    const key = `${kind}:${id}`;
+    clearTimeout(this.timers.get(key));
+    this.timers.delete(key);
+    set.update((s) => without(s, id));
+    // Zwei Frames Abstand: Die entfernte Klasse muss gerendert sein, sonst beginnt die CSS-Animation nicht neu
+    nextFrame(() =>
+      nextFrame(() => {
+        if (this.destroyed) {
+          return;
+        }
+        set.update((s) => new Set(s).add(id));
+        this.schedule(key, EFFECT_MS[kind], () => set.update((s) => without(s, id)));
+      }),
+    );
+  }
+
+  private schedule(key: string, ms: number, done: () => void): void {
+    this.timers.set(
+      key,
+      setTimeout(() => {
+        this.timers.delete(key);
+        done();
+      }, ms),
+    );
+  }
+
+  private effectSet(kind: EffectKind) {
+    return kind === 'bump' ? this.bumping : kind === 'hit' ? this.hit : this.conquered;
   }
 
   /** Mittelpunkt der Einheiten-Marke eines Landes. */
@@ -311,7 +359,6 @@ export class WorldMap {
         owner,
         armies: t.armies,
         fill,
-        onFill: onColor(fill),
         pattern: patternOf(owner),
         symbol: symbolOf(owner),
         ariaLabel: `${name}, ${ownerText}, ${t.armies} ${t.armies === 1 ? 'Einheit' : 'Einheiten'}`,
