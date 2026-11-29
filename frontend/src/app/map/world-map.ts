@@ -1,17 +1,22 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
+  effect,
+  inject,
   input,
   output,
   signal,
+  untracked,
   viewChildren,
 } from '@angular/core';
 import { MapData } from '../core/map-data';
 import { PlayerSummary, TerritoryView } from '../core/protocol';
 import { PatternDefs } from './pattern-defs';
 import { playerColor } from '../core/theme';
+import { MapEffect, arrowPath } from './map-effects';
 
 /** Symbole je Sitz, damit Spieler nicht nur über die Farbe unterscheidbar sind (UI_DESIGN §4). */
 export const PLAYER_SYMBOLS = ['●', '▲', '■', '◆', '★', '✚'];
@@ -49,6 +54,48 @@ export interface TerritoryModel {
   symbol: string;
   ariaLabel: string;
 }
+
+/** Effekte einer Nachricht; `seq` steigt je Nachricht, damit gleiche Effekte erneut laufen. */
+export interface MapEffects {
+  seq: number;
+  list: readonly MapEffect[];
+}
+
+/** Aufsteigende Zahl über einer Marke („+3“/„−2“). */
+export interface FloatText {
+  key: string;
+  territoryId: string;
+  x: number;
+  y: number;
+  text: string;
+  plus: boolean;
+}
+
+/** Ausschnitt und Dekoration der Seekarte (Entwurf A, `docs/design/mockups/a-seekarte.html`). */
+export const SEEKARTE_VIEWBOX = '335 118 1250 838';
+const GRATICULE_X = Array.from({ length: 13 }, (_, i) => 240 + i * 121.5);
+const GRATICULE_Y = Array.from({ length: 9 }, (_, i) => 60 + i * 121.5);
+const CONTINENT_LABELS: Record<string, [number, number]> = {
+  'south-america': [610, 938],
+  africa: [1005, 944],
+  australia: [1415, 938],
+  asia: [1330, 142],
+};
+type EffectKind = 'bump' | 'hit' | 'conquered';
+/** Dauer der Animationen je Effekt (a-seekarte.css), danach wird die Klasse entfernt. */
+const EFFECT_MS: Record<EffectKind, number> = { bump: 420, hit: 500, conquered: 1400 };
+/** Dauer der aufsteigenden Zahl (1,1 s) mit etwas Reserve. */
+const FLOAT_MS = 1200;
+
+const without = (set: ReadonlySet<string>, id: string) => {
+  const next = new Set(set);
+  next.delete(id);
+  return next;
+};
+
+/** Nächster Frame; ohne `requestAnimationFrame` (Tests ohne Rendering) ein kurzer Timer. */
+const nextFrame = (fn: () => void) =>
+  typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(fn, 16);
 
 export type ArrowKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
 
@@ -106,6 +153,12 @@ export class WorldMap {
   readonly selected = input<string | null>(null);
   /** Hervorgehobene, gültige Ziele. */
   readonly targets = input<readonly string[]>([]);
+  /** Gewähltes Ziel (Angriff oder Bewegung): Kurslinie von der Auswahl dorthin. */
+  readonly chosenTarget = input<string | null>(null);
+  /** Phase für die Art der Kurslinie (Bewegung in Tusche, sonst Angriff in Magenta). */
+  readonly phase = input<string>('');
+  /** Effekte der letzten Nachricht (UI_ALTERNATIVEN §5). */
+  readonly effects = input<MapEffects>({ seq: 0, list: [] });
 
   readonly activated = output<string>();
   /** Tastaturfokus-Wechsel (für eine Infozeile außerhalb der Karte). */
@@ -118,6 +171,144 @@ export class WorldMap {
   readonly keyboardFocus = signal<string | null>(null);
 
   private readonly elements = viewChildren<ElementRef<SVGGElement>>('territory');
+
+  /** Länder bzw. Marken mit laufendem Effekt. */
+  readonly bumping = signal<ReadonlySet<string>>(new Set());
+  readonly hit = signal<ReadonlySet<string>>(new Set());
+  readonly conquered = signal<ReadonlySet<string>>(new Set());
+  readonly floats = signal<readonly FloatText[]>([]);
+
+  readonly viewBox = SEEKARTE_VIEWBOX;
+  readonly graticuleX = GRATICULE_X;
+  readonly graticuleY = GRATICULE_Y;
+  /** Kompassrose: 16 Strahlen, lang/mittel/kurz. */
+  readonly rose = Array.from({ length: 16 }, (_, i) => {
+    const long = i % 4 === 0;
+    const r = long ? 62 : i % 2 === 0 ? 44 : 28;
+    const w = long ? 7 : 4;
+    return {
+      rotate: `rotate(${i * 22.5})`,
+      long,
+      dark: `M0 ${-r}L${w} 0L0 0Z`,
+      light: `M0 ${-r}L${-w} 0L0 0Z`,
+    };
+  });
+
+  readonly continentLabels = computed(() => {
+    const data = this.data();
+    const badge = (id: string) => this.badgePosition(id);
+    return data.map.logic.continents.map((c) => {
+      const ids = data.map.logic.territories.filter((t) => t.continent === c.id).map((t) => t.id);
+      const manual = CONTINENT_LABELS[c.id];
+      const x = manual ? manual[0] : ids.reduce((sum, id) => sum + badge(id)[0], 0) / ids.length;
+      const y = manual ? manual[1] : Math.min(...ids.map((id) => badge(id)[1])) - 46;
+      return { id: c.id, x, y, text: `${data.continentName(c.id)} +${c.bonus}` };
+    });
+  });
+
+  /** Es gibt wählbare Länder: die übrigen treten zurück. */
+  readonly hasHints = computed(() => this.targets().length > 0);
+
+  /** Kurslinie von der Auswahl zum gewählten Ziel; über den Kartenrand (Alaska–Kamtschatka) keine Linie. */
+  readonly arrow = computed(() => {
+    const from = this.selected();
+    const to = this.chosenTarget();
+    if (!from || !to || !this.labels()[from] || !this.labels()[to]) {
+      return null;
+    }
+    const a = this.badgePosition(from);
+    const b = this.badgePosition(to);
+    if (Math.abs(a[0] - b[0]) > 960) {
+      return null;
+    }
+    return { d: arrowPath(a, b), move: this.phase() === 'fortify' };
+  });
+
+  /** Timer je Land und Effekt (`kind:land`) bzw. je aufsteigender Zahl; abgelaufene werden entfernt. */
+  private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private floatKey = 0;
+  private destroyed = false;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.timers.forEach(clearTimeout);
+      this.timers.clear();
+    });
+    effect(() => {
+      const { list } = this.effects();
+      untracked(() => list.forEach((e) => this.playEffect(e)));
+    });
+  }
+
+  /**
+   * Startet die Effekte eines Landes. Jedes Land und jede Art hat einen eigenen Ablauf: Eine neue Nachricht bricht nur
+   * den gleichen Effekt auf demselben Land ab und startet ihn neu (Review #43: KI-Züge kommen alle 400 ms).
+   */
+  private playEffect(effect: MapEffect): void {
+    this.restart('bump', effect.territoryId);
+    if (effect.hit) {
+      this.restart('hit', effect.territoryId);
+    }
+    if (effect.conquered) {
+      this.restart('conquered', effect.territoryId);
+    }
+    if (effect.delta !== 0) {
+      const [x, y] = this.badgePosition(effect.territoryId);
+      // Mehrere Zahlen auf demselben Land (z. B. Verlust und Eroberung) übereinander statt deckungsgleich
+      const stacked = this.floats().filter((f) => f.territoryId === effect.territoryId).length;
+      const float: FloatText = {
+        key: `f${++this.floatKey}`,
+        territoryId: effect.territoryId,
+        x,
+        y: y - 30 - stacked * 24,
+        text: effect.delta > 0 ? `+${effect.delta}` : `−${-effect.delta}`,
+        plus: effect.delta > 0,
+      };
+      this.floats.update((f) => [...f, float]);
+      this.schedule(float.key, FLOAT_MS, () =>
+        this.floats.update((f) => f.filter((x) => x.key !== float.key)),
+      );
+    }
+  }
+
+  private restart(kind: EffectKind, id: string): void {
+    const set = this.effectSet(kind);
+    const key = `${kind}:${id}`;
+    clearTimeout(this.timers.get(key));
+    this.timers.delete(key);
+    set.update((s) => without(s, id));
+    // Zwei Frames Abstand: Die entfernte Klasse muss gerendert sein, sonst beginnt die CSS-Animation nicht neu
+    nextFrame(() =>
+      nextFrame(() => {
+        if (this.destroyed) {
+          return;
+        }
+        set.update((s) => new Set(s).add(id));
+        this.schedule(key, EFFECT_MS[kind], () => set.update((s) => without(s, id)));
+      }),
+    );
+  }
+
+  private schedule(key: string, ms: number, done: () => void): void {
+    this.timers.set(
+      key,
+      setTimeout(() => {
+        this.timers.delete(key);
+        done();
+      }, ms),
+    );
+  }
+
+  private effectSet(kind: EffectKind) {
+    return kind === 'bump' ? this.bumping : kind === 'hit' ? this.hit : this.conquered;
+  }
+
+  /** Mittelpunkt der Einheiten-Marke eines Landes. */
+  badgePosition(id: string): [number, number] {
+    const [x, y] = this.labels()[id] ?? [0, 0];
+    return [x + this.labelOffset(), y + this.labelOffset()];
+  }
 
   readonly transform = computed(() => {
     const t = this.data().map.geometry.derivedMapGroupTransform;
@@ -159,6 +350,7 @@ export class WorldMap {
         : isNeutral(owner)
           ? 'Neutral'
           : `${owner.name} (${data.colorName(owner.colorId)})`;
+      const fill = owner && !isNeutral(owner) ? playerColor(owner.colorId) : playerColor(undefined);
       return {
         id: t.id,
         name,
@@ -166,7 +358,7 @@ export class WorldMap {
         label: geometry.labelPosition,
         owner,
         armies: t.armies,
-        fill: owner && !isNeutral(owner) ? playerColor(owner.colorId) : playerColor(undefined),
+        fill,
         pattern: patternOf(owner),
         symbol: symbolOf(owner),
         ariaLabel: `${name}, ${ownerText}, ${t.armies} ${t.armies === 1 ? 'Einheit' : 'Einheiten'}`,
@@ -180,6 +372,9 @@ export class WorldMap {
   readonly selectedModel = computed(
     () => this.models().find((m) => m.id === this.selected()) ?? null,
   );
+  readonly chosenModel = computed(
+    () => this.models().find((m) => m.id === this.chosenTarget()) ?? null,
+  );
   readonly focusedModel = computed(
     () => this.models().find((m) => m.id === this.keyboardFocus()) ?? null,
   );
@@ -191,6 +386,11 @@ export class WorldMap {
 
   isTarget(id: string): boolean {
     return this.targets().includes(id);
+  }
+
+  /** Ob ein Land wählbar ist oder als Quelle gilt (bleibt beim Zurücktreten der übrigen Länder kräftig). */
+  isActive(id: string): boolean {
+    return this.isTarget(id) || id === this.selected();
   }
 
   onKeydown(event: KeyboardEvent, id: string): void {

@@ -1,22 +1,88 @@
+/* Karte im Stil „Seekarte“ (E-22). Werte aus docs/design/mockups/a-seekarte.css und shared/base.css (Karte). */
 :host {
   display: block;
 }
 
 .map {
+  display: block;
   width: 100%;
   height: auto;
   max-height: 80vh;
+  background: var(--sea);
+  border: 1px solid var(--ink);
+
+  text {
+    text-anchor: middle;
+    pointer-events: none;
+    user-select: none;
+  }
 }
 
+/* ---------- Wasser und Dekoration ---------- */
 .sea {
-  fill: #1d6fa5;
+  fill: var(--sea);
+}
+
+.coast-far {
+  flood-color: var(--coast-far);
+}
+
+.coast-near {
+  flood-color: var(--coast-near);
+}
+
+.graticule {
+  stroke: var(--sea-line);
+  stroke-width: 1;
+}
+
+.rose circle {
+  fill: none;
+  stroke: var(--magenta);
+  stroke-width: 1.2;
+}
+
+.rose-point {
+  fill: var(--magenta);
+  stroke: var(--magenta);
+  stroke-width: 0.6;
+}
+
+.rose-point.light {
+  fill: var(--sea);
+}
+
+.rose text,
+.sea-name {
+  font: italic 400 22px var(--serif);
+  fill: var(--sea-label);
+  letter-spacing: 0.12em;
+}
+
+.rose text {
+  fill: var(--magenta);
+  letter-spacing: 0;
+}
+
+.continent-label {
+  font: 600 19px var(--serif);
+  fill: var(--ink);
+  letter-spacing: 0.04em;
+  paint-order: stroke;
+  stroke: var(--sea);
+  stroke-width: 5px;
 }
 
 .sea-route {
-  stroke: #ffffff;
-  stroke-width: 4;
-  stroke-dasharray: 10 8;
-  opacity: 0.8;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+/* ---------- Länder ---------- */
+.lands {
+  filter: url(#map-coast); /* Flachwassersaum in zwei Stufen */
 }
 
 .territory {
@@ -24,73 +90,237 @@
   outline: none;
 
   .land {
-    stroke: #ffffff;
-    stroke-width: 1;
+    fill: var(--c);
+    stroke: var(--ink);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    transition: fill var(--t-slow) var(--ease-out);
+  }
+
+  .pattern {
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  &:hover .land {
+    fill: color-mix(in oklab, var(--c) 82%, white);
   }
 }
 
-.pattern {
-  pointer-events: none;
+/* Wenn es etwas zu wählen gibt, treten alle anderen Länder zurück */
+.map.has-hints .territory:not(.can-act):not(.is-source) {
+  .land {
+    fill: color-mix(in oklab, var(--c) 45%, var(--paper));
+  }
+
+  .pattern {
+    opacity: 0.15;
+  }
 }
 
-/* Markierungen: eigene Ebene über allen Ländern, Doppelkontur mit Farben außerhalb der Spielerpalette */
-.overlay {
+.territory.hit .land {
+  animation: hit 500ms var(--ease-out);
+}
+
+@keyframes hit {
+  30% {
+    fill: #fff;
+  }
+}
+
+.territory.conquered .land {
+  animation: conquered 1400ms var(--ease-out);
+}
+
+@keyframes conquered {
+  0%,
+  25% {
+    fill: #fff;
+    stroke: var(--magenta);
+    stroke-width: 6;
+  }
+  60% {
+    stroke: var(--magenta);
+    stroke-width: 6;
+  }
+}
+
+/* ---------- Markierungen: Halo in Papierweiß, Kontur darüber, Farben außerhalb der Spielerpalette ---------- */
+.marks {
   pointer-events: none;
 
   path {
     fill: none;
     stroke-linejoin: round;
+    stroke-linecap: round;
   }
 
   .mark-halo {
-    stroke: #ffffff;
-  }
-
-  .mark-halo.target {
-    stroke-width: 9;
-  }
-
-  .mark.target {
-    stroke: #1b1b1b;
-    stroke-width: 4;
-    stroke-dasharray: 10 6;
-  }
-
-  .mark-halo.selected {
-    stroke-width: 13;
+    stroke: #fff;
+    stroke-width: 11;
   }
 
   .mark.selected {
-    stroke: #1b1b1b;
-    stroke-width: 7;
+    stroke: var(--ink);
+    stroke-width: 5;
   }
 
-  /* Fokus: breiteste Markierung, dunkel–hell–dunkel; außen bleibt ein dunkler Rand (3:1 gegen Weiß und jede
-     helle Spielerfarbe), innen eine weiße Linie (21:1 gegen Schwarz). */
+  .mark.target,
+  .mark.chosen-target {
+    stroke: var(--magenta);
+    stroke-width: 4;
+    stroke-dasharray: 9 7;
+    animation: march 900ms linear infinite;
+  }
+
+  .mark.chosen-target {
+    stroke-dasharray: none;
+    stroke-width: 6;
+    animation: none;
+  }
+
+  /* Fokus: breiteste Markierung, dunkel–hell–dunkel; bleibt bei Fokus = Auswahl als äußerer Rand sichtbar */
   .mark-outer.focus {
-    stroke: #1b1b1b;
-    stroke-width: 31;
+    stroke: var(--ink);
+    stroke-width: 19;
   }
 
   .mark-halo.focus {
-    stroke-width: 23;
+    stroke-width: 14;
   }
 
   .mark.focus {
-    stroke: #1b1b1b;
-    stroke-width: 5;
-    stroke-dasharray: 2 5;
+    stroke: var(--ink);
+    stroke-width: 6;
+  }
+
+  /* Auswahl breiter als Ziel, damit sie auch unter einem Ziel-Halo erkennbar bleibt */
+  .mark-halo.selected {
+    stroke-width: 12;
   }
 }
 
-.badge {
+@keyframes march {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+/* ---------- Kurslinie und aufsteigende Zahlen ---------- */
+.fx {
   pointer-events: none;
 
-  circle {
-    stroke: #111111;
-    stroke-width: 2;
+  path {
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+}
+
+/* Angriff als abgesteckter Kurs: Linie zeichnet sich einmal, bleibt dann stehen */
+.attack-arrow,
+.move-arrow {
+  stroke: var(--magenta);
+  stroke-width: 5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: plot var(--t-slow) var(--ease-out) forwards;
+}
+
+.move-arrow {
+  stroke: var(--ink);
+}
+
+.arrowhead {
+  fill: var(--magenta);
+}
+
+.arrowhead.move {
+  fill: var(--ink);
+}
+
+@keyframes plot {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.float {
+  font: 600 26px var(--sans);
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+  animation: float 1100ms var(--ease-out) forwards;
+}
+
+.float.plus {
+  fill: var(--ink);
+}
+
+.float.minus {
+  fill: var(--magenta);
+}
+
+@keyframes float {
+  to {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+
+/* ---------- Einheiten-Marke: Papierscheibe, Zahl in Tusche (lesbar auf jeder Landfarbe) ---------- */
+.badges {
+  pointer-events: none;
+}
+
+.badge-body {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.badge-bg {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.badge {
+  text {
+    fill: var(--ink);
   }
 
+  .symbol {
+    font: 12px var(--sans);
+  }
+
+  .count {
+    font: 600 19px var(--sans);
+  }
+
+  &.dim {
+    opacity: 0.55;
+  }
+
+  &.is-source {
+    .badge-bg {
+      fill: var(--ink);
+    }
+
+    text {
+      fill: #fff;
+    }
+  }
+
+  &.is-target .badge-bg {
+    stroke: var(--magenta);
+    stroke-width: 3.5;
+  }
+
+  &.bump .badge-body {
+    animation: bump 420ms var(--ease-out);
+  }
+
+  /* Ringe am Abzeichen zusätzlich zur Landkontur (F-57): auch bei kleinen Ländern sichtbar */
   .target-ring-halo,
   .target-ring,
   .selected-ring-halo,
@@ -100,52 +330,36 @@
     fill: none;
   }
 
-  .target-ring-halo {
-    stroke: #ffffff;
+  .target-ring-halo,
+  .selected-ring-halo {
+    stroke: #fff;
     stroke-width: 7;
   }
 
   .target-ring {
-    stroke: #1b1b1b;
+    stroke: var(--magenta);
     stroke-width: 3;
     stroke-dasharray: 6 4;
   }
 
-  .selected-ring-halo {
-    stroke: #ffffff;
-    stroke-width: 9;
-  }
-
   .selected-ring {
-    stroke: #1b1b1b;
-    stroke-width: 5;
+    stroke: var(--ink);
+    stroke-width: 4;
   }
 
   .focus-ring-outer {
-    stroke: #1b1b1b;
+    stroke: var(--ink);
     stroke-width: 8;
   }
 
   .focus-ring {
-    stroke: #ffffff;
+    stroke: #fff;
     stroke-width: 3;
   }
+}
 
-  text {
-    text-anchor: middle;
-    font-family: system-ui, sans-serif;
-    font-weight: 700;
-    fill: #111111;
-    paint-order: stroke;
-    stroke: #ffffff;
-    stroke-width: 3px;
-  }
-
-  .symbol {
-    font-size: 15px;
-  }
-
-  .count {
-    font-size: 16px;
+@keyframes bump {
+  35% {
+    transform: scale(1.45);
   }
 }

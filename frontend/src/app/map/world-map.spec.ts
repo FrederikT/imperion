@@ -151,10 +151,8 @@ describe('WorldMap', () => {
     expect(element.querySelectorAll('.overlay .mark.target').length).toBe(2);
     expect(element.querySelectorAll('.overlay .mark.selected').length).toBe(1);
     expect(element.querySelectorAll('.target-ring').length).toBe(2);
-    // Markierungsebene liegt nach allen Ländern (wird zuletzt gezeichnet)
-    expect(
-      element.querySelector('.overlay')?.previousElementSibling?.getAttribute('data-territory'),
-    ).toBe(mapJson.logic.territories.at(-1)!.id);
+    // Markierungsebene liegt direkt über der Ländergruppe (wird danach gezeichnet)
+    expect(element.querySelector('.overlay')?.previousElementSibling?.classList).toContain('lands');
   });
 
   it('shows focus, selection and target simultaneously', async () => {
@@ -314,5 +312,133 @@ describe('WorldMap', () => {
     expect(element.querySelector('[data-territory="alaska"]')?.getAttribute('aria-label')).toBe(
       'Alaska, Neutral, 3 Einheiten',
     );
+  });
+
+  it('dims everything but the selectable territories and the source (Seekarte)', async () => {
+    const fixture = await render('brazil', ['peru', 'venezuela']);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('svg.map')?.classList).toContain('has-hints');
+    expect(element.querySelectorAll('.territory.can-act').length).toBe(2);
+    expect(element.querySelector('[data-territory="brazil"]')?.classList).toContain('is-source');
+    // Marken: 42 minus Quelle und zwei Ziele treten zurück
+    expect(element.querySelectorAll('.badge.dim').length).toBe(39);
+    expect(element.querySelectorAll('.badge.is-target').length).toBe(2);
+  });
+
+  it('has no hints and no dimming without selectable territories', async () => {
+    const fixture = await render();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('svg.map')?.classList).not.toContain('has-hints');
+    expect(element.querySelectorAll('.badge.dim').length).toBe(0);
+  });
+
+  it('plots the course from source to chosen target, in ink when fortifying', async () => {
+    const fixture = await render('brazil', ['peru', 'venezuela']);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.attack-arrow')).toBeNull();
+
+    fixture.componentRef.setInput('chosenTarget', 'peru');
+    fixture.componentRef.setInput('phase', 'attack');
+    await fixture.whenStable();
+    expect(element.querySelector('.attack-arrow')?.getAttribute('d')).toMatch(/^M[\d.-]+ [\d.-]+Q/);
+    expect(element.querySelectorAll('.mark.chosen-target').length).toBe(1);
+    expect(element.querySelectorAll('.mark.target').length).toBe(1); // das gewählte Ziel nur einmal markiert
+
+    fixture.componentRef.setInput('phase', 'fortify');
+    await fixture.whenStable();
+    expect(element.querySelector('.attack-arrow')).toBeNull();
+    expect(element.querySelector('.move-arrow')).not.toBeNull();
+  });
+
+  it('draws no course across the map edge (Alaska–Kamchatka)', async () => {
+    const fixture = await render('alaska', ['kamchatka']);
+    fixture.componentRef.setInput('chosenTarget', 'kamchatka');
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.attack-arrow')).toBeNull();
+  });
+
+  it('labels the continents with name and bonus', async () => {
+    const fixture = await render();
+    const labels = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('.continent-label'),
+    ].map((n) => n.textContent?.trim());
+    expect(labels.length).toBe(mapJson.logic.continents.length);
+    expect(labels).toContain('Australien +2');
+  });
+
+  describe('effects', () => {
+    afterEach(() => vi.useRealTimers());
+
+    async function advance(fixture: Awaited<ReturnType<typeof render>>, ms: number) {
+      await vi.advanceTimersByTimeAsync(ms);
+      await fixture.whenStable();
+    }
+
+    it('plays effects from events and removes them afterwards', async () => {
+      const fixture = await render();
+      vi.useFakeTimers(); // erst nach dem Rendern, sonst wartet whenStable auf die angehaltenen Timer
+      const element = fixture.nativeElement as HTMLElement;
+      fixture.componentRef.setInput('effects', {
+        seq: 1,
+        list: [
+          { territoryId: 'peru', delta: -2, hit: true, conquered: false },
+          { territoryId: 'brazil', delta: 3, hit: false, conquered: true },
+        ],
+      });
+      await advance(fixture, 50);
+      expect(element.querySelector('[data-territory="peru"]')?.classList).toContain('hit');
+      expect(element.querySelector('[data-territory="brazil"]')?.classList).toContain('conquered');
+      expect(element.querySelectorAll('.badge.bump').length).toBe(2);
+      expect([...element.querySelectorAll('.float')].map((n) => n.textContent?.trim())).toEqual([
+        '−2',
+        '+3',
+      ]);
+      expect(element.querySelector('.float.minus')).not.toBeNull();
+
+      await advance(fixture, 1500);
+      expect(element.querySelectorAll('.hit, .conquered, .bump, .float').length).toBe(0);
+    });
+
+    it('keeps a running conquest when the next message follows quickly (Review #43)', async () => {
+      const fixture = await render();
+      vi.useFakeTimers(); // erst nach dem Rendern, sonst wartet whenStable auf die angehaltenen Timer
+      const element = fixture.nativeElement as HTMLElement;
+      const brazil = () => element.querySelector('[data-territory="brazil"]')!.classList;
+      fixture.componentRef.setInput('effects', {
+        seq: 1,
+        list: [{ territoryId: 'brazil', delta: 3, hit: false, conquered: true }],
+      });
+      await advance(fixture, 50);
+      expect(brazil()).toContain('conquered');
+
+      // 400 ms später (KI-Takt) eine Nachricht für ein anderes Land
+      await advance(fixture, 350);
+      fixture.componentRef.setInput('effects', {
+        seq: 2,
+        list: [{ territoryId: 'peru', delta: 1, hit: false, conquered: false }],
+      });
+      await advance(fixture, 600);
+      expect(brazil()).toContain('conquered'); // 1000 ms nach Beginn läuft die Eroberung noch
+
+      await advance(fixture, 500);
+      expect(brazil()).not.toContain('conquered');
+    });
+
+    it('stacks two numbers on the same territory instead of overlapping them', async () => {
+      const fixture = await render();
+      vi.useFakeTimers(); // erst nach dem Rendern, sonst wartet whenStable auf die angehaltenen Timer
+      const element = fixture.nativeElement as HTMLElement;
+      fixture.componentRef.setInput('effects', {
+        seq: 1,
+        list: [
+          { territoryId: 'brazil', delta: -1, hit: true, conquered: false },
+          { territoryId: 'brazil', delta: 3, hit: false, conquered: true },
+        ],
+      });
+      await advance(fixture, 50);
+      const ys = [...element.querySelectorAll('.float')].map((n) => Number(n.getAttribute('y')));
+      expect(ys.length).toBe(2);
+      expect(ys[0] - ys[1]).toBe(24);
+    });
   });
 });

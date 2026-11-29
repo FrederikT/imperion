@@ -1,29 +1,103 @@
 <app-pattern-defs prefix="p-" />
 <svg
   class="map"
-  viewBox="0 0 1920 1080"
+  [class.has-hints]="hasHints()"
+  [attr.viewBox]="viewBox"
   role="group"
   aria-label="Weltkarte: Pfeiltasten wechseln zum Nachbarland, Enter wählt aus"
 >
-  <rect class="sea" width="1920" height="1080" />
+  <defs>
+    <!-- Flachwassersaum in zwei Stufen (Entwurf A) -->
+    <filter id="map-coast" x="-5%" y="-5%" width="110%" height="110%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="13" result="far" />
+      <feFlood class="coast-far" />
+      <feComposite in2="far" operator="in" result="farBand" />
+      <feMorphology in="SourceAlpha" operator="dilate" radius="6" result="near" />
+      <feFlood class="coast-near" />
+      <feComposite in2="near" operator="in" result="nearBand" />
+      <feMerge>
+        <feMergeNode in="farBand" />
+        <feMergeNode in="nearBand" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker
+      id="map-arrowhead"
+      viewBox="0 0 10 10"
+      refX="7"
+      refY="5"
+      markerWidth="5"
+      markerHeight="5"
+      orient="auto-start-reverse"
+    >
+      <path class="arrowhead" d="M0 0L10 5L0 10z" />
+    </marker>
+    <marker
+      id="map-arrowhead-move"
+      viewBox="0 0 10 10"
+      refX="7"
+      refY="5"
+      markerWidth="5"
+      markerHeight="5"
+      orient="auto-start-reverse"
+    >
+      <path class="arrowhead move" d="M0 0L10 5L0 10z" />
+    </marker>
+  </defs>
 
-  @for (r of seaRoutes(); track $index) {
-    <line
-      class="sea-route"
-      [attr.x1]="r.x1"
-      [attr.y1]="r.y1"
-      [attr.x2]="r.x2"
-      [attr.y2]="r.y2"
-      aria-hidden="true"
-    />
-  }
+  <rect class="sea" x="-1000" y="-1000" width="3920" height="3080" />
 
-  <g [attr.transform]="transform()">
+  <!-- Kartennetz, Kompassrose und Meeresnamen: reine Dekoration unter den Ländern -->
+  <g class="sea-decor" aria-hidden="true">
+    @for (x of graticuleX; track $index) {
+      <line class="graticule" [attr.x1]="x" y1="0" [attr.x2]="x" y2="1080" />
+    }
+    @for (y of graticuleY; track $index) {
+      <line class="graticule" x1="0" [attr.y1]="y" x2="1920" [attr.y2]="y" />
+    }
+    <g class="rose" transform="translate(468 838)">
+      <circle r="74" />
+      <circle r="66" />
+      @for (p of rose; track $index) {
+        <path
+          class="rose-point"
+          [class.long]="p.long"
+          [attr.transform]="p.rotate"
+          [attr.d]="p.dark"
+        />
+        <path class="rose-point light" [attr.transform]="p.rotate" [attr.d]="p.light" />
+      }
+      <text y="-82">N</text>
+    </g>
+    <text class="sea-name" x="455" y="560">Pazifik</text>
+    <text class="sea-name" x="806" y="462">Atlantik</text>
+    <text class="sea-name" x="1262" y="800">Indischer Ozean</text>
+  </g>
+
+  <g class="routes" aria-hidden="true">
+    @for (r of seaRoutes(); track $index) {
+      <line class="sea-route" [attr.x1]="r.x1" [attr.y1]="r.y1" [attr.x2]="r.x2" [attr.y2]="r.y2" />
+    }
+  </g>
+
+  <g class="continent-labels" aria-hidden="true">
+    @for (c of continentLabels(); track c.id) {
+      <text class="continent-label" [attr.x]="c.x" [attr.y]="c.y">{{ c.text }}</text>
+    }
+  </g>
+
+  <g class="lands" [attr.transform]="transform()">
     @for (t of models(); track t.id) {
       <g
         #territory
         class="territory"
         role="button"
+        [style.--c]="t.fill"
+        [class.can-act]="isTarget(t.id)"
+        [class.is-source]="t.id === selected()"
+        [class.is-target]="isTarget(t.id)"
+        [class.hit]="hit().has(t.id)"
+        [class.conquered]="conquered().has(t.id)"
         [attr.tabindex]="t.id === tabStop() ? 0 : -1"
         [attr.aria-label]="t.ariaLabel"
         [attr.aria-pressed]="t.id === selected()"
@@ -45,51 +119,91 @@
         }
       </g>
     }
+  </g>
 
-    <!--
-      Markierungen über allen Ländern. Der Fokus wird zuerst und am breitesten gezeichnet (dunkel–hell–dunkel), Ziel und
-      Auswahl darüber; so bleibt bei Fokus = Auswahl/Ziel jede Markierung sichtbar (der Fokus als äußerer Rand).
-    -->
-    <g class="overlay" aria-hidden="true">
-      @if (focusedModel(); as f) {
-        <path class="mark-outer focus" [attr.d]="f.path" />
-        <path class="mark-halo focus" [attr.d]="f.path" />
-        <path class="mark focus" [attr.d]="f.path" />
-      }
-      @for (t of targetModels(); track t.id) {
+  <!--
+    Markierungen über allen Ländern. Der Fokus wird zuerst und am breitesten gezeichnet (dunkel–hell–dunkel), Ziel und
+    Auswahl darüber; so bleibt bei Fokus = Auswahl/Ziel jede Markierung sichtbar (der Fokus als äußerer Rand).
+  -->
+  <g class="marks overlay" [attr.transform]="transform()" aria-hidden="true">
+    @if (focusedModel(); as f) {
+      <path class="mark-outer focus" [attr.d]="f.path" />
+      <path class="mark-halo focus" [attr.d]="f.path" />
+      <path class="mark focus" [attr.d]="f.path" />
+    }
+    @for (t of targetModels(); track t.id) {
+      @if (t.id !== chosenTarget()) {
         <path class="mark-halo target" [attr.d]="t.path" />
         <path class="mark target" [attr.d]="t.path" />
       }
-      @if (selectedModel(); as s) {
-        <path class="mark-halo selected" [attr.d]="s.path" />
-        <path class="mark selected" [attr.d]="s.path" />
-      }
-    </g>
+    }
+    @if (chosenModel(); as c) {
+      <path class="mark-halo chosen-target" [attr.d]="c.path" />
+      <path class="mark chosen-target" [attr.d]="c.path" />
+    }
+    @if (selectedModel(); as s) {
+      <path class="mark-halo selected" [attr.d]="s.path" />
+      <path class="mark selected" [attr.d]="s.path" />
+    }
   </g>
 
-  @for (t of models(); track t.id) {
-    <g
-      class="badge"
-      [attr.transform]="
-        'translate(' + (t.label[0] + labelOffset()) + ' ' + (t.label[1] + labelOffset()) + ')'
-      "
-      aria-hidden="true"
-    >
-      @if (t.id === keyboardFocus()) {
-        <circle class="focus-ring-outer" r="31" />
-        <circle class="focus-ring" r="31" />
+  <g class="fx" aria-hidden="true">
+    @if (arrow(); as a) {
+      <!-- Neuer Pfad = neues Element, damit sich die Kurslinie bei neuem Ziel erneut zeichnet -->
+      @for (k of [a.d]; track k) {
+        <path
+          [class.attack-arrow]="!a.move"
+          [class.move-arrow]="a.move"
+          [attr.d]="a.d"
+          pathLength="100"
+          [attr.marker-end]="a.move ? 'url(#map-arrowhead-move)' : 'url(#map-arrowhead)'"
+        />
       }
-      @if (isTarget(t.id)) {
-        <circle class="target-ring-halo" r="25" />
-        <circle class="target-ring" r="25" />
-      }
-      @if (t.id === selected()) {
-        <circle class="selected-ring-halo" r="24" />
-        <circle class="selected-ring" r="24" />
-      }
-      <circle r="20" [attr.fill]="t.fill" />
-      <text class="symbol" y="-3">{{ t.symbol }}</text>
-      <text class="count" y="15">{{ t.armies }}</text>
-    </g>
-  }
+    }
+    @for (f of floats(); track f.key) {
+      <text
+        class="float"
+        [class.plus]="f.plus"
+        [class.minus]="!f.plus"
+        [attr.x]="f.x"
+        [attr.y]="f.y"
+      >
+        {{ f.text }}
+      </text>
+    }
+  </g>
+
+  <g class="badges" aria-hidden="true">
+    @for (t of models(); track t.id) {
+      <g
+        class="badge"
+        [style.--c]="t.fill"
+        [class.dim]="hasHints() && !isActive(t.id)"
+        [class.is-source]="t.id === selected()"
+        [class.is-target]="isTarget(t.id)"
+        [class.bump]="bumping().has(t.id)"
+        [attr.transform]="
+          'translate(' + (t.label[0] + labelOffset()) + ' ' + (t.label[1] + labelOffset()) + ')'
+        "
+      >
+        <g class="badge-body">
+          @if (t.id === keyboardFocus()) {
+            <circle class="focus-ring-outer" r="31" />
+            <circle class="focus-ring" r="31" />
+          }
+          @if (isTarget(t.id)) {
+            <circle class="target-ring-halo" r="25" />
+            <circle class="target-ring" r="25" />
+          }
+          @if (t.id === selected()) {
+            <circle class="selected-ring-halo" r="24" />
+            <circle class="selected-ring" r="24" />
+          }
+          <circle class="badge-bg" r="20" />
+          <text class="symbol" y="-3">{{ t.symbol }}</text>
+          <text class="count" y="15">{{ t.armies }}</text>
+        </g>
+      </g>
+    }
+  </g>
 </svg>

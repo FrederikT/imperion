@@ -8,6 +8,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
   viewChild,
   ElementRef,
 } from '@angular/core';
@@ -17,7 +18,8 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GameAction, GameEvent, GamePhase, PlayerView } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { PatternDefs } from '../map/pattern-defs';
-import { WorldMap, isNeutral, patternOf, symbolOf } from '../map/world-map';
+import { MapEffects, WorldMap, isNeutral, patternOf, symbolOf } from '../map/world-map';
+import { PendingConquest, effectsFromEvents } from '../map/map-effects';
 import { playerColor } from '../core/theme';
 import { describeEvent } from './event-text';
 import { missionText } from './missions';
@@ -212,6 +214,31 @@ export class GamePage implements OnInit, OnDestroy {
   private readonly handoverButton = viewChild<ElementRef<HTMLButtonElement>>('handoverButton');
   private readonly focusHandover = effect(() => this.handoverButton()?.nativeElement.focus());
   private lastTurnKey = '';
+
+  /** Effekte der letzten Nachricht für die Karte (UI_ALTERNATIVEN §5); laufen auch bei KI-Zügen. */
+  readonly mapEffects = signal<MapEffects>({ seq: 0, list: [] });
+  private pendingConquest: PendingConquest | null = null;
+  private eventsSeen = false;
+  private readonly onEvents = effect(() => {
+    const events = this.client.lastEvents();
+    untracked(() => {
+      // Beim Öffnen der Seite die Ereignisse der letzten Nachricht nicht noch einmal abspielen (Review #43)
+      if (!this.eventsSeen) {
+        this.eventsSeen = true;
+        return;
+      }
+      // Leere Ereignisliste = Snapshot (Lücke, Neuverbindung): eine offene Eroberung ist nicht mehr verlässlich
+      if (events.length === 0) {
+        this.pendingConquest = null;
+        return;
+      }
+      const result = effectsFromEvents(events, this.pendingConquest);
+      this.pendingConquest = result.pending;
+      if (result.effects.length > 0) {
+        this.mapEffects.update((m) => ({ seq: m.seq + 1, list: result.effects }));
+      }
+    });
+  });
   private lastPhaseKey = '';
 
   /** Letzte Kampfrunde für die Kampfanzeige. */
