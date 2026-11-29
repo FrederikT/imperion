@@ -41,7 +41,10 @@ test('Zwei Menschen und eine KI am selben Gerät', async ({ page, request }) => 
     map,
     20_000,
     (v) =>
-      v.turn >= 1 && kindOf(v, v.currentPlayer) === 'human' && kindOf(v, successor(v)) === 'ai',
+      v.turn >= 1 &&
+      kindOf(v, v.currentPlayer) === 'human' &&
+      kindOf(v, successor(v)) === 'ai' &&
+      v.hand.length > 0,
   );
   const human = view.players.find((p) => p.id === view.currentPlayer)!.name;
 
@@ -50,9 +53,7 @@ test('Zwei Menschen und eine KI am selben Gerät', async ({ page, request }) => 
   await expect(dialog).toContainText(`Übergabe an ${human}`, { timeout: 30_000 });
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveCount(0);
-  if (view.hand.length > 0) {
-    await expect(page.getByText(/Deine Karten \(\d+\)/)).toBeVisible();
-  }
+  await expect(page.getByText(/Deine Karten \(\d+\)/)).toBeVisible();
   await expect(page.locator('.mission')).toContainText('Deine geheime Mission');
 
   // Der Bot spielt dessen Zug zu Ende, danach ist die KI am Zug
@@ -66,6 +67,8 @@ test('Zwei Menschen und eine KI am selben Gerät', async ({ page, request }) => 
   );
   expect(atAi.view.phase).not.toBe('gameOver');
   const ai = atAi.view.players.find((p) => p.id === atAi.view.currentPlayer)!.name;
+  // Vorbedingung (Review #40): Ein Mensch hält Karten, sonst wäre die Prüfung auf „Deine Karten“ trivial
+  expect(atAi.view.players.some((p) => p.kind === 'human' && p.cards > 0)).toBe(true);
 
   // Während die KI zieht (500 ms je Aktion): kein Dialog, keine Karten, keine Mission eines Menschen
   await expect.poll(() => current(page)).toBe(ai);
