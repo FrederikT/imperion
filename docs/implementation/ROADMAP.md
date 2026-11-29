@@ -68,8 +68,8 @@ Engine, Server und Protokoll bleiben unverändert.
 
 | # | Branch | Inhalt | Vorgabe | Stand |
 |---|---|---|---|---|
-| 10.0 | `docs/ui-entwuerfe` | Drei Entwürfe als Mockups, Umsetzungs-Spezifikation, Entscheidung E-22 | UI_ALTERNATIVEN | ☐ |
-| 10.1 | `feat/ui-seekarte-basis` | Gestaltungsvariablen, Schriften lokal, Spielerfarben des Entwurfs, Knöpfe und Stepper | §3, §7.1 | ☐ |
+| 10.0 | `docs/ui-entwuerfe` | Drei Entwürfe als Mockups, Umsetzungs-Spezifikation, Entscheidung E-22 | UI_ALTERNATIVEN | ☑ |
+| 10.1 | `feat/ui-seekarte-basis` | Gestaltungsvariablen, Schriften lokal, Spielerfarben des Entwurfs, Knöpfe und Stepper | §3, §7.1 | ☑ |
 | 10.2 | `feat/ui-seekarte-karte` | Karte: Kartennetz, Kompassrose, Küstensaum, Marken, Dimmen, Kurslinie, Effekte aus Ereignissen | §5, §7.2 | ☐ |
 | 10.3 | `feat/ui-seekarte-partie` | Partie-Layout: Kopf mit Phasenleiste, Bestand mit Kontinenten, Mission, Hand, Spieler, Protokoll, Landinfo | §4, §6, §7.3 | ☐ |
 | 10.4 | `feat/ui-seekarte-kampf` | Kampfansicht mit Würfeln und Nachrück-Regler, Ansage bei Phasenwechsel | §5, §6, §7.4 | ☐ |
