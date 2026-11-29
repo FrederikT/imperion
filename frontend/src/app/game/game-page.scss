@@ -53,19 +53,20 @@
   min-height: 0;
 }
 
-/* Schmale Fenster (unter 1000 px): Karte zuerst, Leisten darunter */
-@media (max-width: 62rem) {
+/* Unter 1200 px: Karte über die volle Breite, die beiden Leisten nebeneinander darunter */
+@media (max-width: 75rem) {
   .frame {
-    grid-template: auto auto auto auto / minmax(0, 1fr);
+    grid-template: auto auto auto / minmax(0, 1fr) minmax(0, 1fr);
     height: auto;
   }
 
   .chart {
+    grid-column: 1 / -1;
     grid-row: 2;
   }
 
   .neatline {
-    height: 70vh;
+    height: 75vh;
   }
 }
 
@@ -184,10 +185,6 @@
   height: 1.3rem;
   border: 1.5px solid var(--ink);
   border-radius: 50%;
-}
-
-.symbol {
-  font-weight: 700;
 }
 
 .p-share {

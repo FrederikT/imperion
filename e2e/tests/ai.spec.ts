@@ -7,9 +7,9 @@ import { Page, expect, test } from '@playwright/test';
 const SEED = 20261116;
 
 const phase = async (page: Page) =>
-  (await page.locator('header.status strong').first().textContent())!.trim();
+  (await page.locator('header .phase-name strong').textContent())!.trim();
 const current = async (page: Page) =>
-  (await page.locator('header.status strong').nth(1).textContent())!.trim();
+  (await page.locator('header .current .p-name').textContent())!.trim();
 
 /** Wartet, bis der Mensch (Spieler 1) am Zug ist. */
 async function humanTurn(page: Page): Promise<void> {
@@ -69,9 +69,7 @@ test('Ein Mensch gegen zwei KI-Sitze', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Setzen', exact: true }).click();
   await expect.poll(() => phase(page)).toBe('Angreifen');
-  const turn = Number(
-    (await page.locator('header.status span').first().textContent())!.replace(/\D/g, ''),
-  );
+  const turn = Number((await page.locator('header .turn').textContent())!.replace(/\D/g, ''));
   await page.getByRole('button', { name: 'Angriff beenden', exact: true }).click();
   await expect.poll(() => phase(page)).toBe('Bewegen');
   await page.getByRole('button', { name: 'Zug beenden', exact: true }).click();
@@ -79,10 +77,7 @@ test('Ein Mensch gegen zwei KI-Sitze', async ({ page }) => {
   // Die KI-Sitze ziehen von selbst; danach ist der Mensch im nächsten Zug wieder dran
   await expect
     .poll(
-      async () =>
-        Number(
-          (await page.locator('header.status span').first().textContent())!.replace(/\D/g, ''),
-        ),
+      async () => Number((await page.locator('header .turn').textContent())!.replace(/\D/g, '')),
       {
         timeout: 30_000,
       },

@@ -71,7 +71,7 @@ Engine, Server und Protokoll bleiben unverändert.
 | 10.0 | `docs/ui-entwuerfe` | Drei Entwürfe als Mockups, Umsetzungs-Spezifikation, Entscheidung E-22 | UI_ALTERNATIVEN | ☑ [#39](https://github.com/FrederikT/conquer-rework/pull/39) |
 | 10.1 | `feat/ui-seekarte-basis` | Gestaltungsvariablen, Schriften lokal, Spielerfarben des Entwurfs, Knöpfe und Stepper | §3, §7.1 | ☑ [#41](https://github.com/FrederikT/conquer-rework/pull/41) |
 | 10.2 | `feat/ui-seekarte-karte` | Karte: Kartennetz, Kompassrose, Küstensaum, Marken, Dimmen, Kurslinie, Effekte aus Ereignissen | §5, §7.2 | ☑ [#43](https://github.com/FrederikT/conquer-rework/pull/43) |
-| 10.3 | `feat/ui-seekarte-partie` | Partie-Layout: Kopf mit Phasenleiste, Bestand mit Kontinenten, Mission, Hand, Spieler, Protokoll, Landinfo | §4, §6, §7.3 | ☐ |
+| 10.3 | `feat/ui-seekarte-partie` | Partie-Layout: Kopf mit Phasenleiste, Bestand mit Kontinenten, Mission, Hand, Spieler, Protokoll, Landinfo | §4, §6, §7.3 | ☑ [#44](https://github.com/FrederikT/conquer-rework/pull/44) |
 | 10.4 | `feat/ui-seekarte-kampf` | Kampfansicht mit Würfeln und Nachrück-Regler, Ansage bei Phasenwechsel | §5, §6, §7.4 | ☐ |
 | 10.5 | `feat/ui-seekarte-setup` | Setup, Übergabe, Ergebnis; UI_DESIGN nachziehen | §7.5 | ☐ |
 

@@ -14,7 +14,7 @@ const slowAi = `http://127.0.0.1:${slowAiPort}`;
 test.use({ baseURL: slowAi });
 
 const current = async (page: Page) =>
-  (await page.locator('header.status strong').nth(1).textContent())!.trim();
+  (await page.locator('header .current .p-name').textContent())!.trim();
 const kindOf = (v: View, id: number) => v.players.find((p) => p.id === id)?.kind;
 const successor = (v: View) =>
   v.turnOrder[(v.turnOrder.indexOf(v.currentPlayer) + 1) % v.turnOrder.length];
@@ -78,7 +78,7 @@ test('Zwei Menschen und eine KI am selben Gerät', async ({ page, request }) => 
 
   // Während die KI zieht (500 ms je Aktion): kein Dialog, keine Karten, keine Mission eines Menschen
   await expect.poll(() => current(page)).toBe(ai);
-  await expect(page.locator('header.status')).toContainText('(KI)');
+  await expect(page.locator('header .status')).toContainText('(KI)');
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText(/Deine Karten/)).toHaveCount(0);
   await expect(page.locator('.mission')).toHaveCount(0);

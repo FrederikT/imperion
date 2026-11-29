@@ -28,11 +28,11 @@ class GamePage {
   }
 
   async phase(): Promise<string> {
-    return (await this.page.locator('header.status strong').first().textContent())!.trim();
+    return (await this.page.locator('header .phase-name strong').textContent())!.trim();
   }
 
   async currentPlayer(): Promise<string> {
-    return (await this.page.locator('header.status strong').nth(1).textContent())!.trim();
+    return (await this.page.locator('header .current .p-name').textContent())!.trim();
   }
 
   /** Lagebild aus den zugänglichen Namen der Länder („Brasilien, Spieler 1 (gelb), 3 Einheiten“). */
@@ -217,7 +217,7 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
   await expect(page.locator('section.gameover')).toContainText('gewinnt die Partie!', {
     timeout: 30_000,
   });
-  await expect(page.locator('header.status')).toContainText('Spielende');
+  await expect(page.locator('header .status')).toContainText('Spielende');
   const status = page.locator('table.players tbody tr td:last-child');
   await expect(status.filter({ hasText: 'Sieger' })).toHaveCount(1);
   await expect(status.filter({ hasText: 'ausgeschieden' })).toHaveCount(2);
