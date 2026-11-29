@@ -17,7 +17,8 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GameAction, GameEvent, GamePhase, PlayerView } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { PatternDefs } from '../map/pattern-defs';
-import { NEUTRAL_HEX, WorldMap, isNeutral, patternOf, symbolOf } from '../map/world-map';
+import { WorldMap, isNeutral, patternOf, symbolOf } from '../map/world-map';
+import { playerColor } from '../core/theme';
 import { describeEvent } from './event-text';
 import { missionText } from './missions';
 import { Selection, highlightTargets, select } from './interaction';
@@ -191,7 +192,7 @@ export class GamePage implements OnInit, OnDestroy {
   };
 
   colorHex(colorId: number): string {
-    return this.mapData()?.color(colorId)?.hex ?? NEUTRAL_HEX;
+    return playerColor(colorId);
   }
 
   // ------------------------------------------------------------------ Spielablauf (7.8c)
