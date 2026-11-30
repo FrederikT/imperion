@@ -40,7 +40,10 @@
       }
     </div>
 
-    <div class="battle-controls" aria-live="polite">
+    <div class="battle-controls">
+      @if (error(); as message) {
+        <p class="alert warn" role="alert">{{ message }}</p>
+      }
       @if (conquered()) {
         @if (view().occupation; as o) {
           <p class="result conquered-text">

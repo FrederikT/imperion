@@ -82,6 +82,8 @@ export class BattleView {
   /** Letzter Wurf dieses Kampfes; `null` vor dem ersten Wurf. */
   readonly roll = input<BattleRoll | null>(null);
   readonly busy = input(false);
+  /** Meldung zu einer abgelehnten Aktion; das Aktionsfeld liegt während des Kampfes unter dem Schleier. */
+  readonly error = input<string | null>(null);
   /** Verteidiger nach der Eroberung (das Land gehört dann schon dem Angreifer); `null` = unbekannt. */
   readonly defenderId = input<number | null>(null);
 
@@ -91,23 +93,31 @@ export class BattleView {
 
   readonly dice = signal(3);
   readonly count = signal(1);
-  /** Rollphase sichtbar (Klick auf die Würfel überspringt sie). */
+  /** Rollphase sichtbar (der Knopf „Überspringen“ beendet sie). */
   readonly rolling = signal(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private rollStarted = 0;
+  private destroyed = false;
   private rollTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.rollTimer));
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      clearTimeout(this.rollTimer);
+    });
     afterNextRender(() => this.focusFirst());
     // Der Knopfsatz wechselt (Würfeln → Überspringen → Noch einmal würfeln, Nachrücken): Fokus im Dialog halten
     effect(() => {
       this.rolling();
       this.conquered();
       this.exhausted();
+      this.busy(); // „Würfeln“ ist währenddessen gesperrt und verliert den Fokus
       untracked(() =>
         setTimeout(() => {
+          if (this.destroyed) {
+            return;
+          }
           const active = document.activeElement;
           if (!active || active === document.body || !active.isConnected) {
             this.focusFirst();
@@ -116,7 +126,15 @@ export class BattleView {
       );
     });
     // Vorbelegung: maximale Würfel bzw. alle möglichen Einheiten zum Nachrücken
-    effect(() => this.dice.set(Math.max(1, this.maxDice())));
+    // Beim Öffnen mit dem Maximum vorbelegen, danach nur begrenzen (Review #45)
+    let preset = false;
+    effect(() => {
+      const max = Math.max(1, this.maxDice());
+      untracked(() => {
+        this.dice.update((d) => (preset ? Math.min(d, max) : max));
+        preset = true;
+      });
+    });
     effect(() => {
       const o = this.view().occupation;
       if (o) {
@@ -188,6 +206,14 @@ export class BattleView {
 
   private diceOf(role: Side['role']): { value: number; state: DieState }[] {
     const roll = this.roll();
+    if (this.rolling()) {
+      // Während der Rollphase drehen neutrale Würfel; das Ergebnis erscheint erst danach (auch beim ersten Wurf)
+      const n =
+        role === 'attacker'
+          ? (roll?.attacker.length ?? this.dice())
+          : (roll?.defender.length ?? Math.min(2, this.territory(this.to())?.armies ?? 1));
+      return Array.from({ length: n }, () => ({ value: 6, state: 'rolling' as const }));
+    }
     if (!roll) {
       const n =
         role === 'attacker' ? this.dice() : Math.min(2, this.territory(this.to())?.armies ?? 1);
@@ -195,10 +221,7 @@ export class BattleView {
     }
     const values = role === 'attacker' ? roll.attacker : roll.defender;
     const states = pairOutcomes(roll)[role];
-    return values.map((value, i) => ({
-      value,
-      state: this.rolling() ? ('rolling' as const) : states[i],
-    }));
+    return values.map((value, i) => ({ value, state: states[i] }));
   }
 
   step(delta: number): void {

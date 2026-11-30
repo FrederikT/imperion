@@ -166,7 +166,7 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
         break;
       }
       await game.act(() => battle.getByRole('button', { name: /würfeln$/i }).click());
-      await expect(battle).toContainText(/Verluste|erobert/);
+      await expect(battle).toContainText(/Verluste|erobert|nicht weiter angreifen/);
     }
     if ((await game.phase()) === 'Nachrücken') {
       await game.act(() => battle.getByRole('button', { name: 'Nachrücken' }).click());

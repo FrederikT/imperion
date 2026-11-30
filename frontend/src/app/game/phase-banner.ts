@@ -25,6 +25,7 @@ export const BANNER_MS = 1700;
       [style.--c]="announce()?.color ?? 'var(--ink)'"
       aria-hidden="true"
     >
+      <span class="p-token" [style.--on-c]="announce()?.onColor">{{ announce()?.symbol }}</span>
       <span class="banner-text">{{ announce()?.text }}</span>
     </div>
   `,
@@ -34,7 +35,7 @@ export const BANNER_MS = 1700;
       top: 9px;
       left: 50%;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 0.8rem;
       padding: 0.5rem 1.4rem 0.6rem;
       color: var(--ink);
@@ -63,7 +64,12 @@ export const BANNER_MS = 1700;
 })
 export class PhaseBanner {
   /** Ansage; jedes neue Objekt blendet sie für {@link BANNER_MS} ein (auch bei gleichem Text), `null` blendet aus. */
-  readonly announce = input<{ text: string; color: string } | null>(null);
+  readonly announce = input<{
+    text: string;
+    symbol: string;
+    color: string;
+    onColor: string;
+  } | null>(null);
 
   readonly visible = signal(false);
 

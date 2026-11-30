@@ -111,4 +111,56 @@ describe('BattleView', () => {
     button('Nachrücken').click();
     expect(out).toEqual([['occupy', 3]]);
   });
+
+  it('skips the roll with a button and shows neutral dice while rolling', async () => {
+    const { fixture, element, button } = await render(makeView({ phase: 'attack' }, { brazil: 5 }));
+    button('Würfeln').click();
+    await fixture.whenStable();
+    expect(
+      [...element.querySelectorAll('.attacker .die')].every((d) => d.classList.contains('rolling')),
+    ).toBe(true);
+    expect(element.querySelector('.die.rolling')?.getAttribute('aria-label')).toBe('Würfel');
+    button('Überspringen').click();
+    await fixture.whenStable();
+    expect(element.querySelector('.die.rolling')).toBeNull();
+  });
+
+  it('has no roll phase under reduced motion', async () => {
+    const original = globalThis.matchMedia;
+    globalThis.matchMedia = ((q: string) => ({
+      matches: q.includes('reduce'),
+    })) as typeof matchMedia;
+    try {
+      const { fixture, element, button } = await render(
+        makeView({ phase: 'attack' }, { brazil: 5 }),
+      );
+      button('Würfeln').click();
+      await fixture.whenStable();
+      expect(element.textContent).not.toContain('Die Würfel rollen');
+    } finally {
+      globalThis.matchMedia = original;
+    }
+  });
+
+  it('shows a rejected action inside the dialog', async () => {
+    const { fixture, element } = await render(makeView({ phase: 'attack' }, { brazil: 5 }));
+    fixture.componentRef.setInput('error', 'Zu wenige Einheiten.');
+    await fixture.whenStable();
+    expect(element.querySelector('[role="dialog"] [role="alert"]')?.textContent).toContain(
+      'Zu wenige Einheiten.',
+    );
+  });
+
+  it('keeps a lower dice choice and only clamps it when the source shrinks', async () => {
+    const { fixture, button } = await render(makeView({ phase: 'attack' }, { brazil: 5 }));
+    button('Ein Würfel weniger').click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.dice()).toBe(2);
+    fixture.componentRef.setInput('view', makeView({ phase: 'attack' }, { brazil: 4 }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.dice()).toBe(2);
+    fixture.componentRef.setInput('view', makeView({ phase: 'attack' }, { brazil: 2 }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.dice()).toBe(1);
+  });
 });

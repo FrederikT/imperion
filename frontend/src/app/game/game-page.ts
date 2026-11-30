@@ -262,7 +262,9 @@ export class GamePage implements OnInit, OnDestroy {
   /** Letzter Wurf des offenen Kampfes. */
   readonly battleRoll = signal<BattleRoll | null>(null);
   /** Ansage bei Phasen- und Zugwechsel (dekorativ). */
-  readonly banner = signal<{ text: string; color: string } | null>(null);
+  readonly banner = signal<{ text: string; symbol: string; color: string; onColor: string } | null>(
+    null,
+  );
 
   /** Länder des Kampfes: beim Nachrücken aus der Sicht, sonst aus der Auswahl. */
   readonly battle = computed(() => {
@@ -312,14 +314,22 @@ export class GamePage implements OnInit, OnDestroy {
     this.battleOpen.set(false);
     this.battleRoll.set(null);
     this.selection.set({ source: null, target: null });
-    // Ist ein Kampf offen (Nachrücken nach dem Neuladen), geht der Fokus in den Dialog statt ins gesperrte Aktionsfeld
-    setTimeout(() =>
-      (
-        document.querySelector<HTMLElement>('app-battle-view .primary') ??
-        document.getElementById('panel-title')
-      )?.focus(),
-    );
   }
+
+  /**
+   * Schließt sich der Kampf (Rückzug, Nachrücken, Phasenwechsel), geht der Fokus aufs Aktionsfeld statt auf
+   * `<body>` (Review #45).
+   */
+  private battleWasOpen = false;
+  private readonly onBattleClosed = effect(() => {
+    const open = !!this.battle();
+    untracked(() => {
+      if (this.battleWasOpen && !open && !this.handoverTo()) {
+        setTimeout(() => document.getElementById('panel-title')?.focus());
+      }
+      this.battleWasOpen = open;
+    });
+  });
 
   private readonly onBattleRoll = effect(() => {
     const roll = [...this.client.lastEvents()].reverse().find((e) => e.type === 'diceRolled');
@@ -450,12 +460,8 @@ export class GamePage implements OnInit, OnDestroy {
         this.battleOpen.set(false);
       }
       // Ansage bei Phasen- und Zugwechsel, nicht beim Laden, in der Startaufstellung und beim Nachrücken
-      if (!first && !resumed && !['initialPlacement', 'occupy', 'gameOver'].includes(v.phase)) {
-        const p = v.players.find((x) => x.id === v.currentPlayer);
-        this.banner.set({
-          text: `${p?.name ?? ''} · ${PHASE_LABELS[v.phase]}`,
-          color: this.colorOf(p),
-        });
+      if (!first && !resumed) {
+        this.announceTurn();
       }
     }
   });
@@ -475,7 +481,28 @@ export class GamePage implements OnInit, OnDestroy {
   confirmHandover(): void {
     this.handoverTo.set(null);
     this.client.error.set(null); // Meldung des vorigen Spielers nicht weiterzeigen
-    setTimeout(() => document.getElementById('panel-title')?.focus());
+    // Ist ein Kampf offen (Nachrücken nach dem Neuladen), geht der Fokus in den Dialog statt ins gesperrte Aktionsfeld
+    setTimeout(() =>
+      (
+        document.querySelector<HTMLElement>('app-battle-view .primary') ??
+        document.getElementById('panel-title')
+      )?.focus(),
+    );
+    // Die Ansage zum Zugbeginn lief hinter dem Übergabeschleier: nach der Bestätigung zeigen (Review #45)
+    this.announceTurn();
+  }
+
+  private announceTurn(): void {
+    const v = this.view();
+    if (v && !['initialPlacement', 'occupy', 'gameOver'].includes(v.phase)) {
+      const p = v.players.find((x) => x.id === v.currentPlayer);
+      this.banner.set({
+        text: `${p?.name ?? ''} · ${PHASE_LABELS[v.phase]}`,
+        symbol: this.symbol(p),
+        color: this.colorOf(p),
+        onColor: this.onColorOf(p),
+      });
+    }
   }
 
   onActivated(id: string): void {

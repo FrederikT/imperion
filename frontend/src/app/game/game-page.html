@@ -234,6 +234,7 @@
           [roll]="battleRoll()"
           [defenderId]="battleDefender()"
           [busy]="busy()"
+          [error]="errorText()"
           (attack)="attack($event)"
           (retreat)="retreat()"
           (occupy)="submit({ type: 'occupy', armies: $event })"
