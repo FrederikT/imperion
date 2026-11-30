@@ -1,0 +1,97 @@
+import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+
+/** Animationen: wie im Betriebssystem eingestellt (`prefers-reduced-motion`) oder immer reduziert. */
+export type MotionSetting = 'system' | 'reduce';
+
+/** Einstellungen dieses Geräts (F-36): Musik, Klänge, Lautstärke, Animationen. Sprache: nur Deutsch. */
+export interface Settings {
+  music: boolean;
+  sounds: boolean;
+  /** 0 … 1 */
+  volume: number;
+  motion: MotionSetting;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  music: true,
+  sounds: true,
+  volume: 0.4,
+  motion: 'system',
+};
+
+const KEY = 'conquer.settings';
+
+/** Liest gespeicherte Einstellungen; Unbekanntes oder Ungültiges fällt auf den Standard zurück. */
+export function parseSettings(raw: string | null): Settings {
+  let parsed: unknown;
+  try {
+    parsed = raw ? JSON.parse(raw) : null;
+  } catch {
+    parsed = null;
+  }
+  const s = (parsed && typeof parsed === 'object' ? parsed : {}) as Partial<
+    Record<keyof Settings, unknown>
+  >;
+  return {
+    music: typeof s.music === 'boolean' ? s.music : DEFAULT_SETTINGS.music,
+    sounds: typeof s.sounds === 'boolean' ? s.sounds : DEFAULT_SETTINGS.sounds,
+    volume:
+      typeof s.volume === 'number' && Number.isFinite(s.volume)
+        ? Math.min(1, Math.max(0, s.volume))
+        : DEFAULT_SETTINGS.volume,
+    motion: s.motion === 'reduce' ? 'reduce' : 'system',
+  };
+}
+
+/**
+ * Hält die Einstellungen als Signal und speichert sie im `localStorage`. Setzt `data-motion="reduce"` am
+ * Wurzelelement, damit die globalen Stile Animationen auch ohne Systemeinstellung abschalten.
+ */
+@Injectable({ providedIn: 'root' })
+export class SettingsService {
+  private readonly document = inject(DOCUMENT);
+  private readonly systemReduced = signal(
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  readonly settings = signal<Settings>(parseSettings(this.read()));
+
+  /** Animationen reduzieren: eigene Einstellung oder Systemeinstellung. */
+  readonly reducedMotion = computed(
+    () => this.settings().motion === 'reduce' || this.systemReduced(),
+  );
+
+  constructor() {
+    if (typeof matchMedia === 'function') {
+      matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) =>
+        this.systemReduced.set(e.matches),
+      );
+    }
+    effect(() => {
+      const s = this.settings();
+      const root = this.document.documentElement;
+      if (s.motion === 'reduce') {
+        root.setAttribute('data-motion', 'reduce');
+      } else {
+        root.removeAttribute('data-motion');
+      }
+      try {
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch {
+        // Speicher nicht verfügbar: gilt nur für diese Sitzung
+      }
+    });
+  }
+
+  update(patch: Partial<Settings>): void {
+    this.settings.update((s) => parseSettings(JSON.stringify({ ...s, ...patch })));
+  }
+
+  private read(): string | null {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  }
+}

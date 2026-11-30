@@ -1,3 +1,4 @@
+import { AudioControl } from '../shared/audio-control';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -105,6 +106,7 @@ export const ERROR_TEXTS: Record<string, string> = {
     PhaseBanner,
     BattleView,
     ChatPanel,
+    AudioControl,
   ],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',

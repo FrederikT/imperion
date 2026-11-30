@@ -388,14 +388,49 @@ a.button {
   }
 }
 
-/* Reduzierte Bewegung (UI_DESIGN §4): Zustände wechseln sofort, Bewegung entfällt */
-@media (prefers-reduced-motion: reduce) {
+/* Reduzierte Bewegung (UI_DESIGN §4): Zustände wechseln sofort, Bewegung entfällt. Gilt bei Systemeinstellung und
+   bei der Einstellung „Animationen reduzieren“ (F-36, `data-motion` am Wurzelelement). */
+@mixin reduced-motion {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @include reduced-motion;
+}
+
+:root[data-motion='reduce'] {
+  @include reduced-motion;
+}
+
+/* Musik an/aus (F-34): außerhalb der Partie fest unten links; die Seiten lassen unten Platz dafür (Review #54). In der
+   Partie sitzt der Knopf in der Kopfzeile, der feste entfällt. */
+.audio-control {
+  position: fixed;
+  left: 0.75rem;
+  bottom: 0.5rem;
+  z-index: 5;
+  font-size: 0.85rem;
+}
+
+.audio-inline {
+  font-size: 0.85rem;
+}
+
+body {
+  padding-bottom: 3.5rem;
+}
+
+body:has(.game.frame) {
+  padding-bottom: 0;
+
+  .audio-control {
+    display: none;
   }
 }
 

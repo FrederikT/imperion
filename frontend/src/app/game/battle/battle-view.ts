@@ -15,6 +15,7 @@ import {
 import { MapData } from '../../core/map-data';
 import { PlayerSummary, PlayerView } from '../../core/protocol';
 import { onColor, playerColor } from '../../core/theme';
+import { SettingsService } from '../../core/settings';
 import { isNeutral, symbolOf } from '../../map/world-map';
 import { maxAttackDice } from '../interaction';
 
@@ -47,9 +48,6 @@ export function pairOutcomes(roll: BattleRoll): { attacker: DieState[]; defender
     ),
   };
 }
-
-const reducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Side {
   role: 'attacker' | 'defender';
@@ -97,6 +95,7 @@ export class BattleView {
   readonly rolling = signal(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly settings = inject(SettingsService);
   private rollStarted = 0;
   private destroyed = false;
   private rollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -233,7 +232,7 @@ export class BattleView {
       return;
     }
     this.rollStarted = Date.now();
-    this.rolling.set(!reducedMotion());
+    this.rolling.set(!this.settings.reducedMotion());
     this.attack.emit(this.dice());
   }
 

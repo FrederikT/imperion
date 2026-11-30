@@ -10,6 +10,10 @@ Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
   „Spielregeln“ (`/rules`), „Credits“ (`/credits`) und darunter „Deine Partien auf diesem Gerät“ mit „Fortsetzen“ und
   „Vergessen“ (F-37). **Spielregeln:** eigene Kurzfassung von `GAME_RULES.md` (F-02). **Credits:** Musik, Schriften,
   Herkunft (Klassenprojekt VPR) und Markenhinweis (F-56).
+- **Einstellungen** (`/settings`, F-36, Schritt 13.2): Musik, Klänge bei Knöpfen, Lautstärke, Animationen „wie im
+  System“ oder „reduziert“; gespeichert auf dem Gerät. Ton startet erst nach der ersten Bedienung. Unten links auf
+  jeder Seite ein Knopf „Musik an/aus“ (`aria-pressed`, F-34; die Seiten lassen unten Platz), in der Partie in der
+  Kopfzeile; Menümusik außerhalb, Spielmusik in der Partie.
 - **Online spielen** (M4): eigener Name; „Lobby anlegen“ (Farbe, in der Liste zeigen) oder „Beitreten“ per
   Einladungscode bzw. aus der Liste offener Lobbys. **Lobby:** Einladungscode, Sitze mit Marke, Farbe und Status
   (Leitung, bereit, KI), eigene Farbe und „Bereit“; die Leitung ändert Regeln, fügt KI-Sitze hinzu, entfernt Sitze und
@@ -60,7 +64,8 @@ Abweichungen in `docs/design/UI_ALTERNATIVEN.md`.
 - Karte per Tastatur bedienbar: Tab/Pfeiltasten zwischen Ländern (Nachbarschaftsnavigation), Enter wählt.
 - Jedes Land hat einen zugänglichen Namen: „Alaska, Spieler Rot, 5 Einheiten“.
 - Spieler zusätzlich zur Farbe per Symbol/Muster unterscheidbar; Kontrast WCAG 2.2 AA für Texte.
-- `prefers-reduced-motion` reduziert Animationen; alle Animationen überspringbar.
+- `prefers-reduced-motion` oder die Einstellung „Animationen reduziert“ (`data-motion="reduce"`) reduziert Animationen;
+  alle Animationen überspringbar.
 - Live-Region für Ereignisse (Würfelergebnis, Eroberung).
 
 ## 5. Grafiken
