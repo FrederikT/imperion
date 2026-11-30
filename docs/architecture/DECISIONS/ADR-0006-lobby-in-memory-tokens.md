@@ -1,6 +1,6 @@
 # ADR-0006: Lobby im Speicher, Mitgliedstoken werden Sitzungstoken
 
-- Status: Vorgeschlagen (Arbeitsgrundlage für M4; Bestätigung durch den Projektinhaber offen)
+- Status: Angenommen (vom Projektinhaber bestätigt am 30.11.2026, E-24)
 - Datum: 2026-11-30
 
 ## Kontext

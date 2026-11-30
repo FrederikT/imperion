@@ -6,6 +6,10 @@
 
 ## Lizenzstatus: Lesart
 
+> **Stand 30.11.2026 (E-23):** Die Ersteller des Legacy-Projekts erlauben die Nutzung ihrer Arbeit. `PRÜFEN` bedeutet
+> seitdem: Rechte von Hasbro oder Dritten mit unbekannter Herkunft nicht geprüft. Die Spalte „Lizenzstatus“ bleibt
+> unverändert, bis eine Prüfung vorliegt.
+
 | Status | Bedeutung | Konsequenz für Agents |
 |---|---|---|
 | **CC BY 4.0, Nennung Pflicht** | Herkunft belegt, Lizenz bekannt | Darf übernommen werden. Credits-Eintrag ist Pflicht (§5) |
