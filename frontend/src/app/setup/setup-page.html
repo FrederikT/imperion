@@ -1,33 +1,42 @@
 <main class="setup">
-  <h1>{{ appName }}</h1>
-  <h2 id="setup-title">Neue Partie an diesem Gerät</h2>
+  <header class="setup-head">
+    <h1 class="title">
+      <span class="title-main">{{ titleMain }}</span>
+      @if (titleSub) {
+        <span class="visually-hidden"> - </span><span class="title-sub">{{ titleSub }}</span>
+      }
+    </h1>
+  </header>
 
   <form
+    class="setup-form"
     aria-labelledby="setup-title"
     aria-describedby="setup-errors"
     (submit)="$event.preventDefault(); start()"
   >
+    <h2 id="setup-title">Neue Partie an diesem Gerät</h2>
     <ol class="seats">
       @for (seat of seats(); track $index; let i = $index) {
         <li class="seat">
           <span
-            class="swatch"
-            [style.background]="colorHex(seat.colorId)"
+            class="p-token"
+            [style.--c]="colorHex(seat.colorId)"
+            [style.--on-c]="onColorHex(seat.colorId)"
             aria-hidden="true"
-          ></span>
-          <label>
-            Name
+            >{{ symbol(i) }}</span
+          >
+          <label class="name">
             <input
               type="text"
               [value]="seat.name"
               [attr.maxlength]="maxName"
+              placeholder="Name"
               (input)="update(i, { name: $any($event.target).value })"
               [attr.aria-label]="'Name von Spieler ' + (i + 1)"
               [attr.aria-invalid]="showErrors() && nameInvalid(seat.name)"
             />
           </label>
           <label>
-            Farbe
             <select
               [value]="seat.colorId"
               (change)="update(i, { colorId: +$any($event.target).value })"
@@ -39,7 +48,6 @@
             </select>
           </label>
           <label>
-            Art
             <select
               [value]="seat.kind"
               (change)="update(i, { kind: $any($event.target).value })"
@@ -56,14 +64,14 @@
       }
     </ol>
 
-    <button type="button" (click)="addSeat()" [disabled]="seats().length >= 6">
+    <button type="button" class="add" (click)="addSeat()" [disabled]="seats().length >= 6">
       Spieler hinzufügen
     </button>
 
-    <fieldset class="options">
+    <fieldset class="rules">
       <legend>Regeln</legend>
-      <label>
-        Siegbedingung
+      <label class="rule">
+        <span class="rule-name">Siegbedingung</span>
         <select
           [value]="options().victory"
           (change)="setOption('victory', $any($event.target).value)"
@@ -76,8 +84,8 @@
           </option>
         </select>
       </label>
-      <label>
-        Kartenwerte
+      <label class="rule">
+        <span class="rule-name">Kartenwerte</span>
         <select
           [value]="options().cardValues"
           (change)="setOption('cardValues', $any($event.target).value)"
@@ -90,8 +98,8 @@
           </option>
         </select>
       </label>
-      <label>
-        Joker
+      <label class="rule">
+        <span class="rule-name">Joker</span>
         <select
           [value]="options().jokers"
           (change)="setOption('jokers', $any($event.target).value)"
@@ -101,8 +109,8 @@
         </select>
       </label>
       @if (seats().length === 2) {
-        <label>
-          Neutrale Armee
+        <label class="rule">
+          <span class="rule-name">Neutrale Armee</span>
           <select
             [value]="options().twoPlayer"
             (change)="setOption('twoPlayer', $any($event.target).value)"
@@ -131,9 +139,11 @@
       }
     </div>
 
-    <button type="submit" class="primary" [disabled]="busy()">Partie starten</button>
-    @if (lastGame()) {
-      <button type="button" (click)="resume()">Letzte Partie fortsetzen</button>
-    }
+    <div class="row setup-actions">
+      <button type="submit" class="primary big" [disabled]="busy()">Partie starten</button>
+      @if (lastGame()) {
+        <button type="button" (click)="resume()">Letzte Partie fortsetzen</button>
+      }
+    </div>
   </form>
 </main>

@@ -295,8 +295,10 @@ export class GamePage implements OnInit, OnDestroy {
     return e ? (e['defenderId'] as number) : null;
   });
 
-  /** Alles außer dem offenen Dialog ist inaktiv (Übergabe oder Kampf). */
-  readonly blocked = computed(() => !!this.handoverTo() || !!this.battle());
+  /** Alles außer dem offenen Dialog ist inaktiv (Übergabe, Kampf oder Ergebnis). */
+  readonly blocked = computed(
+    () => !!this.handoverTo() || !!this.battle() || (!!this.winner() && !this.resultHidden()),
+  );
 
   openBattle(): void {
     this.battleRoll.set(null);
@@ -418,16 +420,50 @@ export class GamePage implements OnInit, OnDestroy {
     if (!v || !data) {
       return [];
     }
-    return v.revealedMissions.map((m, id) => ({
-      player: v.players.find((p) => p.id === id)?.name ?? `Spieler ${id + 1}`,
-      text: missionText(data, m),
-    }));
+    return v.revealedMissions.map((m, id) => {
+      const p = v.players.find((x) => x.id === id);
+      return {
+        player: p?.name ?? `Spieler ${id + 1}`,
+        text: missionText(data, m),
+        color: this.colorOf(p),
+        onColor: this.onColorOf(p),
+        symbol: this.symbol(p),
+      };
+    });
   });
 
-  readonly winnerName = computed(() => {
+  /** Sieger (Ergebnisdialog, Schritt 10.5); „Karte ansehen“ blendet den Dialog aus. */
+  readonly winner = computed(() => {
     const v = this.view();
-    return v?.winner != null ? (v.players.find((p) => p.id === v.winner)?.name ?? '') : null;
+    return v?.winner != null ? (v.players.find((p) => p.id === v.winner) ?? null) : null;
   });
+  readonly resultHidden = signal(false);
+  private readonly resultAction = viewChild<ElementRef<HTMLElement>>('resultAction');
+  private readonly focusResult = effect(() => this.resultAction()?.nativeElement.focus());
+  /** Nach „Karte ansehen“ den Fokus auf „Ergebnis zeigen“ statt auf `<body>` (Review #46). */
+  private readonly resultShow = viewChild<ElementRef<HTMLElement>>('resultShow');
+  private readonly focusResultShow = effect(() => this.resultShow()?.nativeElement.focus());
+
+  /** Ergebnisdialog: Escape blendet ihn aus (wie „Karte ansehen“), Tab bleibt im Dialog (UI_ALTERNATIVEN §3.6). */
+  onResultKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.resultHidden.set(true);
+    } else if (event.key === 'Tab') {
+      const items = [
+        ...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('a[href], button'),
+      ];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+  }
 
   private readonly onViewChange = effect(() => {
     const v = this.view();

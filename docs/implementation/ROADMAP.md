@@ -73,7 +73,7 @@ Engine, Server und Protokoll bleiben unverändert.
 | 10.2 | `feat/ui-seekarte-karte` | Karte: Kartennetz, Kompassrose, Küstensaum, Marken, Dimmen, Kurslinie, Effekte aus Ereignissen | §5, §7.2 | ☑ [#43](https://github.com/FrederikT/conquer-rework/pull/43) |
 | 10.3 | `feat/ui-seekarte-partie` | Partie-Layout: Kopf mit Phasenleiste, Bestand mit Kontinenten, Mission, Hand, Spieler, Protokoll, Landinfo | §4, §6, §7.3 | ☑ [#44](https://github.com/FrederikT/conquer-rework/pull/44) |
 | 10.4 | `feat/ui-seekarte-kampf` | Kampfansicht mit Würfeln und Nachrück-Regler, Ansage bei Phasenwechsel | §5, §6, §7.4 | ☑ [#45](https://github.com/FrederikT/conquer-rework/pull/45) |
-| 10.5 | `feat/ui-seekarte-setup` | Setup, Übergabe, Ergebnis; UI_DESIGN nachziehen | §7.5 | ☐ |
+| 10.5 | `feat/ui-seekarte-setup` | Setup, Übergabe, Ergebnis; UI_DESIGN nachziehen | §7.5 | ☑ [#46](https://github.com/FrederikT/conquer-rework/pull/46) |
 
 ## Danach
 

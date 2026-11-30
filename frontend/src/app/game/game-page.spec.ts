@@ -373,4 +373,32 @@ describe('GamePage hotseat handover', () => {
     await fixture.whenStable();
     expect(page.banner()?.text).toContain('Bewegen');
   });
+
+  it('shows the result as a dialog that can be hidden to look at the map (Schritt 10.5)', async () => {
+    const { fixture, element } = await render(makeView({ turn: 9, phase: 'gameOver', winner: 0 }));
+    const dialog = () => element.querySelector('section.gameover[role="dialog"]');
+    expect(dialog()?.textContent).toContain('gewinnt die Partie!');
+    expect(element.querySelector('.neatline')?.hasAttribute('inert')).toBe(true);
+
+    [...element.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Karte ansehen')!
+      .click();
+    await fixture.whenStable();
+    expect(dialog()).toBeNull();
+    expect(element.querySelector('.neatline')?.hasAttribute('inert')).toBe(false);
+
+    await new Promise((r) => setTimeout(r));
+    expect(document.activeElement?.textContent?.trim()).toBe('Ergebnis zeigen'); // Fokus nicht verloren
+
+    [...element.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Ergebnis zeigen')!
+      .click();
+    await fixture.whenStable();
+    expect(dialog()).not.toBeNull();
+
+    // Escape blendet wie „Karte ansehen“ aus
+    dialog()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(dialog()).toBeNull();
+  });
 });

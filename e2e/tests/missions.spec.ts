@@ -34,7 +34,7 @@ test('Missionspartie mit festen Tauschwerten und Jokern', async ({ page, request
   expect(view.phase).toBe('reinforce');
 
   // Übergabe: Mission und Karten verdeckt, danach die eigene Mission
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog', { name: /Übergabe/ });
   await expect(dialog).toContainText('Karten und Mission');
   await expect(page.locator('.mission')).toHaveCount(0);
   await page.keyboard.press('Enter');
@@ -51,6 +51,6 @@ test('Missionspartie mit festen Tauschwerten und Jokern', async ({ page, request
   await expect(gameover).toContainText('gewinnt die Partie!', { timeout: 30_000 });
   await expect(gameover.locator('.missions li')).toHaveCount(3);
   await expect(page.locator('.mission')).toHaveCount(0);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: /Übergabe/ })).toHaveCount(0);
   await expect(page.locator('.log')).toContainText('Alle Missionen sind aufgedeckt.');
 });

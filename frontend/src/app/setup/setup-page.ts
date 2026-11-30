@@ -13,7 +13,8 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GameOptions, SeatKind, SeatRequest } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { APP_NAME } from '../core/app-name';
-import { playerColor } from '../core/theme';
+import { onColor, playerColor } from '../core/theme';
+import { playerSymbol } from '../map/world-map';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
@@ -71,6 +72,10 @@ export class SetupPage {
   private readonly route = inject(ActivatedRoute);
 
   readonly appName = APP_NAME;
+  /** Titel zweizeilig wie im Entwurf: „Risiko“ und darunter „die bib Version“ (E-8). */
+  readonly titleMain = APP_NAME.split(' - ')[0];
+  readonly titleSub = APP_NAME.split(' - ').slice(1).join(' - ');
+  readonly symbol = playerSymbol;
   readonly maxName = MAX_NAME_LENGTH;
   readonly mapData = signal<MapData | null>(null);
   readonly seats = signal<SeatForm[]>([
@@ -110,6 +115,10 @@ export class SetupPage {
 
   colorName(colorId: number): string {
     return this.mapData()?.colorName(colorId) ?? `Farbe ${colorId}`;
+  }
+
+  onColorHex(colorId: number): string {
+    return onColor(this.colorHex(colorId));
   }
 
   colorHex(colorId: number): string {
