@@ -12,15 +12,15 @@
 |---|---|---|---|---|---|---|
 | F-01 | L-01 | Titelbildschirm mit Logo-Animation, Menü | OK | GEPLANT | M1 | Buttons: Neue Partie, Beitreten, Regeln, Credits |
 | F-02 | L-02 | Tutorial/Regeln | OK | GEPLANT | M6 | Eigene Regelseite aus `GAME_RULES.md` statt Hasbro-PDF (S-6) |
-| F-03 | L-03 | Lobby erstellen | OK | IN ARBEIT | M4 | Server-Lobby, Einladungscode; Server: `CreateLobby`, Einladungscode (ADR-0006) |
-| F-04 | L-04 | Lobby-Liste | TEIL | IN ARBEIT | M4 | Nur offene Lobbys, Live-Aktualisierung; Server: `ListLobbies` (öffentlich, offen, nicht voll) |
-| F-05 | L-05 | Lobby beitreten | TEIL | IN ARBEIT | M4 | Prüfung auf laufende Partie und volle Lobby; Server: Beitritt per Code, Prüfung auf Start und volle Lobby |
+| F-03 | L-03 | Lobby erstellen | OK | FERTIG | M4 | Server-Lobby, Einladungscode; Server: `CreateLobby`, Einladungscode (ADR-0006); UI: „Online spielen“ → „Lobby anlegen“, Code in der Lobby-Ansicht (11.2) |
+| F-04 | L-04 | Lobby-Liste | TEIL | FERTIG | M4 | Nur offene Lobbys, Live-Aktualisierung; Server: `ListLobbies` (öffentlich, offen, nicht voll); UI: Liste offener Lobbys, alle 5 s aktualisiert (11.2) |
+| F-05 | L-05 | Lobby beitreten | TEIL | FERTIG | M4 | Prüfung auf laufende Partie und volle Lobby; Server: Beitritt per Code, Prüfung auf Start und volle Lobby; UI: Beitritt per Code oder aus der Liste (11.2) |
 | F-06 | L-06 | Spielername (max. 15 Zeichen) | TEIL | FERTIG | M1 | Setup-Formular mit Prüfung (7.8a); Serverseitig validiert, kein Injection-Risiko; Namen max. 15 Zeichen serverseitig geprüft (7.7a); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-07 | L-07 | Spielerfarbe (6, eindeutig) | TEIL | FERTIG | M1 | Farbwahl im Setup (7.8a); Eindeutigkeit prüft die Engine beim Aufbau (7.1); atomar serverseitig, zusätzlich Muster/Symbol je Spieler (Barrierefreiheit); im E2E-Test der ganzen Partie geprüft (7.9) |
-| F-08 | L-08 | Spieler entfernen | DEFEKT | IN ARBEIT | M4 | Nur Lobby-Leiter, nur vor Spielstart; Server: nur Leiter, nur vor dem Start |
-| F-09 | L-09 | Lobby verlassen | DEFEKT | IN ARBEIT | M4 | Sauberes Verlassen, Leiterwechsel; Server: Verlassen mit Leiterwechsel, leere Lobby wird aufgelöst |
+| F-08 | L-08 | Spieler entfernen | DEFEKT | FERTIG | M4 | Nur Lobby-Leiter, nur vor Spielstart; Server: nur Leiter, nur vor dem Start; UI: „Entfernen“ nur für die Leitung (11.2) |
+| F-09 | L-09 | Lobby verlassen | DEFEKT | FERTIG | M4 | Sauberes Verlassen, Leiterwechsel; Server: Verlassen mit Leiterwechsel, leere Lobby wird aufgelöst; UI: „Lobby verlassen“ (11.2) |
 | F-10 | L-10 | Chat (Lobby, Partie) | TEIL | GEPLANT | M4 | SignalR, Längenlimit, Rate-Limit, nur neue Nachrichten |
-| F-11 | L-11 | Gemeinsamer Spielstart | TEIL | IN ARBEIT | M1/M4 | Leiter startet; der Server lässt den Start nur zu, wenn alle bereit sind und ≥ 2 Sitze besetzt sind, und erzeugt die Aufstellung; Server: Start nur durch den Leiter, alle Menschen bereit, ≥ 2 Sitze |
+| F-11 | L-11 | Gemeinsamer Spielstart | TEIL | FERTIG | M1/M4 | Leiter startet; der Server lässt den Start nur zu, wenn alle bereit sind und ≥ 2 Sitze besetzt sind, und erzeugt die Aufstellung; Server: Start nur durch den Leiter, alle Menschen bereit, ≥ 2 Sitze; UI: „Bereit“, Start nur für die Leitung, danach Wechsel in die Partie (11.2); E2E mit zwei Browsern |
 | F-12 | L-12 | Länderverteilung | OK | FERTIG | M1 | GR-G-02, GR-G-03; Engine fertig (Schritt 7.1), Anzeige in der Partie (7.8b/c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-13 | L-13 | Startkontingent | DEFEKT | FERTIG | M1 | GR-G-04, GR-G-06; Engine fertig (Schritt 7.1), Anzeige in der Partie (7.8b/c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-14 | L-14 | Initiale Setzrunde | TEIL | FERTIG | M1 | GR-G-05; Engine fertig (Schritt 7.2), UI (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
@@ -55,7 +55,7 @@
 |---|---|---|---|---|
 | F-50 | Hotseat-Partie (mehrere Sitze an einem Gerät) | FERTIG | M1 | Über denselben Server-Core; alle Sitze an einem Gerät, Übergabebildschirm verdeckt die Karten (7.8c), E2E-Test mit 7.9; im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-51 | Einfache KI (`AI.md`) | FERTIG | M3 | Deterministisch bei festem Seed; KI-Kern (9.1), Ausführung auf dem Server mit Pause und leichter Missionskenntnis (9.2, E-17 … E-19), Auswahl im Setup und Anzeige (9.3, E-20); im E2E-Test gegen zwei KI-Sitze geprüft |
-| F-52 | Online-Partie mit getrennten Geräten | GEPLANT | M4 | Lobby, Einladungscode |
+| F-52 | Online-Partie mit getrennten Geräten | FERTIG | M4 | Lobby, Einladungscode; Lobby (11.1, 11.2), je Gerät ein Sitz, ohne Übergabe; E2E mit zwei Browsern |
 | F-53 | Reconnect nach Verbindungsabbruch | GEPLANT | M5 | Sitzungstoken |
 | F-54 | Wiederaufnahme nach Serverneustart | IN ARBEIT | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite-Snapshot und Neustart-Test (7.7b) |
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |

@@ -1,0 +1,186 @@
+<main class="online">
+  <header class="online-head">
+    <h1>Lobby</h1>
+    @if (lobby(); as l) {
+      <p class="lobby-code">
+        Einladungscode: <strong class="code-value">{{ l.code }}</strong>
+      </p>
+      <p class="hint">Gib den Code an deine Mitspielenden weiter.</p>
+    }
+  </header>
+
+  @if (loadError(); as message) {
+    <p class="alert warn" role="alert">{{ message }}</p>
+    <a routerLink="/online">Zurück zu „Online spielen“</a>
+  } @else if (client.closed()) {
+    <p class="alert warn" role="alert">Die Lobby wurde aufgelöst oder du bist nicht mehr dabei.</p>
+    <a routerLink="/online">Zurück zu „Online spielen“</a>
+  } @else if (lobby(); as l) {
+    <section class="panel" aria-labelledby="seats-title">
+      <h2 id="seats-title" class="panel-title">Sitze ({{ l.seats.length }} von 6)</h2>
+      <ul class="seats" aria-live="polite">
+        @for (s of l.seats; track s.id) {
+          <li class="lobby-seat" [class.mine]="s.id === me()?.id">
+            <span
+              class="p-token"
+              [style.--c]="colorHex(s.colorId)"
+              [style.--on-c]="onColorHex(s.colorId)"
+              aria-hidden="true"
+              >{{ symbol(s) }}</span
+            >
+            <span class="seat-name"
+              ><strong>{{ s.name }}</strong>
+              @if (s.id === me()?.id) {
+                (du)
+              }
+            </span>
+            <span class="seat-color">{{ colorName(s.colorId) }}</span>
+            <span class="seat-state">
+              @if (s.kind === 'ai') {
+                KI
+              } @else if (s.leader) {
+                Leitung
+              } @else {
+                {{ s.ready ? 'bereit' : 'nicht bereit' }}
+              }
+            </span>
+            @if (isLeader() && s.id !== me()?.id) {
+              <button type="button" (click)="remove(s)" [disabled]="busy()">
+                Entfernen<span class="visually-hidden"> {{ s.name }}</span>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (me(); as m) {
+      <section class="panel" aria-labelledby="mine-title">
+        <h2 id="mine-title" class="panel-title">Deine Einstellungen</h2>
+        <div class="row">
+          <label>
+            Deine Farbe
+            <select [value]="m.colorId" (change)="setColor(+$any($event.target).value)">
+              @for (c of colorIds; track c) {
+                <option [value]="c" [selected]="c === m.colorId" [disabled]="taken(c)">
+                  {{ colorName(c) }}{{ taken(c) ? ' (vergeben)' : '' }}
+                </option>
+              }
+            </select>
+          </label>
+          @if (!m.leader) {
+            <button
+              type="button"
+              [class.primary]="!m.ready"
+              [attr.aria-pressed]="m.ready"
+              (click)="toggleReady()"
+              [disabled]="busy()"
+            >
+              {{ m.ready ? 'Bereit – zurücknehmen' : 'Bereit' }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="rules-title">
+        <h2 id="rules-title" class="panel-title">Regeln</h2>
+        @if (isLeader()) {
+          <label>
+            Siegbedingung
+            <select
+              [value]="l.options.victory"
+              (change)="setOption('victory', $any($event.target).value)"
+            >
+              <option value="worldDomination" [selected]="l.options.victory === 'worldDomination'">
+                Weltherrschaft (alle Länder)
+              </option>
+              <option value="missions" [selected]="l.options.victory === 'missions'">
+                Geheime Missionen (Weltherrschaft gewinnt auch)
+              </option>
+            </select>
+          </label>
+          <label>
+            Kartenwerte
+            <select
+              [value]="l.options.cardValues"
+              (change)="setOption('cardValues', $any($event.target).value)"
+            >
+              <option value="escalating" [selected]="l.options.cardValues === 'escalating'">
+                Steigend (4, 6, 8, 10, 12, 15, dann +5)
+              </option>
+              <option value="fixed" [selected]="l.options.cardValues === 'fixed'">
+                Fest (4, 6, 8 oder 10 je Kombination)
+              </option>
+            </select>
+          </label>
+          <label>
+            Joker
+            <select
+              [value]="l.options.jokers"
+              (change)="setOption('jokers', $any($event.target).value)"
+            >
+              <option value="none" [selected]="l.options.jokers === 'none'">Ohne Joker</option>
+              <option value="classic" [selected]="l.options.jokers === 'classic'">
+                Mit 2 Jokern
+              </option>
+            </select>
+          </label>
+          @if (l.seats.length === 2) {
+            <label>
+              Neutrale Armee
+              <select
+                [value]="l.options.twoPlayer"
+                (change)="setOption('twoPlayer', $any($event.target).value)"
+              >
+                <option value="noNeutral" [selected]="l.options.twoPlayer === 'noNeutral'">
+                  Ohne (je 21 Länder)
+                </option>
+                <option value="neutralArmy" [selected]="l.options.twoPlayer === 'neutralArmy'">
+                  Mit neutraler Armee (klassisch)
+                </option>
+              </select>
+            </label>
+          }
+          <p class="hint">Ändern der Regeln nimmt die Bereitschaft der anderen zurück.</p>
+        } @else {
+          <ul class="rules-summary">
+            <li>
+              Siegbedingung:
+              {{ l.options.victory === 'missions' ? 'Geheime Missionen' : 'Weltherrschaft' }}
+            </li>
+            <li>Kartenwerte: {{ l.options.cardValues === 'fixed' ? 'fest' : 'steigend' }}</li>
+            <li>Joker: {{ l.options.jokers === 'classic' ? 'mit 2 Jokern' : 'ohne' }}</li>
+          </ul>
+        }
+      </section>
+
+      <div class="row">
+        @if (isLeader()) {
+          <button type="button" (click)="addAi()" [disabled]="busy() || l.seats.length >= 6">
+            KI hinzufügen
+          </button>
+          <button
+            type="button"
+            class="primary big"
+            (click)="start()"
+            [disabled]="busy() || !canStart()"
+          >
+            Partie starten
+          </button>
+          @if (!canStart()) {
+            <span class="hint">Start, sobald mindestens zwei Sitze da und alle bereit sind.</span>
+          }
+        } @else {
+          <span class="hint">Die Leitung startet die Partie, sobald alle bereit sind.</span>
+        }
+        <button type="button" (click)="leave()" [disabled]="busy()">Lobby verlassen</button>
+      </div>
+    }
+
+    @if (error(); as message) {
+      <p class="alert warn" role="alert">{{ message }}</p>
+    }
+  } @else {
+    <p>Verbinde mit der Lobby …</p>
+  }
+</main>
