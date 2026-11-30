@@ -97,7 +97,7 @@ Engine, Server und Protokoll bleiben unverändert.
 |---|---|---|---|
 | 13.1 | `feat/title-rules-credits` | Titelbildschirm mit Menü und eigenen Partien, Setup auf `/new`, Regelseite, Credits (F-01, F-02, F-56) | ☑ [#53](https://github.com/FrederikT/conquer-rework/pull/53) |
 | 13.2 | `feat/settings-audio` | Einstellungen (Musik, Klänge, Lautstärke, Animationen) gespeichert; Musik und Klänge erst nach Nutzerinteraktion (F-33, F-34, F-36) | ☑ [#54](https://github.com/FrederikT/conquer-rework/pull/54) |
-| 13.3 | `feat/transitions` | Bildschirmübergänge und Kampfanimation, überspringbar und mit `prefers-reduced-motion` (F-31, F-32) | ☐ |
+| 13.3 | `feat/transitions` | Bildschirmübergänge und Kampfanimation, überspringbar und mit `prefers-reduced-motion` (F-31, F-32) | ☑ [#55](https://github.com/FrederikT/conquer-rework/pull/55) |
 | 13.4 | `feat/a11y` | Barrierefreiheit abschließen: automatische Prüfung im E2E, Kontrast, Fokus, Live-Regionen (F-57) | ☐ |
 
 ## Danach
