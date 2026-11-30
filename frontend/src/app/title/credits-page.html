@@ -24,11 +24,11 @@
           <strong>{{ c.work }}</strong> –
           {{ c.author }}
           @if (c.authorUrl) {
-            (<a [href]="c.authorUrl" rel="noopener noreferrer" target="_blank">incompetech.com</a>)
+            (<a [href]="c.authorUrl" rel="noopener noreferrer">incompetech.com</a>)
           }
           <br />
           Lizenziert unter
-          <a [href]="c.licenseUrl" rel="noopener noreferrer" target="_blank">{{ c.license }}</a>
+          <a [href]="c.licenseUrl" rel="noopener noreferrer">{{ c.license }}</a>
         </li>
       }
     </ul>
@@ -40,7 +40,7 @@
       @for (c of fonts; track c.work) {
         <li>
           <strong>{{ c.work }}</strong> – {{ c.author }}<br />
-          <a [href]="c.licenseUrl" rel="noopener noreferrer" target="_blank">{{ c.license }}</a>
+          <a [href]="c.licenseUrl" rel="noopener noreferrer">{{ c.license }}</a>
         </li>
       }
     </ul>

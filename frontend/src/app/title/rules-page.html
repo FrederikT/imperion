@@ -6,12 +6,12 @@
 
   <nav class="panel doc-toc" aria-label="Inhalt">
     <ol>
-      <li><a href="rules#ziel">Ziel</a></li>
-      <li><a href="rules#aufbau">Aufbau</a></li>
-      <li><a href="rules#zug">Ein Zug</a></li>
-      <li><a href="rules#karten">Karten</a></li>
-      <li><a href="rules#ende">Ausscheiden und Spielende</a></li>
-      <li><a href="rules#online">Online und Bedienung</a></li>
+      <li><a routerLink="." fragment="ziel">Ziel</a></li>
+      <li><a routerLink="." fragment="aufbau">Aufbau</a></li>
+      <li><a routerLink="." fragment="zug">Ein Zug</a></li>
+      <li><a routerLink="." fragment="karten">Karten</a></li>
+      <li><a routerLink="." fragment="ende">Ausscheiden und Spielende</a></li>
+      <li><a routerLink="." fragment="online">Online und Bedienung</a></li>
     </ol>
   </nav>
 
@@ -139,12 +139,12 @@
         Feste Werte (Option): drei Infanterie 4, drei Kavallerie 6, drei Artillerie 8, je eine 10.
       </li>
       <li>
-        Gehört dir ein Land einer getauschten Karte, erhält es 2 zusätzliche Einheiten (einmal je
-        Zug).
+        Gehört dir ein Land einer getauschten Karte, setzt du 2 zusätzliche Einheiten auf genau
+        eines dieser Länder (höchstens einmal je Zug; Joker zählen nicht).
       </li>
       <li>
-        Wer einen anderen Sitz besiegt, übernimmt dessen Karten und muss ab 6 Karten sofort
-        tauschen.
+        Wer einen anderen Sitz besiegt, übernimmt dessen Karten. Sind es dann 6 oder mehr, wird
+        sofort getauscht, bis weniger als 5 übrig sind, und die Einheiten werden gleich gesetzt.
       </li>
     </ul>
   </section>

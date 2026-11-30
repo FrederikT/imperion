@@ -75,7 +75,6 @@ export class LobbyPage implements OnInit {
               ?.seats.map((s) => s.name)
               .join(', ') ?? '';
           this.tokens.save(gameId, [m.token], `Online: ${names}`);
-          this.tokens.rememberLast(gameId);
           this.client.forget();
           void this.router.navigate(['/game', gameId]);
         });

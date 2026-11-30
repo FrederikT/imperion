@@ -87,6 +87,12 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
   }
   const game = new GamePage(page, neighbors);
 
+  // --- Titel (F-01): Menü führt zum Setup
+  await page.goto('/');
+  await expect(page).toHaveTitle('Risiko - die bib Version');
+  await page.getByRole('link', { name: 'Neue Partie an diesem Gerät' }).click();
+  await expect(page).toHaveURL(/\/new$/);
+
   // --- Aufbau: drei Menschen (Standard), fester Seed
   await page.goto(`/new?seed=${SEED}`);
   await expect(page).toHaveTitle('Risiko - die bib Version – Neue Partie');

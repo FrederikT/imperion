@@ -179,7 +179,6 @@ export class SetupPage {
           .map((s) => s.name.trim())
           .join(', '),
       );
-      this.tokens.rememberLast(created.gameId);
       await this.router.navigate(['/game', created.gameId]);
     } catch {
       this.serverError.set('Keine Verbindung zum Server.');

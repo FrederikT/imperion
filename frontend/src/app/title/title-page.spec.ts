@@ -60,6 +60,12 @@ describe('RulesPage and CreditsPage (F-02, F-56)', () => {
     const fixture = TestBed.createComponent(RulesPage);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
+    const toc = [...element.querySelectorAll('nav[aria-label="Inhalt"] a')];
+    expect(toc.length).toBe(6);
+    for (const a of toc) {
+      const id = a.getAttribute('href')!.split('#')[1];
+      expect(element.querySelector(`[id="${id}"]`)).not.toBeNull(); // Sprungziel vorhanden
+    }
     expect([...element.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([
       'Ziel',
       'Aufbau',
