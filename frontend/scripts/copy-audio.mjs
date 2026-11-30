@@ -1,6 +1,6 @@
 // Kopiert die veröffentlichbare Musik aus assets/legacy/audio nach public/audio (F-33, AGENTS §1.7).
 // Nur Einträge aus MANIFEST.json mit publishable=true; der SHA-256 muss passen, sonst bricht der Build ab.
-// Läuft vor build, start und test (npm-Skripte „pre…“); public/audio ist nicht eingecheckt.
+// Läuft vor build und start (npm-Skripte „prebuild“, „prestart“); public/audio ist nicht eingecheckt.
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';

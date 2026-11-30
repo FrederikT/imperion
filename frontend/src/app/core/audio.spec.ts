@@ -85,7 +85,7 @@ describe('AudioService (F-33, F-34)', () => {
     audio.click();
     expect(clicks).toEqual([]);
 
-    document.dispatchEvent(new Event('pointerdown'));
+    document.body.click();
     TestBed.tick();
     expect(player.plays).toBe(1);
     expect(player.src).toContain('menuBackgroundMusic.mp3');
@@ -118,6 +118,54 @@ describe('AudioService (F-33, F-34)', () => {
     button.click();
     expect(clicks.length).toBe(1);
     button.remove();
+  });
+
+  it('starts the music when the music button is the first interaction (Review #54)', () => {
+    audio.toggleMusic();
+    TestBed.tick();
+    expect(settings.settings().music).toBe(true);
+    expect(player.plays).toBe(1);
+  });
+
+  it('applies a setting changed by the first click before playing', () => {
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = true;
+    box.addEventListener('change', () => settings.update({ music: box.checked }));
+    document.body.appendChild(box);
+    box.click();
+    TestBed.tick();
+    expect(audio.unlocked()).toBe(true);
+    expect(player.plays).toBe(0);
+    box.remove();
+  });
+
+  it('retries after the browser refused to play and pauses at volume 0', async () => {
+    let refuse = true;
+    player.play = () => {
+      player.plays++;
+      if (refuse) {
+        return Promise.reject(new Error('NotAllowedError'));
+      }
+      player.paused = false;
+      return Promise.resolve();
+    };
+    audio.unlocked.set(true);
+    TestBed.tick();
+    await Promise.resolve();
+    expect(audio.playing()).toBe(false);
+
+    refuse = false;
+    settings.update({ volume: 0.5 });
+    TestBed.tick();
+    await Promise.resolve();
+    expect(audio.playing()).toBe(true);
+    expect(player.volume).toBe(0.5);
+
+    settings.update({ volume: 0 });
+    TestBed.tick();
+    expect(player.paused).toBe(true);
+    expect(audio.playing()).toBe(false);
   });
 
   it('picks the track from the address', () => {

@@ -12,7 +12,8 @@ Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
   Herkunft (Klassenprojekt VPR) und Markenhinweis (F-56).
 - **Einstellungen** (`/settings`, F-36, Schritt 13.2): Musik, Klänge bei Knöpfen, Lautstärke, Animationen „wie im
   System“ oder „reduziert“; gespeichert auf dem Gerät. Ton startet erst nach der ersten Bedienung. Unten links auf
-  jeder Seite ein Knopf „Musik an/aus“ (`aria-pressed`, F-34); Menümusik außerhalb, Spielmusik in der Partie.
+  jeder Seite ein Knopf „Musik an/aus“ (`aria-pressed`, F-34; die Seiten lassen unten Platz), in der Partie in der
+  Kopfzeile; Menümusik außerhalb, Spielmusik in der Partie.
 - **Online spielen** (M4): eigener Name; „Lobby anlegen“ (Farbe, in der Liste zeigen) oder „Beitreten“ per
   Einladungscode bzw. aus der Liste offener Lobbys. **Lobby:** Einladungscode, Sitze mit Marke, Farbe und Status
   (Leitung, bereit, KI), eigene Farbe und „Bereit“; die Leitung ändert Regeln, fügt KI-Sitze hinzu, entfernt Sitze und

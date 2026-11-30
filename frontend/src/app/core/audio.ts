@@ -92,10 +92,18 @@ export class AudioService {
       return;
     }
     this.started = true;
-    const unlock = () => this.unlocked.set(true);
     const signal = this.listeners.signal;
-    this.document.addEventListener('pointerdown', unlock, { once: true, capture: true, signal });
-    this.document.addEventListener('keydown', unlock, { once: true, capture: true, signal });
+    // Freigabe beim ersten Klick (auch per Tastatur ausgelöst). Erst „click“, damit eine Einstellung, die dieser Klick
+    // ändert (z. B. Musik abwählen), vor dem ersten Abspielen gilt. Der Musikknopf gibt selbst frei (toggleMusic).
+    this.document.addEventListener(
+      'click',
+      (e) => {
+        if (!(e.target as Element | null)?.closest?.('.audio-control, .audio-inline')) {
+          this.unlocked.set(true);
+        }
+      },
+      { capture: true, signal },
+    );
     this.document.addEventListener(
       'click',
       (e) => {
@@ -114,9 +122,16 @@ export class AudioService {
     signal.addEventListener('abort', () => navigation.unsubscribe());
   }
 
-  /** Musik an oder aus (Mediaplayer, F-34); wird gespeichert. */
+  /**
+   * Musik an oder aus (Mediaplayer, F-34); wird gespeichert. Vor der ersten Freigabe zeigt der Knopf „aus“, ein Klick
+   * startet die Musik dann (statt die gespeicherte Einstellung umzuschalten, Review #54).
+   */
   toggleMusic(): void {
-    this.unlocked.set(true);
+    if (!this.unlocked()) {
+      this.unlocked.set(true);
+      this.settings.update({ music: true });
+      return;
+    }
     this.settings.update({ music: !this.settings.settings().music });
   }
 

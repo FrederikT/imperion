@@ -2,7 +2,7 @@
 .setup {
   display: grid;
   grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
-  min-height: 100vh;
+  min-height: calc(100vh - 3.5rem); /* Platz für den Musikknopf */
 }
 
 .setup-form {

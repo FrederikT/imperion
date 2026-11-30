@@ -1,4 +1,3 @@
-import { SettingsService } from '../../core/settings';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +15,7 @@ import {
 import { MapData } from '../../core/map-data';
 import { PlayerSummary, PlayerView } from '../../core/protocol';
 import { onColor, playerColor } from '../../core/theme';
+import { SettingsService } from '../../core/settings';
 import { isNeutral, symbolOf } from '../../map/world-map';
 import { maxAttackDice } from '../interaction';
 

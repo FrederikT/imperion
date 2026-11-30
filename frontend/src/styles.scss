@@ -408,13 +408,30 @@ a.button {
   @include reduced-motion;
 }
 
-/* Musik an/aus (F-34), immer erreichbar unten links */
+/* Musik an/aus (F-34): außerhalb der Partie fest unten links; die Seiten lassen unten Platz dafür (Review #54). In der
+   Partie sitzt der Knopf in der Kopfzeile, der feste entfällt. */
 .audio-control {
   position: fixed;
   left: 0.75rem;
   bottom: 0.5rem;
   z-index: 5;
   font-size: 0.85rem;
+}
+
+.audio-inline {
+  font-size: 0.85rem;
+}
+
+body {
+  padding-bottom: 3.5rem;
+}
+
+body:has(.game.frame) {
+  padding-bottom: 0;
+
+  .audio-control {
+    display: none;
+  }
 }
 
 /* ---------- Textseiten: Spielregeln und Credits (F-02, F-56) ---------- */
