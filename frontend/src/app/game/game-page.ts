@@ -15,16 +15,19 @@ import {
 import { RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
-import { GameAction, GameEvent, GamePhase, PlayerView } from '../core/protocol';
+import { GameAction, GameEvent, GamePhase, PlayerSummary, PlayerView } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { PatternDefs } from '../map/pattern-defs';
 import { MapEffects, WorldMap, isNeutral, patternOf, symbolOf } from '../map/world-map';
 import { PendingConquest, effectsFromEvents } from '../map/map-effects';
-import { playerColor } from '../core/theme';
+import { onColor, playerColor } from '../core/theme';
 import { describeEvent } from './event-text';
 import { missionText } from './missions';
 import { Selection, highlightTargets, select } from './interaction';
 import { PlayPanel } from './play-panel';
+import { HandPanel } from './hand-panel';
+import { InventoryPanel, inventoryOf } from './inventory-panel';
+import { PhaseBar } from './phase-bar';
 
 const DIE_FACES = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
@@ -90,7 +93,7 @@ export const ERROR_TEXTS: Record<string, string> = {
 /** Partie-Seite (UI_DESIGN §2): Status, Karte, Aktionen, Kampf, Protokoll, Übergabebildschirm, Spielende. */
 @Component({
   selector: 'app-game-page',
-  imports: [RouterLink, WorldMap, PatternDefs, PlayPanel],
+  imports: [RouterLink, WorldMap, PatternDefs, PlayPanel, HandPanel, InventoryPanel, PhaseBar],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -170,6 +173,7 @@ export class GamePage implements OnInit, OnDestroy {
     const owner = v.players.find((p) => p.id === t?.owner);
     const continent = data.map.logic.territories.find((x) => x.id === id)?.continent ?? '';
     return {
+      player: owner,
       name: data.territoryName(id),
       continent: data.continentName(continent),
       owner: !owner
@@ -266,14 +270,44 @@ export class GamePage implements OnInit, OnDestroy {
           .filter((t): t is string => !!t)
           .join(' '),
   );
-  readonly logLines = computed(() =>
-    this.client
+  /** Protokoll, neueste Zeile oben; Randfarbe des handelnden Spielers (Seekarte: Logbuch). */
+  readonly logLines = computed(() => {
+    const players = this.view()?.players ?? [];
+    return this.client
       .log()
-      .map((e) => this.text(e))
-      .filter((t): t is string => !!t)
+      .map((e) => {
+        const text = this.text(e);
+        const actor = (e['playerId'] ?? e['attackerId']) as number | undefined;
+        const p = players.find((x) => x.id === actor);
+        return text ? { text, color: this.colorOf(p) } : null;
+      })
+      .filter((x): x is { text: string; color: string } => !!x)
       .slice(-15)
-      .reverse(),
-  );
+      .reverse();
+  });
+
+  /** Bestand des Sitzes am Zug (Seekarte, F-62); Kartensymbole nur, wenn das Gerät für diesen Sitz handelt. */
+  readonly inventory = computed(() => {
+    const v = this.view();
+    const data = this.mapData();
+    return v && data ? inventoryOf(v, data, this.client.canAct()) : null;
+  });
+
+  /** Anteil der Länder je Spieler (Tuschebalken in der Spielerliste). */
+  share(territories: number): number {
+    const total = this.view()?.territories.length ?? 0;
+    return total > 0 ? territories / total : 0;
+  }
+
+  /** Farbe eines Sitzes; Neutrale und Unbekannte grau. */
+  colorOf(p: PlayerSummary | undefined): string {
+    return p && !isNeutral(p) ? playerColor(p.colorId) : playerColor(undefined);
+  }
+
+  /** Schriftfarbe auf der Farbe eines Sitzes. */
+  onColorOf(p: PlayerSummary | undefined): string {
+    return onColor(this.colorOf(p));
+  }
 
   /**
    * Eigene Mission (GR-S-09). Im Hotseat erst nach der Übergabe sichtbar: Die Vorlage zeigt sie nur, solange kein

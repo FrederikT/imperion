@@ -1,26 +1,38 @@
-.panel {
-  border: 2px solid #222;
-  border-radius: 6px;
-  padding: 0.75rem 1rem;
-  margin: 0.75rem 0;
+/* Aktionsfeld unter der Karte (a-seekarte.css: .action) */
+.action {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--ink);
+  border-left: 5px solid var(--magenta);
+  background: var(--paper);
+
+  p {
+    margin: 0;
+  }
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
+/* KI am Zug: drei Punkte blinken nacheinander (a-seekarte.css) */
+.ai-thinking .dots i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: dot 1.2s infinite;
 }
 
-.primary {
-  font-weight: 700;
+.dots i:nth-child(2) {
+  animation-delay: 0.2s;
 }
 
-.cards {
-  margin-top: 0.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
+.dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dot {
+  50% {
+    opacity: 0.15;
+  }
 }

@@ -1,13 +1,14 @@
 /* Karte im Stil „Seekarte“ (E-22). Werte aus docs/design/mockups/a-seekarte.css und shared/base.css (Karte). */
+/* Füllt die Kartenfläche im Partie-Layout; der Rahmen (Gradteilung) gehört zur Seite */
 :host {
   display: block;
+  height: 100%;
 }
 
 .map {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 80vh;
+  height: 100%;
   background: var(--sea);
   border: 1px solid var(--ink);
 

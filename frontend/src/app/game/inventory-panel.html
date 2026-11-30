@@ -1,0 +1,45 @@
+<section class="panel" aria-labelledby="inv-title">
+  <h2 id="inv-title" class="panel-title">{{ inventory().title }}</h2>
+  <dl class="inv">
+    @if (inventory().quota !== null) {
+      <div class="inv-quota">
+        <dt>Zu setzen</dt>
+        <dd>{{ inventory().quota }}</dd>
+      </div>
+    }
+    <div>
+      <dt>Länder</dt>
+      <dd>{{ inventory().territories }}</dd>
+    </div>
+    <div>
+      <dt>Einheiten</dt>
+      <dd>{{ inventory().armies }}</dd>
+    </div>
+  </dl>
+  @if (showCards() && inventory().cardCounts.length > 0) {
+    <ul class="card-counts" aria-label="Karten je Symbol">
+      @for (c of inventory().cardCounts; track c.symbol) {
+        <li>
+          <app-card-icon [symbol]="c.symbol" /><span class="visually-hidden">{{ c.name }}</span>
+          {{ c.n }}
+        </li>
+      }
+    </ul>
+  }
+  <h3 class="panel-sub">Kontinente</h3>
+  <ul class="continents">
+    @for (c of inventory().continents; track c.id) {
+      <li [class.complete]="c.complete">
+        <span class="c-name">{{ c.name }}</span>
+        <span class="c-count"
+          >{{ c.have }}/{{ c.total }}<span class="visually-hidden"> Länder</span></span
+        >
+        <span class="c-bonus"
+          >+{{ c.bonus
+          }}<span class="visually-hidden"> Bonus{{ c.complete ? ', vollständig' : '' }}</span></span
+        >
+        <span class="c-bar" [style.--share]="c.share" aria-hidden="true"></span>
+      </li>
+    }
+  </ul>
+</section>

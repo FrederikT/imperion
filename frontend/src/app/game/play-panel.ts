@@ -9,8 +9,7 @@ import {
 } from '@angular/core';
 import { MapData } from '../core/map-data';
 import { GameAction, PlayerView } from '../core/protocol';
-import { cardLabel } from './event-text';
-import { Selection, isValidSet, maxAttackDice, maxMove, tradeAction } from './interaction';
+import { Selection, maxAttackDice, maxMove } from './interaction';
 
 /**
  * Aktionen der aktuellen Phase (UI_DESIGN §2/§3): Zahlen per Stepper statt freier Eingabe, Buttons nur wenn sinnvoll.
@@ -36,7 +35,6 @@ export class PlayPanel {
 
   readonly count = signal(1);
   readonly dice = signal(3);
-  readonly chosenCards = signal<string[]>([]);
 
   constructor() {
     // Vorbelegung bei jedem Auswahl- oder Phasenwechsel: Setzen = alles, Angriff = maximale Würfel, Bewegen = alles.
@@ -54,15 +52,9 @@ export class PlayPanel {
         this.dice.set(Math.max(1, maxAttackDice(v, s.source)));
       }
     });
-    effect(() => {
-      // Karten, die nicht mehr in der Hand sind, abwählen
-      const hand = this.view().hand;
-      this.chosenCards.update((c) => c.filter((x) => hand.includes(x)));
-    });
   }
 
   readonly name = (id: string | null) => (id ? this.data().territoryName(id) : '');
-  readonly cardName = (id: string) => cardLabel(this.data(), id);
 
   readonly maxCount = computed(() => {
     const v = this.view();
@@ -87,19 +79,16 @@ export class PlayPanel {
   });
 
   readonly tradeRequired = computed(() => this.view().hand.length >= 5);
-  readonly validSet = computed(() => isValidSet(this.data(), this.chosenCards()));
-  readonly canTrade = computed(
-    () => ['reinforce', 'forcedTrade'].includes(this.view().phase) && this.validSet(),
-  );
-
-  toggleCard(card: string): void {
-    this.chosenCards.update((c) =>
-      c.includes(card) ? c.filter((x) => x !== card) : c.length < 3 ? [...c, card] : c,
-    );
-  }
 
   step(signalRef: typeof this.count, delta: number, min: number, max: number): void {
     signalRef.update((v) => Math.min(max, Math.max(min, v + delta)));
+  }
+
+  /** Die Hand steht in der linken Leiste (Review #44): Fokus dorthin, auch wenn sie außerhalb des Bildes liegt. */
+  goToCards(): void {
+    const title = document.getElementById('hand-title');
+    title?.scrollIntoView?.({ block: 'nearest' });
+    title?.focus();
   }
 
   place(): void {
@@ -120,13 +109,6 @@ export class PlayPanel {
     const s = this.selection();
     if (s.source && s.target) {
       this.act.emit({ type: 'fortify', from: s.source, to: s.target, armies: this.count() });
-    }
-  }
-
-  trade(): void {
-    if (this.canTrade()) {
-      this.act.emit(tradeAction(this.chosenCards()));
-      this.chosenCards.set([]);
     }
   }
 }

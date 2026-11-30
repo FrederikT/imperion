@@ -72,8 +72,8 @@ describe('GamePage hotseat handover', () => {
 
     // Erstes Laden mitten in der Partie: erst Übergabe, keine Karten sichtbar
     expect(element.querySelector('[role="dialog"]')?.textContent).toContain('Übergabe an Anna');
-    expect(element.querySelector('fieldset.cards')).toBeNull();
-    expect(element.querySelector('app-world-map')?.hasAttribute('inert')).toBe(true);
+    expect(element.querySelector('app-hand-panel .hand')).toBeNull();
+    expect(element.querySelector('.neatline')?.hasAttribute('inert')).toBe(true);
 
     const client = TestBed.inject(GameClient);
     client.error.set('action.notAdjacent');
@@ -81,7 +81,7 @@ describe('GamePage hotseat handover', () => {
     await fixture.whenStable();
     await new Promise((r) => setTimeout(r));
     expect(element.querySelector('[role="dialog"]')).toBeNull();
-    expect(element.querySelector('fieldset.cards')).not.toBeNull();
+    expect(element.querySelector('app-hand-panel .hand')).not.toBeNull();
     expect(document.activeElement?.id).toBe('panel-title');
     expect(client.error()).toBeNull();
 
@@ -91,7 +91,7 @@ describe('GamePage hotseat handover', () => {
     );
     await fixture.whenStable();
     expect(element.querySelector('[role="dialog"]')?.textContent).toContain('Übergabe an Ben');
-    expect(element.querySelector('fieldset.cards')).toBeNull();
+    expect(element.querySelector('app-hand-panel .hand')).toBeNull();
     element.remove();
   });
 
@@ -235,12 +235,12 @@ describe('GamePage hotseat handover', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.announcement()).toBe('');
-    expect(element.querySelector('header.status')?.getAttribute('aria-live')).toBe('off');
+    expect(element.querySelector('header .status')?.getAttribute('aria-live')).toBe('off');
 
     client.aiToMove.set(false);
     await fixture.whenStable();
     expect(fixture.componentInstance.announcement()).toContain('beendet den Zug');
-    expect(element.querySelector('header.status')?.getAttribute('aria-live')).toBe('polite');
+    expect(element.querySelector('header .status')?.getAttribute('aria-live')).toBe('polite');
   });
 
   it('announces a stalled AI with the seat name (Issue #34)', async () => {

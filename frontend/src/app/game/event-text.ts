@@ -1,7 +1,7 @@
 import { MapData } from '../core/map-data';
 import { GameEvent, PlayerSummary } from '../core/protocol';
 
-const CARD_NAMES: Record<string, string> = {
+export const CARD_NAMES: Record<string, string> = {
   infantry: 'Infanterie',
   cavalry: 'Kavallerie',
   artillery: 'Artillerie',
