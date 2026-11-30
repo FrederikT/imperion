@@ -1,4 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
+import { checkContent } from './a11y';
 import { MapLogic, playToEnd } from './bot';
 
 /**
@@ -139,6 +140,7 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
     const next = await game.currentPlayer();
     await expect(dialog).toContainText(`Übergabe an ${next}`);
     await expect(page.getByRole('button', { name: `Ich bin ${next}` })).toBeFocused();
+    await checkContent(page, 1); // Übergabedialog (F-57)
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('#panel-title')).toBeFocused();
@@ -231,6 +233,7 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
   await expect(page.locator('section.gameover')).toContainText('gewinnt die Partie!', {
     timeout: 30_000,
   });
+  await checkContent(page, 3); // Ergebnisdialog (F-57), Rest der Seite ist inert
   await expect(page.locator('header .status')).toContainText('Spielende');
   const status = page.locator('table.players tbody tr td:last-child');
   await expect(status.filter({ hasText: 'Sieger' })).toHaveCount(1);
