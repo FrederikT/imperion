@@ -2,7 +2,8 @@ import { Page, expect } from '@playwright/test';
 
 /**
  * Prüfungen zur Barrierefreiheit (F-57, Schritt 13.4) ohne zusätzliche Abhängigkeit: Accessibility-Baum von Chromium
- * (CDP) und berechnete Stile. Genutzt von `a11y.spec.ts` und `hotseat.spec.ts` (Dialoge).
+ * (CDP) und berechnete Stile. Genutzt von `a11y.spec.ts`, `hotseat.spec.ts` (Dialoge) und
+ * `online.spec.ts` (Lobby).
  */
 
 const INTERACTIVE = new Set([
