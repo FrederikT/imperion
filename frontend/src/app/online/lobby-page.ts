@@ -1,0 +1,157 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { LobbyClient, LobbySeat, lobbyErrorText } from '../core/lobby-client';
+import { MapData, MapDataService } from '../core/map-data';
+import { GameOptions } from '../core/protocol';
+import { onColor, playerColor } from '../core/theme';
+import { TokenStore } from '../core/token-store';
+import { playerSymbol } from '../map/world-map';
+
+/**
+ * Lobby einer Online-Partie (M4, ADR-0006): Sitze mit Farbe, Art und Bereitschaft, eigene Farbe und Bereitschaft,
+ * für die Leitung Regeln, KI-Sitze, Entfernen und Start. Ist die Partie gestartet, wird das Mitgliedstoken als
+ * Sitzungstoken der Partie abgelegt und die Partie geöffnet.
+ */
+@Component({
+  selector: 'app-lobby-page',
+  imports: [RouterLink],
+  templateUrl: './lobby-page.html',
+  styleUrl: './online-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LobbyPage implements OnInit {
+  readonly id = input.required<string>();
+
+  readonly client = inject(LobbyClient);
+  private readonly tokens = inject(TokenStore);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly maps = inject(MapDataService);
+
+  readonly colorIds = [1, 2, 3, 4, 5, 6];
+  readonly mapData = signal<MapData | null>(null);
+  readonly error = signal<string | null>(null);
+  readonly loadError = signal<string | null>(null);
+  readonly busy = signal(false);
+
+  readonly lobby = this.client.lobby;
+  readonly me = this.client.me;
+  readonly isLeader = computed(() => !!this.me()?.leader);
+  /** Neutrale Armee gewählt, aber nicht genau zwei Sitze: Start wäre abgelehnt (Review #48). */
+  readonly neutralMismatch = computed(() => {
+    const l = this.lobby();
+    return !!l && l.options.twoPlayer === 'neutralArmy' && l.seats.length !== 2;
+  });
+  readonly canStart = computed(() => {
+    const l = this.lobby();
+    return (
+      !!l &&
+      l.seats.length >= 2 &&
+      !this.neutralMismatch() &&
+      l.seats.every((s) => s.kind === 'ai' || s.ready)
+    );
+  });
+
+  constructor() {
+    // Partie gestartet: Mitgliedstoken wird Sitzungstoken (ADR-0006), dann in die Partie wechseln
+    effect(() => {
+      const gameId = this.lobby()?.gameId;
+      const m = this.client.membership();
+      if (gameId && m) {
+        untracked(() => {
+          this.tokens.save(gameId, [m.token]);
+          this.tokens.rememberLast(gameId);
+          this.client.forget();
+          void this.router.navigate(['/game', gameId]);
+        });
+      }
+    });
+  }
+
+  async ngOnInit(): Promise<void> {
+    this.maps
+      .load()
+      .then((data) => this.mapData.set(data))
+      .catch(() => undefined);
+    if (this.lobby()?.id === this.id()) {
+      return; // gerade angelegt oder beigetreten
+    }
+    try {
+      const r = await this.client.attach(this.id());
+      if (!r) {
+        this.loadError.set('Auf diesem Gerät gibt es keine Mitgliedschaft in dieser Lobby.');
+      } else if (!r.ok) {
+        this.loadError.set(lobbyErrorText(r.errorCode));
+      }
+    } catch {
+      this.loadError.set('Keine Verbindung zum Server.');
+    }
+  }
+
+  colorName(colorId: number): string {
+    return this.mapData()?.colorName(colorId) ?? `Farbe ${colorId}`;
+  }
+
+  colorHex = (colorId: number) => playerColor(colorId);
+  onColorHex = (colorId: number) => onColor(playerColor(colorId));
+  symbol = (seat: LobbySeat) => playerSymbol(seat.index);
+
+  /** Farben, die ein anderer Sitz schon hat (Auswahl gesperrt). */
+  taken(colorId: number): boolean {
+    return !!this.lobby()?.seats.some((s) => s.colorId === colorId && s.id !== this.me()?.id);
+  }
+
+  setOption<K extends keyof GameOptions>(key: K, value: GameOptions[K]): void {
+    const l = this.lobby();
+    if (l) {
+      void this.run(() => this.client.setOptions({ ...l.options, [key]: value }));
+    }
+  }
+
+  toggleReady = () => this.run(() => this.client.setReady(!this.me()?.ready));
+  /** Abgelehnte Farbwahl: Auswahl auf den Stand der Lobby zurücksetzen (Review #48). */
+  async setColor(event: Event): Promise<void> {
+    const select = event.target as HTMLSelectElement;
+    await this.run(() => this.client.setColor(+select.value));
+    select.value = String(this.me()?.colorId ?? select.value);
+  }
+  addAi = () => this.run(() => this.client.addAi());
+  remove = (seat: LobbySeat) => this.run(() => this.client.removeSeat(seat.id));
+
+  start(): Promise<void> {
+    const seed = Number(this.route.snapshot.queryParamMap.get('seed'));
+    return this.run(() => this.client.start(Number.isInteger(seed) && seed > 0 ? seed : undefined));
+  }
+
+  async leave(): Promise<void> {
+    await this.run(() => this.client.leave());
+    if (!this.client.membership()) {
+      await this.router.navigate(['/online']);
+    }
+  }
+
+  private async run(call: () => Promise<{ ok: boolean; errorCode: string | null }>): Promise<void> {
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      const r = await call();
+      if (!r.ok) {
+        this.error.set(lobbyErrorText(r.errorCode));
+      }
+    } catch {
+      this.error.set('Keine Verbindung zum Server.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}

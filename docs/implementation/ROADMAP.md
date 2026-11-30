@@ -80,7 +80,7 @@ Engine, Server und Protokoll bleiben unverändert.
 | # | Branch | Inhalt | Stand |
 |---|---|---|---|
 | 11.1 | `feat/lobby-server` | Lobby im Speicher mit Einladungscode, Liste, Farbwahl, Leiter, Bereitschaft, Start; Mitgliedstoken werden Sitzungstoken (ADR-0006); Aufräumen verwaister Lobbys | ☑ [#47](https://github.com/FrederikT/conquer-rework/pull/47) |
-| 11.2 | `feat/lobby-ui` | Titel mit Menü, Lobby anlegen, beitreten (Code, Liste), Lobby-Ansicht, Wechsel in die Partie; E2E mit zwei Browsern | ☐ |
+| 11.2 | `feat/lobby-ui` | „Online spielen“ (Link im Setup), Lobby anlegen, beitreten (Code, Liste), Lobby-Ansicht, Wechsel in die Partie; E2E mit zwei Browsern | ☑ [#48](https://github.com/FrederikT/conquer-rework/pull/48) |
 | 11.3 | `feat/chat` | Chat in Lobby und Partie (Längen- und Ratenlimit, F-10) | ☐ |
 | 11.4 | `feat/connection-limit` | Limit für den Verbindungsaufbau je Adresse, IPv6 als /64 (MULTIPLAYER §6) | ☐ |
 

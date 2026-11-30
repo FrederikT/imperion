@@ -1,0 +1,93 @@
+<main class="online">
+  <header class="online-head">
+    <h1>Online spielen</h1>
+    <p class="hint">Jede Person spielt an ihrem eigenen Gerät.</p>
+    <a routerLink="/">Neue Partie an diesem Gerät</a>
+  </header>
+
+  <section class="panel" aria-labelledby="me-title">
+    <h2 id="me-title" class="panel-title">Du</h2>
+    <div class="row">
+      <label>
+        Dein Name
+        <input
+          type="text"
+          [value]="name()"
+          [attr.maxlength]="maxName"
+          (input)="name.set($any($event.target).value)"
+        />
+      </label>
+    </div>
+  </section>
+
+  <div class="columns">
+    <section class="panel" aria-labelledby="create-title">
+      <h2 id="create-title" class="panel-title">Lobby anlegen</h2>
+      <div class="row">
+        <label>
+          Deine Farbe
+          <select [value]="colorId()" (change)="colorId.set(+$any($event.target).value)">
+            @for (c of colorIds; track c) {
+              <option [value]="c" [selected]="c === colorId()">{{ colorName(c) }}</option>
+            }
+          </select>
+        </label>
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="listed()"
+            (change)="listed.set($any($event.target).checked)"
+          />
+          In der Liste offener Lobbys zeigen
+        </label>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" (click)="create()" [disabled]="busy()">
+          Lobby anlegen
+        </button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="join-title">
+      <h2 id="join-title" class="panel-title">Beitreten</h2>
+      <form class="row" (submit)="$event.preventDefault(); join()">
+        <label>
+          Einladungscode
+          <input
+            type="text"
+            class="code"
+            maxlength="6"
+            autocomplete="off"
+            [value]="code()"
+            (input)="code.set($any($event.target).value)"
+          />
+        </label>
+        <button type="submit" class="primary" [disabled]="busy()">Beitreten</button>
+      </form>
+
+      <h3 class="panel-sub">Offene Lobbys</h3>
+      @if (open().length === 0) {
+        <p class="hint">Gerade keine offene Lobby.</p>
+      } @else {
+        <ul class="lobbies">
+          @for (l of open(); track l.id) {
+            <li>
+              <span
+                ><strong>{{ l.leader }}</strong> · {{ l.seats }} von 6 ·
+                {{ l.options.victory === 'missions' ? 'Missionen' : 'Weltherrschaft' }}</span
+              >
+              <button type="button" (click)="join(l.code)" [disabled]="busy()">
+                Beitreten<span class="visually-hidden"> zur Lobby von {{ l.leader }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      <button type="button" (click)="refresh()">Liste aktualisieren</button>
+    </section>
+  </div>
+
+  @if (error(); as message) {
+    <p class="alert warn" role="alert">{{ message }}</p>
+  }
+</main>

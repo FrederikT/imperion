@@ -1,0 +1,111 @@
+/* Online spielen und Lobby (M4), mit den Bausteinen der Seekarte (styles.scss) */
+.online {
+  display: grid;
+  gap: 1rem;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.online-head {
+  display: grid;
+  gap: 0.3rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 3px double var(--ink);
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.panel {
+  display: grid;
+  gap: 0.6rem;
+}
+
+label {
+  display: grid;
+  gap: 0.2rem;
+}
+
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.code {
+  width: 8rem;
+  font: 600 1.2rem var(--sans);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.lobbies li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Lobby-Ansicht */
+.lobby-code {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.code-value {
+  font: 600 1.8rem var(--sans);
+  letter-spacing: 0.2em;
+}
+
+.lobby-seat {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+
+  &.mine {
+    box-shadow: inset 4px 0 0 var(--magenta);
+    padding-left: 0.5rem;
+  }
+}
+
+.seat-state,
+.seat-color {
+  color: var(--ink-soft);
+}
+
+.rules-summary li {
+  padding: 0.15rem 0;
+}
+
+.big {
+  padding: 0.6rem 1.6rem;
+  font-size: 1.15rem;
+}
+
+.connection-state:empty {
+  display: none;
+}
+
+.connection-state {
+  margin: 0;
+  color: var(--magenta);
+}

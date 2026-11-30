@@ -7,7 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { GameOptions, SeatKind, SeatRequest } from '../core/protocol';
@@ -61,6 +61,7 @@ export function validateSeats(seats: SeatForm[]): string[] {
 /** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben, Mensch oder KI (E-20). */
 @Component({
   selector: 'app-setup-page',
+  imports: [RouterLink],
   templateUrl: './setup-page.html',
   styleUrl: './setup-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
