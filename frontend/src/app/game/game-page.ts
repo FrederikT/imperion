@@ -135,8 +135,31 @@ export class GamePage implements OnInit, OnDestroy {
         connecting: 'Verbinde …',
         reconnecting: 'Verbindung unterbrochen, verbinde neu …',
         disconnected: 'Keine Verbindung zum Server. Neuer Versuch läuft …',
-      })[this.client.state()],
+      })[
+        // während der Neuversuche gleichbleibend ansagen, nicht bei jedem Versuch „Verbinde …“
+        this.client.retrying() && this.client.state() === 'connecting'
+          ? 'disconnected'
+          : this.client.state()
+      ],
   );
+
+  /** Partie beim Wiederverbinden nicht mehr verfügbar (F-53). */
+  readonly lostText = computed(() => {
+    const code = this.client.lost();
+    if (!code) {
+      return null;
+    }
+    return code === 'session.unknownGame'
+      ? 'Die Partie ist auf dem Server nicht mehr vorhanden.'
+      : 'Kein Zugriff mehr auf diese Partie.';
+  });
+
+  /** Knopf „Jetzt neu verbinden“; während eines Versuchs ohne Wirkung (bleibt fokussierbar). */
+  reconnectNow(): void {
+    if (this.client.state() !== 'connecting') {
+      void this.client.reconnect();
+    }
+  }
 
   async ngOnInit(): Promise<void> {
     if (!GUID.test(this.id())) {

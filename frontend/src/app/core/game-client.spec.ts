@@ -51,11 +51,23 @@ class FakeHub implements HubLike {
   /** Wird vor der Antwort aufgerufen (simuliert einen Push im selben Frame). */
   beforeResponse: ((method: string) => void) | null = null;
 
-  start(): Promise<void> {
-    return Promise.resolve();
+  /** Fehler beim nächsten Verbindungsaufbau (Server nicht erreichbar). */
+  startError: Error | null = null;
+  /** Hält den Verbindungsaufbau an, bis die Funktion aufgerufen wird. */
+  startGate: Promise<void> | null = null;
+  stops = 0;
+
+  async start(): Promise<void> {
+    if (this.startGate) {
+      await this.startGate;
+    }
+    if (this.startError) {
+      throw this.startError;
+    }
   }
 
   stop(): Promise<void> {
+    this.stops++;
     return Promise.resolve();
   }
 
@@ -109,27 +121,82 @@ describe('GameClient', () => {
   it('reconnects by itself after the connection gave up, with growing delays (F-53)', async () => {
     vi.useFakeTimers();
     try {
-      hub.responses.set('Attach', { ok: false, seats: [], view: null, errorCode: 'x' });
+      hub.startError = new Error('offline');
       hub.closed!();
       expect(client.state()).toBe('disconnected');
       const attaches = () => hub.calls.filter((c) => c.method === 'Attach').length;
 
       await vi.advanceTimersByTimeAsync(1_999);
-      expect(attaches()).toBe(1);
+      expect(client.retrying()).toBe(true);
       await vi.advanceTimersByTimeAsync(1);
-      expect(attaches()).toBe(2); // erster Versuch nach 2 s (scheitert)
+      expect(attaches()).toBe(1); // erster Versuch nach 2 s, Server nicht erreichbar
 
+      hub.startError = null;
       hub.responses.set('Attach', { ok: true, seats: [0, 1], view: view(7), errorCode: null });
-      await vi.advanceTimersByTimeAsync(5_000); // zweiter Versuch nach weiteren 5 s
-      expect(attaches()).toBe(3);
+      await vi.advanceTimersByTimeAsync(4_999);
+      expect(attaches()).toBe(1);
+      await vi.advanceTimersByTimeAsync(1); // zweiter Versuch nach weiteren 5 s
+      expect(attaches()).toBe(2);
       expect(client.state()).toBe('connected');
+      expect(client.retrying()).toBe(false);
       expect(client.view()?.version).toBe(7);
 
       await vi.advanceTimersByTimeAsync(60_000);
-      expect(attaches()).toBe(3); // danach keine weiteren Versuche
+      expect(attaches()).toBe(2); // danach keine weiteren Versuche
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('stops retrying when the server no longer accepts the game (Review #52)', async () => {
+    vi.useFakeTimers();
+    try {
+      hub.closed!();
+      hub.responses.set('Attach', {
+        ok: false,
+        seats: [],
+        view: null,
+        errorCode: 'session.unknownGame',
+      });
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(client.lost()).toBe('session.unknownGame');
+      expect(client.view()).toBeNull();
+      expect(client.retrying()).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(hub.calls.filter((c) => c.method === 'Attach').length).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stops retrying after disconnect', async () => {
+    vi.useFakeTimers();
+    try {
+      hub.startError = new Error('offline');
+      hub.closed!();
+      await client.disconnect();
+      hub.startError = null;
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(hub.calls.filter((c) => c.method === 'Attach').length).toBe(1);
+      expect(client.retrying()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops a connection that was still starting when disconnect ran (Review #52)', async () => {
+    let open!: () => void;
+    hub.startGate = new Promise<void>((resolve) => (open = resolve));
+    hub.closed!();
+    const attempt = client.reconnect();
+    await client.disconnect();
+    open();
+    expect(await attempt).toBe(false);
+    expect(client.state()).toBe('disconnected');
+    expect(client.view()).toBeNull();
+    expect(hub.stops).toBeGreaterThan(0);
+    expect(hub.calls.filter((c) => c.method === 'Attach').length).toBe(1);
   });
 
   it('attaches and exposes view and seats', () => {
@@ -405,6 +472,25 @@ describe('TokenStore', () => {
     expect(store.games().map((g) => g.id)).toEqual(['a']);
     expect(store.load('b')).toEqual([]);
     expect(store.lastGameId()).toBeNull();
+  });
+
+  it('lists tokens saved before the index existed', () => {
+    localStorage.setItem('conquer.tokens.old', JSON.stringify(['t']));
+    const store = new TokenStore();
+    store.save('new', ['t2'], 'Neu');
+    expect(store.games().map((g) => [g.id, g.label])).toEqual([
+      ['new', 'Neu'],
+      ['old', ''],
+    ]);
+  });
+
+  it('skips index entries with an invalid date', () => {
+    localStorage.setItem('conquer.tokens.a', JSON.stringify(['t']));
+    localStorage.setItem(
+      'conquer.games',
+      JSON.stringify([{ id: 'a', savedAt: 'kaputt', label: 'x' }]),
+    );
+    expect(new TokenStore().games()).toEqual([{ id: 'a', savedAt: '', label: '' }]);
   });
 
   it('keeps at most the newest saved games', () => {

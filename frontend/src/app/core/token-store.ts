@@ -41,16 +41,28 @@ export class TokenStore {
   games(): SavedGame[] {
     try {
       const parsed: unknown = JSON.parse(localStorage.getItem(INDEX) ?? '[]');
-      return Array.isArray(parsed)
+      const listed = Array.isArray(parsed)
         ? parsed.filter(
             (g): g is SavedGame =>
               !!g &&
               typeof g.id === 'string' &&
               typeof g.savedAt === 'string' &&
+              !Number.isNaN(Date.parse(g.savedAt)) &&
               typeof g.label === 'string' &&
               localStorage.getItem(PREFIX + g.id) !== null,
           )
         : [];
+      // Tokens aus der Zeit vor dem Index (Review #52): ohne Beschreibung und Zeitpunkt hinten anfügen
+      const known = new Set(listed.map((g) => g.id));
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        const id = key?.startsWith(PREFIX) ? key.slice(PREFIX.length) : null;
+        if (id && !known.has(id)) {
+          known.add(id);
+          listed.push({ id, savedAt: '', label: '' });
+        }
+      }
+      return listed;
     } catch {
       return [];
     }

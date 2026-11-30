@@ -59,7 +59,8 @@
 - Serverneustart: Partien werden aus dem letzten Snapshot geladen (F-54).
 - Umsetzung (12.2): Gibt der SignalR-Auto-Reconnect auf (Server länger weg, z. B. Neustart), baut der Client die
   Verbindung selbst neu auf und bindet sich mit denselben Tokens wieder an (`Attach`), nach 2, 5, 10, 20 und danach alle
-  30 s; die Partie zeigt „Keine Verbindung … Neuer Versuch läuft“ und einen Knopf „Jetzt neu verbinden“. Ein Neuladen
+  30 s; die Partie zeigt „Keine Verbindung … Neuer Versuch läuft“ und einen Knopf „Jetzt neu verbinden“. Antwortet der
+  Server, nimmt die Partie aber nicht mehr an (aufgeräumt, kein Zugriff), enden die Versuche mit einem Hinweis. Ein Neuladen
   der Seite ist nicht nötig. Die Tokens jeder Partie liegen im `localStorage` (`conquer.tokens.<id>`), dazu ein Index
   `conquer.games` (ID, Zeitpunkt, Sitznamen, höchstens 20; ältere Einträge verlieren ihre Tokens). Die Startseite listet
   diese Partien mit „Fortsetzen“ und „Vergessen“ (F-37).

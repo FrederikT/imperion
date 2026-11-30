@@ -205,6 +205,9 @@ export class SetupPage {
   }
 
   savedAt(game: SavedGame): string {
+    if (!game.savedAt) {
+      return 'früher gespeichert';
+    }
     return new Date(game.savedAt).toLocaleString('de-DE', {
       dateStyle: 'short',
       timeStyle: 'short',

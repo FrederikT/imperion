@@ -273,8 +273,15 @@ input[type='range'] {
   font-size: 0.85rem;
   background: var(--paper);
   border: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 
-  &:empty {
+  p {
+    margin: 0;
+  }
+
+  &:not(:has(button)):has(> p:empty) {
     display: none;
   }
 }
