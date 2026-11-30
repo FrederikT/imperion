@@ -42,10 +42,10 @@
 | F-30 | L-30 | Einheitenanzeige, Seewege | OK | FERTIG | M1 | Daten fertig (`map.json`: Label-Positionen, 17 Seewege), Darstellung folgt; Karte zeigt Einheiten-Abzeichen mit Spielersymbol und 17 Seewege (7.8b); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-31 | L-31 | Kampf-Animation | OK | IN ARBEIT | M1 | Zeitbasiert, überspringbar, `prefers-reduced-motion`; Würfelergebnis je Runde ohne Animation (7.8c), Animation offen |
 | F-32 | L-32 | Bildschirmübergänge | OK | GEPLANT | M6 | CSS/Angular Animations |
-| F-33 | L-33 | Musik und Klänge | OK | GEPLANT | M6 | Erst nach Nutzerinteraktion (Autoplay-Regeln) |
-| F-34 | L-34 | Mediaplayer (Play/Stop, Lautstärke) | OK | GEPLANT | M6 | Einstellung gespeichert |
+| F-33 | L-33 | Musik und Klänge | OK | FERTIG | M6 | Erst nach Nutzerinteraktion (Autoplay-Regeln); Menü- und Spielmusik (CC BY 4.0, A-32/A-22) per Skript mit Hash-Prüfung aus `assets/legacy/audio` in den Build kopiert, Klick-Klang per Web Audio statt Legacy-WAV (Lizenz ungeklärt) (13.2) |
+| F-34 | L-34 | Mediaplayer (Play/Stop, Lautstärke) | OK | FERTIG | M6 | Einstellung gespeichert; Knopf „Musik an/aus“ unten links auf jeder Seite, Lautstärke in den Einstellungen (13.2) |
 | F-35 | L-35 | Skalierung | OK | IN ARBEIT | M1 | Responsive SVG, Mindestbreite 1024 px für die Partie; SVG mit viewBox skaliert mit der Fensterbreite (7.8b) |
-| F-36 | L-36 | Einstellungen | FEHLT | GEPLANT | M6 | Audio, Animationen, Sprache |
+| F-36 | L-36 | Einstellungen | FEHLT | FERTIG | M6 | Audio, Animationen, Sprache; Seite `/settings`: Musik, Klänge, Lautstärke, Animationen (System/reduziert), gespeichert im `localStorage`; Sprache nur Deutsch (13.2) |
 | F-37 | L-37 | Persistenz/Wiederaufnahme | FEHLT | FERTIG | M5 | Snapshot in SQLite; Startseite listet die eigenen Partien dieses Geräts (höchstens 20) mit „Fortsetzen“ und „Vergessen“ (12.2) |
 | F-38 | L-38 | DB-Reset/Stammdatenimport | OK | VERWORFEN | – | Ersetzt durch `map.json` + Skript und EF-Migrationen (Legacy-Befund D-5) |
 

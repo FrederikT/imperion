@@ -18,6 +18,11 @@ export const routes: Routes = [
     title: `${APP_NAME} – Spielregeln`,
   },
   {
+    path: 'settings',
+    loadComponent: () => import('./title/settings-page').then((m) => m.SettingsPage),
+    title: `${APP_NAME} – Einstellungen`,
+  },
+  {
     path: 'credits',
     loadComponent: () => import('./title/credits-page').then((m) => m.CreditsPage),
     title: `${APP_NAME} – Credits`,

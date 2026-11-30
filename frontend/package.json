@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "audio": "node scripts/copy-audio.mjs",
+    "prestart": "npm run audio",
     "start": "ng serve",
+    "prebuild": "npm run audio",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

@@ -1,0 +1,128 @@
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { AudioService, CLICK_SOUND, MUSIC_PLAYER, MusicPlayer, trackFor } from './audio';
+import { DEFAULT_SETTINGS, SettingsService, parseSettings } from './settings';
+
+class FakePlayer implements MusicPlayer {
+  src = '';
+  loop = false;
+  volume = 1;
+  paused = true;
+  plays = 0;
+
+  play(): Promise<void> {
+    this.plays++;
+    this.paused = false;
+    return Promise.resolve();
+  }
+
+  pause(): void {
+    this.paused = true;
+  }
+}
+
+describe('parseSettings (F-36)', () => {
+  it('falls back to the defaults for missing or broken values', () => {
+    expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
+    expect(parseSettings('kaputt')).toEqual(DEFAULT_SETTINGS);
+    expect(parseSettings('{"music":"ja","volume":7,"motion":"wild"}')).toEqual({
+      ...DEFAULT_SETTINGS,
+      volume: 1,
+    });
+    expect(parseSettings('{"music":false,"sounds":false,"volume":0.2,"motion":"reduce"}')).toEqual({
+      music: false,
+      sounds: false,
+      volume: 0.2,
+      motion: 'reduce',
+    });
+  });
+});
+
+describe('SettingsService', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => document.documentElement.removeAttribute('data-motion'));
+
+  it('stores changes and marks reduced motion on the root element', () => {
+    const service = TestBed.inject(SettingsService);
+    service.update({ motion: 'reduce', volume: 0.7 });
+    TestBed.tick();
+
+    expect(service.reducedMotion()).toBe(true);
+    expect(document.documentElement.getAttribute('data-motion')).toBe('reduce');
+    expect(parseSettings(localStorage.getItem('conquer.settings'))).toEqual({
+      ...DEFAULT_SETTINGS,
+      motion: 'reduce',
+      volume: 0.7,
+    });
+  });
+});
+
+describe('AudioService (F-33, F-34)', () => {
+  let player: FakePlayer;
+  let clicks: number[];
+  let audio: AudioService;
+  let settings: SettingsService;
+
+  beforeEach(() => {
+    localStorage.clear();
+    player = new FakePlayer();
+    clicks = [];
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: MUSIC_PLAYER, useValue: () => player },
+        { provide: CLICK_SOUND, useValue: (v: number) => clicks.push(v) },
+      ],
+    });
+    audio = TestBed.inject(AudioService);
+    settings = TestBed.inject(SettingsService);
+    audio.start(TestBed.inject(Router));
+  });
+
+  it('stays silent until the first interaction, then plays the menu music', () => {
+    TestBed.tick();
+    expect(player.plays).toBe(0);
+    audio.click();
+    expect(clicks).toEqual([]);
+
+    document.dispatchEvent(new Event('pointerdown'));
+    TestBed.tick();
+    expect(player.plays).toBe(1);
+    expect(player.src).toContain('menuBackgroundMusic.mp3');
+    expect(player.loop).toBe(true);
+    expect(player.volume).toBe(DEFAULT_SETTINGS.volume);
+  });
+
+  it('switches to the game music in a game and stops when music is turned off', () => {
+    audio.unlocked.set(true);
+    TestBed.tick();
+    audio.track.set('game');
+    TestBed.tick();
+    expect(player.src).toContain('gameBackgroundMusic.mp3');
+    expect(player.plays).toBe(2);
+
+    audio.toggleMusic();
+    TestBed.tick();
+    expect(player.paused).toBe(true);
+    expect(settings.settings().music).toBe(false);
+  });
+
+  it('plays a click for buttons only when sounds are on', () => {
+    audio.unlocked.set(true);
+    const button = document.createElement('button');
+    document.body.appendChild(button);
+    button.click();
+    expect(clicks).toEqual([DEFAULT_SETTINGS.volume]);
+
+    settings.update({ sounds: false });
+    button.click();
+    expect(clicks.length).toBe(1);
+    button.remove();
+  });
+
+  it('picks the track from the address', () => {
+    expect(trackFor('/game/abc')).toBe('game');
+    expect(trackFor('/')).toBe('menu');
+    expect(trackFor('/lobby/x')).toBe('menu');
+  });
+});

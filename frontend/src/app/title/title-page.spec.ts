@@ -17,7 +17,7 @@ describe('TitlePage (F-01)', () => {
     return { fixture, element: fixture.nativeElement as HTMLElement };
   }
 
-  it('shows the menu with new game, online, rules and credits', async () => {
+  it('shows the menu with new game, online, rules, settings and credits', async () => {
     const { element } = await render();
     const links = [...element.querySelectorAll('nav[aria-label="Hauptmenü"] a')].map((a) => [
       a.textContent?.trim(),
@@ -27,6 +27,7 @@ describe('TitlePage (F-01)', () => {
       ['Neue Partie an diesem Gerät', '/new'],
       ['Online spielen', '/online'],
       ['Spielregeln', '/rules'],
+      ['Einstellungen', '/settings'],
       ['Credits', '/credits'],
     ]);
     expect(element.querySelector('h1')?.textContent).toContain('Risiko');

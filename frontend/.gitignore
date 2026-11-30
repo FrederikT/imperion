@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Musik wird per Skript aus assets/legacy/audio kopiert (scripts/copy-audio.mjs)
+/public/audio
