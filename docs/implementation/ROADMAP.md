@@ -100,11 +100,14 @@ Engine, Server und Protokoll bleiben unverändert.
 | 13.3 | `feat/transitions` | Bildschirmübergänge und Kampfanimation, überspringbar und mit `prefers-reduced-motion` (F-31, F-32) | ☑ [#55](https://github.com/FrederikT/conquer-rework/pull/55) |
 | 13.4 | `feat/a11y` | Barrierefreiheit abschließen: automatische Prüfung im E2E, Kontrast, Fokus, Live-Regionen (F-57) | ☑ [#56](https://github.com/FrederikT/conquer-rework/pull/56) |
 
-## Nach M6 – restliche Optionen (F-58, F-60)
+## Nach M6 – restliche Optionen und Entscheidungen vom 30.11.2026 (F-57, F-58)
 
 | # | Branch | Inhalt | Stand |
 |---|---|---|---|
 | 14.1 | `feat/fortify-options` | Bewegungsregeln „Nachbarland“ und „beliebig viele Einzelschritte“ (Legacy) im Setup und in der Lobby, KI und Hervorhebung je Regel (F-58, E-3) | ☑ [#57](https://github.com/FrederikT/conquer-rework/pull/57) |
+| 14.2 | `feat/ai-stall` | Festhängender KI-Sitz: Zug automatisch beenden, nach mehr als 3 Zügen in Folge Aufgabe (E-25) | ☐ |
+| 14.3 | `test/axe-core` | `@axe-core/playwright` in den E2E-Prüfungen zur Barrierefreiheit (F-57, E-27) | ☐ |
+| 14.4 | `feat/manual-defense` | Manuelle Verteidigerwahl online mit 30 s Zeitlimit (F-58, E-28, ADR-0005) | ☐ |
 
 ## Danach
 

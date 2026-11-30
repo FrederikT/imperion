@@ -16,6 +16,9 @@
 > **Quelle von E-22:** Antwort des Projektinhabers vom 20.11.2026 auf die Frage, welcher der drei Entwürfe aus
 > [`docs/design/UI_ALTERNATIVEN.md`](../design/UI_ALTERNATIVEN.md) umgesetzt wird, wörtlich: „A · Seekarte“.
 >
+> **Quelle von E-23 … E-30:** Antworten des Projektinhabers vom 30.11.2026, abgelegt unter
+> [`decisions/2026-11-30-ENTSCHEIDUNGEN.md`](decisions/2026-11-30-ENTSCHEIDUNGEN.md).
+>
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer
 > Entscheidung keinen Umbau erfordert (`ARCHITECTURE.md` §2.1, `GAME_MODES.md`).
 
@@ -43,6 +46,14 @@
 | E-20 | KI im Setup | **ENTSCHIEDEN** (15.11.2026) | Die Auswahl „KI“ kommt zurück (beendet E-13); **mindestens ein Sitz muss ein Mensch sein** | Schritt 9.2 (Server), 9.3 (Setup) |
 | E-21 | Neutrale Armee | **ENTSCHIEDEN** (16.11.2026) | Bei 2 Spielern **wählbar** (Standard ohne, E-5): Länder auf drei Seiten verteilt, die Neutralen erhalten das Startkontingent sofort, ziehen und verstärken nie und verteidigen nur; eine Eroberung bringt wie sonst eine Karte. Umsetzungsdetails (Arbeitsgrundlage): 40 Einheiten gleichmäßig auf die 14 neutralen Länder, eigene graue Farbe außerhalb der sechs Spielerfarben, keine Mission „Farbe vernichten“ auf die Neutralen | GR-G-07, Schritt 9.4 |
 | E-22 | Gestaltung der Oberfläche | **ENTSCHIEDEN** (20.11.2026) | Umgesetzt wird **Entwurf A „Seekarte“** aus `docs/design/UI_ALTERNATIVEN.md` mit den Mockups unter `docs/design/mockups/`. Auslegung als Arbeitsgrundlage (`VORSCHLAG`, aus dem gewählten Entwurf abgeleitet): seine Schriften Spectral und Barlow Semi Condensed statt Roboto (lokal eingebunden), seine Spielerfarben im Frontend, die Kontinent-Übersicht im Bestand, Neutral-Grau `#A3ABB0` statt `#999999`; kein Ton | Schritte 10.1 … 10.5 |
+| E-23 | Urheberrecht | **ENTSCHIEDEN** (30.11.2026) | Wortlaut: „Jeglicher Code & Design aus dem alten Projekt darf verwendet werden (sofern es kein Hasbro Copyright verletzt)“; die Ersteller haben zugestimmt. Bedenklich ist nur, was Rechte von Hasbro („Risiko“) berührt; diese sind **nicht geprüft**. Auslegung (`VORSCHLAG`): „Design“ umfasst Grafiken und Daten des Teams. Frage 7 (Vorgehen vor einer Veröffentlichung) ist damit nicht als Option beantwortet. Ergänzt E-9 | AGENTS.md §1.2/§1.7, ASSET_INVENTORY |
+| E-24 | ADR-0006 | **ENTSCHIEDEN** (30.11.2026) | ADR-0006 (Lobby im Speicher, Mitgliedstoken werden Sitzungstoken) ist bestätigt | ADR-0006 |
+| E-25 | Festhängender KI-Sitz | **ENTSCHIEDEN** (30.11.2026) | Kommt ein KI-Sitz in seinem Zug nicht weiter, beendet der Server den Zug automatisch. Bei „kontinuierlichem Festhängen über mehr als 3 Runden“ gibt der Sitz auf. Auslegung (`VORSCHLAG`): „Runde“ = ein eigener Zug des Sitzes; gezählt werden aufeinanderfolgende Züge mit Festhängen. Vertretungen abwesender Menschen (F-55) behalten ihren eigenen Ablauf. Was „Aufgabe“ für Länder, Einheiten und Karten bedeutet, ist **OFFEN** (E-30) | Schritt 14.2 |
+| E-26 | Mission 9 mit neutraler Armee | **ENTSCHIEDEN** (30.11.2026) | Wird nicht vergeben, wie bei 2 Spielern ohne Neutrale (E-16) | bereits umgesetzt (GR-S-08, `NeutralArmyTests`) |
+| E-27 | axe-core | **ENTSCHIEDEN** (30.11.2026) | `@axe-core/playwright` darf als Testabhängigkeit in `e2e/` aufgenommen werden | Schritt 14.3 |
+| E-28 | Manuelle Verteidigerwahl | **ENTSCHIEDEN** (30.11.2026) | Nur online: Der Verteidiger wählt 1 oder 2 Würfel, Zeitlimit 30 s, danach automatisch das Maximum (E-6). Im Hotseat bleibt die Wahl automatisch. Auslegung (`VORSCHLAG`): ebenso für KI-Sitze | Schritt 14.4, ADR-0005 |
+| E-29 | Wortlaut GR-B-01/GR-B-03 bei „beliebig oft“ | **OFFEN** (Rückfrage 30.11.2026) | Regeltext sagt „einmal je Zug, danach endet der Zug“; die Option „beliebig oft je ein Nachbarland“ (14.1) erlaubt mehrere Bewegungen mit Zugende per Knopf. Vorschlag: Ausnahme in GAME_RULES.md aufnehmen | GAME_RULES.md nach Freigabe |
+| E-30 | Folgen einer Aufgabe (E-25) | **OFFEN** (30.11.2026) | Was mit Ländern, Einheiten, Karten und Missionen eines aufgebenden Sitzes geschieht | Schritt 14.2 |
 
 ## Begründungen und Anmerkungen
 
@@ -84,12 +95,31 @@ ersten Zug bekommt, praktisch immer bei Zugbeginn ohne eigene Aktion.
 Teamgrafiken, Klänge und SVG-Geometrie (Status `PRÜFEN`); vor einer Veröffentlichung ist Klärung oder Neuzeichnung
 nötig. Gleiches gilt für die Missionstexte der Legacy-Daten: vor Veröffentlichung neu formulieren. Nicht übernommen
 werden Code und Binärbibliotheken (JDBC-Treiber, `style.css`, Javadoc) und die Schrift aus der Historie (frisch aus
-offizieller Quelle beziehen).
+offizieller Quelle beziehen). Für Code des Teams überholt durch E-23.
 
 **E-22.** (Einschätzung des Agenten, nicht vom Projektinhaber begründet.) Zur Wahl standen drei Entwürfe (A Seekarte, B Lagezentrum, C Spielbrett), siehe UI_ALTERNATIVEN §2. A liegt
 am nächsten am Aufbau aus UI_DESIGN §2 und hat den geringsten Umsetzungsaufwand. Die offenen Fragen aus
 UI_ALTERNATIVEN §8 (Schrift, Farbzuordnung, Kontinent-Übersicht) sind mit der Wahl so ausgelegt, wie Entwurf A sie
 zeigt; widerspricht der Projektinhaber, wird nur die betroffene Einzelheit geändert.
+
+**E-23.** Einschätzung des Agenten, keine Rechtsberatung: Die Zustimmung der Ersteller deckt deren eigene Arbeit. Für
+die Klänge A-33 … A-35 und das Motiv des Menü-Hintergrunds A-04 ist die Herkunft unbekannt; ob sie vom Team stammen,
+ist nicht belegt, eine Zustimmung also nicht belegbar. Was Hasbro betreffen kann, ohne dass es geprüft ist (die
+Spalte „Stand“ enthält Empfehlungen des Agenten, keine Entscheidungen):
+
+| Punkt | Bezug zu Hasbro | Stand |
+|---|---|---|
+| Name „Risiko - die bib Version“ | Wortmarke „Risiko“ | im Namen enthalten (E-8); vor einer Veröffentlichung prüfen oder umbenennen |
+| Kartengeometrie (A-38 `stammdaten4.csv`, SVG-Pfade; Quelle vermutlich `risiko_karte.ai` aus der Historie) | könnte vom Spielbrett abgezeichnet sein; Herkunft unbelegt | im Spiel sichtbar; vor einer Veröffentlichung klären oder neu zeichnen |
+| Missionstexte der Legacy-Daten | ähneln den Missionskarten des Originals | nicht verwendet; Texte werden aus Daten neu erzeugt |
+| Regeltexte, Verweis auf die Hasbro-Anleitung | Text der Anleitung | nicht übernommen; Regelseite neu formuliert |
+| Spielmechanik (Länder, Kontinente, Würfel, Karten) | Spielregeln als solche sind nicht urheberrechtlich geschützt | unkritisch |
+
+**E-25.** „Hängt“ heißt: Die KI-Aktion wird abgelehnt, die Schutzgrenze an Aktionen je Zug greift oder die KI wirft
+einen Fehler (`AiStalledReasons`). Bisher blieb die Partie stehen und meldete das nur.
+
+**E-28.** Ändert ADR-0005 (Verteidigung blockierte online den Angriff). Mit Zeitlimit wartet der Angreifer höchstens
+30 s je Wurf.
 
 ## Weitere offene Punkte (keine Produktentscheidung, aber gemeldet)
 

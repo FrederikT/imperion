@@ -6,6 +6,10 @@
 
 ## Lizenzstatus: Lesart
 
+> **Stand 30.11.2026 (E-23):** Die Ersteller des Legacy-Projekts erlauben die Nutzung ihrer Arbeit. `PRÜFEN` bedeutet
+> seitdem: Rechte von Hasbro oder Dritten mit unbekannter Herkunft nicht geprüft. Die Spalte „Lizenzstatus“ bleibt
+> unverändert, bis eine Prüfung vorliegt.
+
 | Status | Bedeutung | Konsequenz für Agents |
 |---|---|---|
 | **CC BY 4.0, Nennung Pflicht** | Herkunft belegt, Lizenz bekannt | Darf übernommen werden. Credits-Eintrag ist Pflicht (§5) |
@@ -13,7 +17,7 @@
 | **PRÜFEN** | Herkunft nicht belegt | Laut Projektauftrag **Rücksprache mit dem Projektinhaber**, bevor die Datei ins neue Repo gelangt. Bis dahin nur im lokalen Arbeitsverzeichnis oder über Verweis auf das Legacy-Repo nutzen. **Überholt durch E-9 (14.11.2026):** Übernahme ins private Repo, im Manifest markiert, keine ungeprüfte Veröffentlichung |
 | **nicht übernehmen** | Drittanbieter-Binärdatei ohne Nutzen im neuen Stack | Ausschließen |
 
-> **Hinweis zum Projektkontext:** Das Legacy-Projekt ist eine Gruppenarbeit von über 20 Personen (bib Paderborn, 2018/19). Für **selbst erstellte** Grafiken des Teams liegt keine Lizenz- oder Nutzungsvereinbarung im Repo. Für ein privates Repo ist das unkritisch. Vor einer Veröffentlichung muss es geklärt werden. Das ist keine technische Entscheidung, siehe `LEGACY_ANALYSIS.md` E-8.
+> **Hinweis zum Projektkontext:** Das Legacy-Projekt ist eine Gruppenarbeit von über 20 Personen (bib Paderborn, 2018/19). Für **selbst erstellte** Grafiken des Teams liegt keine schriftliche Vereinbarung im Repo; laut Projektinhaber erlauben die Ersteller die Nutzung (E-23, 30.11.2026). Offen bleiben Hasbro-Rechte. Das ist keine technische Entscheidung, siehe `LEGACY_ANALYSIS.md` E-8.
 
 ## 1. Ressourcen (`src/resources/`)
 
@@ -80,7 +84,7 @@ Das Kenney UI Pack steht unter CC0 (gemeinfrei). Ob und welche der Button-Grafik
 | `src/gui/MatchFX.java` (Z. 105–135, 217–260) | Label-Positionen, Seewege, Transformation | ebenfalls in der JSON (`legacyUnitLabelPosition`, `legacySeaRoutes`, `legacyRenderTransform`) | Erzeugt mit `tools/legacy-analysis/extract.py` |
 | — | Gegenprobe des Renderings | `docs/analysis/data/legacy-map-check.png` | Erzeugt mit `tools/legacy-analysis/render.js` |
 
-**Herkunft der SVG-Ländergeometrie: ungeklärt.** In der Historie gibt es eine Illustrator-Datei `risiko_karte.ai` (§4). Das spricht dafür, dass die Pfade im Team aus einer Vorlage nachgezeichnet oder exportiert wurden. Welche Vorlage das war, ist nicht dokumentiert (Vermutung). Für den ersten spielbaren Stand im **privaten** Repo ist die Nutzung vertretbar. Vor einer Veröffentlichung braucht es eine Freigabe oder eine neu gezeichnete Karte.
+**Herkunft der SVG-Ländergeometrie: ungeklärt.** In der Historie gibt es eine Illustrator-Datei `risiko_karte.ai` (§4). Das spricht dafür, dass die Pfade im Team aus einer Vorlage nachgezeichnet oder exportiert wurden. Welche Vorlage das war, ist nicht dokumentiert (Vermutung). Für den ersten spielbaren Stand im **privaten** Repo ist die Nutzung vertretbar. Die Ersteller erlauben die Nutzung (E-23); offen ist, ob die Vorlage Rechte von Hasbro berührt. Vor einer Veröffentlichung ist das zu klären oder die Karte neu zu zeichnen.
 
 ## 3. Quellcode und Projektdateien
 
