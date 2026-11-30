@@ -89,7 +89,7 @@ Engine, Server und Protokoll bleiben unverändert.
 | # | Branch | Inhalt | Stand |
 |---|---|---|---|
 | 12.1 | `feat/absent-takeover` | KI spielt den Zug eines abwesenden Menschen, solange andere warten (F-55) | ☑ [#51](https://github.com/FrederikT/conquer-rework/pull/51) |
-| 12.2 | `feat/reconnect` | Wiederverbinden ohne Neuladen, Hinweis bei Verbindungsverlust, eigene Partien fortsetzen (F-37, F-53) | ☐ |
+| 12.2 | `feat/reconnect` | Wiederverbinden ohne Neuladen, Hinweis bei Verbindungsverlust, eigene Partien fortsetzen (F-37, F-53) | ☑ [#52](https://github.com/FrederikT/conquer-rework/pull/52) |
 
 ## Danach
 

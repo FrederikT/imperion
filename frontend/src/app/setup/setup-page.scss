@@ -141,3 +141,33 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 }
+
+/* Eigene Partien (F-37) */
+.saved {
+  display: grid;
+  gap: 0.4rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--rule);
+
+    > span {
+      flex: 1;
+    }
+  }
+}

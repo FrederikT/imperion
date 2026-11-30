@@ -1,6 +1,11 @@
 <app-pattern-defs prefix="lg-" />
 <main class="game" [class.frame]="!!view()" [attr.data-version]="view()?.version">
-  <p class="connection" aria-live="assertive">{{ view() ? connectionLabel() : '' }}</p>
+  <p class="connection" aria-live="assertive">
+    {{ view() ? connectionLabel() : '' }}
+    @if (view() && client.state() === 'disconnected') {
+      <button type="button" (click)="client.reconnect()">Jetzt neu verbinden</button>
+    }
+  </p>
   @if (loadError(); as message) {
     <p role="alert">{{ message }}</p>
     <a routerLink="/">Zur Startseite</a>

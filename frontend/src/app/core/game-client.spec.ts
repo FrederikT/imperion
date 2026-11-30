@@ -6,7 +6,7 @@ import {
   SeatSubstitutedMessage,
   StateChangedMessage,
 } from './protocol';
-import { TokenStore } from './token-store';
+import { MAX_SAVED_GAMES, TokenStore } from './token-store';
 
 function view(version: number, currentPlayer = 0, gameId = 'g'): PlayerView {
   return {
@@ -104,6 +104,32 @@ describe('GameClient', () => {
     client = TestBed.inject(GameClient);
     hub.responses.set('Attach', { ok: true, seats: [0, 1], view: view(3), errorCode: null });
     await client.attach('g', ['t0', 't1']);
+  });
+
+  it('reconnects by itself after the connection gave up, with growing delays (F-53)', async () => {
+    vi.useFakeTimers();
+    try {
+      hub.responses.set('Attach', { ok: false, seats: [], view: null, errorCode: 'x' });
+      hub.closed!();
+      expect(client.state()).toBe('disconnected');
+      const attaches = () => hub.calls.filter((c) => c.method === 'Attach').length;
+
+      await vi.advanceTimersByTimeAsync(1_999);
+      expect(attaches()).toBe(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(attaches()).toBe(2); // erster Versuch nach 2 s (scheitert)
+
+      hub.responses.set('Attach', { ok: true, seats: [0, 1], view: view(7), errorCode: null });
+      await vi.advanceTimersByTimeAsync(5_000); // zweiter Versuch nach weiteren 5 s
+      expect(attaches()).toBe(3);
+      expect(client.state()).toBe('connected');
+      expect(client.view()?.version).toBe(7);
+
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(attaches()).toBe(3); // danach keine weiteren Versuche
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('attaches and exposes view and seats', () => {
@@ -362,6 +388,32 @@ describe('TokenStore', () => {
     expect(new TokenStore().load('a')).toEqual(['t1', 't2']);
     expect(new TokenStore().lastGameId()).toBe('a');
     expect(new TokenStore().load('b')).toEqual([]);
+  });
+
+  it('lists own games newest first with a label and forgets them (F-37)', () => {
+    const store = new TokenStore();
+    store.save('a', ['t1'], 'Anna, Ben');
+    store.save('b', ['t2'], 'Online: Cem, Dora');
+    store.rememberLast('b');
+
+    expect(store.games().map((g) => [g.id, g.label])).toEqual([
+      ['b', 'Online: Cem, Dora'],
+      ['a', 'Anna, Ben'],
+    ]);
+
+    store.forget('b');
+    expect(store.games().map((g) => g.id)).toEqual(['a']);
+    expect(store.load('b')).toEqual([]);
+    expect(store.lastGameId()).toBeNull();
+  });
+
+  it('keeps at most the newest saved games', () => {
+    const store = new TokenStore();
+    for (let i = 0; i < MAX_SAVED_GAMES + 2; i++) {
+      store.save(`g${i}`, ['t']);
+    }
+    expect(store.games().length).toBe(MAX_SAVED_GAMES);
+    expect(localStorage.getItem('conquer.tokens.g0')).toBeNull();
   });
 
   it('ignores malformed storage content', () => {

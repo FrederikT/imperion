@@ -11,7 +11,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { GameOptions, SeatKind, SeatRequest } from '../core/protocol';
-import { TokenStore } from '../core/token-store';
+import { SavedGame, TokenStore } from '../core/token-store';
 import { APP_NAME } from '../core/app-name';
 import { onColor, playerColor } from '../core/theme';
 import { playerSymbol } from '../map/world-map';
@@ -95,6 +95,8 @@ export class SetupPage {
   readonly busy = signal(false);
   readonly serverError = signal<string | null>(null);
   readonly lastGame = signal<string | null>(null);
+  /** Eigene Partien auf diesem Gerät (F-37). */
+  readonly savedGames = signal<SavedGame[]>([]);
   /** Fehler erst nach dem ersten Absendeversuch anzeigen; dann Fokus auf die Fehlerliste. */
   readonly showErrors = signal(false);
   private readonly errorRegion = viewChild<ElementRef<HTMLElement>>('errorRegion');
@@ -112,6 +114,7 @@ export class SetupPage {
         this.serverError.set('Kartendaten konnten nicht geladen werden. Läuft der Server?'),
       );
     this.lastGame.set(this.tokens.lastGameId());
+    this.savedGames.set(this.tokens.games());
   }
 
   colorName(colorId: number): string {
@@ -176,7 +179,13 @@ export class SetupPage {
         this.serverError.set(created.message ?? created.errorCode ?? 'Unbekannter Fehler');
         return;
       }
-      this.tokens.save(created.gameId, created.tokens);
+      this.tokens.save(
+        created.gameId,
+        created.tokens,
+        this.seats()
+          .map((s) => s.name.trim())
+          .join(', '),
+      );
       this.tokens.rememberLast(created.gameId);
       await this.router.navigate(['/game', created.gameId]);
     } catch {
@@ -184,6 +193,22 @@ export class SetupPage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Partie auf diesem Gerät vergessen (die Partie selbst bleibt auf dem Server, bis sie aufgeräumt wird). */
+  forget(gameId: string): void {
+    this.tokens.forget(gameId);
+    this.savedGames.set(this.tokens.games());
+    if (this.lastGame() === gameId) {
+      this.lastGame.set(null);
+    }
+  }
+
+  savedAt(game: SavedGame): string {
+    return new Date(game.savedAt).toLocaleString('de-DE', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    });
   }
 
   async resume(): Promise<void> {

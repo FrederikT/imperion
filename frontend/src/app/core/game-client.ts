@@ -62,6 +62,11 @@ export class GameClient {
   private starting: Promise<HubLike> | null = null;
   private attached: { gameId: string; tokens: string[] } | null = null;
   private snapshotRequest: Promise<void> | null = null;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryAttempt = 0;
+
+  /** Abstände der automatischen Neuversuche nach endgültigem Verbindungsverlust (F-53), danach alle 30 s. */
+  static readonly RETRY_DELAYS_MS = [2_000, 5_000, 10_000, 20_000, 30_000];
 
   readonly state = signal<ConnectionState>('disconnected');
   readonly view = signal<PlayerView | null>(null);
@@ -190,7 +195,51 @@ export class GameClient {
     return response;
   }
 
+  /**
+   * Verbindet nach einem Abbruch neu und bindet sich mit denselben Tokens wieder an die Partie (F-53). Liefert, ob das
+   * gelang; ohne angebundene Partie gibt es nichts zu tun.
+   */
+  async reconnect(): Promise<boolean> {
+    this.clearRetry();
+    const attached = this.attached;
+    if (!attached) {
+      return false;
+    }
+    try {
+      const r = await this.attach(attached.gameId, attached.tokens);
+      if (r.ok) {
+        this.retryAttempt = 0;
+        return true;
+      }
+    } catch {
+      // Server noch nicht erreichbar
+    }
+    this.scheduleRetry();
+    return false;
+  }
+
+  private scheduleRetry(): void {
+    if (!this.attached || this.retryTimer) {
+      return;
+    }
+    const delays = GameClient.RETRY_DELAYS_MS;
+    const delay = delays[Math.min(this.retryAttempt, delays.length - 1)];
+    this.retryAttempt++;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      void this.reconnect();
+    }, delay);
+  }
+
+  private clearRetry(): void {
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+  }
+
   async disconnect(): Promise<void> {
+    this.clearRetry();
     const hub = this.hub;
     this.hub = null;
     this.starting = null;
@@ -226,6 +275,8 @@ export class GameClient {
   }
 
   private reset(): void {
+    this.clearRetry();
+    this.retryAttempt = 0;
     this.attached = null;
     this.snapshotRequest = null;
     this.view.set(null);
@@ -294,6 +345,7 @@ export class GameClient {
           this.starting = null;
           this.state.set('disconnected');
           this.error.set('connection.lost');
+          this.scheduleRetry(); // Wiederverbinden aufgegeben: selbst weiter versuchen, ohne Neuladen (F-53)
         }
       });
       try {

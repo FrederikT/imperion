@@ -70,7 +70,11 @@ export class LobbyPage implements OnInit {
       const m = this.client.membership();
       if (gameId && m) {
         untracked(() => {
-          this.tokens.save(gameId, [m.token]);
+          const names =
+            this.lobby()
+              ?.seats.map((s) => s.name)
+              .join(', ') ?? '';
+          this.tokens.save(gameId, [m.token], `Online: ${names}`);
           this.tokens.rememberLast(gameId);
           this.client.forget();
           void this.router.navigate(['/game', gameId]);

@@ -46,7 +46,7 @@
 | F-34 | L-34 | Mediaplayer (Play/Stop, Lautstärke) | OK | GEPLANT | M6 | Einstellung gespeichert |
 | F-35 | L-35 | Skalierung | OK | IN ARBEIT | M1 | Responsive SVG, Mindestbreite 1024 px für die Partie; SVG mit viewBox skaliert mit der Fensterbreite (7.8b) |
 | F-36 | L-36 | Einstellungen | FEHLT | GEPLANT | M6 | Audio, Animationen, Sprache |
-| F-37 | L-37 | Persistenz/Wiederaufnahme | FEHLT | GEPLANT | M5 | Snapshot in SQLite |
+| F-37 | L-37 | Persistenz/Wiederaufnahme | FEHLT | FERTIG | M5 | Snapshot in SQLite; Startseite listet die eigenen Partien dieses Geräts (höchstens 20) mit „Fortsetzen“ und „Vergessen“ (12.2) |
 | F-38 | L-38 | DB-Reset/Stammdatenimport | OK | VERWORFEN | – | Ersetzt durch `map.json` + Skript und EF-Migrationen (Legacy-Befund D-5) |
 
 ## 2. Neue Features
@@ -56,8 +56,8 @@
 | F-50 | Hotseat-Partie (mehrere Sitze an einem Gerät) | FERTIG | M1 | Über denselben Server-Core; alle Sitze an einem Gerät, Übergabebildschirm verdeckt die Karten (7.8c), E2E-Test mit 7.9; im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-51 | Einfache KI (`AI.md`) | FERTIG | M3 | Deterministisch bei festem Seed; KI-Kern (9.1), Ausführung auf dem Server mit Pause und leichter Missionskenntnis (9.2, E-17 … E-19), Auswahl im Setup und Anzeige (9.3, E-20); im E2E-Test gegen zwei KI-Sitze geprüft |
 | F-52 | Online-Partie mit getrennten Geräten | FERTIG | M4 | Lobby, Einladungscode; Lobby (11.1, 11.2), je Gerät ein Sitz, ohne Übergabe; E2E mit zwei Browsern |
-| F-53 | Reconnect nach Verbindungsabbruch | GEPLANT | M5 | Sitzungstoken |
-| F-54 | Wiederaufnahme nach Serverneustart | IN ARBEIT | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite-Snapshot und Neustart-Test (7.7b) |
+| F-53 | Reconnect nach Verbindungsabbruch | FERTIG | M5 | Sitzungstoken; nach aufgegebenem SignalR-Reconnect neue Versuche nach 2/5/10/20/30 s und Knopf „Jetzt neu verbinden“, ohne Neuladen (12.2) |
+| F-54 | Wiederaufnahme nach Serverneustart | FERTIG | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite-Snapshot und Neustart-Test (7.7b); Client verbindet sich nach dem Neustart selbst wieder (12.2) |
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | FERTIG | M5 | Zeitlimit konfigurierbar; umgesetzt (12.1): `Conquer:AbsentTurnSeconds` (Standard 90, 0 = aus), nur wenn andere verbunden sind, Hinweis an alle, Rückkehr beendet die Vertretung sofort |
 | F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
 | F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | IN ARBEIT | M1 (Basis) / M6 | `UI_DESIGN.md` §4; Karte: ein Tab-Stopp, Pfeiltasten, Enter, zugängliche Namen, Muster und Symbole zusätzlich zur Farbe (7.8b); Fokus dunkel–hell–dunkel, Ringe am Abzeichen, Stepper statt freier Eingabe, Ansagen per Live-Region (7.8c) |

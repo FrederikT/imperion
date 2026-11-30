@@ -134,7 +134,7 @@ export class GamePage implements OnInit, OnDestroy {
         connected: '',
         connecting: 'Verbinde …',
         reconnecting: 'Verbindung unterbrochen, verbinde neu …',
-        disconnected: 'Keine Verbindung zum Server.',
+        disconnected: 'Keine Verbindung zum Server. Neuer Versuch läuft …',
       })[this.client.state()],
   );
 
