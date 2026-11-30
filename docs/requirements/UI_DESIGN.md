@@ -65,7 +65,7 @@ Abweichungen in `docs/design/UI_ALTERNATIVEN.md`.
 - Jedes Land hat einen zugänglichen Namen: „Alaska, Spieler Rot, 5 Einheiten“.
 - Spieler zusätzlich zur Farbe per Symbol/Muster unterscheidbar; Kontrast WCAG 2.2 AA für Texte.
 - `prefers-reduced-motion` oder die Einstellung „Animationen reduziert“ (`data-motion="reduce"`) reduziert Animationen;
-  alle Animationen überspringbar.
+  alle Animationen überspringbar. Seitenwechsel blenden kurz über (View Transitions, F-32) und entfallen dann ganz.
 - Live-Region für Ereignisse (Würfelergebnis, Eroberung).
 
 ## 5. Grafiken

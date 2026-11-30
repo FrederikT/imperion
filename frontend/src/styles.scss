@@ -400,6 +400,29 @@ a.button {
   }
 }
 
+/* Bildschirmübergang (F-32): kurzes Überblenden mit leichtem Versatz der neuen Seite. Bei reduzierter Bewegung
+   überspringt der Router den Übergang ganz (app.config.ts). */
+::view-transition-old(root) {
+  animation: var(--t-mid) var(--ease-out) both page-out;
+}
+
+::view-transition-new(root) {
+  animation: var(--t-mid) var(--ease-out) both page-in;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   @include reduced-motion;
 }
