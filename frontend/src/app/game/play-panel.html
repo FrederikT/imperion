@@ -150,13 +150,20 @@
               </button></span
             >
             <button type="button" class="primary" (click)="fortify()" [disabled]="busy()">
-              Bewegen und Zug beenden
+              {{ unlimitedMoves() ? 'Bewegen' : 'Bewegen und Zug beenden' }}
             </button>
             <button type="button" (click)="cancelSelection.emit()">Auswahl aufheben</button>
           </div>
         } @else {
           <p class="hint">
-            Optional: Wähle ein eigenes Land mit mindestens 2 Einheiten und ein verbundenes Ziel.
+            Optional: Wähle ein eigenes Land mit mindestens 2 Einheiten und
+            {{
+              view().rules.fortify === 'connectedOnce'
+                ? 'ein verbundenes Ziel.'
+                : unlimitedMoves()
+                  ? 'ein Nachbarland, beliebig oft.'
+                  : 'ein Nachbarland.'
+            }}
           </p>
         }
         <button type="button" (click)="act.emit({ type: 'endTurn' })" [disabled]="busy()">

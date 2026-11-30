@@ -10,8 +10,13 @@ public enum VictoryRule
 /// <summary>Truppenbewegung am Zugende (E-3, GR-B-01).</summary>
 public enum FortifyRule
 {
+    /// <summary>Standard: eine Bewegung über eine Kette eigener Länder, danach endet der Zug.</summary>
     ConnectedOnce,
+
+    /// <summary>Eine Bewegung in ein angrenzendes eigenes Land, danach endet der Zug.</summary>
     AdjacentOnce,
+
+    /// <summary>Legacy: beliebig viele Einzelschritte zu angrenzenden eigenen Ländern; der Zug endet mit „Zug beenden“.</summary>
     Unlimited,
 }
 
@@ -46,8 +51,9 @@ public enum TwoPlayerRule
 /// <summary>
 /// Regeloptionen einer Partie (`GAME_MODES.md`). Beim Partiestart festgelegt und danach unveränderlich.
 /// Implementiert sind die Standards sowie <see cref="VictoryRule.Missions"/>, <see cref="CardValueRule.Fixed"/> und
-/// <see cref="JokerRule.Classic"/> (M2) und <see cref="TwoPlayerRule.NeutralArmy"/> (M3, E-21); <see cref="Unsupported"/> nennt vorgesehene, aber noch
-/// nicht umgesetzte Werte, die beim Partiestart abgelehnt werden.
+/// <see cref="JokerRule.Classic"/> (M2), <see cref="TwoPlayerRule.NeutralArmy"/> (M3, E-21) und alle
+/// <see cref="FortifyRule"/>-Werte (14.1); <see cref="Unsupported"/> nennt vorgesehene, aber noch nicht umgesetzte
+/// Werte, die beim Partiestart abgelehnt werden.
 /// </summary>
 public sealed record RuleSet
 {
@@ -76,11 +82,6 @@ public sealed record RuleSet
     public IReadOnlyList<string> Unsupported()
     {
         var list = new List<string>();
-        if (Fortify != FortifyRule.ConnectedOnce)
-        {
-            list.Add($"{nameof(Fortify)}={Fortify}");
-        }
-
         if (DefenderDice != DefenderDiceRule.AutomaticMax)
         {
             list.Add($"{nameof(DefenderDice)}={DefenderDice}");

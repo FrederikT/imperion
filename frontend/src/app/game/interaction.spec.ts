@@ -38,6 +38,18 @@ describe('interaction', () => {
     ]);
   });
 
+  it('highlights only own neighbors with the neighbor fortify rules (E-3)', () => {
+    for (const fortify of ['adjacentOnce', 'unlimited'] as const) {
+      const base = makeView({ phase: 'fortify' });
+      const view = { ...base, rules: { ...base.rules, fortify } };
+      // Argentinien grenzt an Brasilien und Peru, nicht an Venezuela
+      expect(highlightTargets(view, data, { source: 'argentina', target: null })).toEqual([
+        'brazil',
+        'peru',
+      ]);
+    }
+  });
+
   it('follows only chains of own territories', () => {
     // Brasilien fremd: Argentinien erreicht Venezuela noch über Peru, aber nicht Brasilien
     const view = makeView({ phase: 'fortify' }, {}, { brazil: 1 });

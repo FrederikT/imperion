@@ -67,6 +67,8 @@ export type VictoryRule = 'worldDomination' | 'missions';
 export type CardValueRule = 'escalating' | 'fixed';
 export type JokerRule = 'none' | 'classic';
 export type TwoPlayerRule = 'noNeutral' | 'neutralArmy';
+/** Bewegung am Zugende (GR-B-01, E-3). */
+export type FortifyRule = 'connectedOnce' | 'adjacentOnce' | 'unlimited';
 
 /** Im Setup wählbare Regeloptionen (E-12). */
 export interface GameOptions {
@@ -75,6 +77,7 @@ export interface GameOptions {
   jokers: JokerRule;
   /** Nur bei 2 Spielern wählbar (GR-G-07, E-21). */
   twoPlayer: TwoPlayerRule;
+  fortify: FortifyRule;
 }
 
 /** Regeloptionen der Partie (Server: RuleSet); weitere Felder sind für die Anzeige ohne Bedeutung. */

@@ -231,6 +231,8 @@ public sealed class LobbyTests
         Assert.Equal(LobbyErrors.InvalidOptions, _lobbies.Create("Anna", 1, true, bad).Error!.Code);
         var (id, _, leader) = Create();
         Assert.Equal(LobbyErrors.InvalidOptions, _lobbies.SetOptions(id, leader, bad).Error!.Code);
+        Assert.Equal(LobbyErrors.InvalidOptions, _lobbies.SetOptions(id, leader, new LobbyOptions(Fortify: (FortifyRule)9)).Error!.Code);
+        Assert.True(_lobbies.SetOptions(id, leader, new LobbyOptions(Fortify: FortifyRule.Unlimited)).IsSuccess); // 14.1
 
         for (var i = 0; i < LobbyService.MaxOpenLobbiesPerOwner; i++)
         {

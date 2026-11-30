@@ -67,6 +67,8 @@ export class PlayPanel {
   });
 
   readonly tradeRequired = computed(() => this.view().hand.length >= 5);
+  /** Bewegungsregel „beliebig oft“ (E-3): Bewegen beendet den Zug nicht. */
+  readonly unlimitedMoves = computed(() => this.view().rules.fortify === 'unlimited');
 
   step(signalRef: typeof this.count, delta: number, min: number, max: number): void {
     signalRef.update((v) => Math.min(max, Math.max(min, v + delta)));

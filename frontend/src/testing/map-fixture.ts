@@ -80,6 +80,7 @@ export function makeView(
       cardValues: 'escalating',
       jokers: 'none',
       twoPlayer: 'noNeutral',
+      fortify: 'connectedOnce',
     },
     mission: null,
     revealedMissions: [],

@@ -103,6 +103,23 @@
           <option value="classic" [selected]="options().jokers === 'classic'">Mit 2 Jokern</option>
         </select>
       </label>
+      <label class="rule">
+        <span class="rule-name">Bewegung</span>
+        <select
+          [value]="options().fortify"
+          (change)="setOption('fortify', $any($event.target).value)"
+        >
+          <option value="connectedOnce" [selected]="options().fortify === 'connectedOnce'">
+            Einmal über verbundene eigene Länder
+          </option>
+          <option value="adjacentOnce" [selected]="options().fortify === 'adjacentOnce'">
+            Einmal in ein Nachbarland
+          </option>
+          <option value="unlimited" [selected]="options().fortify === 'unlimited'">
+            Beliebig oft je ein Nachbarland (wie im Original)
+          </option>
+        </select>
+      </label>
       @if (seats().length === 2) {
         <label class="rule">
           <span class="rule-name">Neutrale Armee</span>

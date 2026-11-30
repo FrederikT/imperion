@@ -193,7 +193,7 @@ public sealed class GameHubTests : IAsyncDisposable
         // E-12: Siegbedingung, Kartenwerte und Joker sind im Setup wählbar; die Sicht nennt sie und die eigene Mission.
         await using var c = await _factory.ConnectAsync();
         var created = await c.InvokeAsync<JsonElement>("CreateGame",
-            new { seats = Hub.ThreeSeats, seed = 3, options = new { victory = "missions", cardValues = "fixed", jokers = "classic" } });
+            new { seats = Hub.ThreeSeats, seed = 3, options = new { victory = "missions", cardValues = "fixed", jokers = "classic", fortify = "unlimited" } });
         Assert.True(created.GetProperty("ok").GetBoolean(), created.ToString());
         var gameId = created.GetProperty("gameId").GetGuid();
         var tokens = created.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!).ToArray();
@@ -204,6 +204,7 @@ public sealed class GameHubTests : IAsyncDisposable
         Assert.Equal("missions", rules.GetProperty("victory").GetString());
         Assert.Equal("fixed", rules.GetProperty("cardValues").GetString());
         Assert.Equal("classic", rules.GetProperty("jokers").GetString());
+        Assert.Equal("unlimited", rules.GetProperty("fortify").GetString()); // E-3, Schritt 14.1
         Assert.Equal(JsonValueKind.Number, view.GetProperty("mission").GetProperty("missionId").ValueKind);
         Assert.Equal(JsonValueKind.Null, view.GetProperty("nextTradeValue").ValueKind);
         Assert.Equal(44, view.GetProperty("drawPileCount").GetInt32());
@@ -230,6 +231,8 @@ public sealed class GameHubTests : IAsyncDisposable
         var numeric = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { cardValues = 7 } });
         Assert.False(numeric.GetProperty("ok").GetBoolean());
         Assert.Equal("setup.unsupportedRule", numeric.GetProperty("errorCode").GetString());
+        var fortify = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { fortify = 9 } });
+        Assert.Equal("setup.unsupportedRule", fortify.GetProperty("errorCode").GetString());
     }
 
     [Fact]
