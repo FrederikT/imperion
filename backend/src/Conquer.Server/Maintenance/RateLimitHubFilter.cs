@@ -40,7 +40,8 @@ public sealed class RateLimitHubFilter : IHubFilter, IDisposable
         ArgumentNullException.ThrowIfNull(next);
 
         var context = invocationContext.Context;
-        using var lease = invocationContext.HubMethodName == nameof(GameHub.CreateGame)
+        // Anlegen von Partien und Lobbys teilt sich das Kontingent je Adresse (ROADMAP M4)
+        using var lease = invocationContext.HubMethodName is nameof(GameHub.CreateGame) or nameof(LobbyHub.CreateLobby)
             ? _createGames.AttemptAcquire(context.GetHttpContext()?.Connection.RemoteIpAddress?.ToString() ?? "unbekannt")
             : _calls.AttemptAcquire(context.ConnectionId);
         if (!lease.IsAcquired)

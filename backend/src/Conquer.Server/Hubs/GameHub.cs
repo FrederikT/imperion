@@ -42,6 +42,10 @@ public sealed class ConquerOptions
     [System.ComponentModel.DataAnnotations.Range(1, 3650)]
     public int FinishedGameRetentionDays { get; set; } = 30;
 
+    /// <summary>ROADMAP M4: Lobbys ohne Änderung (verwaist oder gestartet) nach so vielen Stunden entfernen.</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, 720)]
+    public int LobbyIdleHours { get; set; } = 24;
+
     /// <summary>Abstand der Wartungsdurchläufe.</summary>
     [System.ComponentModel.DataAnnotations.Range(1, 1440)]
     public int MaintenanceIntervalMinutes { get; set; } = 60;

@@ -16,6 +16,9 @@
   nächste Sitz.
 - Start durch den Leiter, sobald ≥ 2 Sitze besetzt sind und alle Menschen „bereit“ sind. Der **Server** erzeugt
   die Startaufstellung (ein Zustand für alle, Gegenmittel zu M-5).
+- Umsetzung (ADR-0006): Lobbys nur im Speicher; das Mitgliedstoken aus Anlegen/Beitreten wird beim Start das
+  Sitzungstoken desselben Sitzes. Der Leiter ist immer bereit; Regeländerungen nehmen die Bereitschaft der übrigen
+  zurück. Verwaiste Lobbys verschwinden nach 24 h ohne Änderung.
 
 ## 3. Hub-Schnittstelle (Entwurf)
 
@@ -28,7 +31,11 @@
 | C→S | `GetSnapshot(gameId)` | → vollständige, gefilterte Sicht |
 | S→C | `StateChanged(version, events, view)` | an alle Sitze der Partie, je Empfänger gefiltert |
 | S→C | `AiStalled(gameId, version, seat, reason)` | KI-Durchlauf abgebrochen, Partie steht (Issue #34) |
-| S→C | `LobbyChanged(lobby)` | Lobby-Änderungen |
+| C→S | `/hubs/lobby`: `CreateLobby({name, colorId, public, options})`, `JoinLobby(code, name)` | → Lobby, eigener Sitz, Token (nur hier) |
+| C→S | `/hubs/lobby`: `AttachLobby(lobbyId, token)`, `ListLobbies()` | Neuladen bzw. offene Lobbys |
+| C→S | `/hubs/lobby`: `SetReady`, `SetColor`, `SetOptions`, `AddAi`, `RemoveSeat`, `LeaveLobby`, `StartLobby(lobbyId, token, seed?)` | → `{ok, errorCode}`; Änderungen kommen als `LobbyChanged` |
+| S→C | `LobbyChanged(lobby)` | an alle Mitglieder; mit `gameId` nach dem Start |
+| S→C | `LobbyClosed(lobbyId)` | letzter Mensch gegangen |
 | S→C | `ChatMessage(…)` | Chat |
 
 ## 4. Reconnect und Wiederaufnahme

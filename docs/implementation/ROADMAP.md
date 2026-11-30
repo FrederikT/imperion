@@ -75,6 +75,15 @@ Engine, Server und Protokoll bleiben unverändert.
 | 10.4 | `feat/ui-seekarte-kampf` | Kampfansicht mit Würfeln und Nachrück-Regler, Ansage bei Phasenwechsel | §5, §6, §7.4 | ☑ [#45](https://github.com/FrederikT/conquer-rework/pull/45) |
 | 10.5 | `feat/ui-seekarte-setup` | Setup, Übergabe, Ergebnis; UI_DESIGN nachziehen | §7.5 | ☑ [#46](https://github.com/FrederikT/conquer-rework/pull/46) |
 
+## M4 – Online mit getrennten Geräten (F-03 … F-11, F-52)
+
+| # | Branch | Inhalt | Stand |
+|---|---|---|---|
+| 11.1 | `feat/lobby-server` | Lobby im Speicher mit Einladungscode, Liste, Farbwahl, Leiter, Bereitschaft, Start; Mitgliedstoken werden Sitzungstoken (ADR-0006); Aufräumen verwaister Lobbys | ☑ [#47](https://github.com/FrederikT/conquer-rework/pull/47) |
+| 11.2 | `feat/lobby-ui` | Titel mit Menü, Lobby anlegen, beitreten (Code, Liste), Lobby-Ansicht, Wechsel in die Partie; E2E mit zwei Browsern | ☐ |
+| 11.3 | `feat/chat` | Chat in Lobby und Partie (Längen- und Ratenlimit, F-10) | ☐ |
+| 11.4 | `feat/connection-limit` | Limit für den Verbindungsaufbau je Adresse, IPv6 als /64 (MULTIPLAYER §6) | ☐ |
+
 ## Danach
 
 | MS | Inhalt |

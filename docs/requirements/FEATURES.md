@@ -12,15 +12,15 @@
 |---|---|---|---|---|---|---|
 | F-01 | L-01 | Titelbildschirm mit Logo-Animation, Menü | OK | GEPLANT | M1 | Buttons: Neue Partie, Beitreten, Regeln, Credits |
 | F-02 | L-02 | Tutorial/Regeln | OK | GEPLANT | M6 | Eigene Regelseite aus `GAME_RULES.md` statt Hasbro-PDF (S-6) |
-| F-03 | L-03 | Lobby erstellen | OK | GEPLANT | M4 | Server-Lobby, Einladungscode |
-| F-04 | L-04 | Lobby-Liste | TEIL | GEPLANT | M4 | Nur offene Lobbys, Live-Aktualisierung |
-| F-05 | L-05 | Lobby beitreten | TEIL | GEPLANT | M4 | Prüfung auf laufende Partie und volle Lobby |
+| F-03 | L-03 | Lobby erstellen | OK | IN ARBEIT | M4 | Server-Lobby, Einladungscode; Server: `CreateLobby`, Einladungscode (ADR-0006) |
+| F-04 | L-04 | Lobby-Liste | TEIL | IN ARBEIT | M4 | Nur offene Lobbys, Live-Aktualisierung; Server: `ListLobbies` (öffentlich, offen, nicht voll) |
+| F-05 | L-05 | Lobby beitreten | TEIL | IN ARBEIT | M4 | Prüfung auf laufende Partie und volle Lobby; Server: Beitritt per Code, Prüfung auf Start und volle Lobby |
 | F-06 | L-06 | Spielername (max. 15 Zeichen) | TEIL | FERTIG | M1 | Setup-Formular mit Prüfung (7.8a); Serverseitig validiert, kein Injection-Risiko; Namen max. 15 Zeichen serverseitig geprüft (7.7a); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-07 | L-07 | Spielerfarbe (6, eindeutig) | TEIL | FERTIG | M1 | Farbwahl im Setup (7.8a); Eindeutigkeit prüft die Engine beim Aufbau (7.1); atomar serverseitig, zusätzlich Muster/Symbol je Spieler (Barrierefreiheit); im E2E-Test der ganzen Partie geprüft (7.9) |
-| F-08 | L-08 | Spieler entfernen | DEFEKT | GEPLANT | M4 | Nur Lobby-Leiter, nur vor Spielstart |
-| F-09 | L-09 | Lobby verlassen | DEFEKT | GEPLANT | M4 | Sauberes Verlassen, Leiterwechsel |
+| F-08 | L-08 | Spieler entfernen | DEFEKT | IN ARBEIT | M4 | Nur Lobby-Leiter, nur vor Spielstart; Server: nur Leiter, nur vor dem Start |
+| F-09 | L-09 | Lobby verlassen | DEFEKT | IN ARBEIT | M4 | Sauberes Verlassen, Leiterwechsel; Server: Verlassen mit Leiterwechsel, leere Lobby wird aufgelöst |
 | F-10 | L-10 | Chat (Lobby, Partie) | TEIL | GEPLANT | M4 | SignalR, Längenlimit, Rate-Limit, nur neue Nachrichten |
-| F-11 | L-11 | Gemeinsamer Spielstart | TEIL | GEPLANT | M1/M4 | Leiter startet; der Server lässt den Start nur zu, wenn alle bereit sind und ≥ 2 Sitze besetzt sind, und erzeugt die Aufstellung |
+| F-11 | L-11 | Gemeinsamer Spielstart | TEIL | IN ARBEIT | M1/M4 | Leiter startet; der Server lässt den Start nur zu, wenn alle bereit sind und ≥ 2 Sitze besetzt sind, und erzeugt die Aufstellung; Server: Start nur durch den Leiter, alle Menschen bereit, ≥ 2 Sitze |
 | F-12 | L-12 | Länderverteilung | OK | FERTIG | M1 | GR-G-02, GR-G-03; Engine fertig (Schritt 7.1), Anzeige in der Partie (7.8b/c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-13 | L-13 | Startkontingent | DEFEKT | FERTIG | M1 | GR-G-04, GR-G-06; Engine fertig (Schritt 7.1), Anzeige in der Partie (7.8b/c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-14 | L-14 | Initiale Setzrunde | TEIL | FERTIG | M1 | GR-G-05; Engine fertig (Schritt 7.2), UI (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
