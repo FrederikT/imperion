@@ -5,7 +5,7 @@
     <p role="alert">{{ message }}</p>
     <a routerLink="/">Zur Startseite</a>
   } @else if (view(); as v) {
-    <header class="topbar" [attr.inert]="handoverTo() ? '' : null">
+    <header class="topbar" [attr.inert]="blocked() ? '' : null">
       <div class="status" [attr.aria-live]="client.aiToMove() ? 'off' : 'polite'">
         <span class="turn">Zug {{ v.turn }}</span>
         @if (client.currentPlayer(); as p) {
@@ -29,11 +29,7 @@
       <app-phase-bar [phase]="v.phase" />
     </header>
 
-    <aside
-      class="rail left"
-      aria-label="Bestand und Karten"
-      [attr.inert]="handoverTo() ? '' : null"
-    >
+    <aside class="rail left" aria-label="Bestand und Karten" [attr.inert]="blocked() ? '' : null">
       @if (inventory(); as inv) {
         <app-inventory-panel [inventory]="inv" [showCards]="!handoverTo()" />
       }
@@ -57,7 +53,7 @@
     </aside>
 
     <div class="chart">
-      <div class="neatline" [attr.inert]="handoverTo() ? '' : null">
+      <div class="neatline" [attr.inert]="blocked() ? '' : null">
         @if (mapData(); as data) {
           <app-world-map
             [data]="data"
@@ -73,14 +69,15 @@
             (hovered)="focusedTerritory.set($event)"
           />
         }
+        <app-phase-banner [announce]="banner()" />
       </div>
-      <div class="below">
+      <div class="below" [attr.inert]="battle() ? '' : null">
         <div class="below-main">
           @if (client.aiStalled(); as s) {
             <p class="alert ai-stalled warn" role="alert">{{ stalledText(s.seat) }}</p>
           }
           @if (errorText(); as message) {
-            <p class="alert error warn" role="alert" [attr.inert]="handoverTo() ? '' : null">
+            <p class="alert error warn" role="alert" [attr.inert]="blocked() ? '' : null">
               {{ message }}
             </p>
           }
@@ -95,20 +92,9 @@
                 [busy]="busy()"
                 (act)="submit($event)"
                 (cancelSelection)="selection.set({ source: null, target: null })"
+                (openBattle)="openBattle()"
               />
             }
-          }
-          @if (lastBattle(); as b) {
-            <section
-              class="battle"
-              aria-label="Letzte Kampfrunde"
-              [attr.inert]="handoverTo() ? '' : null"
-            >
-              <span class="dice attacker" aria-hidden="true">{{ b.attacker.join(' ') }}</span>
-              <span class="vs" aria-hidden="true">gegen</span>
-              <span class="dice defender" aria-hidden="true">{{ b.defender.join(' ') }}</span>
-              <span>{{ b.text }}</span>
-            </section>
           }
         </div>
         <p class="info">
@@ -140,7 +126,7 @@
     <aside
       class="rail right"
       aria-label="Spieler und Protokoll"
-      [attr.inert]="handoverTo() ? '' : null"
+      [attr.inert]="blocked() ? '' : null"
     >
       <section class="panel">
         <table class="players">
@@ -236,6 +222,24 @@
         }
         <a routerLink="/">Neue Partie</a>
       </section>
+    }
+
+    @if (battle(); as b) {
+      @if (mapData(); as data) {
+        <app-battle-view
+          [view]="v"
+          [data]="data"
+          [from]="b.from"
+          [to]="b.to"
+          [roll]="battleRoll()"
+          [defenderId]="battleDefender()"
+          [busy]="busy()"
+          [error]="errorText()"
+          (attack)="attack($event)"
+          (retreat)="retreat()"
+          (occupy)="submit({ type: 'occupy', armies: $event })"
+        />
+      }
     }
 
     @if (handoverTo(); as next) {

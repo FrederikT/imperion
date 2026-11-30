@@ -1,0 +1,199 @@
+/* Kampfansicht „Seekarte“ (Schritt 10.4). Werte aus a-seekarte.css (Überlagerungen, Kampf) und shared/base.css (Würfel). */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(23 43 58 / 45%);
+  animation: fade var(--t-mid) var(--ease-out);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.battle {
+  width: min(44rem, 100%);
+  padding: 1.4rem 1.6rem;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -7px;
+}
+
+.battle-title {
+  margin: 0;
+  text-align: center;
+  font: 600 1.5rem/1.2 var(--serif);
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1rem;
+  align-items: stretch;
+  margin: 1rem 0;
+}
+
+.versus {
+  align-self: center;
+  font: italic 400 1.1rem var(--serif);
+  color: var(--ink-soft);
+}
+
+.side {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+  padding: 0.8rem;
+  border: 1px solid var(--ink);
+  border-top: 8px solid var(--c);
+}
+
+.side.defender {
+  justify-items: end;
+  text-align: right;
+}
+
+.side-role {
+  font: italic 400 0.95rem var(--serif);
+  color: var(--ink-soft);
+}
+
+.side-land {
+  font: 600 1.3rem/1.2 var(--serif);
+}
+
+.side-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.side-armies .num {
+  font: 600 1.6rem/1 var(--serif);
+}
+
+.dice {
+  display: flex;
+  gap: 0.5rem;
+  min-height: 3.4rem;
+  margin-top: 0.5rem;
+}
+
+/* Würfel: 3×3-Raster, Augen je Wert */
+.die {
+  --die-size: 3.2rem;
+  display: inline-grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  width: var(--die-size);
+  aspect-ratio: 1;
+  padding: calc(var(--die-size) * 0.14);
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  transition:
+    opacity var(--t-mid),
+    box-shadow var(--t-mid),
+    transform var(--t-mid) var(--ease-out);
+
+  i {
+    width: 68%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+    visibility: hidden;
+  }
+
+  &[data-value='1'] i:nth-child(5),
+  &[data-value='2'] i:is(:nth-child(1), :nth-child(9)),
+  &[data-value='3'] i:is(:nth-child(1), :nth-child(5), :nth-child(9)),
+  &[data-value='4'] i:is(:nth-child(1), :nth-child(3), :nth-child(7), :nth-child(9)),
+  &[data-value='5'] i:is(:nth-child(1), :nth-child(3), :nth-child(5), :nth-child(7), :nth-child(9)),
+  &[data-value='6']
+    i:is(:nth-child(1), :nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(9)) {
+    visibility: visible;
+  }
+}
+
+.attacker .die {
+  color: #fff;
+  background: var(--ink);
+}
+
+.die.idle {
+  opacity: 0.3;
+}
+
+.die.rolling {
+  animation: tumble 320ms linear infinite;
+}
+
+.die.rolling:nth-child(2) {
+  animation-duration: 260ms;
+  animation-direction: reverse;
+}
+
+@keyframes tumble {
+  25% {
+    transform: translateY(-9px) rotate(90deg);
+  }
+  50% {
+    transform: rotate(180deg);
+  }
+  75% {
+    transform: translateY(-5px) rotate(270deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Gewonnenes Paar: Magenta-Ring und angehoben; verlorenes: blass (Form und Lage, nicht nur Farbe) */
+.die.win {
+  box-shadow: 0 0 0 4px var(--magenta);
+  transform: translateY(-4px);
+}
+
+.die.lose {
+  opacity: 0.35;
+}
+
+.battle-controls {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  min-height: 5.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+
+  p {
+    margin: 0;
+  }
+}
+
+.result {
+  font: 400 1.1rem var(--serif);
+}
+
+.conquered-text {
+  color: var(--magenta);
+  font-size: 1.35rem;
+}
+
+.occupy {
+  display: grid;
+  gap: 0.3rem;
+  width: min(22rem, 100%);
+  text-align: center;
+
+  input {
+    accent-color: var(--magenta);
+  }
+}

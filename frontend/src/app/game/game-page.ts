@@ -28,8 +28,8 @@ import { PlayPanel } from './play-panel';
 import { HandPanel } from './hand-panel';
 import { InventoryPanel, inventoryOf } from './inventory-panel';
 import { PhaseBar } from './phase-bar';
-
-const DIE_FACES = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+import { PhaseBanner } from './phase-banner';
+import { BattleRoll, BattleView } from './battle/battle-view';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -93,7 +93,17 @@ export const ERROR_TEXTS: Record<string, string> = {
 /** Partie-Seite (UI_DESIGN §2): Status, Karte, Aktionen, Kampf, Protokoll, Übergabebildschirm, Spielende. */
 @Component({
   selector: 'app-game-page',
-  imports: [RouterLink, WorldMap, PatternDefs, PlayPanel, HandPanel, InventoryPanel, PhaseBar],
+  imports: [
+    RouterLink,
+    WorldMap,
+    PatternDefs,
+    PlayPanel,
+    HandPanel,
+    InventoryPanel,
+    PhaseBar,
+    PhaseBanner,
+    BattleView,
+  ],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -245,16 +255,95 @@ export class GamePage implements OnInit, OnDestroy {
   });
   private lastPhaseKey = '';
 
-  /** Letzte Kampfrunde für die Kampfanzeige. */
-  readonly lastBattle = computed(() => {
-    const e = [...this.client.lastEvents()].reverse().find((x) => x.type === 'diceRolled');
-    return e
-      ? {
-          attacker: (e['attackerDice'] as number[]).map((d) => DIE_FACES[d]),
-          defender: (e['defenderDice'] as number[]).map((d) => DIE_FACES[d]),
-          text: this.text(e),
-        }
+  // ------------------------------------------------------------------ Kampfansicht und Ansage (10.4)
+
+  /** Kampfansicht offen (über „Kampf beginnen“); beim Nachrücken immer offen. */
+  readonly battleOpen = signal(false);
+  /** Letzter Wurf des offenen Kampfes. */
+  readonly battleRoll = signal<BattleRoll | null>(null);
+  /** Ansage bei Phasen- und Zugwechsel (dekorativ). */
+  readonly banner = signal<{ text: string; symbol: string; color: string; onColor: string } | null>(
+    null,
+  );
+
+  /** Länder des Kampfes: beim Nachrücken aus der Sicht, sonst aus der Auswahl. */
+  readonly battle = computed(() => {
+    const v = this.view();
+    if (!v || !this.client.canAct() || this.handoverTo()) {
+      return null;
+    }
+    if (v.phase === 'occupy' && v.occupation) {
+      return { from: v.occupation.from, to: v.occupation.to };
+    }
+    const s = this.selection();
+    return v.phase === 'attack' && this.battleOpen() && s.source && s.target
+      ? { from: s.source, to: s.target }
       : null;
+  });
+
+  /**
+   * Verteidiger der letzten Eroberung des offenen Kampfes (aus dem Protokoll). Nach dem Neuladen im Nachrücken kennt
+   * die Kampfansicht ihn sonst nicht mehr, denn das Land gehört dann schon dem Angreifer.
+   */
+  readonly battleDefender = computed(() => {
+    const b = this.battle();
+    const e = b
+      ? [...this.client.log()]
+          .reverse()
+          .find((x) => x.type === 'territoryConquered' && x['to'] === b.to && x['from'] === b.from)
+      : undefined;
+    return e ? (e['defenderId'] as number) : null;
+  });
+
+  /** Alles außer dem offenen Dialog ist inaktiv (Übergabe oder Kampf). */
+  readonly blocked = computed(() => !!this.handoverTo() || !!this.battle());
+
+  openBattle(): void {
+    this.battleRoll.set(null);
+    this.battleOpen.set(true);
+  }
+
+  attack(dice: number): void {
+    const b = this.battle();
+    if (b) {
+      void this.submit({ type: 'attack', from: b.from, to: b.to, dice });
+    }
+  }
+
+  retreat(): void {
+    this.battleOpen.set(false);
+    this.battleRoll.set(null);
+    this.selection.set({ source: null, target: null });
+  }
+
+  /**
+   * Schließt sich der Kampf (Rückzug, Nachrücken, Phasenwechsel), geht der Fokus aufs Aktionsfeld statt auf
+   * `<body>` (Review #45).
+   */
+  private battleWasOpen = false;
+  private readonly onBattleClosed = effect(() => {
+    const open = !!this.battle();
+    untracked(() => {
+      if (this.battleWasOpen && !open && !this.handoverTo()) {
+        setTimeout(() => document.getElementById('panel-title')?.focus());
+      }
+      this.battleWasOpen = open;
+    });
+  });
+
+  private readonly onBattleRoll = effect(() => {
+    const roll = [...this.client.lastEvents()].reverse().find((e) => e.type === 'diceRolled');
+    untracked(() => {
+      const b = this.battle();
+      if (roll && b && roll['from'] === b.from && roll['to'] === b.to) {
+        this.battleRoll.set({
+          attacker: roll['attackerDice'] as number[],
+          defender: roll['defenderDice'] as number[],
+          attackerLosses: roll['attackerLosses'] as number,
+          defenderLosses: roll['defenderLosses'] as number,
+        });
+      }
+    });
   });
 
   /**
@@ -361,8 +450,19 @@ export class GamePage implements OnInit, OnDestroy {
     // über mehrere Versionen, sähe er sonst denselben Spieler wieder und behielte die alte Auswahl.
     const phaseKey = `${turnKey}:${v.phase}:${v.phase === 'initialPlacement' ? v.version : ''}`;
     if (phaseKey !== this.lastPhaseKey) {
+      const first = this.lastPhaseKey === '';
+      // Nach dem Nachrücken geht der Angriff weiter: keine neue Ansage
+      const resumed = this.lastPhaseKey.startsWith(`${turnKey}:occupy`) && v.phase === 'attack';
       this.lastPhaseKey = phaseKey;
       this.selection.set({ source: null, target: null });
+      // Nachrücken gehört zum offenen Kampf; jede andere Phase schließt ihn
+      if (v.phase !== 'occupy') {
+        this.battleOpen.set(false);
+      }
+      // Ansage bei Phasen- und Zugwechsel, nicht beim Laden, in der Startaufstellung und beim Nachrücken
+      if (!first && !resumed) {
+        this.announceTurn();
+      }
     }
   });
 
@@ -381,7 +481,28 @@ export class GamePage implements OnInit, OnDestroy {
   confirmHandover(): void {
     this.handoverTo.set(null);
     this.client.error.set(null); // Meldung des vorigen Spielers nicht weiterzeigen
-    setTimeout(() => document.getElementById('panel-title')?.focus());
+    // Ist ein Kampf offen (Nachrücken nach dem Neuladen), geht der Fokus in den Dialog statt ins gesperrte Aktionsfeld
+    setTimeout(() =>
+      (
+        document.querySelector<HTMLElement>('app-battle-view .primary') ??
+        document.getElementById('panel-title')
+      )?.focus(),
+    );
+    // Die Ansage zum Zugbeginn lief hinter dem Übergabeschleier: nach der Bestätigung zeigen (Review #45)
+    this.announceTurn();
+  }
+
+  private announceTurn(): void {
+    const v = this.view();
+    if (v && !['initialPlacement', 'occupy', 'gameOver'].includes(v.phase)) {
+      const p = v.players.find((x) => x.id === v.currentPlayer);
+      this.banner.set({
+        text: `${p?.name ?? ''} · ${PHASE_LABELS[v.phase]}`,
+        symbol: this.symbol(p),
+        color: this.colorOf(p),
+        onColor: this.onColorOf(p),
+      });
+    }
   }
 
   onActivated(id: string): void {

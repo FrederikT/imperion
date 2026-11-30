@@ -1,0 +1,125 @@
+<div class="scrim">
+  <div class="battle" role="dialog" aria-modal="true" aria-labelledby="battle-title">
+    <h2 id="battle-title" class="battle-title">
+      {{ sides()[0].land }} gegen {{ sides()[1].land }}
+    </h2>
+    <div class="tray">
+      @for (s of sides(); track s.role; let i = $index) {
+        @if (i === 1) {
+          <span class="versus" aria-hidden="true">gegen</span>
+        }
+        <div
+          class="side"
+          [class.attacker]="s.role === 'attacker'"
+          [class.defender]="s.role === 'defender'"
+          [style.--c]="s.color"
+          [style.--on-c]="s.onColor"
+        >
+          <span class="side-role">{{ s.label }}</span>
+          <strong class="side-land">{{ s.land }}</strong>
+          <span class="side-owner"
+            ><span class="p-token" aria-hidden="true">{{ s.symbol }}</span
+            >{{ s.owner }}</span
+          >
+          <span class="side-armies"
+            ><span class="num">{{ s.armies }}</span>
+            {{ s.armies === 1 ? 'Einheit' : 'Einheiten' }}</span
+          >
+          <span class="dice">
+            @for (d of s.role === 'attacker' ? attackerDice() : defenderDice(); track $index) {
+              <span
+                [class]="'die ' + d.state"
+                [attr.data-value]="d.value"
+                role="img"
+                [attr.aria-label]="d.state === 'idle' || d.state === 'rolling' ? 'Würfel' : d.value"
+                ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+              ></span>
+            }
+          </span>
+        </div>
+      }
+    </div>
+
+    <div class="battle-controls">
+      @if (error(); as message) {
+        <p class="alert warn" role="alert">{{ message }}</p>
+      }
+      @if (conquered()) {
+        @if (view().occupation; as o) {
+          <p class="result conquered-text">
+            <strong>{{ sides()[1].land }}</strong> ist erobert.
+          </p>
+          <label class="occupy">
+            <span
+              >Einheiten in {{ sides()[1].land }}: <strong>{{ count() }}</strong> ({{
+                o.minArmies
+              }}–{{ o.maxArmies }})</span
+            >
+            <input
+              type="range"
+              [min]="o.minArmies"
+              [max]="o.maxArmies"
+              [value]="count()"
+              (input)="onCount($event)"
+            />
+          </label>
+          <div class="row">
+            <button
+              type="button"
+              class="primary"
+              [disabled]="busy()"
+              (click)="occupy.emit(count())"
+            >
+              Nachrücken
+            </button>
+          </div>
+        }
+      } @else if (rolling()) {
+        <p class="result">Die Würfel rollen …</p>
+        <div class="row">
+          <button type="button" (click)="skipRoll()">Überspringen</button>
+        </div>
+      } @else if (exhausted()) {
+        <p class="result">
+          {{ sides()[0].land }} hat nur noch 1 Einheit und kann nicht weiter angreifen.
+        </p>
+        <div class="row">
+          <button type="button" class="primary" (click)="retreat.emit()">Schließen</button>
+        </div>
+      } @else {
+        @if (roll(); as r) {
+          <p class="result">
+            Verluste: Angriff <strong>{{ r.attackerLosses }}</strong>, Verteidigung
+            <strong>{{ r.defenderLosses }}</strong>
+          </p>
+        }
+        <div class="row">
+          <span>Würfel</span>
+          <span class="stepper"
+            ><button
+              type="button"
+              (click)="step(-1)"
+              [disabled]="dice() <= 1"
+              aria-label="Ein Würfel weniger"
+            >
+              −
+            </button>
+            <output aria-live="polite">{{ dice() }}</output>
+            <button
+              type="button"
+              (click)="step(1)"
+              [disabled]="dice() >= maxDice()"
+              aria-label="Ein Würfel mehr"
+            >
+              +
+            </button></span
+          >
+          <button type="button" class="primary" [disabled]="busy()" (click)="rollDice()">
+            {{ roll() ? 'Noch einmal würfeln' : 'Würfeln' }}
+          </button>
+          <button type="button" (click)="retreat.emit()">Rückzug</button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

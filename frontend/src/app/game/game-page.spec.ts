@@ -285,4 +285,92 @@ describe('GamePage hotseat handover', () => {
       'Die Partie ist beendet.',
     );
   });
+
+  it('opens the battle view, blocks the page behind it and retreats (Schritt 10.4)', async () => {
+    const { fixture, element } = await render(
+      makeView({ turn: 1, phase: 'attack' }, { brazil: 5 }),
+    );
+    const page = fixture.componentInstance;
+    page.confirmHandover();
+    page.selection.set({ source: 'brazil', target: 'north-africa' });
+    page.openBattle();
+    await fixture.whenStable();
+    expect(element.querySelector('app-battle-view [role="dialog"]')).not.toBeNull();
+    expect(element.querySelector('.below')?.hasAttribute('inert')).toBe(true);
+    expect(element.querySelector('.neatline')?.hasAttribute('inert')).toBe(true);
+
+    page.retreat();
+    await fixture.whenStable();
+    expect(element.querySelector('app-battle-view')).toBeNull();
+    expect(page.selection()).toEqual({ source: null, target: null });
+  });
+
+  it('keeps the battle open while occupying and names the defender from the log', async () => {
+    const view = makeView({
+      turn: 1,
+      phase: 'occupy',
+      occupation: { from: 'brazil', to: 'north-africa', minArmies: 3, maxArmies: 4 },
+    });
+    const { fixture, element } = await render(view);
+    fixture.componentInstance.confirmHandover();
+    (TestBed.inject(GameClient).log as ReturnType<typeof signal<GameEvent[]>>).set([
+      {
+        type: 'territoryConquered',
+        from: 'brazil',
+        to: 'north-africa',
+        defenderId: 1,
+        minArmies: 3,
+      },
+    ]);
+    await fixture.whenStable();
+    expect(element.querySelector('.side.defender .side-owner')?.textContent).toContain(
+      view.players[1].name,
+    );
+  });
+
+  it('takes only the dice of the open battle and announces phases but not after occupying', async () => {
+    const { fixture, view } = await render(makeView({ turn: 1, phase: 'attack' }, { brazil: 5 }));
+    const page = fixture.componentInstance;
+    const client = TestBed.inject(GameClient);
+    const events = client.lastEvents as ReturnType<typeof signal<GameEvent[]>>;
+    page.confirmHandover();
+    page.selection.set({ source: 'brazil', target: 'north-africa' });
+    page.openBattle();
+    await fixture.whenStable();
+
+    const roll = (from: string, to: string) => ({
+      type: 'diceRolled',
+      from,
+      to,
+      attackerDice: [6],
+      defenderDice: [1],
+      attackerLosses: 0,
+      defenderLosses: 1,
+    });
+    events.set([roll('peru', 'brazil')]);
+    await fixture.whenStable();
+    expect(page.battleRoll()).toBeNull();
+    events.set([roll('brazil', 'north-africa')]);
+    await fixture.whenStable();
+    expect(page.battleRoll()?.defenderLosses).toBe(1);
+
+    // Eroberung → Nachrücken → wieder Angreifen: keine neue Ansage
+    page.banner.set(null);
+    view.set(
+      makeView({
+        turn: 1,
+        phase: 'occupy',
+        occupation: { from: 'brazil', to: 'north-africa', minArmies: 1, maxArmies: 4 },
+      }),
+    );
+    await fixture.whenStable();
+    view.set(makeView({ turn: 1, phase: 'attack' }));
+    await fixture.whenStable();
+    expect(page.banner()).toBeNull();
+
+    // Wechsel nach Bewegen: Ansage mit Name und Phase
+    view.set(makeView({ turn: 1, phase: 'fortify' }));
+    await fixture.whenStable();
+    expect(page.banner()?.text).toContain('Bewegen');
+  });
 });

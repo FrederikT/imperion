@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { MapData } from '../core/map-data';
 import { GameAction, PlayerView } from '../core/protocol';
-import { Selection, maxAttackDice, maxMove } from './interaction';
+import { Selection, maxMove } from './interaction';
 
 /**
  * Aktionen der aktuellen Phase (UI_DESIGN §2/§3): Zahlen per Stepper statt freier Eingabe, Buttons nur wenn sinnvoll.
@@ -32,9 +32,10 @@ export class PlayPanel {
 
   readonly act = output<GameAction>();
   readonly cancelSelection = output<void>();
+  /** Quelle und Ziel stehen: Kampfansicht öffnen (Schritt 10.4). */
+  readonly openBattle = output<void>();
 
   readonly count = signal(1);
-  readonly dice = signal(3);
 
   constructor() {
     // Vorbelegung bei jedem Auswahl- oder Phasenwechsel: Setzen = alles, Angriff = maximale Würfel, Bewegen = alles.
@@ -47,9 +48,6 @@ export class PlayPanel {
         this.count.set(Math.max(1, maxMove(v, s.source)));
       } else {
         this.count.set(Math.max(1, v.placementQuota));
-      }
-      if (s.source && v.phase === 'attack') {
-        this.dice.set(Math.max(1, maxAttackDice(v, s.source)));
       }
     });
   }
@@ -66,16 +64,6 @@ export class PlayPanel {
       return Math.max(1, maxMove(v, s.source));
     }
     return Math.max(1, v.placementQuota);
-  });
-
-  readonly minCount = computed(() => {
-    const v = this.view();
-    return v.phase === 'occupy' && v.occupation ? v.occupation.minArmies : 1;
-  });
-
-  readonly maxDice = computed(() => {
-    const s = this.selection().source;
-    return s ? Math.max(1, maxAttackDice(this.view(), s)) : 1;
   });
 
   readonly tradeRequired = computed(() => this.view().hand.length >= 5);
@@ -95,13 +83,6 @@ export class PlayPanel {
     const s = this.selection().source;
     if (s) {
       this.act.emit({ type: 'placeArmies', territoryId: s, count: this.count() });
-    }
-  }
-
-  attack(): void {
-    const s = this.selection();
-    if (s.source && s.target) {
-      this.act.emit({ type: 'attack', from: s.source, to: s.target, dice: this.dice() });
     }
   }
 
