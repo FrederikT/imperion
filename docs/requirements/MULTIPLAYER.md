@@ -64,8 +64,15 @@ keine Datenbankzugriffe vom Client. Umgesetzt (Issue #19): Hub-Filter mit `Conqu
 Standard 10) und `Conquer:CallsPerSecond` (je Verbindung, Standard 20, Stoß bis zum Doppelten); Überschreitung →
 `HubException` mit `rate.limited`, nichts wird verarbeitet. Grenzen der Umsetzung: Hinter NAT (z. B. Schulnetz) teilen
 sich alle Geräte das `CreateGame`-Kontingent einer Adresse; neue Verbindungen erhalten ein neues Kontingent. Für M4
-(öffentlich erreichbar) kommen ein Limit für den Verbindungsaufbau je Adresse und die Zusammenfassung von IPv6 auf /64
-hinzu.
+(öffentlich erreichbar) sind ein Limit für den Verbindungsaufbau je Adresse und die Zusammenfassung von IPv6 auf /64
+hinzugekommen (siehe unten).
+
+**Verbindungsaufbau (11.4):** Neue Hub-Verbindungen (der `negotiate`-Aufruf jedes SignalR-Clients) sind je Adresse
+begrenzt (`Conquer:ConnectionsPerMinute`, Standard 60); darüber antwortet der Server mit 429. Alle Grenzen je Adresse
+fassen IPv6 auf das /64-Netz zusammen (ein Anschluss erhält meist ein ganzes /64), IPv4 in IPv6 zählt als IPv4. Damit
+bringen neue Verbindungen kein beliebig frisches Kontingent mehr. Gezählt wird jeder Verbindungsaufbau, auch ein
+direkter WebSocket ohne Aushandlung (`skipNegotiation`). Grenze der Umsetzung: Wer ein ganzes /48 hat, verfügt über
+entsprechend viele /64-Kontingente; Übergangsadressen (6to4, Teredo) werden nicht auf ihre IPv4 zurückgeführt.
 
 **Chat (F-10):** Text wird bereinigt (Steuerzeichen und Zeilenumbrüche zu Leerzeichen), 1–200 Zeichen, je Absender
 (Sitz, nicht Verbindung) höchstens `Conquer:ChatMessagesPer10Seconds` (Standard 5) in 10 s. Kein Verlauf auf dem Server;
