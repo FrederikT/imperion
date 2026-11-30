@@ -33,6 +33,11 @@ test('Zwei Geräte über eine Lobby in derselben Partie', async ({ browser }) =>
     await expect(ben).toHaveURL(/\/lobby\//);
     await expect(anna.locator('.lobby-seat')).toHaveCount(2);
 
+    // Chat in der Lobby (F-10)
+    await ben.getByLabel('Nachricht').fill('Hallo Anna');
+    await ben.getByRole('button', { name: 'Senden' }).click();
+    await expect(anna.getByRole('log')).toContainText('Ben: Hallo Anna');
+
     // Start erst, wenn Ben bereit ist
     const start = anna.getByRole('button', { name: 'Partie starten' });
     await expect(start).toBeDisabled();
@@ -60,6 +65,11 @@ test('Zwei Geräte über eine Lobby in derselben Partie', async ({ browser }) =>
     await active.getByRole('button', { name: 'Hier setzen', exact: true }).click();
     await expect.poll(() => version(waiting)).toBeGreaterThan(before);
     await expect(waiting.locator('.log')).toContainText(`${current} setzt 1 auf`);
+
+    // Chat in der Partie: nur online sichtbar, erreicht das andere Gerät
+    await anna.getByLabel('Nachricht').fill('Viel Glück');
+    await anna.getByRole('button', { name: 'Senden' }).click();
+    await expect(ben.getByRole('log')).toContainText('Anna: Viel Glück');
   } finally {
     await annaContext.close();
     await benContext.close();

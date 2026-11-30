@@ -8,7 +8,8 @@ Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
 - **Online spielen** (M4): eigener Name; „Lobby anlegen“ (Farbe, in der Liste zeigen) oder „Beitreten“ per
   Einladungscode bzw. aus der Liste offener Lobbys. **Lobby:** Einladungscode, Sitze mit Marke, Farbe und Status
   (Leitung, bereit, KI), eigene Farbe und „Bereit“; die Leitung ändert Regeln, fügt KI-Sitze hinzu, entfernt Sitze und
-  startet. Nach dem Start wechseln alle Geräte in die Partie, jedes mit seinem Sitz und ohne Übergabe.
+  startet. Nach dem Start wechseln alle Geräte in die Partie, jedes mit seinem Sitz und ohne Übergabe. Chat in der Lobby
+  und in der Online-Partie (rechte Leiste, nicht im Hotseat).
 - **Setup:** Spieler, Farben, Art (Mensch oder KI, mindestens ein Mensch, E-20); Regeloptionen Siegbedingung,
   Kartenwerte, Joker (E-12); bei 2 Spielern zusätzlich „Neutrale Armee“ (E-21). Die Neutralen erscheinen grau mit „?“
   ohne Muster und als „(neutrale Armee)“ in der Spielertabelle.

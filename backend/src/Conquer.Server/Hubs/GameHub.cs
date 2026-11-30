@@ -46,6 +46,10 @@ public sealed class ConquerOptions
     [System.ComponentModel.DataAnnotations.Range(1, 720)]
     public int LobbyIdleHours { get; set; } = 24;
 
+    /// <summary>F-10: Chatnachrichten je Absender in 10 Sekunden.</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, 1000)]
+    public int ChatMessagesPer10Seconds { get; set; } = 5;
+
     /// <summary>Gestartete Lobbys (nur noch zum Neuladen) nach so vielen Minuten entfernen (Review #47).</summary>
     [System.ComponentModel.DataAnnotations.Range(1, 1440)]
     public int StartedLobbyMinutes { get; set; } = 60;
@@ -128,8 +132,10 @@ public sealed class ConnectionRegistry
 /// aktiven Sitzes (MULTIPLAYER §5).
 /// </summary>
 internal sealed class GameHub(GameService games, ConnectionRegistry connections, GameBroadcaster broadcaster, AiDriver ai,
-    IOptions<ConquerOptions> options) : Hub
+    ChatLimiter chat, TimeProvider clock, IOptions<ConquerOptions> options) : Hub
 {
+    /// <summary>Chatnachricht an alle Verbindungen der Partie (F-10).</summary>
+    public const string ChatMessage = "ChatMessage";
     public const string StateChanged = "StateChanged";
 
     /// <summary>Push, wenn die KI nicht weiterkommt (Issue #34).</summary>
@@ -211,6 +217,37 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
         }
 
         return new SubmitResponse(result.Accepted, result.Version, result.ErrorCode, result.Message);
+    }
+
+    /// <summary>
+    /// Chat in der Partie (F-10). Absender ist der eigene Sitz (online) bzw. der aktive Sitz (Hotseat, ein Gerät);
+    /// ohne passenden Sitz wird abgelehnt. Kein Verlauf: Es erhalten nur die gerade verbundenen Geräte die Nachricht.
+    /// </summary>
+    public async Task<ChatResponse> SendChat(Guid gameId, string text)
+    {
+        var (session, seats) = await Attached(gameId).ConfigureAwait(false);
+        var seat = session is null ? null : ViewerFor(session.State, seats);
+        if (session is null || seat is null)
+        {
+            return new ChatResponse(false, SessionErrors.NotAuthorized);
+        }
+
+        var clean = Conquer.Application.Chat.ChatRules.Normalize(text);
+        if (!clean.IsSuccess)
+        {
+            return new ChatResponse(false, clean.Error!.Code);
+        }
+
+        if (!chat.TryAcquire($"game:{gameId:N}:{seat}"))
+        {
+            return new ChatResponse(false, ChatLimiter.Limited);
+        }
+
+        var message = new Conquer.Application.Chat.ChatMessage("game", gameId, seat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            session.Names[seat.Value], clean.Value, clock.GetUtcNow());
+        var receivers = connections.ForGame(gameId).Select(c => c.ConnectionId).ToList();
+        await Clients.Clients(receivers).SendAsync(ChatMessage, message, CancellationToken.None).ConfigureAwait(false);
+        return new ChatResponse(true, null);
     }
 
     public override Task OnDisconnectedAsync(Exception? exception)

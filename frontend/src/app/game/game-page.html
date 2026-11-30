@@ -202,6 +202,9 @@
         </table>
       </section>
 
+      @if (showChat()) {
+        <app-chat-panel [messages]="client.chat()" [mine]="mySeat()" [send]="sendChat" />
+      }
       <section class="panel grow" aria-labelledby="log-title">
         <h2 id="log-title" class="panel-title">Protokoll</h2>
         <ol class="log">
