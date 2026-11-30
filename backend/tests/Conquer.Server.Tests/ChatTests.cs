@@ -58,6 +58,36 @@ public sealed class ChatTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ARemovedSeatAndOtherLobbiesReceiveNothing()
+    {
+        await using var anna = await _factory.ConnectAsync("hubs/lobby");
+        await using var ben = await _factory.ConnectAsync("hubs/lobby");
+        await using var other = await _factory.ConnectAsync("hubs/lobby");
+        var created = await anna.InvokeAsync<JsonElement>("CreateLobby", new { name = "Anna", colorId = 1, @public = false });
+        var id = created.GetProperty("lobby").GetProperty("id").GetGuid();
+        var annaToken = created.GetProperty("token").GetString();
+        var joined = await ben.InvokeAsync<JsonElement>("JoinLobby", created.GetProperty("lobby").GetProperty("code").GetString(), "Ben");
+        var benSeat = joined.GetProperty("lobby").GetProperty("seats")[1].GetProperty("id").GetString();
+        await other.InvokeAsync<JsonElement>("CreateLobby", new { name = "Cem", colorId = 1, @public = false });
+        var removed = new TaskCompletionSource();
+        ben.On<Guid>(LobbyHub.LobbyRemoved, _ => removed.TrySetResult());
+        await anna.InvokeAsync<JsonElement>("RemoveSeat", id, annaToken, benSeat);
+        await removed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var benGot = 0;
+        var otherGot = 0;
+        ben.On<JsonElement>("ChatMessage", _ => Interlocked.Increment(ref benGot));
+        other.On<JsonElement>("ChatMessage", _ => Interlocked.Increment(ref otherGot));
+        var annaGets = Expect(anna);
+
+        await anna.InvokeAsync<JsonElement>("SendChat", id, annaToken, "nur für mich");
+
+        await annaGets.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await Task.Delay(200); // anderen Verbindungen Zeit geben, eine (falsche) Zustellung zu empfangen
+        Assert.Equal(0, Volatile.Read(ref benGot));
+        Assert.Equal(0, Volatile.Read(ref otherGot));
+    }
+
+    [Fact]
     public async Task GameChatReachesEveryAttachedDeviceWithTheSendersSeatName()
     {
         await using var lobbyAnna = await _factory.ConnectAsync("hubs/lobby");

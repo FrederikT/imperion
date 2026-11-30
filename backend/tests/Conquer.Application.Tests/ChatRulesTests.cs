@@ -12,10 +12,26 @@ public sealed class ChatRulesTests
     public void NormalizesWhitespaceAndControlCharacters(string input, string expected) =>
         Assert.Equal(expected, ChatRules.Normalize(input).Value);
 
+    [Fact]
+    public void DropsInvisibleFormatCharactersButKeepsEmojiSequences()
+    {
+        Assert.Equal("abc", ChatRules.Normalize("a\u202Eb\u200Bc\uFEFF").Value);
+        Assert.Equal("👩\u200D💻", ChatRules.Normalize("👩\u200D💻").Value);
+    }
+
+    [Fact]
+    public void LimitsCombiningMarks()
+    {
+        // Ein Textelement mit 1000 kombinierenden Zeichen ist kein „Zeichen“ im Sinne der Grenze (Review #49)
+        var zalgo = "a" + new string('\u0301', 1000);
+        Assert.Equal(ChatRules.TooLong, ChatRules.Normalize(zalgo).Error!.Code);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData(" \n\t ")]
+    [InlineData("\u200B\u200D")]
     public void RejectsEmptyMessages(string? input) =>
         Assert.Equal(ChatRules.Empty, ChatRules.Normalize(input).Error!.Code);
 

@@ -141,7 +141,6 @@ export class GameClient {
     return response;
   }
 
-  /** Sendet eine Aktion für den aktiven Sitz mit neuer actionId und der Version der aktuellen Sicht. */
   /** Chatnachricht an alle Geräte der Partie (F-10). */
   async sendChat(text: string): Promise<ChatResponse> {
     if (!this.attached) {
@@ -151,6 +150,7 @@ export class GameClient {
     return hub.invoke<ChatResponse>('SendChat', this.attached.gameId, text);
   }
 
+  /** Sendet eine Aktion für den aktiven Sitz mit neuer actionId und der Version der aktuellen Sicht. */
   async submit(action: GameAction): Promise<SubmitResponse> {
     const view = this.view();
     if (!this.hub || !this.attached || !view) {

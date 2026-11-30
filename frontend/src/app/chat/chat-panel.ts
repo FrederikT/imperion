@@ -30,6 +30,8 @@ const CHAT_ERRORS: Record<string, string> = {
   'chat.tooLong': `Höchstens ${CHAT_MAX_LENGTH} Zeichen.`,
   'chat.limited': 'Zu viele Nachrichten, bitte kurz warten.',
   'rate.limited': 'Zu viele Anfragen, bitte kurz warten.',
+  'lobby.notMember': 'Du bist nicht (mehr) in dieser Lobby.',
+  'session.notAuthorized': 'Gerade kann von diesem Gerät niemand schreiben.',
 };
 
 /**
@@ -44,7 +46,9 @@ const CHAT_ERRORS: Record<string, string> = {
       <ol class="messages" role="log" aria-live="polite" #list>
         @for (m of messages(); track $index) {
           <li [class.mine]="m.sender === mine()">
-            <strong>{{ m.name }}</strong>: <span class="text">{{ m.text }}</span>
+            <strong
+              ><bdi>{{ m.name }}</bdi></strong
+            >: <bdi class="text">{{ m.text }}</bdi>
           </li>
         } @empty {
           <li class="hint">Noch keine Nachrichten.</li>
@@ -52,6 +56,7 @@ const CHAT_ERRORS: Record<string, string> = {
       </ol>
       <form class="row" (submit)="$event.preventDefault(); submit()">
         <input
+          #field
           type="text"
           aria-label="Nachricht"
           [attr.maxlength]="maxLength"
@@ -81,6 +86,7 @@ const CHAT_ERRORS: Record<string, string> = {
       line-height: 1.35;
     }
     .messages li {
+      overflow: hidden;
       padding: 0.2rem 0;
       border-bottom: 1px dotted var(--rule);
       overflow-wrap: anywhere;
@@ -108,14 +114,18 @@ export class ChatPanel {
   readonly error = signal<string | null>(null);
 
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
 
   constructor() {
-    // Neue Nachricht: ans Ende scrollen
+    // Neue Nachricht: nur ans Ende scrollen, wenn die Liste schon unten stand (sonst liest jemand weiter oben)
     effect(() => {
       this.messages();
       const el = this.list()?.nativeElement;
       if (el) {
-        setTimeout(() => (el.scrollTop = el.scrollHeight));
+        const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+        if (atEnd) {
+          setTimeout(() => (el.scrollTop = el.scrollHeight));
+        }
       }
     });
   }
@@ -136,10 +146,16 @@ export class ChatPanel {
           (r.errorCode && CHAT_ERRORS[r.errorCode]) ?? `Nicht gesendet (${r.errorCode}).`,
         );
       }
-    } catch {
-      this.error.set('Keine Verbindung zum Server.');
+    } catch (e) {
+      // Das Ratenlimit des Hubs wirft (HubException „rate.limited: …“), statt einen Fehlercode zu liefern
+      this.error.set(
+        String(e).includes('rate.limited')
+          ? CHAT_ERRORS['rate.limited']
+          : 'Keine Verbindung zum Server.',
+      );
     } finally {
       this.busy.set(false);
+      setTimeout(() => this.field()?.nativeElement.focus()); // Fokus bleibt im Eingabefeld
     }
   }
 }

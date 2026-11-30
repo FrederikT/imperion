@@ -60,4 +60,17 @@ describe('ChatPanel', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('Zu viele Nachrichten');
     expect(input.value).toBe('noch eins');
   });
+
+  it('explains the hub rate limit instead of a lost connection (Review #49)', async () => {
+    const { fixture, element } = await render(async () => {
+      throw new Error('HubException: rate.limited: Zu viele Anfragen');
+    });
+    const input = element.querySelector<HTMLInputElement>('input[aria-label="Nachricht"]')!;
+    input.value = 'Hallo';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('Zu viele Anfragen');
+  });
 });

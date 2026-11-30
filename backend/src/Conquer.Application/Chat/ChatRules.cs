@@ -13,15 +13,24 @@ public sealed record ChatMessage(string Scope, Guid Id, string Sender, string Na
 /// <summary>Prüfung von Chattexten (MULTIPLAYER §6): Länge, Steuerzeichen, Leerraum.</summary>
 public static class ChatRules
 {
+    private const char ZeroWidthJoiner = '\u200D';
+
     public const int MaxLength = 200;
+
+    /// <summary>
+    /// Harte Obergrenze in UTF-16-Einheiten: Ein Textelement kann beliebig viele kombinierende Zeichen tragen („Zalgo“),
+    /// 200 Textelemente wären sonst bis zu 32 KB (Review #49). Emoji brauchen bis zu 4 Einheiten je Zeichen.
+    /// </summary>
+    public const int MaxUtf16Length = 4 * MaxLength;
 
     public const string Empty = "chat.empty";
     public const string TooLong = "chat.tooLong";
 
     /// <summary>
     /// Bereinigt den Text: Steuerzeichen (auch Zeilenumbrüche) werden zu Leerzeichen, mehrfacher Leerraum wird
-    /// zusammengefasst, Ränder entfernt. Danach 1 … <see cref="MaxLength"/> Zeichen (Textelemente, nicht UTF-16-Einheiten).
-    /// HTML wird nicht verändert; die Clients zeigen Text, nie Markup.
+    /// zusammengefasst, Ränder entfernt. Unsichtbare Formatzeichen (Bidi-Steuerung, Nullbreiten-Zeichen, BOM) fallen weg,
+    /// nur der Nullbreiten-Verbinder bleibt für Emoji-Folgen. Danach 1 … <see cref="MaxLength"/> Zeichen (Textelemente)
+    /// und höchstens <see cref="MaxUtf16Length"/> UTF-16-Einheiten. HTML wird nicht verändert; die Clients zeigen Text.
     /// </summary>
     public static EngineResult<string> Normalize(string? text)
     {
@@ -35,6 +44,11 @@ public static class ChatRules
                 continue;
             }
 
+            if (char.GetUnicodeCategory(c) == UnicodeCategory.Format && c != ZeroWidthJoiner)
+            {
+                continue; // Bidi-Steuerung, Nullbreiten-Zeichen, BOM (Review #49)
+            }
+
             if (space)
             {
                 builder.Append(' ');
@@ -45,12 +59,12 @@ public static class ChatRules
         }
 
         var clean = builder.ToString();
-        if (clean.Length == 0)
+        if (clean.Replace(ZeroWidthJoiner.ToString(), string.Empty, StringComparison.Ordinal).Length == 0)
         {
             return EngineResult<string>.Failure(Empty, "Leere Nachricht.");
         }
 
-        return new StringInfo(clean).LengthInTextElements > MaxLength
+        return clean.Length > MaxUtf16Length || new StringInfo(clean).LengthInTextElements > MaxLength
             ? EngineResult<string>.Failure(TooLong, $"Höchstens {MaxLength} Zeichen.")
             : EngineResult<string>.Success(clean);
     }
