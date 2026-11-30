@@ -279,6 +279,98 @@ input[type='range'] {
   }
 }
 
+/* ---------- Überlagerungen: Schleier, Übergabe, Ergebnis (Schritt 10.5, a-seekarte.css) ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(23 43 58 / 45%);
+  animation: fade var(--t-mid) var(--ease-out);
+}
+
+/* Übergabe deckt alles ab: nichts von Karte und Händen bleibt sichtbar */
+.scrim.solid {
+  background: var(--sea);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.handover,
+.gameover {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+  width: min(44rem, 100%);
+  padding: 1.4rem 1.6rem;
+  text-align: center;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 10px solid var(--c);
+  outline: 1px solid var(--ink);
+  outline-offset: -7px;
+
+  h2 {
+    margin: 0;
+    font: 600 2rem/1.15 var(--serif);
+  }
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  .big-token {
+    font-size: 2rem;
+  }
+}
+
+.handover p {
+  max-width: 30rem;
+  font: 400 1.1rem/1.4 var(--serif);
+}
+
+.missions {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+}
+
+/* Verweis im Aussehen eines Knopfes (z. B. „Neue Partie“) */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.38rem 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+
+  &.primary {
+    color: #fff;
+    background: var(--magenta);
+    border-color: var(--magenta);
+  }
+}
+
 /* Reduzierte Bewegung (UI_DESIGN §4): Zustände wechseln sofort, Bewegung entfällt */
 @media (prefers-reduced-motion: reduce) {
   *,

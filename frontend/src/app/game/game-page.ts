@@ -295,8 +295,10 @@ export class GamePage implements OnInit, OnDestroy {
     return e ? (e['defenderId'] as number) : null;
   });
 
-  /** Alles außer dem offenen Dialog ist inaktiv (Übergabe oder Kampf). */
-  readonly blocked = computed(() => !!this.handoverTo() || !!this.battle());
+  /** Alles außer dem offenen Dialog ist inaktiv (Übergabe, Kampf oder Ergebnis). */
+  readonly blocked = computed(
+    () => !!this.handoverTo() || !!this.battle() || (!!this.winner() && !this.resultHidden()),
+  );
 
   openBattle(): void {
     this.battleRoll.set(null);
@@ -418,16 +420,26 @@ export class GamePage implements OnInit, OnDestroy {
     if (!v || !data) {
       return [];
     }
-    return v.revealedMissions.map((m, id) => ({
-      player: v.players.find((p) => p.id === id)?.name ?? `Spieler ${id + 1}`,
-      text: missionText(data, m),
-    }));
+    return v.revealedMissions.map((m, id) => {
+      const p = v.players.find((x) => x.id === id);
+      return {
+        player: p?.name ?? `Spieler ${id + 1}`,
+        text: missionText(data, m),
+        color: this.colorOf(p),
+        onColor: this.onColorOf(p),
+        symbol: this.symbol(p),
+      };
+    });
   });
 
-  readonly winnerName = computed(() => {
+  /** Sieger (Ergebnisdialog, Schritt 10.5); „Karte ansehen“ blendet den Dialog aus. */
+  readonly winner = computed(() => {
     const v = this.view();
-    return v?.winner != null ? (v.players.find((p) => p.id === v.winner)?.name ?? '') : null;
+    return v?.winner != null ? (v.players.find((p) => p.id === v.winner) ?? null) : null;
   });
+  readonly resultHidden = signal(false);
+  private readonly resultAction = viewChild<ElementRef<HTMLElement>>('resultAction');
+  private readonly focusResult = effect(() => this.resultAction()?.nativeElement.focus());
 
   private readonly onViewChange = effect(() => {
     const v = this.view();
