@@ -106,10 +106,13 @@ public sealed class ConnectionLimitTests
         Assert.Equal(HttpStatusCode.TooManyRequests, directResponse.StatusCode);
         Assert.True(directResponse.Headers.RetryAfter is not null);
 
-        // Echter WebSocket-Aufbau mit leerer id wird ebenfalls abgewiesen
-        var ws = factory.Server.CreateWebSocketClient();
-        ws.ConfigureRequest = r => r.Headers[TestAddressFilter.Header] = "2001:db8:1:2::a";
-        await Assert.ThrowsAnyAsync<Exception>(() => ws.ConnectAsync(new Uri(factory.Server.BaseAddress, "hubs/game?id="), CancellationToken.None));
+        // WebSocket-Aufbau mit leerer id: an der Grenze mit 429 abgewiesen (dritte Prüfung #50)
+        using var upgrade = new HttpRequestMessage(HttpMethod.Get, "/hubs/game?id=");
+        upgrade.Headers.Add(TestAddressFilter.Header, "2001:db8:1:2::a");
+        upgrade.Headers.Add("Connection", "Upgrade");
+        upgrade.Headers.Add("Upgrade", "websocket");
+        using var upgradeResponse = await client.SendAsync(upgrade);
+        Assert.Equal(HttpStatusCode.TooManyRequests, upgradeResponse.StatusCode);
 
         await factory.DisposeAsync();
         await limited.DisposeAsync();
