@@ -144,6 +144,7 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
 {
     /// <summary>Push, wenn die KI den Zug eines abwesenden Menschen spielt (F-55).</summary>
     public const string SeatSubstituted = "SeatSubstituted";
+
     /// <summary>Chatnachricht an alle Verbindungen der Partie (F-10).</summary>
     public const string ChatMessage = "ChatMessage";
     public const string StateChanged = "StateChanged";
@@ -194,8 +195,9 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
 
         // Verteilt wird über die Registry je Verbindung (eigene Sicht), nicht über SignalR-Gruppen (ADR-0002, Nachtrag 7.7b).
         connections.Attach(Context.ConnectionId, gameId, safeTokens, seats);
+        await absence.ReturnedAsync(gameId, seats).ConfigureAwait(false); // Rückkehr beendet eine Vertretung sofort (F-55)
         ai.Kick(gameId); // z. B. nach einem Neustart, wenn ein KI-Sitz am Zug war
-        absence.Watch(gameId); // Rückkehr beendet eine Stellvertretung; wer jetzt fehlt, wird erkannt (F-55)
+        absence.Watch(gameId); // wer jetzt fehlt, wird erkannt
         return new AttachResponse(true, seats, View(session, seats), null);
     }
 

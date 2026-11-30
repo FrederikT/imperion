@@ -33,20 +33,27 @@ internal sealed partial class AiDriver(
     /// <summary>F-55: Menschensitz, für den die KI in genau diesem Zug spielt (Abwesenheit).</summary>
     private readonly ConcurrentDictionary<Guid, (int Seat, int Turn)> _substitutes = new();
 
-    /// <summary>Lässt die KI den Zug <paramref name="turn"/> für den abwesenden Sitz spielen (F-55).</summary>
-    public void Substitute(Guid gameId, int seat, int turn)
-    {
-        _substitutes[gameId] = (seat, turn);
-        Kick(gameId);
-    }
+    /// <summary>Vertretung gescheitert (KI kam nicht weiter): Die Abwesenheitsprüfung bewertet neu (Review #51).</summary>
+    public event Action<Guid>? SubstitutionFailed;
 
-    /// <summary>Beendet die Stellvertretung (der Mensch ist zurück); der laufende Durchlauf stoppt vor der nächsten Aktion.</summary>
-    public void EndSubstitute(Guid gameId, int seat)
+    /// <summary>
+    /// Merkt vor, dass die KI den Zug <paramref name="turn"/> für den abwesenden Sitz spielt (F-55); gestartet wird mit
+    /// <see cref="Kick"/>, nachdem die Abwesenheit erneut bestätigt ist.
+    /// </summary>
+    public void MarkSubstitute(Guid gameId, int seat, int turn) => _substitutes[gameId] = (seat, turn);
+
+    /// <summary>Beendet die Vertretung (der Mensch ist zurück); der laufende Durchlauf stoppt vor der nächsten Aktion.</summary>
+    public bool EndSubstitute(Guid gameId, int seat, out int turn)
     {
-        if (_substitutes.TryGetValue(gameId, out var s) && s.Seat == seat)
+        turn = -1;
+        if (_substitutes.TryGetValue(gameId, out var s) && s.Seat == seat
+            && _substitutes.TryRemove(new KeyValuePair<Guid, (int, int)>(gameId, s)))
         {
-            _substitutes.TryRemove(new KeyValuePair<Guid, (int, int)>(gameId, s));
+            turn = s.Turn;
+            return true;
         }
+
+        return false;
     }
 
     public bool IsSubstituted(Guid gameId, int seat, int turn) =>
@@ -102,6 +109,13 @@ internal sealed partial class AiDriver(
             // haben. Nach Fehler, Ablehnung oder Schutzgrenze nicht neu starten, sonst entstünde eine Endlosschleife
             // (Review #33); das nächste Attach oder die nächste Aktion stößt wieder an. Die Clients erfahren, dass die
             // Partie steht (Issue #34).
+            if (end != RunEnd.Normal && _substitutes.TryRemove(gameId, out _))
+            {
+                // Vertretung eines Menschen gescheitert: kein „KI hängt“ für einen Menschensitz, sondern neu bewerten
+                SubstitutionFailed?.Invoke(gameId);
+                return;
+            }
+
             if (end == RunEnd.Normal)
             {
                 if (await AiToMoveAsync(gameId).ConfigureAwait(false))
@@ -180,9 +194,11 @@ internal sealed partial class AiDriver(
 
         if (_substitutes.TryGetValue(gameId, out var s))
         {
-            if (s.Seat == state.CurrentPlayer && s.Turn == state.Turn)
+            if (s.Turn == state.Turn)
             {
-                return true;
+                // In der Startaufstellung (Zug 0) wechseln die Sitze ohne neuen Zug: Die Vertretung gilt für jede Setzrunde
+                // des abwesenden Sitzes, bis er zurückkehrt (Review #51)
+                return s.Seat == state.CurrentPlayer;
             }
 
             _substitutes.TryRemove(new KeyValuePair<Guid, (int, int)>(gameId, s)); // übernommener Zug ist vorbei
@@ -210,6 +226,12 @@ internal sealed partial class AiDriver(
                 if (o.AiActionDelayMs > 0)
                 {
                     await Task.Delay(TimeSpan.FromMilliseconds(o.AiActionDelayMs), clock, stopping).ConfigureAwait(false);
+
+                    // Während der Pause kann ein vertretener Mensch zurückgekehrt sein (Review #51)
+                    if (!IsDriven(gameId, session.State))
+                    {
+                        return RunEnd.Normal;
+                    }
                 }
 
                 var state = session.State;

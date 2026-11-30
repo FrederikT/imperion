@@ -34,7 +34,7 @@
 | C→S | `GetSnapshot(gameId)` | → vollständige, gefilterte Sicht |
 | S→C | `StateChanged(version, events, view)` | an alle Sitze der Partie, je Empfänger gefiltert |
 | S→C | `AiStalled(gameId, version, seat, reason)` | KI-Durchlauf abgebrochen, Partie steht (Issue #34) |
-| S→C | `SeatSubstituted(gameId, version, seat, turn)` | KI spielt den Zug eines abwesenden Menschen (F-55) |
+| S→C | `SeatSubstituted(gameId, version, seat, turn, active)` | KI spielt den Zug eines abwesenden Menschen (F-55); `active=false`: Vertretung beendet |
 | C→S | `/hubs/lobby`: `CreateLobby({name, colorId, public, options})`, `JoinLobby(code, name)` | → Lobby, eigener Sitz, Token (nur hier) |
 | C→S | `/hubs/lobby`: `AttachLobby(lobbyId, token)`, `ListLobbies()` | Neuladen bzw. offene Lobbys |
 | C→S | `/hubs/lobby`: `SetReady`, `SetColor`, `SetOptions`, `AddAi`, `RemoveSeat`, `LeaveLobby`, `StartLobby(lobbyId, token, seed?)` | → `{ok, errorCode}`; Änderungen kommen als `LobbyChanged` |
@@ -52,7 +52,10 @@
   (im Hotseat hält ein Gerät alle Sitze; fehlt es, wartet niemand, und es wird nichts übernommen). Geprüft wird nach
   jeder Aktion, beim Anbinden und beim Trennen. Nach `Conquer:AbsentTurnSeconds` (Standard 90, 0 = aus) spielt die KI
   den laufenden Zug dieses Sitzes mit dessen Sicht; alle erhalten `SeatSubstituted(gameId, version, seat, turn)`.
-  Bindet sich der Sitz wieder an, endet die Vertretung vor der nächsten KI-Aktion.
+  Bindet sich der Sitz wieder an, endet die Vertretung vor der nächsten KI-Aktion (Meldung mit `active=false`). Je Partie
+  läuft höchstens eine Wartezeit für den aktuellen (Sitz, Zug); Zugwechsel oder Rückkehr brechen sie ab, erneutes
+  Trennen startet sie neu. In der Startaufstellung (Zug 0) gilt die Vertretung für jede Setzrunde des Sitzes bis zur
+  Rückkehr. Die KI spielt mit voller Sicht des Sitzes (bleibt serverintern) und kann für ihn auch gewinnen.
 - Serverneustart: Partien werden aus dem letzten Snapshot geladen (F-54).
 
 ## 5. Verdeckte Informationen

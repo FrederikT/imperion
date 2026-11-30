@@ -103,6 +103,8 @@ export interface SeatSubstitutedMessage {
   version: number;
   seat: number;
   turn: number;
+  /** `false`: Die Vertretung ist beendet, der Mensch ist zurück. */
+  active: boolean;
 }
 
 /** Push, wenn die KI in Version `version` am Zug ist, aber nicht weiterkommt (Issue #34). */

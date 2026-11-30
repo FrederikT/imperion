@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { GameClient, HUB_FACTORY, HubLike, newActionId } from './game-client';
-import { AiStalledMessage, PlayerView, StateChangedMessage } from './protocol';
+import {
+  AiStalledMessage,
+  PlayerView,
+  SeatSubstitutedMessage,
+  StateChangedMessage,
+} from './protocol';
 import { TokenStore } from './token-store';
 
 function view(version: number, currentPlayer = 0, gameId = 'g'): PlayerView {
@@ -80,6 +85,10 @@ class FakeHub implements HubLike {
     (this.handlers.get('AiStalled') as (m: AiStalledMessage) => void)(message);
   }
 
+  pushSubstituted(message: SeatSubstitutedMessage): void {
+    (this.handlers.get('SeatSubstituted') as (m: SeatSubstitutedMessage) => void)(message);
+  }
+
   push(message: StateChangedMessage): void {
     (this.handlers.get('StateChanged') as (m: StateChangedMessage) => void)(message);
   }
@@ -137,6 +146,19 @@ describe('GameClient', () => {
     hub.push({ version: 5, events: [], view: { ...view(5, 0), players } });
     expect(client.canAct()).toBe(true);
     expect(client.aiToMove()).toBe(false);
+  });
+
+  it('shows a substituted turn until the player returns or the turn ends (F-55)', () => {
+    hub.push({ version: 4, events: [], view: { ...view(4, 1), turn: 3 } });
+    hub.pushSubstituted({ gameId: 'g', version: 4, seat: 1, turn: 3, active: true });
+    expect(client.substituted()?.seat).toBe(1);
+
+    hub.pushSubstituted({ gameId: 'g', version: 4, seat: 1, turn: 3, active: false });
+    expect(client.substituted()).toBeNull();
+
+    hub.pushSubstituted({ gameId: 'g', version: 4, seat: 1, turn: 3, active: true });
+    hub.push({ version: 5, events: [], view: { ...view(5, 0), turn: 4 } });
+    expect(client.substituted()).toBeNull(); // Zug vorbei
   });
 
   it('shows a stalled AI until a newer version arrives (Issue #34)', () => {

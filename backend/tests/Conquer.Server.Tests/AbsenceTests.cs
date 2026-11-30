@@ -1,79 +1,170 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Conquer.Server.Hubs;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Conquer.Server.Tests;
 
-/// <summary>Sitzübernahme durch die KI bei Abwesenheit (F-55).</summary>
+/// <summary>
+/// Sitzübernahme durch die KI bei Abwesenheit (F-55). Die Wartezeit läuft über eine steuerbare Uhr (Review #51:
+/// deterministisch statt echter Sekunden); kurze echte Wartezeiten lassen nur die Hintergrundprüfung laufen.
+/// </summary>
 public sealed class AbsenceTests : IAsyncDisposable
 {
+    private const int Wait = 90;
+
     private static readonly object[] TwoHumans =
     [
         new { name = "Anna", kind = "human", colorId = 1 },
         new { name = "Ben", kind = "human", colorId = 2 },
     ];
 
-    private readonly ConquerFactory _factory = new(ConquerFactory.NewDatabasePath(),
-        settings: new Dictionary<string, string?> { ["Conquer:AbsentTurnSeconds"] = "1" });
+    private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
+    private readonly ConquerFactory _base = new(ConquerFactory.NewDatabasePath(),
+        settings: new Dictionary<string, string?> { ["Conquer:AbsentTurnSeconds"] = Wait.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+    private readonly Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> _factory;
+
+    public AbsenceTests() =>
+        _factory = _base.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(_clock)));
 
     public async ValueTask DisposeAsync()
     {
         await _factory.DisposeAsync();
-        GameHubTests.TryDelete(_factory.DatabasePath);
+        await _base.DisposeAsync();
+        GameHubTests.TryDelete(_base.DatabasePath);
     }
 
-    /// <summary>Legt eine Partie für zwei Geräte an und liefert Partie, Tokens und den Sitz am Zug.</summary>
-    private async Task<(Guid GameId, string[] Tokens, int Current)> CreateAsync(HubConnection c)
+    private async Task<HubConnection> ConnectAsync()
     {
+        var connection = new HubConnectionBuilder()
+            .WithUrl(new Uri(_factory.Server.BaseAddress, "hubs/game"), o =>
+            {
+                o.HttpMessageHandlerFactory = _ => _factory.Server.CreateHandler();
+                o.Transports = Microsoft.AspNetCore.Http.Connections.HttpTransportType.LongPolling;
+            })
+            .Build();
+        await connection.StartAsync();
+        return connection;
+    }
+
+    /// <summary>Lässt die Hintergrundprüfung (Task.Run) laufen, bevor die Uhr weiterläuft.</summary>
+    private static Task Settle() => Task.Delay(300);
+
+    private async Task Advance(int seconds)
+    {
+        await Settle();
+        _clock.Advance(TimeSpan.FromSeconds(seconds));
+        await Settle();
+    }
+
+    /// <summary>Legt eine Partie für zwei Menschen an und liefert Tokens und den Sitz am Zug.</summary>
+    private async Task<(Guid GameId, string[] Tokens, int Current)> CreateAsync()
+    {
+        await using var c = await ConnectAsync();
         var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = TwoHumans, seed = 11UL });
         var gameId = created.GetProperty("gameId").GetGuid();
         string[] tokens = [.. created.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!)];
-        await using var probe = await _factory.ConnectAsync();
+        await using var probe = await ConnectAsync();
         var view = (await Hub.AttachAsync(probe, gameId, tokens)).GetProperty("view");
         return (gameId, tokens, view.GetProperty("currentPlayer").GetInt32());
     }
 
-    [Fact]
-    public async Task TheAiPlaysTheTurnOfAnAbsentHumanWhileTheOtherWaits()
+    private static ConcurrentQueue<JsonElement> Collect(HubConnection c)
     {
-        await using var setup = await _factory.ConnectAsync();
-        var (gameId, tokens, current) = await CreateAsync(setup);
-        var other = 1 - current;
-
-        await using var waiting = await _factory.ConnectAsync();
-        var substituted = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var moved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        waiting.On<JsonElement>(GameHub.SeatSubstituted, m => substituted.TrySetResult(m));
-        waiting.On<JsonElement>(GameHub.StateChanged, m =>
-        {
-            if (m.GetProperty("view").GetProperty("currentPlayer").GetInt32() == other)
-            {
-                moved.TrySetResult();
-            }
-        });
-        Assert.True((await Hub.AttachAsync(waiting, gameId, tokens[other])).GetProperty("ok").GetBoolean());
-
-        var message = await substituted.Task.WaitAsync(TimeSpan.FromSeconds(15));
-        Assert.Equal(current, message.GetProperty("seat").GetInt32());
-        Assert.Equal(gameId, message.GetProperty("gameId").GetGuid());
-        await moved.Task.WaitAsync(TimeSpan.FromSeconds(15)); // die KI hat für den Abwesenden gesetzt, jetzt ist der andere dran
+        var messages = new ConcurrentQueue<JsonElement>();
+        c.On<JsonElement>(GameHub.SeatSubstituted, messages.Enqueue);
+        return messages;
     }
 
     [Fact]
-    public async Task NothingIsTakenOverWhenNobodyWaitsOrThePlayerIsPresent()
+    public async Task TheAiPlaysTheTurnOfAnAbsentHumanAfterTheFullWait()
     {
-        await using var setup = await _factory.ConnectAsync();
-        var (gameId, tokens, current) = await CreateAsync(setup);
+        var (gameId, tokens, current) = await CreateAsync();
+        await using var waiting = await ConnectAsync();
+        var messages = Collect(waiting);
+        await Hub.AttachAsync(waiting, gameId, tokens[1 - current]);
 
-        // Der Spieler am Zug ist verbunden: keine Übernahme
-        await using var present = await _factory.ConnectAsync();
-        var substituted = 0;
-        present.On<JsonElement>(GameHub.SeatSubstituted, _ => Interlocked.Increment(ref substituted));
-        await Hub.AttachAsync(present, gameId, tokens[current]);
-        await Task.Delay(TimeSpan.FromSeconds(2.5));
+        await Advance(Wait - 1);
+        Assert.Empty(messages);
 
-        Assert.Equal(0, Volatile.Read(ref substituted));
-        var view = await present.InvokeAsync<JsonElement>("GetSnapshot", gameId);
-        Assert.Equal(0, view.GetProperty("version").GetInt64()); // niemand hat gezogen
+        await Advance(2);
+        var message = await WaitForAsync(messages, m => m.GetProperty("active").GetBoolean());
+        Assert.Equal(current, message.GetProperty("seat").GetInt32());
+        await Settle();
+        var view = await waiting.InvokeAsync<JsonElement>("GetSnapshot", gameId);
+        Assert.True(view.GetProperty("version").GetInt64() > 0); // die KI hat für den Abwesenden gesetzt
+    }
+
+    [Fact]
+    public async Task ReturningCancelsTheWaitAndLeavingAgainStartsItAnew()
+    {
+        var (gameId, tokens, current) = await CreateAsync();
+        await using var waiting = await ConnectAsync();
+        var messages = Collect(waiting);
+        await Hub.AttachAsync(waiting, gameId, tokens[1 - current]);
+
+        await Advance(30);
+        var back = await ConnectAsync();
+        await Hub.AttachAsync(back, gameId, tokens[current]); // zurück: Wartezeit abgebrochen
+        await Advance(Wait);
+        Assert.Empty(messages);
+
+        await back.DisposeAsync(); // erneut weg: neue Wartezeit ab jetzt (nicht die alte, Review #51)
+        await Advance(Wait - 1);
+        Assert.Empty(messages);
+        await Advance(2);
+        await WaitForAsync(messages, m => m.GetProperty("active").GetBoolean());
+    }
+
+    [Fact]
+    public async Task ReturningDuringTheSubstitutionEndsItForEveryone()
+    {
+        var (gameId, tokens, current) = await CreateAsync();
+        await using var waiting = await ConnectAsync();
+        var messages = Collect(waiting);
+        await Hub.AttachAsync(waiting, gameId, tokens[1 - current]);
+        await Advance(Wait + 1);
+        await WaitForAsync(messages, m => m.GetProperty("active").GetBoolean());
+
+        await using var back = await ConnectAsync();
+        await Hub.AttachAsync(back, gameId, tokens[current]);
+
+        // In der Startaufstellung gilt die Vertretung über die Setzrunden; die Rückkehr beendet sie mit Meldung
+        var ended = await WaitForAsync(messages, m => !m.GetProperty("active").GetBoolean());
+        Assert.Equal(current, ended.GetProperty("seat").GetInt32());
+    }
+
+    [Fact]
+    public async Task NothingIsTakenOverInHotseatOrWhenThePlayerIsPresent()
+    {
+        var (gameId, tokens, _) = await CreateAsync();
+        await using var device = await ConnectAsync();
+        var messages = Collect(device);
+        await Hub.AttachAsync(device, gameId, tokens); // ein Gerät hält alle Sitze
+
+        await Advance(Wait * 3);
+
+        Assert.Empty(messages);
+        var view = await device.InvokeAsync<JsonElement>("GetSnapshot", gameId);
+        Assert.Equal(0, view.GetProperty("version").GetInt64());
+    }
+
+    private static async Task<JsonElement> WaitForAsync(ConcurrentQueue<JsonElement> messages, Func<JsonElement, bool> match)
+    {
+        for (var i = 0; i < 100; i++)
+        {
+            var found = messages.FirstOrDefault(match);
+            if (found.ValueKind != JsonValueKind.Undefined)
+            {
+                return found;
+            }
+
+            await Task.Delay(100);
+        }
+
+        throw new TimeoutException("Erwartete Meldung SeatSubstituted kam nicht.");
     }
 }

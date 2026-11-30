@@ -46,9 +46,13 @@ describe('GamePage hotseat handover', () => {
       canAct: computed(() => !!view() && seats().includes(view()!.currentPlayer)),
       aiToMove: signal(false),
       aiStalled: signal<{ version: number; seat: number; reason: string } | null>(null),
-      substituted: signal<{ gameId: string; version: number; seat: number; turn: number } | null>(
-        null,
-      ),
+      substituted: signal<{
+        gameId: string;
+        version: number;
+        seat: number;
+        turn: number;
+        active: boolean;
+      } | null>(null),
       attach: async () => ({ ok: true }),
       disconnect: async () => undefined,
       submit: async () => ({ accepted: true }),
@@ -409,11 +413,17 @@ describe('GamePage hotseat handover', () => {
     const { fixture, element } = await render(makeView({ turn: 3, currentPlayer: 1 }));
     const client = TestBed.inject(GameClient) as unknown as {
       substituted: ReturnType<
-        typeof signal<{ gameId: string; version: number; seat: number; turn: number } | null>
+        typeof signal<{
+          gameId: string;
+          version: number;
+          seat: number;
+          turn: number;
+          active: boolean;
+        } | null>
       >;
     };
     fixture.componentInstance.confirmHandover();
-    client.substituted.set({ gameId: 'g', version: 1, seat: 1, turn: 3 });
+    client.substituted.set({ gameId: 'g', version: 1, seat: 1, turn: 3, active: true });
     await fixture.whenStable();
     const note = element.querySelector('.substituted');
     expect(note?.getAttribute('role')).toBe('status');

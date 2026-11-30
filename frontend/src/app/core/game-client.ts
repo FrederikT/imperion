@@ -110,7 +110,11 @@ export class GameClient {
   readonly substituted = computed(() => {
     const s = this.substitutedMessage();
     const v = this.view();
-    return s && v && v.turn === s.turn && v.currentPlayer === s.seat && v.phase !== 'gameOver'
+    return s?.active &&
+      v &&
+      v.turn === s.turn &&
+      v.currentPlayer === s.seat &&
+      v.phase !== 'gameOver'
       ? s
       : null;
   });

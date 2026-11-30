@@ -5,14 +5,18 @@ using Microsoft.Extensions.Options;
 
 namespace Conquer.Server.Hubs;
 
-/// <summary>Push, wenn die KI für einen abwesenden Menschen dessen Zug spielt (F-55).</summary>
-public sealed record SeatSubstitutedMessage(Guid GameId, long Version, int Seat, int Turn);
+/// <summary>
+/// Push zur Sitzübernahme (F-55): <paramref name="Active"/> = die KI spielt den Zug <paramref name="Turn"/> des abwesenden
+/// Menschen auf <paramref name="Seat"/>; <c>false</c> = die Vertretung ist beendet (der Mensch ist zurück).
+/// </summary>
+public sealed record SeatSubstitutedMessage(Guid GameId, long Version, int Seat, int Turn, bool Active = true);
 
 /// <summary>
 /// Sitzübernahme bei Abwesenheit (F-55, MULTIPLAYER §4): Ist ein Mensch am Zug, ohne dass eine Verbindung seinen Sitz
 /// hält, während andere verbunden sind und warten, spielt nach <c>Conquer:AbsentTurnSeconds</c> die KI diesen einen Zug.
-/// Kehrt der Mensch zurück, endet die Stellvertretung sofort; im nächsten eigenen Zug spielt er ohnehin selbst. Im Hotseat
-/// hält ein Gerät alle Sitze: Fehlt es, ist niemand verbunden, und es wird nichts übernommen.
+/// Je Partie läuft höchstens eine Wartezeit, und zwar immer für den aktuellen (Sitz, Zug): Wechselt der Zug oder kehrt
+/// der Mensch zurück, wird sie abgebrochen; trennt er sich erneut, beginnt sie neu (Review #51). Im Hotseat hält ein
+/// Gerät alle Sitze: Fehlt es, ist niemand verbunden, und es wird nichts übernommen.
 /// </summary>
 internal sealed partial class AbsenceWatcher
 {
@@ -25,8 +29,11 @@ internal sealed partial class AbsenceWatcher
     private readonly IHostApplicationLifetime _lifetime;
     private readonly ILogger<AbsenceWatcher> _logger;
 
-    /// <summary>Laufende Wartezeit je Partie (Sitz und Zug, für den sie läuft).</summary>
-    private readonly ConcurrentDictionary<Guid, (int Seat, int Turn)> _pending = new();
+    private readonly object _gate = new();
+    private readonly Dictionary<Guid, Wait> _waits = [];
+
+    /// <summary>Laufende Wartezeit für (Sitz, Zug) einer Partie.</summary>
+    private sealed record Wait(int Seat, int Turn, CancellationTokenSource Cancel);
 
     public AbsenceWatcher(GameService games, ConnectionRegistry connections, AiDriver ai, GameBroadcaster broadcaster,
         IOptions<ConquerOptions> options, TimeProvider clock, IHostApplicationLifetime lifetime, ILogger<AbsenceWatcher> logger)
@@ -40,6 +47,7 @@ internal sealed partial class AbsenceWatcher
         _lifetime = lifetime;
         _logger = logger;
         broadcaster.Changed += Watch; // nach jeder verteilten Aktion (Mensch oder KI)
+        ai.SubstitutionFailed += Watch; // Vertretung gescheitert: neu bewerten statt still zu stehen
     }
 
     /// <summary>Prüft die Partie (nach Aktionen, Anbinden und Trennen); startet bei Abwesenheit die Wartezeit.</summary>
@@ -58,6 +66,22 @@ internal sealed partial class AbsenceWatcher
         return connections.Count > 0 && !connections.Any(c => c.Seats.Contains(seat));
     }
 
+    /// <summary>
+    /// Beendet eine Vertretung für die nun wieder gehaltenen Sitze sofort (Anbinden, synchron vor der nächsten
+    /// KI-Aktion) und teilt es allen mit.
+    /// </summary>
+    public async Task ReturnedAsync(Guid gameId, IEnumerable<int> seats)
+    {
+        foreach (var seat in seats)
+        {
+            if (_ai.EndSubstitute(gameId, seat, out var turn))
+            {
+                var version = (await _games.GetAsync(gameId).ConfigureAwait(false))?.State.Version ?? 0;
+                await _broadcaster.SeatSubstitutedAsync(gameId, new SeatSubstitutedMessage(gameId, version, seat, turn, Active: false)).ConfigureAwait(false);
+            }
+        }
+    }
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
         Justification = "Läuft in einem nicht beobachteten Task; Fehler werden geloggt, die Partie bleibt spielbar.")]
     private async Task CheckAsync(Guid gameId)
@@ -68,40 +92,85 @@ internal sealed partial class AbsenceWatcher
             var state = (await _games.GetAsync(gameId, stopping).ConfigureAwait(false))?.State;
             if (state is null || state.Phase == GamePhase.GameOver || state.Players[state.CurrentPlayer].Kind != SeatKind.Human)
             {
+                CancelWait(gameId);
                 return;
             }
 
             var seat = state.CurrentPlayer;
+            var turn = state.Turn;
             if (!Absent(gameId, seat))
             {
-                _ai.EndSubstitute(gameId, seat); // zurückgekehrt: ab sofort wieder selbst
+                CancelWait(gameId);
+                await ReturnedAsync(gameId, [seat]).ConfigureAwait(false);
                 return;
             }
 
-            var key = (seat, state.Turn);
-            if (_ai.IsSubstituted(gameId, seat, state.Turn) || !_pending.TryAdd(gameId, key))
+            if (_ai.IsSubstituted(gameId, seat, turn))
             {
-                return; // übernimmt schon, oder die Wartezeit läuft bereits
+                CancelWait(gameId);
+                return; // die KI spielt schon
+            }
+
+            Wait wait;
+            lock (_gate)
+            {
+                if (_waits.TryGetValue(gameId, out var running) && running.Seat == seat && running.Turn == turn)
+                {
+                    return; // läuft schon für genau diesen Zug
+                }
+
+                running?.Cancel.Cancel(); // veraltete Wartezeit (anderer Sitz oder Zug) ersetzen
+                running?.Cancel.Dispose();
+                wait = new Wait(seat, turn, CancellationTokenSource.CreateLinkedTokenSource(stopping));
+                _waits[gameId] = wait;
             }
 
             try
             {
-                await Task.Delay(TimeSpan.FromSeconds(_options.Value.AbsentTurnSeconds), _clock, stopping).ConfigureAwait(false);
+                await Task.Delay(TimeSpan.FromSeconds(_options.Value.AbsentTurnSeconds), _clock, wait.Cancel.Token).ConfigureAwait(false);
             }
-            finally
+            catch (OperationCanceledException)
             {
-                _pending.TryRemove(new KeyValuePair<Guid, (int, int)>(gameId, key));
+                return; // Rückkehr, Zugwechsel, neue Wartezeit oder Herunterfahren
+            }
+
+            lock (_gate)
+            {
+                if (!_waits.TryGetValue(gameId, out var current) || !ReferenceEquals(current, wait))
+                {
+                    return;
+                }
+
+                _waits.Remove(gameId);
+                wait.Cancel.Dispose();
             }
 
             var now = (await _games.GetAsync(gameId, stopping).ConfigureAwait(false))?.State;
-            if (now is null || now.Phase == GamePhase.GameOver || now.CurrentPlayer != seat || now.Turn != key.Turn || !Absent(gameId, seat))
+            if (now is null || now.Phase == GamePhase.GameOver || now.CurrentPlayer != seat || now.Turn != turn)
             {
-                return; // inzwischen gezogen, Zug vorbei oder zurückgekehrt
+                Watch(gameId); // Lage hat sich geändert: neu bewerten statt aufzugeben (Review #51)
+                return;
             }
 
-            LogSubstituted(_logger, gameId, seat, now.Turn);
-            await _broadcaster.SeatSubstitutedAsync(gameId, new SeatSubstitutedMessage(gameId, now.Version, seat, now.Turn)).ConfigureAwait(false);
-            _ai.Substitute(gameId, seat, now.Turn);
+            // Erst vormerken, dann erneut prüfen: Wer sich gerade anbindet, beendet die Vertretung (Review #51)
+            _ai.MarkSubstitute(gameId, seat, turn);
+            if (!Absent(gameId, seat))
+            {
+                await ReturnedAsync(gameId, [seat]).ConfigureAwait(false);
+                return;
+            }
+
+            LogSubstituted(_logger, gameId, seat, turn);
+            await _broadcaster.SeatSubstitutedAsync(gameId, new SeatSubstitutedMessage(gameId, now.Version, seat, turn)).ConfigureAwait(false);
+            if (_ai.IsSubstituted(gameId, seat, turn))
+            {
+                _ai.Kick(gameId);
+            }
+            else
+            {
+                // Während der Meldung zurückgekehrt: richtigstellen
+                await _broadcaster.SeatSubstitutedAsync(gameId, new SeatSubstitutedMessage(gameId, now.Version, seat, turn, Active: false)).ConfigureAwait(false);
+            }
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
@@ -110,6 +179,18 @@ internal sealed partial class AbsenceWatcher
         catch (Exception ex)
         {
             LogFailed(_logger, ex, gameId);
+        }
+    }
+
+    private void CancelWait(Guid gameId)
+    {
+        lock (_gate)
+        {
+            if (_waits.Remove(gameId, out var wait))
+            {
+                wait.Cancel.Cancel();
+                wait.Cancel.Dispose();
+            }
         }
     }
 
