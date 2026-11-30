@@ -31,4 +31,4 @@ Unverändert abgelegt. Die Fragen stellte der Agent nach PR #59; die Nummern bez
 
 ## Umsetzung
 
-E-23 … E-28 in [`../DECISIONS.md`](../DECISIONS.md). Frage 2 ist offen (Rückfrage mit Erklärung gestellt).
+E-23 … E-28 in [`../DECISIONS.md`](../DECISIONS.md). Offen: Frage 2 (E-29, Rückfrage mit Erklärung gestellt) und die Folgen einer Aufgabe (E-30).

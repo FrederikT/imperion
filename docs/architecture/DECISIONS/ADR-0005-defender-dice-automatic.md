@@ -23,3 +23,8 @@ Der Projektinhaber verlangt zusätzlich, dass später manuelle Wahl und untersch
 - „Maximal verteidigen“ ist fast immer optimal; der Verlust an Spieltiefe ist gering.
 - Neue Strategien sind zusätzliche Implementierungen ohne Änderung des Kampfablaufs.
 - Die Abweichungen von Legacy (R-07) und Classic stehen in `GAME_RULES.md` (AB-08, KL-02).
+
+## Nachtrag (30.11.2026, E-28)
+Der Projektinhaber hat die manuelle Verteidigerwahl für Online-Partien beschlossen: 30 s Zeitlimit, danach automatisch
+das Maximum; im Hotseat bleibt es automatisch. Damit gilt die Konsequenz „ein Angriff ist eine einzige Aktion“ online
+nicht mehr. Die Zwischenphase und ihre Umsetzung beschreibt ein Nachtrag mit Schritt 14.4.

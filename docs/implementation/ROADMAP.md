@@ -100,7 +100,7 @@ Engine, Server und Protokoll bleiben unverändert.
 | 13.3 | `feat/transitions` | Bildschirmübergänge und Kampfanimation, überspringbar und mit `prefers-reduced-motion` (F-31, F-32) | ☑ [#55](https://github.com/FrederikT/conquer-rework/pull/55) |
 | 13.4 | `feat/a11y` | Barrierefreiheit abschließen: automatische Prüfung im E2E, Kontrast, Fokus, Live-Regionen (F-57) | ☑ [#56](https://github.com/FrederikT/conquer-rework/pull/56) |
 
-## Nach M6 – restliche Optionen und Entscheidungen vom 30.11.2026 (F-58, F-60)
+## Nach M6 – restliche Optionen und Entscheidungen vom 30.11.2026 (F-57, F-58)
 
 | # | Branch | Inhalt | Stand |
 |---|---|---|---|

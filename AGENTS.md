@@ -99,7 +99,7 @@ Danach: `gh pr merge <nr> --squash --delete-branch`, lokal `git switch main && g
 - [ ] `dotnet format --verify-no-changes`, ESLint und Prettier ohne Befund
 - [ ] Architekturtest grün (`Conquer.Engine` ohne Abhängigkeit auf ASP.NET, SignalR, EF Core)
 - [ ] Doku aktualisiert: `FEATURES.md` (Status), ggf. `GAME_RULES.md`, ADR, `ROADMAP.md`
-- [ ] Keine Secrets, keine Assets ohne Manifest-Eintrag, kein Legacy-Code
+- [ ] Keine Secrets, keine Assets ohne Manifest-Eintrag, Legacy-Code nur nach §1.2
 - [ ] Unabhängiges Review dokumentiert, keine offenen KRITISCH-Findings
 - [ ] UI-Änderungen: per Tastatur bedienbar, nicht nur über Farbe unterscheidbar
 
