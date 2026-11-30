@@ -20,8 +20,11 @@ export const appConfig: ApplicationConfig = {
       // Bewegung (System oder Einstellung) und ohne beim ersten Laden
       withViewTransitions({
         skipInitialTransition: true,
-        onViewTransitionCreated: ({ transition }) => {
-          if (inject(SettingsService).reducedMotion()) {
+        // Auch Sprunglinks innerhalb einer Seite (z. B. /rules#karten) ohne Übergang (Review #55). Das vorzeitige
+        // skipTransition() lehnt `ready` ab; Angular fängt das ab und meldet es nur im Entwicklungsmodus.
+        onViewTransitionCreated: ({ transition, from, to }) => {
+          const samePage = from.firstChild?.routeConfig === to.firstChild?.routeConfig;
+          if (samePage || inject(SettingsService).reducedMotion()) {
             transition.skipTransition();
           }
         },
