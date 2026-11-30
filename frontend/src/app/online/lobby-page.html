@@ -1,4 +1,13 @@
 <main class="online">
+  <p class="connection-state" role="status">
+    {{
+      client.state() === 'reconnecting'
+        ? 'Verbindung unterbrochen, verbinde neu …'
+        : client.state() === 'disconnected' && lobby()
+          ? 'Keine Verbindung zum Server.'
+          : ''
+    }}
+  </p>
   <header class="online-head">
     <h1>Lobby</h1>
     @if (lobby(); as l) {
@@ -60,7 +69,7 @@
         <div class="row">
           <label>
             Deine Farbe
-            <select [value]="m.colorId" (change)="setColor(+$any($event.target).value)">
+            <select [value]="m.colorId" (change)="setColor($event)">
               @for (c of colorIds; track c) {
                 <option [value]="c" [selected]="c === m.colorId" [disabled]="taken(c)">
                   {{ colorName(c) }}{{ taken(c) ? ' (vergeben)' : '' }}
@@ -125,7 +134,7 @@
               </option>
             </select>
           </label>
-          @if (l.seats.length === 2) {
+          @if (l.seats.length === 2 || l.options.twoPlayer === 'neutralArmy') {
             <label>
               Neutrale Armee
               <select
@@ -150,6 +159,9 @@
             </li>
             <li>Kartenwerte: {{ l.options.cardValues === 'fixed' ? 'fest' : 'steigend' }}</li>
             <li>Joker: {{ l.options.jokers === 'classic' ? 'mit 2 Jokern' : 'ohne' }}</li>
+            @if (l.seats.length === 2) {
+              <li>Neutrale Armee: {{ l.options.twoPlayer === 'neutralArmy' ? 'mit' : 'ohne' }}</li>
+            }
           </ul>
         }
       </section>
@@ -167,7 +179,9 @@
           >
             Partie starten
           </button>
-          @if (!canStart()) {
+          @if (neutralMismatch()) {
+            <span class="hint warn">Neutrale Armee nur bei genau zwei Sitzen.</span>
+          } @else if (!canStart()) {
             <span class="hint">Start, sobald mindestens zwei Sitze da und alle bereit sind.</span>
           }
         } @else {

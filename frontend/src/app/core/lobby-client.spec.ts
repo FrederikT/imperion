@@ -2,10 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { HubLike } from './game-client';
 import { LOBBY_HUB_FACTORY, LobbyClient, LobbyView, lobbyErrorText } from './lobby-client';
 
+/** Antworten aller Fake-Verbindungen (eine neue Verbindung nach onclose antwortet gleich). */
+const shared = new Map<string, unknown>();
+
 class FakeHub implements HubLike {
   readonly calls: { method: string; args: unknown[] }[] = [];
   readonly handlers = new Map<string, (...args: never[]) => void>();
-  responses = new Map<string, unknown>();
+  responses = shared;
 
   start = () => Promise.resolve();
   stop = () => Promise.resolve();
@@ -16,10 +19,15 @@ class FakeHub implements HubLike {
   on(method: string, handler: (...args: never[]) => void): void {
     this.handlers.set(method, handler);
   }
-  /** Wiederverbinden spielt in diesen Tests keine Rolle. */
+  reconnected: (() => void) | null = null;
+  closed: (() => void) | null = null;
   onreconnecting = () => undefined;
-  onreconnected = () => undefined;
-  onclose = () => undefined;
+  onreconnected(handler: () => void): void {
+    this.reconnected = handler;
+  }
+  onclose(handler: () => void): void {
+    this.closed = handler;
+  }
   push(method: string, arg: unknown): void {
     (this.handlers.get(method) as unknown as (a: unknown) => void)(arg);
   }
@@ -52,13 +60,63 @@ describe('LobbyClient', () => {
   let hub: FakeHub;
   let client: LobbyClient;
 
+  let hubs: FakeHub[];
+
   beforeEach(() => {
     localStorage.clear();
+    shared.clear();
+    hubs = [];
     hub = new FakeHub();
     TestBed.configureTestingModule({
-      providers: [{ provide: LOBBY_HUB_FACTORY, useValue: () => hub }],
+      providers: [
+        {
+          provide: LOBBY_HUB_FACTORY,
+          useValue: () => {
+            // erste Verbindung: die im Test vorbereitete, danach jeweils eine neue
+            const next = hubs.length === 0 ? hub : new FakeHub();
+            hubs.push(next);
+            return next;
+          },
+        },
+      ],
     });
     client = TestBed.inject(LobbyClient);
+  });
+
+  it('builds a new connection after the old one gave up (Review #48)', async () => {
+    hub.responses.set('ListLobbies', []);
+    await client.list();
+    hubs[0].closed!();
+    expect(client.state()).toBe('disconnected');
+
+    await client.list();
+    expect(hubs.length).toBe(2);
+    expect(client.state()).toBe('connected');
+  });
+
+  it('closes the lobby when the seat was removed during a reconnect (Review #48)', async () => {
+    hub.responses.set('CreateLobby', {
+      ok: true,
+      lobby: lobby(1),
+      seat: 0,
+      token: 'T',
+      errorCode: null,
+    });
+    await client.create('Anna', 1, true);
+    hub.responses.set('AttachLobby', {
+      ok: false,
+      lobby: null,
+      seat: -1,
+      token: null,
+      errorCode: 'lobby.notMember',
+    });
+    localStorage.clear(); // auch ohne localStorage über die Mitgliedschaft im Speicher
+
+    hub.reconnected!();
+    await new Promise((r) => setTimeout(r));
+
+    expect(hub.calls.at(-1)).toEqual({ method: 'AttachLobby', args: ['L', 'T'] });
+    expect(client.closed()).toBe(true);
   });
 
   it('keeps the token and its seat id after creating, and uses them for later calls', async () => {

@@ -37,7 +37,7 @@ test('Zwei Geräte über eine Lobby in derselben Partie', async ({ browser }) =>
     const start = anna.getByRole('button', { name: 'Partie starten' });
     await expect(start).toBeDisabled();
     await ben.getByRole('button', { name: 'Bereit', exact: true }).click();
-    await expect(anna.locator('.lobby-seat').nth(1)).toContainText('bereit');
+    await expect(anna.locator('.lobby-seat').nth(1).locator('.seat-state')).toHaveText('bereit');
     await expect(start).toBeEnabled();
     await start.click();
 

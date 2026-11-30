@@ -47,9 +47,19 @@ export class LobbyPage implements OnInit {
   readonly lobby = this.client.lobby;
   readonly me = this.client.me;
   readonly isLeader = computed(() => !!this.me()?.leader);
+  /** Neutrale Armee gewählt, aber nicht genau zwei Sitze: Start wäre abgelehnt (Review #48). */
+  readonly neutralMismatch = computed(() => {
+    const l = this.lobby();
+    return !!l && l.options.twoPlayer === 'neutralArmy' && l.seats.length !== 2;
+  });
   readonly canStart = computed(() => {
     const l = this.lobby();
-    return !!l && l.seats.length >= 2 && l.seats.every((s) => s.kind === 'ai' || s.ready);
+    return (
+      !!l &&
+      l.seats.length >= 2 &&
+      !this.neutralMismatch() &&
+      l.seats.every((s) => s.kind === 'ai' || s.ready)
+    );
   });
 
   constructor() {
@@ -109,7 +119,12 @@ export class LobbyPage implements OnInit {
   }
 
   toggleReady = () => this.run(() => this.client.setReady(!this.me()?.ready));
-  setColor = (colorId: number) => this.run(() => this.client.setColor(colorId));
+  /** Abgelehnte Farbwahl: Auswahl auf den Stand der Lobby zurücksetzen (Review #48). */
+  async setColor(event: Event): Promise<void> {
+    const select = event.target as HTMLSelectElement;
+    await this.run(() => this.client.setColor(+select.value));
+    select.value = String(this.me()?.colorId ?? select.value);
+  }
   addAi = () => this.run(() => this.client.addAi());
   remove = (seat: LobbySeat) => this.run(() => this.client.removeSeat(seat.id));
 

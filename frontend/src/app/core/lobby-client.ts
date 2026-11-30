@@ -82,6 +82,8 @@ export const LOBBY_ERRORS: Record<string, string> = {
   'lobby.notReady': 'Noch nicht alle sind bereit.',
   'lobby.unknownSeat': 'Diesen Sitz gibt es nicht.',
   'lobby.tooMany': 'Zu viele offene Lobbys, bitte später erneut versuchen.',
+  'lobby.invalidOptions': 'Die neutrale Armee gibt es nur bei genau zwei Sitzen.',
+  'game.fixedSeedNotAllowed': 'Ein fester Seed ist nur in der Entwicklung erlaubt.',
   'rate.limited': 'Zu viele Anfragen, bitte kurz warten.',
 };
 
@@ -131,7 +133,9 @@ export class LobbyClient {
 
   /** Bindet dieses Gerät erneut an eine Lobby, deren Token es kennt (Neuladen). */
   async attach(lobbyId: string): Promise<LobbyResponse | null> {
-    const saved = this.loadMembership(lobbyId);
+    // Erst die Mitgliedschaft im Speicher (Wiederverbinden, auch ohne localStorage), sonst die gespeicherte (Neuladen)
+    const current = this.membership();
+    const saved = current?.lobbyId === lobbyId ? current : this.loadMembership(lobbyId);
     if (!saved) {
       return null;
     }
@@ -141,6 +145,12 @@ export class LobbyClient {
       this.membership.set(saved);
       this.closed.set(false);
       this.lobby.set(r.lobby);
+    } else if (r.errorCode === 'lobby.notMember' || r.errorCode === 'lobby.notFound') {
+      // Während der Unterbrechung entfernt oder aufgelöst
+      this.removeStored(lobbyId);
+      if (current?.lobbyId === lobbyId) {
+        this.closed.set(true);
+      }
     }
     return r;
   }
@@ -169,14 +179,27 @@ export class LobbyClient {
   forget(): void {
     const m = this.membership();
     if (m) {
-      try {
-        localStorage.removeItem(PREFIX + m.lobbyId);
-      } catch {
-        // ignorieren
-      }
+      this.removeStored(m.lobbyId);
     }
     this.membership.set(null);
     this.lobby.set(null);
+  }
+
+  private removeStored(lobbyId: string): void {
+    try {
+      localStorage.removeItem(PREFIX + lobbyId);
+    } catch {
+      // ignorieren
+    }
+  }
+
+  /** Entfernt oder aufgelöst: Anzeige sperren und das ungültige Token nicht aufbewahren (Review #48). */
+  private markClosed(): void {
+    this.closed.set(true);
+    const m = this.membership();
+    if (m) {
+      this.removeStored(m.lobbyId);
+    }
   }
 
   loadMembership(lobbyId: string): Membership | null {
@@ -235,7 +258,7 @@ export class LobbyClient {
     this.lobby.set(lobby);
     // Entfernt: Die eigene Kennung kommt nicht mehr vor
     if (!lobby.seats.some((s) => s.id === this.membership()?.seatId)) {
-      this.closed.set(true);
+      this.markClosed();
     }
   }
 
@@ -249,12 +272,12 @@ export class LobbyClient {
       hub.on('LobbyChanged', (lobby: LobbyView) => this.onChanged(lobby));
       hub.on('LobbyRemoved', (lobbyId: string) => {
         if (lobbyId === this.membership()?.lobbyId) {
-          this.closed.set(true);
+          this.markClosed();
         }
       });
       hub.on('LobbyClosed', (lobbyId: string) => {
         if (lobbyId === this.membership()?.lobbyId) {
-          this.closed.set(true);
+          this.markClosed();
         }
       });
       hub.onreconnecting(() => this.state.set('reconnecting'));
@@ -263,10 +286,17 @@ export class LobbyClient {
         // Gruppe nach dem Wiederverbinden neu betreten und aktuellen Stand holen
         const m = this.membership();
         if (m) {
-          void this.attach(m.lobbyId);
+          this.attach(m.lobbyId).catch(() => this.state.set('disconnected'));
         }
       });
-      hub.onclose(() => this.state.set('disconnected'));
+      hub.onclose(() => {
+        // Wiederverbinden aufgegeben: nächste Aktion baut eine neue Verbindung auf (Review #48)
+        if (this.hub === hub) {
+          this.hub = null;
+          this.starting = null;
+        }
+        this.state.set('disconnected');
+      });
       await hub.start();
       this.state.set('connected');
       this.hub = hub;

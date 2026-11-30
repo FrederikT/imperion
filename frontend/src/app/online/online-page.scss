@@ -100,3 +100,12 @@ label.check {
   padding: 0.6rem 1.6rem;
   font-size: 1.15rem;
 }
+
+.connection-state:empty {
+  display: none;
+}
+
+.connection-state {
+  margin: 0;
+  color: var(--magenta);
+}
