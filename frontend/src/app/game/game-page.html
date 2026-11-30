@@ -1,5 +1,7 @@
 <app-pattern-defs prefix="lg-" />
 <main class="game" [class.frame]="!!view()" [attr.data-version]="view()?.version">
+  <!-- Seitenüberschrift für Screenreader (F-57, Schritt 13.4) -->
+  <h1 class="visually-hidden">Partie</h1>
   <div class="connection">
     <p aria-live="polite">{{ view() ? connectionLabel() : '' }}</p>
     @if (view() && client.retrying()) {
