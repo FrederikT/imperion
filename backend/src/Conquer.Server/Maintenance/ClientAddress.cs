@@ -42,9 +42,11 @@ public static class ClientAddress
 }
 
 /// <summary>
-/// Begrenzt den Verbindungsaufbau zu den Hubs je Adresse (ROADMAP 11.4): Gezählt werden die <c>negotiate</c>-Aufrufe,
-/// mit denen jeder SignalR-Client beginnt. Darüber antwortet der Server mit 429, ohne eine Verbindung anzulegen. So
-/// bringen neue Verbindungen kein frisches Kontingent für die Grenzen je Verbindung.
+/// Begrenzt den Verbindungsaufbau zu den Hubs je Adresse (ROADMAP 11.4). Gezählt wird jede Anfrage, mit der eine
+/// Verbindung entsteht: <c>POST /hubs/{hub}/negotiate</c> und jede Anfrage direkt auf <c>/hubs/{hub}</c> ohne
+/// Verbindungs-<c>id</c> (WebSocket ohne Aushandlung, <c>skipNegotiation</c>, Review #50). Folgeanfragen einer
+/// bestehenden Verbindung tragen eine <c>id</c> und zählen nicht. Darüber antwortet der Server mit 429, ohne eine
+/// Verbindung anzulegen. So bringen neue Verbindungen kein frisches Kontingent für die Grenzen je Verbindung.
 /// </summary>
 public sealed class ConnectionLimitMiddleware : IMiddleware, IDisposable
 {
@@ -62,20 +64,42 @@ public sealed class ConnectionLimitMiddleware : IMiddleware, IDisposable
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(next);
-        var path = context.Request.Path.Value ?? string.Empty;
-        if (path.StartsWith("/hubs/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/negotiate", StringComparison.OrdinalIgnoreCase))
+        if (OpensConnection(context.Request))
         {
             using var lease = _limiter.AttemptAcquire(ClientAddress.Key(context));
             if (!lease.IsAcquired)
             {
                 context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
-                context.Response.Headers.RetryAfter = "60".ToString(CultureInfo.InvariantCulture);
+                context.Response.Headers.RetryAfter = lease.TryGetMetadata(MetadataName.RetryAfter, out var retry)
+                    ? Math.Max(1, (int)Math.Ceiling(retry.TotalSeconds)).ToString(CultureInfo.InvariantCulture)
+                    : "60";
                 await context.Response.WriteAsync("rate.limited", context.RequestAborted).ConfigureAwait(false);
                 return;
             }
         }
 
         await next(context).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Ob die Anfrage eine neue Hub-Verbindung beginnt. Der Pfad wird ohne abschließende Schrägstriche verglichen
+    /// (<c>/negotiate/</c> wird vom Routing angenommen, Review #50); <c>OPTIONS</c> (CORS-Preflight) zählt nicht.
+    /// </summary>
+    internal static bool OpensConnection(HttpRequest request)
+    {
+        var segments = (request.Path.Value ?? string.Empty).Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length < 2 || !string.Equals(segments[0], "hubs", StringComparison.OrdinalIgnoreCase)
+            || HttpMethods.IsOptions(request.Method))
+        {
+            return false;
+        }
+
+        return segments.Length switch
+        {
+            2 => !request.Query.ContainsKey("id"),
+            3 => string.Equals(segments[2], "negotiate", StringComparison.OrdinalIgnoreCase) && HttpMethods.IsPost(request.Method),
+            _ => false,
+        };
     }
 
     public void Dispose() => _limiter.Dispose();

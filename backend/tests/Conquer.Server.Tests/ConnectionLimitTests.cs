@@ -1,5 +1,9 @@
 using System.Net;
 using Conquer.Server.Maintenance;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Conquer.Server.Tests;
 
@@ -45,5 +49,82 @@ public sealed class ConnectionLimitTests
         Assert.Equal(HttpStatusCode.OK, health.StatusCode); // übrige Anfragen unberührt
         await factory.DisposeAsync();
         GameHubTests.TryDelete(factory.DatabasePath);
+    }
+
+    [Theory]
+    [InlineData("POST", "/hubs/game/negotiate", "", true)]
+    [InlineData("POST", "/hubs/game/negotiate/", "", true)] // Schrägstrich am Ende (Review #50)
+    [InlineData("POST", "/HUBS/Lobby/NEGOTIATE", "", true)]
+    [InlineData("GET", "/hubs/game", "", true)] // WebSocket ohne Aushandlung (skipNegotiation)
+    [InlineData("GET", "/hubs/game/", "", true)]
+    [InlineData("GET", "/hubs/game", "?id=abc", false)] // Folgeanfrage einer Verbindung
+    [InlineData("POST", "/hubs/game", "?id=abc", false)] // Long Polling sendet
+    [InlineData("OPTIONS", "/hubs/game/negotiate", "", false)] // CORS-Preflight
+    [InlineData("GET", "/health", "", false)]
+    [InlineData("GET", "/hubs", "", false)]
+    public void RecognizesEveryRequestThatOpensAConnection(string method, string path, string query, bool opens)
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Method = method;
+        context.Request.Path = path;
+        context.Request.QueryString = new QueryString(query);
+
+        Assert.Equal(opens, ConnectionLimitMiddleware.OpensConnection(context.Request));
+    }
+
+    [Fact]
+    public async Task AddressesAreCountedSeparatelyAndASkippedNegotiationCountsToo()
+    {
+        await using var limited = new ConquerFactory(ConquerFactory.NewDatabasePath(),
+            settings: new Dictionary<string, string?> { ["Conquer:ConnectionsPerMinute"] = "2" });
+        // Testserver ohne echte Adresse: Adresse aus einem Testkopf übernehmen, vor allen anderen Middlewares
+        await using var factory = limited.WithWebHostBuilder(b => b.ConfigureServices(s =>
+            s.AddSingleton<IStartupFilter>(new TestAddressFilter())));
+        using var client = factory.CreateClient();
+
+        async Task<HttpStatusCode> Negotiate(string ip)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/hubs/game/negotiate?negotiateVersion=1");
+            request.Headers.Add(TestAddressFilter.Header, ip);
+            using var response = await client.SendAsync(request);
+            return response.StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.OK, await Negotiate("2001:db8:1:2::1"));
+        Assert.Equal(HttpStatusCode.OK, await Negotiate("2001:db8:1:2::2")); // gleiches /64
+        Assert.Equal(HttpStatusCode.TooManyRequests, await Negotiate("2001:db8:1:2::ffff"));
+        Assert.Equal(HttpStatusCode.OK, await Negotiate("2001:db8:1:3::1")); // anderes /64
+        Assert.Equal(HttpStatusCode.OK, await Negotiate("203.0.113.5"));
+
+        // Direkter WebSocket-Aufbau ohne negotiate zählt ebenso und wird abgewiesen (Review #50)
+        using var direct = new HttpRequestMessage(HttpMethod.Get, "/hubs/lobby");
+        direct.Headers.Add(TestAddressFilter.Header, "2001:db8:1:2::9");
+        using var directResponse = await client.SendAsync(direct);
+        Assert.Equal(HttpStatusCode.TooManyRequests, directResponse.StatusCode);
+        Assert.True(directResponse.Headers.RetryAfter is not null);
+
+        await factory.DisposeAsync();
+        await limited.DisposeAsync();
+        GameHubTests.TryDelete(limited.DatabasePath);
+    }
+
+    /// <summary>Setzt die Client-Adresse aus <see cref="Header"/> (nur in Tests).</summary>
+    private sealed class TestAddressFilter : IStartupFilter
+    {
+        public const string Header = "X-Test-Address";
+
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, nextMiddleware) =>
+            {
+                if (context.Request.Headers.TryGetValue(Header, out var value))
+                {
+                    context.Connection.RemoteIpAddress = IPAddress.Parse(value.ToString());
+                }
+
+                return nextMiddleware(context);
+            });
+            next(app);
+        };
     }
 }
