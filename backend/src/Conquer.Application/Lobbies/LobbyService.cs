@@ -23,7 +23,6 @@ public sealed record LobbyOptions(
 /// </summary>
 public sealed record LobbySeatView(int Index, string Id, string Name, SeatKind Kind, int ColorId, bool Ready, bool Leader);
 
-/// <summary>Öffentliche Sicht einer Lobby; <paramref name="GameId"/> ist gesetzt, sobald die Partie gestartet ist.</summary>
 /// <summary>
 /// Öffentliche Sicht einer Lobby. <paramref name="Version"/> steigt mit jeder Änderung (Clients verwerfen ältere Stände,
 /// die Verteilung kann sich überholen); <paramref name="GameId"/> ist gesetzt, sobald die Partie gestartet ist.
@@ -68,8 +67,14 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
 {
     public const int MaxSeats = 6;
 
-    /// <summary>Höchstzahl gleichzeitiger Lobbys je Server (Missbrauchsschutz).</summary>
+    /// <summary>Höchstzahl gleichzeitiger offener Lobbys je Server (Missbrauchsschutz).</summary>
     public const int MaxLobbies = 500;
+
+    /// <summary>
+    /// Höchstzahl gestarteter Lobbys im Speicher; darüber fallen die ältesten weg (sie dienen nur dem Neuladen). Gestartete
+    /// zählen nicht gegen <see cref="MaxLobbies"/>, damit niemand durch Anlegen und Starten alle Plätze sperrt (Review #47).
+    /// </summary>
+    public const int MaxStartedLobbies = 2000;
 
     /// <summary>Höchstzahl offener (nicht gestarteter) Lobbys je Anleger-Adresse (Review #47: kein Auffüllen aller Plätze).</summary>
     public const int MaxOpenLobbiesPerOwner = 5;
@@ -116,7 +121,7 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
 
         lock (_gate)
         {
-            if (_lobbies.Count >= MaxLobbies
+            if (_lobbies.Values.Count(l => l.GameId is null) >= MaxLobbies
                 || (owner is not null && _lobbies.Values.Count(l => l.Owner == owner && l.GameId is null) >= MaxOpenLobbiesPerOwner))
             {
                 return Fail(LobbyErrors.TooMany, "Zu viele offene Lobbys, bitte später erneut versuchen.");
@@ -381,6 +386,11 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
             }
 
             lobby.GameId = created.Value.GameId;
+            foreach (var old in _lobbies.Values.Where(l => l.GameId is not null).OrderBy(l => l.LastActivity)
+                .Take(Math.Max(0, _lobbies.Values.Count(l => l.GameId is not null) - MaxStartedLobbies)).ToList())
+            {
+                _lobbies.Remove(old.Id);
+            }
 
             Touch(lobby);
             return EngineResult<LobbyView>.Success(View(lobby));

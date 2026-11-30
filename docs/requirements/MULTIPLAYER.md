@@ -67,7 +67,7 @@ sich alle Geräte das `CreateGame`-Kontingent einer Adresse; neue Verbindungen e
 hinzu.
 
 **Lobbys (M4, ADR-0006):** `CreateLobby` teilt sich das Kontingent mit `CreateGame`; höchstens 5 offene Lobbys je
-Adresse und 500 je Server; `JoinLobby` je Adresse begrenzt (`Conquer:JoinLobbiesPerMinute`, Standard 60), damit
+Adresse und 500 offene je Server (gestartete zählen nicht mit, höchstens 2000 im Speicher, die ältesten fallen weg); `JoinLobby` je Adresse begrenzt (`Conquer:JoinLobbiesPerMinute`, Standard 60), damit
 Einladungscodes nicht über viele Verbindungen durchprobiert werden.
 
 **Nachtrag (15.11.2026, Review #35):** Hält eine Verbindung mehrere Sitze (Hotseat) und ist keiner davon am Zug

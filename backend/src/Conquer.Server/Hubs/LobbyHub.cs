@@ -30,7 +30,13 @@ public sealed class LobbyConnections
 {
     private readonly ConcurrentDictionary<string, (Guid LobbyId, string SeatId)> _connections = new();
 
-    public void Add(string connectionId, Guid lobbyId, string seatId) => _connections[connectionId] = (lobbyId, seatId);
+    /// <summary>Ordnet die Verbindung einem Sitz zu; liefert die Lobby, an der sie vorher hing (oder <c>null</c>).</summary>
+    public Guid? Add(string connectionId, Guid lobbyId, string seatId)
+    {
+        Guid? previous = _connections.TryGetValue(connectionId, out var old) && old.LobbyId != lobbyId ? old.LobbyId : null;
+        _connections[connectionId] = (lobbyId, seatId);
+        return previous;
+    }
 
     public void Remove(string connectionId) => _connections.TryRemove(connectionId, out _);
 
@@ -85,6 +91,14 @@ internal sealed class LobbyHub(LobbyService lobbies, LobbyConnections connection
         if (result.IsSuccess)
         {
             await Enter(result.Value).ConfigureAwait(false);
+
+            // Wurde der Sitz zwischen Prüfen und Eintreten entfernt, die Verbindung wieder herausnehmen (Review #47)
+            if (!lobbies.Member(lobbyId, token).IsSuccess)
+            {
+                connections.Remove(Context.ConnectionId);
+                await Groups.RemoveFromGroupAsync(Context.ConnectionId, Group(lobbyId), CancellationToken.None).ConfigureAwait(false);
+                return new LobbyResponse(false, null, -1, null, LobbyErrors.NotMember, "Kein Mitglied dieser Lobby.");
+            }
         }
 
         return LobbyResponse.From(result);
@@ -172,7 +186,12 @@ internal sealed class LobbyHub(LobbyService lobbies, LobbyConnections connection
 
     private async Task Enter(LobbyMembership membership)
     {
-        connections.Add(Context.ConnectionId, membership.Lobby.Id, membership.Lobby.Seats[membership.Seat].Id);
+        // Eine Verbindung hängt an höchstens einer Lobby: die vorige Gruppe verlassen (Review #47)
+        if (connections.Add(Context.ConnectionId, membership.Lobby.Id, membership.Lobby.Seats[membership.Seat].Id) is { } previous)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, Group(previous), CancellationToken.None).ConfigureAwait(false);
+        }
+
         await Groups.AddToGroupAsync(Context.ConnectionId, Group(membership.Lobby.Id), Context.ConnectionAborted).ConfigureAwait(false);
     }
 
