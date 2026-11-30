@@ -45,6 +45,8 @@ describe('GamePage hotseat handover', () => {
       currentPlayer: computed(() => view()?.players.find((p) => p.id === view()?.currentPlayer)),
       canAct: computed(() => !!view() && seats().includes(view()!.currentPlayer)),
       aiToMove: signal(false),
+      retrying: signal(false),
+      lost: signal<string | null>(null),
       aiStalled: signal<{ version: number; seat: number; reason: string } | null>(null),
       substituted: signal<{
         gameId: string;
@@ -428,5 +430,23 @@ describe('GamePage hotseat handover', () => {
     const note = element.querySelector('.substituted');
     expect(note?.getAttribute('role')).toBe('status');
     expect(note?.textContent).toContain('ist nicht verbunden. Die KI spielt diesen Zug.');
+  });
+
+  it('offers a reconnect button while retrying and reports a game that is gone (F-53)', async () => {
+    const { fixture, element } = await render(makeView({ turn: 3, currentPlayer: 1 }));
+    const client = TestBed.inject(GameClient) as unknown as {
+      retrying: ReturnType<typeof signal<boolean>>;
+      lost: ReturnType<typeof signal<string | null>>;
+    };
+    expect(element.querySelector('.connection button')).toBeNull();
+    client.retrying.set(true);
+    await fixture.whenStable();
+    expect(element.querySelector('.connection button')?.textContent).toContain(
+      'Jetzt neu verbinden',
+    );
+
+    client.lost.set('session.unknownGame');
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Die Partie ist auf dem Server nicht mehr vorhanden.');
   });
 });

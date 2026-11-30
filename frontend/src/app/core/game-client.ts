@@ -62,6 +62,18 @@ export class GameClient {
   private starting: Promise<HubLike> | null = null;
   private attached: { gameId: string; tokens: string[] } | null = null;
   private snapshotRequest: Promise<void> | null = null;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryAttempt = 0;
+  /** Zählt Trennungen von Hand; ein Verbindungsaufbau oder Anbinden, das eine Trennung überholt hat, wird verworfen. */
+  private generation = 0;
+
+  /** Automatische Neuversuche laufen (Verbindung verloren, F-53). */
+  readonly retrying = signal(false);
+  /** Der Server ist wieder erreichbar, nimmt die Partie aber nicht mehr an (z. B. aufgeräumt): Fehlercode. */
+  readonly lost = signal<string | null>(null);
+
+  /** Abstände der automatischen Neuversuche nach endgültigem Verbindungsverlust (F-53), danach alle 30 s. */
+  static readonly RETRY_DELAYS_MS = [2_000, 5_000, 10_000, 20_000, 30_000];
 
   readonly state = signal<ConnectionState>('disconnected');
   readonly view = signal<PlayerView | null>(null);
@@ -144,7 +156,11 @@ export class GameClient {
     if (this.attached && this.attached.gameId !== gameId) {
       this.reset();
     }
+    const generation = this.generation;
     const response = await hub.invoke<AttachResponse>('Attach', gameId, tokens);
+    if (generation !== this.generation) {
+      return { ok: false, seats: [], view: null, errorCode: 'connection.closed' }; // inzwischen getrennt
+    }
     if (response.ok && response.view) {
       this.attached = { gameId, tokens };
       this.seats.set(response.seats);
@@ -190,7 +206,62 @@ export class GameClient {
     return response;
   }
 
+  /**
+   * Verbindet nach einem Abbruch neu und bindet sich mit denselben Tokens wieder an die Partie (F-53). Liefert, ob das
+   * gelang; ohne angebundene Partie gibt es nichts zu tun.
+   */
+  async reconnect(): Promise<boolean> {
+    this.clearRetry();
+    const attached = this.attached;
+    if (!attached) {
+      return false;
+    }
+    let response: AttachResponse;
+    try {
+      response = await this.attach(attached.gameId, attached.tokens);
+    } catch {
+      this.scheduleRetry(); // Server noch nicht erreichbar
+      return false;
+    }
+    if (response.ok) {
+      this.retryAttempt = 0;
+      this.retrying.set(false);
+      return true;
+    }
+    if (this.attached !== attached) {
+      return false; // inzwischen getrennt
+    }
+    // Server erreichbar, nimmt die Partie aber nicht mehr an: nicht endlos weiter versuchen (Review #52)
+    const code = response.errorCode ?? 'session.notAuthorized';
+    this.reset();
+    this.lost.set(code);
+    return false;
+  }
+
+  private scheduleRetry(): void {
+    if (!this.attached || this.retryTimer) {
+      return;
+    }
+    const delays = GameClient.RETRY_DELAYS_MS;
+    const delay = delays[Math.min(this.retryAttempt, delays.length - 1)];
+    this.retryAttempt++;
+    this.retrying.set(true);
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      void this.reconnect();
+    }, delay);
+  }
+
+  private clearRetry(): void {
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+  }
+
   async disconnect(): Promise<void> {
+    this.generation++;
+    this.clearRetry();
     const hub = this.hub;
     this.hub = null;
     this.starting = null;
@@ -226,6 +297,10 @@ export class GameClient {
   }
 
   private reset(): void {
+    this.clearRetry();
+    this.retryAttempt = 0;
+    this.retrying.set(false);
+    this.lost.set(null);
     this.attached = null;
     this.snapshotRequest = null;
     this.view.set(null);
@@ -282,11 +357,8 @@ export class GameClient {
       hub.onreconnecting(() => this.state.set('reconnecting'));
       hub.onreconnected(() => {
         this.state.set('connected');
-        if (this.attached) {
-          this.attach(this.attached.gameId, this.attached.tokens).catch(() =>
-            this.error.set('connection.lost'),
-          );
-        }
+        // wie ein eigener Neuversuch: bei Transportfehler später erneut, bei abgelehnter Partie Ende (Review #52)
+        void this.reconnect();
       });
       hub.onclose(() => {
         if (this.hub === hub) {
@@ -294,14 +366,23 @@ export class GameClient {
           this.starting = null;
           this.state.set('disconnected');
           this.error.set('connection.lost');
+          this.scheduleRetry(); // Wiederverbinden aufgegeben: selbst weiter versuchen, ohne Neuladen (F-53)
         }
       });
+      const generation = this.generation;
       try {
         await hub.start();
       } catch (e) {
-        this.state.set('disconnected');
-        this.starting = null;
+        if (generation === this.generation) {
+          this.state.set('disconnected');
+          this.starting = null;
+        }
         throw e;
+      }
+      if (generation !== this.generation) {
+        // während des Aufbaus getrennt (Seite verlassen): diese Verbindung nicht verwenden (Review #52)
+        await hub.stop();
+        throw new Error('connection.closed');
       }
       this.hub = hub;
       this.state.set('connected');

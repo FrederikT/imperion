@@ -1,7 +1,18 @@
 <app-pattern-defs prefix="lg-" />
 <main class="game" [class.frame]="!!view()" [attr.data-version]="view()?.version">
-  <p class="connection" aria-live="assertive">{{ view() ? connectionLabel() : '' }}</p>
-  @if (loadError(); as message) {
+  <div class="connection">
+    <p aria-live="polite">{{ view() ? connectionLabel() : '' }}</p>
+    @if (view() && client.retrying()) {
+      <button
+        type="button"
+        [attr.aria-disabled]="client.state() === 'connecting' ? 'true' : null"
+        (click)="reconnectNow()"
+      >
+        Jetzt neu verbinden
+      </button>
+    }
+  </div>
+  @if (loadError() ?? lostText(); as message) {
     <p role="alert">{{ message }}</p>
     <a routerLink="/">Zur Startseite</a>
   } @else if (view(); as v) {

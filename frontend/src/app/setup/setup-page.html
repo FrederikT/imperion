@@ -146,5 +146,27 @@
       }
       <a class="button" routerLink="/online">Online spielen</a>
     </div>
+
+    @if (savedGames().length > 0) {
+      <section class="saved" aria-labelledby="saved-title">
+        <h3 id="saved-title">Deine Partien auf diesem Gerät</h3>
+        <ul>
+          @for (g of savedGames(); track g.id) {
+            <li>
+              <span
+                ><strong>{{ g.label || 'Partie' }}</strong>
+                <span class="hint"> · {{ savedAt(g) }}</span></span
+              >
+              <a class="button" [routerLink]="['/game', g.id]"
+                >Fortsetzen<span class="visually-hidden">: {{ g.label }}</span></a
+              >
+              <button type="button" (click)="forget(g.id)">
+                Vergessen<span class="visually-hidden">: {{ g.label }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
   </form>
 </main>

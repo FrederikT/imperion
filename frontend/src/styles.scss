@@ -98,7 +98,8 @@ button {
     transform: translateY(1px);
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     color: var(--ink-soft);
     border-color: var(--rule);
     border-style: dashed;
@@ -273,8 +274,15 @@ input[type='range'] {
   font-size: 0.85rem;
   background: var(--paper);
   border: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 
-  &:empty {
+  p {
+    margin: 0;
+  }
+
+  &:not(:has(button)):has(> p:empty) {
     display: none;
   }
 }
