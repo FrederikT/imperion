@@ -16,6 +16,7 @@ const view = (gameId: string | null, version: number): LobbyView => ({
     cardValues: 'escalating',
     jokers: 'none',
     twoPlayer: 'noNeutral',
+    fortify: 'connectedOnce',
   },
   seats: [
     { index: 0, id: 'a1', name: 'Anna', kind: 'human', colorId: 1, ready: true, leader: true },

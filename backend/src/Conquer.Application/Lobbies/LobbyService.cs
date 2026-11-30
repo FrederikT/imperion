@@ -12,9 +12,17 @@ public sealed record LobbyOptions(
     VictoryRule Victory = VictoryRule.WorldDomination,
     CardValueRule CardValues = CardValueRule.Escalating,
     JokerRule Jokers = JokerRule.None,
-    TwoPlayerRule TwoPlayer = TwoPlayerRule.NoNeutral)
+    TwoPlayerRule TwoPlayer = TwoPlayerRule.NoNeutral,
+    FortifyRule Fortify = FortifyRule.ConnectedOnce)
 {
-    public RuleSet ToRuleSet() => RuleSet.Classic with { Victory = Victory, CardValues = CardValues, Jokers = Jokers, TwoPlayer = TwoPlayer };
+    public RuleSet ToRuleSet() => RuleSet.Classic with
+    {
+        Victory = Victory,
+        CardValues = CardValues,
+        Jokers = Jokers,
+        TwoPlayer = TwoPlayer,
+        Fortify = Fortify,
+    };
 }
 
 /// <summary>
@@ -477,7 +485,8 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
     private static int FreeColor(Lobby lobby) => Colors.First(c => lobby.Seats.All(s => s.ColorId != c));
 
     private static bool ValidOptions(LobbyOptions o) =>
-        Enum.IsDefined(o.Victory) && Enum.IsDefined(o.CardValues) && Enum.IsDefined(o.Jokers) && Enum.IsDefined(o.TwoPlayer);
+        Enum.IsDefined(o.Victory) && Enum.IsDefined(o.CardValues) && Enum.IsDefined(o.Jokers) && Enum.IsDefined(o.TwoPlayer) &&
+        Enum.IsDefined(o.Fortify);
 
     private static bool ValidName(string name) =>
         !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= GameService.MaxNameLength;

@@ -42,6 +42,7 @@ const lobby = (version: number, seats: [string, string][] = [['a1', 'Anna']]): L
     cardValues: 'escalating',
     jokers: 'none',
     twoPlayer: 'noNeutral',
+    fortify: 'connectedOnce',
   },
   seats: seats.map(([id, name], index) => ({
     index,

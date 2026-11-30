@@ -35,6 +35,7 @@ function view(version: number, currentPlayer = 0, gameId = 'g'): PlayerView {
       cardValues: 'escalating',
       jokers: 'none',
       twoPlayer: 'noNeutral',
+      fortify: 'connectedOnce',
     },
     mission: null,
     revealedMissions: [],

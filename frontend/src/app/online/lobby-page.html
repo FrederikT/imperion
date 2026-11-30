@@ -134,6 +134,23 @@
               </option>
             </select>
           </label>
+          <label>
+            Bewegung
+            <select
+              [value]="l.options.fortify"
+              (change)="setOption('fortify', $any($event.target).value)"
+            >
+              <option value="connectedOnce" [selected]="l.options.fortify === 'connectedOnce'">
+                Einmal über verbundene eigene Länder
+              </option>
+              <option value="adjacentOnce" [selected]="l.options.fortify === 'adjacentOnce'">
+                Einmal in ein Nachbarland
+              </option>
+              <option value="unlimited" [selected]="l.options.fortify === 'unlimited'">
+                Beliebig oft je ein Nachbarland (wie im Original)
+              </option>
+            </select>
+          </label>
           @if (l.seats.length === 2 || l.options.twoPlayer === 'neutralArmy') {
             <label>
               Neutrale Armee

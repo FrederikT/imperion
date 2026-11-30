@@ -100,6 +100,12 @@ Engine, Server und Protokoll bleiben unverändert.
 | 13.3 | `feat/transitions` | Bildschirmübergänge und Kampfanimation, überspringbar und mit `prefers-reduced-motion` (F-31, F-32) | ☑ [#55](https://github.com/FrederikT/conquer-rework/pull/55) |
 | 13.4 | `feat/a11y` | Barrierefreiheit abschließen: automatische Prüfung im E2E, Kontrast, Fokus, Live-Regionen (F-57) | ☑ [#56](https://github.com/FrederikT/conquer-rework/pull/56) |
 
+## Nach M6 – restliche Optionen (F-58, F-60)
+
+| # | Branch | Inhalt | Stand |
+|---|---|---|---|
+| 14.1 | `feat/fortify-options` | Bewegungsregeln „Nachbarland“ und „beliebig viele Einzelschritte“ (Legacy) im Setup und in der Lobby, KI und Hervorhebung je Regel (F-58, E-3) | ☑ [#57](https://github.com/FrederikT/conquer-rework/pull/57) |
+
 ## Danach
 
 | MS | Inhalt |

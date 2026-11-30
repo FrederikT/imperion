@@ -56,7 +56,10 @@ export function highlightTargets(view: PlayerView, data: MapData, selection: Sel
       if (!selection.source) {
         return view.territories.filter((t) => t.owner === me && t.armies >= 2).map((t) => t.id);
       }
-      return connectedOwn(view, data, selection.source);
+      // GR-B-01 je nach Option (E-3): verbundene Kette oder nur Nachbarländer
+      return view.rules.fortify === 'adjacentOnce' || view.rules.fortify === 'unlimited'
+        ? (data.neighbors.get(selection.source) ?? []).filter((n) => owner(view, n) === me).sort()
+        : connectedOwn(view, data, selection.source);
     default:
       return [];
   }

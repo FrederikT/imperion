@@ -50,7 +50,7 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
             GamePhase.Reinforce or GamePhase.ForcedTrade => Reinforce(map, board, view, me),
             GamePhase.Attack => Attack(board, me),
             GamePhase.Occupy => Occupy(board, view, me),
-            GamePhase.Fortify => Fortify(board, me),
+            GamePhase.Fortify => Fortify(board, view.Rules.Fortify, me),
             _ => throw new InvalidOperationException($"Keine KI-Aktion in Phase {view.Phase}."),
         };
     }
@@ -174,7 +174,11 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
 
     // ------------------------------------------------------------------ Bewegen (AI.md 4)
 
-    private GameAction Fortify(Board board, int me)
+    /// <summary>
+    /// Größtes Hinterland (ohne fremde Nachbarn) an die gefährdetste erreichbare Grenze. Bei Nachbar-Regeln nur in ein
+    /// angrenzendes Grenzland; da Grenzländer nie Quelle sind, endet auch <c>Unlimited</c> nach wenigen Schritten.
+    /// </summary>
+    private GameAction Fortify(Board board, FortifyRule rule, int me)
     {
         var interior = board.Owned(me)
             .Where(t => board.Armies(t) > 1 && !board.ForeignNeighbors(t, me).Any())
@@ -185,7 +189,8 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
             return new EndTurn();
         }
 
-        var reachable = board.ConnectedOwn(interior, me).Where(t => board.ForeignNeighbors(t, me).Any()).ToList();
+        var candidates = rule == FortifyRule.ConnectedOnce ? board.ConnectedOwn(interior, me) : board.OwnNeighbors(interior, me);
+        var reachable = candidates.Where(t => board.ForeignNeighbors(t, me).Any()).ToList();
         if (reachable.Count == 0)
         {
             return new EndTurn();
@@ -267,6 +272,10 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
             var owners = _map.TerritoriesOf(continent).Select(t => Owner(t.Id)).Distinct().ToList();
             return owners.Count == 1 ? owners[0] : null;
         }
+
+        /// <summary>Angrenzende eigene Länder (AdjacentOnce, Unlimited).</summary>
+        public IEnumerable<string> OwnNeighbors(string start, int me) =>
+            _map.NeighborsOf(start).Where(n => Owner(n) == me).Order(StringComparer.Ordinal);
 
         /// <summary>Über eine Kette eigener Länder erreichbare eigene Länder (ohne Start), wie GR-B-01.</summary>
         public IEnumerable<string> ConnectedOwn(string start, int me)

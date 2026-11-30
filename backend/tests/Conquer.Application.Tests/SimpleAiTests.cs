@@ -88,6 +88,18 @@ public class SimpleAiTests
     }
 
     [Theory]
+    [InlineData(FortifyRule.AdjacentOnce, 3, 5001UL)]
+    [InlineData(FortifyRule.Unlimited, 3, 5002UL)]
+    [InlineData(FortifyRule.Unlimited, 4, 5003UL)]
+    public void AiVersusAi_WithFortifyOptions(FortifyRule rule, int players, ulong seed)
+    {
+        // 14.1: auch bei Unlimited (Zug endet nicht mit der Bewegung) beendet die KI ihren Zug selbst
+        var result = Play(players, seed, RuleSet.Classic with { Fortify = rule });
+
+        Assert.InRange(result.Winner, 0, players - 1);
+    }
+
+    [Theory]
     [InlineData(4001UL)]
     [InlineData(4002UL)]
     [InlineData(4003UL)]

@@ -62,6 +62,23 @@ public sealed class ConnectedFortifyRule : IFortifyRule
 }
 
 /// <summary>
+/// <c>AdjacentOnce</c> und <c>Unlimited</c> (GR-B-01, E-3): nur in ein angrenzendes eigenes Land.
+/// </summary>
+public sealed class AdjacentFortifyRule : IFortifyRule
+{
+    public static AdjacentFortifyRule Instance { get; } = new();
+
+    public bool CanMove(MapDefinition map, GameState state, int playerId, string source, string destination)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(state);
+        return source is not null && destination is not null && !string.Equals(source, destination, StringComparison.Ordinal) &&
+            state.Territories.TryGetValue(source, out var from) && state.Territories.TryGetValue(destination, out var to) &&
+            from.Owner == playerId && to.Owner == playerId && map.AreAdjacent(source, destination);
+    }
+}
+
+/// <summary>
 /// Bewegen und Zugende (GR-B-01 … GR-B-03): höchstens eine freiwillige Bewegung, im Quellland bleibt mindestens
 /// 1 Einheit; mit der Bewegung oder dem Verzicht endet der Zug. Interne Bausteine von <see cref="GameRules"/>.
 /// </summary>
@@ -97,9 +114,11 @@ internal static class FortifyRules
         }
 
         // GR-B-01
-        if (!Rule(state).CanMove(map, state, playerId, action.From, action.To))
+        if (!RuleFor(state.Rules.Fortify).CanMove(map, state, playerId, action.From, action.To))
         {
-            return GameRules.Fail(ActionErrors.NotConnected, $"'{action.From}' und '{action.To}' sind nicht über eigene Länder verbunden.");
+            return GameRules.Fail(ActionErrors.NotConnected, state.Rules.Fortify == FortifyRule.ConnectedOnce
+                ? $"'{action.From}' und '{action.To}' sind nicht über eigene Länder verbunden."
+                : $"'{action.From}' und '{action.To}' sind keine Nachbarn.");
         }
 
         var moved = state with
@@ -111,6 +130,12 @@ internal static class FortifyRules
 
         var events = ImmutableArray.CreateBuilder<GameEvent>();
         events.Add(new ArmiesMoved(playerId, action.From, action.To, action.Armies));
+
+        // Unlimited (Legacy, E-3): weitere Schritte möglich, der Zug endet erst mit „Zug beenden“
+        if (state.Rules.Fortify == FortifyRule.Unlimited)
+        {
+            return EngineResult<ActionOutcome>.Success(new ActionOutcome(moved, events.ToImmutable()));
+        }
 
         // GR-B-03
         var ended = TurnRules.EndTurn(map, moved, playerId, random);
@@ -130,11 +155,12 @@ internal static class FortifyRules
         return EngineResult<ActionOutcome>.Success(new ActionOutcome(ended.State, ended.Events));
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1859", Justification = "Erweiterungsstelle für weitere Bewegungsregeln (E-3)")]
-    private static IFortifyRule Rule(GameState state) => state.Rules.Fortify switch
+    /// <summary>Prüfregel zur Bewegungsoption (E-3); auch für KI und Hinweise nutzbar.</summary>
+    public static IFortifyRule RuleFor(FortifyRule rule) => rule switch
     {
         FortifyRule.ConnectedOnce => ConnectedFortifyRule.Instance,
-        _ => throw new InvalidOperationException($"Bewegungsregel {state.Rules.Fortify} ist nicht implementiert."),
+        FortifyRule.AdjacentOnce or FortifyRule.Unlimited => AdjacentFortifyRule.Instance,
+        _ => throw new InvalidOperationException($"Bewegungsregel {rule} ist nicht implementiert."),
     };
 }
 

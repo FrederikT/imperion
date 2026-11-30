@@ -88,6 +88,7 @@ export class SetupPage {
     cardValues: 'escalating',
     jokers: 'none',
     twoPlayer: 'noNeutral',
+    fortify: 'connectedOnce',
   });
   readonly errors = computed(() => validateSeats(this.seats()));
   readonly busy = signal(false);
