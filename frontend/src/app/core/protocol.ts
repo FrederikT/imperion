@@ -97,6 +97,14 @@ export interface StateChangedMessage {
   view: PlayerView;
 }
 
+/** Push, wenn die KI den Zug `turn` des abwesenden Menschen auf Sitz `seat` spielt (F-55). */
+export interface SeatSubstitutedMessage {
+  gameId: string;
+  version: number;
+  seat: number;
+  turn: number;
+}
+
 /** Push, wenn die KI in Version `version` am Zug ist, aber nicht weiterkommt (Issue #34). */
 export interface AiStalledMessage {
   gameId: string;

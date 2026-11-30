@@ -58,7 +58,7 @@
 | F-52 | Online-Partie mit getrennten Geräten | FERTIG | M4 | Lobby, Einladungscode; Lobby (11.1, 11.2), je Gerät ein Sitz, ohne Übergabe; E2E mit zwei Browsern |
 | F-53 | Reconnect nach Verbindungsabbruch | GEPLANT | M5 | Sitzungstoken |
 | F-54 | Wiederaufnahme nach Serverneustart | IN ARBEIT | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite-Snapshot und Neustart-Test (7.7b) |
-| F-55 | Sitzübernahme durch KI bei Abwesenheit | GEPLANT | M5 | Zeitlimit konfigurierbar |
+| F-55 | Sitzübernahme durch KI bei Abwesenheit | FERTIG | M5 | Zeitlimit konfigurierbar; umgesetzt (12.1): `Conquer:AbsentTurnSeconds` (Standard 90, 0 = aus), nur wenn andere verbunden sind, Hinweis an alle, Rückkehr beendet die Vertretung sofort |
 | F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
 | F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | IN ARBEIT | M1 (Basis) / M6 | `UI_DESIGN.md` §4; Karte: ein Tab-Stopp, Pfeiltasten, Enter, zugängliche Namen, Muster und Symbole zusätzlich zur Farbe (7.8b); Fokus dunkel–hell–dunkel, Ringe am Abzeichen, Stepper statt freier Eingabe, Ansagen per Live-Region (7.8c) |
 | F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | IN ARBEIT | M2/M3 | Fertig: Siegbedingung, feste Tauschwerte, Joker (8.4), neutrale Armee bei 2 Spielern (9.4, E-21); offen: manuelle Verteidigung nach M4, weitere Bewegungsregeln |

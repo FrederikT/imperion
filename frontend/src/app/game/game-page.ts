@@ -519,6 +519,11 @@ export class GamePage implements OnInit, OnDestroy {
     }
   });
 
+  /** Name eines Sitzes für Hinweise. */
+  seatName(seat: number): string {
+    return this.view()?.players.find((p) => p.id === seat)?.name ?? `Spieler ${seat + 1}`;
+  }
+
   /** Hinweis, wenn die KI nicht weiterkommt (Issue #34); Neuladen stößt sie erneut an. */
   stalledText(seat: number): string {
     const name = this.view()?.players.find((p) => p.id === seat)?.name ?? 'Die KI';

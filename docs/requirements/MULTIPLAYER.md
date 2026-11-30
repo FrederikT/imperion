@@ -34,6 +34,7 @@
 | C→S | `GetSnapshot(gameId)` | → vollständige, gefilterte Sicht |
 | S→C | `StateChanged(version, events, view)` | an alle Sitze der Partie, je Empfänger gefiltert |
 | S→C | `AiStalled(gameId, version, seat, reason)` | KI-Durchlauf abgebrochen, Partie steht (Issue #34) |
+| S→C | `SeatSubstituted(gameId, version, seat, turn)` | KI spielt den Zug eines abwesenden Menschen (F-55) |
 | C→S | `/hubs/lobby`: `CreateLobby({name, colorId, public, options})`, `JoinLobby(code, name)` | → Lobby, eigener Sitz, Token (nur hier) |
 | C→S | `/hubs/lobby`: `AttachLobby(lobbyId, token)`, `ListLobbies()` | Neuladen bzw. offene Lobbys |
 | C→S | `/hubs/lobby`: `SetReady`, `SetColor`, `SetOptions`, `AddAi`, `RemoveSeat`, `LeaveLobby`, `StartLobby(lobbyId, token, seed?)` | → `{ok, errorCode}`; Änderungen kommen als `LobbyChanged` |
@@ -47,6 +48,11 @@
 - SignalR-Auto-Reconnect; nach Wiederverbindung `Attach` + Snapshot.
 - Fehlt ein Mensch am Zug länger als ein konfigurierbares Limit (online), wird der Sitz für diesen Zug von der KI
   gespielt (F-55). Rückkehr jederzeit.
+- Umsetzung (12.1): Abwesend heißt, keine Verbindung hält den Sitz, während andere Verbindungen der Partie bestehen
+  (im Hotseat hält ein Gerät alle Sitze; fehlt es, wartet niemand, und es wird nichts übernommen). Geprüft wird nach
+  jeder Aktion, beim Anbinden und beim Trennen. Nach `Conquer:AbsentTurnSeconds` (Standard 90, 0 = aus) spielt die KI
+  den laufenden Zug dieses Sitzes mit dessen Sicht; alle erhalten `SeatSubstituted(gameId, version, seat, turn)`.
+  Bindet sich der Sitz wieder an, endet die Vertretung vor der nächsten KI-Aktion.
 - Serverneustart: Partien werden aus dem letzten Snapshot geladen (F-54).
 
 ## 5. Verdeckte Informationen

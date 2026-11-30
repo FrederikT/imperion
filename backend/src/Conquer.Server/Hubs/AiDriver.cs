@@ -30,6 +30,28 @@ internal sealed partial class AiDriver(
 
     private readonly ConcurrentDictionary<Guid, Task> _running = new();
 
+    /// <summary>F-55: Menschensitz, für den die KI in genau diesem Zug spielt (Abwesenheit).</summary>
+    private readonly ConcurrentDictionary<Guid, (int Seat, int Turn)> _substitutes = new();
+
+    /// <summary>Lässt die KI den Zug <paramref name="turn"/> für den abwesenden Sitz spielen (F-55).</summary>
+    public void Substitute(Guid gameId, int seat, int turn)
+    {
+        _substitutes[gameId] = (seat, turn);
+        Kick(gameId);
+    }
+
+    /// <summary>Beendet die Stellvertretung (der Mensch ist zurück); der laufende Durchlauf stoppt vor der nächsten Aktion.</summary>
+    public void EndSubstitute(Guid gameId, int seat)
+    {
+        if (_substitutes.TryGetValue(gameId, out var s) && s.Seat == seat)
+        {
+            _substitutes.TryRemove(new KeyValuePair<Guid, (int, int)>(gameId, s));
+        }
+    }
+
+    public bool IsSubstituted(Guid gameId, int seat, int turn) =>
+        _substitutes.TryGetValue(gameId, out var s) && s.Seat == seat && s.Turn == turn;
+
     /// <summary>Wie ein Durchlauf endete; alles außer <see cref="Normal"/> und <see cref="Stopped"/> hält die Partie an.</summary>
     private enum RunEnd
     {
@@ -107,7 +129,7 @@ internal sealed partial class AiDriver(
         try
         {
             var session = await games.GetAsync(gameId).ConfigureAwait(false);
-            return session is not null && IsAiTurn(session.State);
+            return session is not null && IsDriven(gameId, session.State);
         }
         catch (Exception ex)
         {
@@ -124,7 +146,7 @@ internal sealed partial class AiDriver(
         try
         {
             var session = await games.GetAsync(gameId).ConfigureAwait(false);
-            if (session is null || !IsAiTurn(session.State))
+            if (session is null || !IsDriven(gameId, session.State))
             {
                 return; // z. B. Schutzgrenze genau beim Zugwechsel zu einem Menschen: nichts hängt
             }
@@ -143,8 +165,31 @@ internal sealed partial class AiDriver(
         }
     }
 
-    private static bool IsAiTurn(GameState state) =>
-        state.Phase != GamePhase.GameOver && state.Players[state.CurrentPlayer].Kind == SeatKind.Ai;
+    /// <summary>Ob der Treiber spielt: ein KI-Sitz ist am Zug oder ein abwesender Mensch in seinem übernommenen Zug (F-55).</summary>
+    private bool IsDriven(Guid gameId, GameState state)
+    {
+        if (state.Phase == GamePhase.GameOver)
+        {
+            return false;
+        }
+
+        if (state.Players[state.CurrentPlayer].Kind == SeatKind.Ai)
+        {
+            return true;
+        }
+
+        if (_substitutes.TryGetValue(gameId, out var s))
+        {
+            if (s.Seat == state.CurrentPlayer && s.Turn == state.Turn)
+            {
+                return true;
+            }
+
+            _substitutes.TryRemove(new KeyValuePair<Guid, (int, int)>(gameId, s)); // übernommener Zug ist vorbei
+        }
+
+        return false;
+    }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
         Justification = "Ein Fehler im KI-Durchlauf darf den Server nicht beenden; er wird geloggt, die Partie bleibt beim nächsten Anstoß spielbar.")]
@@ -157,7 +202,7 @@ internal sealed partial class AiDriver(
             for (var i = 0; i < o.AiMaxActionsPerRun; i++)
             {
                 var session = await games.GetAsync(gameId, stopping).ConfigureAwait(false);
-                if (session is null || !IsAiTurn(session.State))
+                if (session is null || !IsDriven(gameId, session.State))
                 {
                     return RunEnd.Normal;
                 }

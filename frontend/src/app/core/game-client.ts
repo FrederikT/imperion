@@ -10,6 +10,7 @@ import {
   SeatRequest,
   StateChangedMessage,
   AiStalledMessage,
+  SeatSubstitutedMessage,
   SubmitResponse,
 } from './protocol';
 import { ChatMessage, ChatResponse } from '../chat/chat-panel';
@@ -103,6 +104,16 @@ export class GameClient {
   });
 
   private readonly stalled = signal<AiStalledMessage | null>(null);
+  private readonly substitutedMessage = signal<SeatSubstitutedMessage | null>(null);
+
+  /** Die KI spielt gerade den Zug eines abwesenden Menschen (F-55); gilt bis zum Ende dieses Zuges. */
+  readonly substituted = computed(() => {
+    const s = this.substitutedMessage();
+    const v = this.view();
+    return s && v && v.turn === s.turn && v.currentPlayer === s.seat && v.phase !== 'gameOver'
+      ? s
+      : null;
+  });
 
   /** Meldung „KI hängt“ (Issue #34), solange keine neuere Version eingetroffen ist und die KI noch am Zug ist. */
   readonly aiStalled = computed(() => {
@@ -219,6 +230,7 @@ export class GameClient {
     this.log.set([]);
     this.error.set(null);
     this.stalled.set(null);
+    this.substitutedMessage.set(null);
     this.chat.set([]);
   }
 
@@ -250,6 +262,11 @@ export class GameClient {
       hub.on('ChatMessage', (message: ChatMessage) => {
         if (this.attached?.gameId === message.id) {
           this.chat.update((c) => [...c, message].slice(-100));
+        }
+      });
+      hub.on('SeatSubstituted', (message: SeatSubstitutedMessage) => {
+        if (this.attached?.gameId === message.gameId) {
+          this.substitutedMessage.set(message);
         }
       });
       hub.on('AiStalled', (message: AiStalledMessage) => {
