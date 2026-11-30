@@ -114,5 +114,14 @@ describe('PlayPanel', () => {
 
     expect(element.textContent).toContain('musst zuerst tauschen');
     expect(button('Setzen')).toBeUndefined();
+
+    // Die Hand steht in der linken Leiste: Knopf führt den Fokus dorthin (Review #44)
+    const title = document.createElement('h2');
+    title.id = 'hand-title';
+    title.tabIndex = -1;
+    document.body.append(title);
+    button('Zu den Karten').click();
+    expect(document.activeElement).toBe(title);
+    title.remove();
   });
 });

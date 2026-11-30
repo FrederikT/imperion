@@ -84,6 +84,13 @@ export class PlayPanel {
     signalRef.update((v) => Math.min(max, Math.max(min, v + delta)));
   }
 
+  /** Die Hand steht in der linken Leiste (Review #44): Fokus dorthin, auch wenn sie außerhalb des Bildes liegt. */
+  goToCards(): void {
+    const title = document.getElementById('hand-title');
+    title?.scrollIntoView({ block: 'nearest' });
+    title?.focus();
+  }
+
   place(): void {
     const s = this.selection().source;
     if (s) {

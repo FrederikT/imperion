@@ -33,6 +33,11 @@
             <strong class="warn">Du hast 5 oder mehr Karten und musst zuerst tauschen.</strong>
           }
         </p>
+        @if (tradeRequired()) {
+          <div class="row">
+            <button type="button" (click)="goToCards()">Zu den Karten</button>
+          </div>
+        }
         @if (selection().source && !tradeRequired()) {
           <div class="row">
             <span
@@ -64,6 +69,11 @@
           Pflichttausch: Tausche, bis du weniger als 5 Karten hast, und setze danach
           <strong>{{ view().placementQuota }}</strong> Einheiten.
         </p>
+        @if (tradeRequired()) {
+          <div class="row">
+            <button type="button" (click)="goToCards()">Zu den Karten</button>
+          </div>
+        }
         @if (selection().source && !tradeRequired() && view().placementQuota > 0) {
           <div class="row">
             <span
