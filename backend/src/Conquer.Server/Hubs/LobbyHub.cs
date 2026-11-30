@@ -66,7 +66,7 @@ internal sealed class LobbyHub(LobbyService lobbies, LobbyConnections connection
     public async Task<LobbyResponse> CreateLobby(CreateLobbyRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var result = lobbies.Create(request.Name, request.ColorId, request.Public, request.Options, Context.GetHttpContext()?.Connection.RemoteIpAddress?.ToString());
+        var result = lobbies.Create(request.Name, request.ColorId, request.Public, request.Options, Conquer.Server.Maintenance.ClientAddress.Key(Context.GetHttpContext()));
         if (result.IsSuccess)
         {
             await Enter(result.Value).ConfigureAwait(false);

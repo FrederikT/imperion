@@ -33,6 +33,7 @@ builder.Services.AddSingleton<ChatLimiter>();
 builder.Services.AddSingleton<GameBroadcaster>();
 builder.Services.AddSingleton<AiDriver>();
 builder.Services.AddSingleton<RateLimitHubFilter>();
+builder.Services.AddSingleton<ConnectionLimitMiddleware>();
 builder.Services.AddSingleton<MaintenanceService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MaintenanceService>());
 
@@ -66,6 +67,7 @@ app.MapGet("/api/themes/{id}/colors", (string id) => id == "classic"
     ? Results.File(colorsPath, "application/json")
     : Results.NotFound());
 
+app.UseMiddleware<ConnectionLimitMiddleware>(); // ROADMAP 11.4: Verbindungsaufbau je Adresse begrenzt
 app.MapHub<GameHub>("/hubs/game");
 app.MapHub<LobbyHub>("/hubs/lobby");
 

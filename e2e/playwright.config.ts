@@ -23,6 +23,7 @@ const serverEnv = (url: string, file: string, aiDelayMs: number) => ({
   // Der Bot sendet Tausende Aufrufe in Sekunden; die Begrenzung selbst prüfen die Servertests (Issue #19)
   Conquer__CallsPerSecond: '100000',
   Conquer__CreateGamesPerMinute: '1000',
+  Conquer__ConnectionsPerMinute: '100000',
   Conquer__AiActionDelayMs: String(aiDelayMs),
   ConnectionStrings__Conquer: `Data Source=${join(process.env['CONQUER_E2E_DIR']!, file)}`,
 });

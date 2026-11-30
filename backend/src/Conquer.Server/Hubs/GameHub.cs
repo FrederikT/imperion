@@ -30,6 +30,10 @@ public sealed class ConquerOptions
     [System.ComponentModel.DataAnnotations.Range(1, 100_000)]
     public int CreateGamesPerMinute { get; set; } = 10;
 
+    /// <summary>ROADMAP 11.4: neue Hub-Verbindungen je Adresse (IPv6: /64) und Minute.</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, 100_000)]
+    public int ConnectionsPerMinute { get; set; } = 60;
+
     /// <summary>Issue #19: Hub-Aufrufe je Verbindung und Sekunde (kurzer Stoß bis zum Doppelten erlaubt).</summary>
     [System.ComponentModel.DataAnnotations.Range(1, 100_000)]
     public int CallsPerSecond { get; set; } = 20;

@@ -45,7 +45,7 @@ public sealed class RateLimitHubFilter : IHubFilter, IDisposable
         var context = invocationContext.Context;
         // Anlegen von Partien und Lobbys teilt sich das Kontingent je Adresse (ROADMAP M4); Beitreten hat ein eigenes je
         // Adresse, damit niemand Einladungscodes über viele Verbindungen durchprobiert (Review #47)
-        var ip = context.GetHttpContext()?.Connection.RemoteIpAddress?.ToString() ?? "unbekannt";
+        var ip = ClientAddress.Key(context.GetHttpContext()); // IPv6 als /64 (ROADMAP 11.4)
         using var lease = invocationContext.HubMethodName switch
         {
             nameof(GameHub.CreateGame) or nameof(LobbyHub.CreateLobby) => _createGames.AttemptAcquire(ip),
