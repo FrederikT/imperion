@@ -1,0 +1,114 @@
+import { TestBed } from '@angular/core/testing';
+import { PlayerView } from '../../core/protocol';
+import { data, makeView } from '../../../testing/map-fixture';
+import { BattleRoll, BattleView, ROLL_MS, pairOutcomes } from './battle-view';
+
+describe('pairOutcomes', () => {
+  it('lets the defender win ties and leaves unpaired dice unrated (GR-A-04)', () => {
+    expect(
+      pairOutcomes({ attacker: [6, 4, 2], defender: [5, 4], attackerLosses: 1, defenderLosses: 1 }),
+    ).toEqual({ attacker: ['win', 'lose', 'idle'], defender: ['lose', 'win'] });
+  });
+});
+
+describe('BattleView', () => {
+  async function render(view: PlayerView, roll: BattleRoll | null = null) {
+    await TestBed.configureTestingModule({ imports: [BattleView] }).compileComponents();
+    const fixture = TestBed.createComponent(BattleView);
+    fixture.componentRef.setInput('view', view);
+    fixture.componentRef.setInput('data', data);
+    fixture.componentRef.setInput('from', 'brazil');
+    fixture.componentRef.setInput('to', 'north-africa');
+    fixture.componentRef.setInput('roll', roll);
+    const out: unknown[] = [];
+    fixture.componentInstance.attack.subscribe((d) => out.push(['attack', d]));
+    fixture.componentInstance.retreat.subscribe(() => out.push(['retreat']));
+    fixture.componentInstance.occupy.subscribe((n) => out.push(['occupy', n]));
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const button = (name: string | RegExp) =>
+      [...element.querySelectorAll('button')].find((b) => {
+        const label = b.getAttribute('aria-label') ?? b.textContent?.trim() ?? '';
+        return typeof name === 'string' ? label === name : name.test(label);
+      })!;
+    return { fixture, element, out, button };
+  }
+
+  it('is a labelled modal dialog with both sides', async () => {
+    const { element } = await render(makeView({ phase: 'attack' }, { brazil: 5 }));
+    const dialog = element.querySelector('[role="dialog"]')!;
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(element.querySelector('#battle-title')?.textContent).toContain('Brasilien gegen');
+    expect(element.querySelector('.side.attacker .side-armies')?.textContent).toContain('5');
+    expect(element.querySelector('.side.defender .side-role')?.textContent).toBe('Verteidigung');
+  });
+
+  it('rolls with at most the dice the source allows', async () => {
+    const { button, fixture, out } = await render(makeView({ phase: 'attack' }, { brazil: 3 }));
+    expect(fixture.componentInstance.dice()).toBe(2);
+    expect(button('Ein Würfel mehr').disabled).toBe(true);
+    button('Ein Würfel weniger').click();
+    await fixture.whenStable();
+    button('Würfeln').click();
+    expect(out).toEqual([['attack', 1]]);
+  });
+
+  it('shows the result with rated dice after the minimum roll time', async () => {
+    const { fixture, element, button } = await render(makeView({ phase: 'attack' }, { brazil: 5 }));
+    vi.useFakeTimers();
+    try {
+      button('Würfeln').click();
+      fixture.componentRef.setInput('busy', true);
+      await vi.advanceTimersByTimeAsync(10);
+      expect(element.textContent).toContain('Die Würfel rollen');
+
+      fixture.componentRef.setInput('roll', {
+        attacker: [6, 3, 1],
+        defender: [4, 3],
+        attackerLosses: 1,
+        defenderLosses: 1,
+      });
+      fixture.componentRef.setInput('busy', false);
+      await vi.advanceTimersByTimeAsync(ROLL_MS);
+      await fixture.whenStable();
+      expect(element.textContent).toContain('Verluste: Angriff 1, Verteidigung 1');
+      const states = [...element.querySelectorAll('.attacker .die')].map((d) => d.className);
+      expect(states).toEqual(['die win', 'die lose', 'die idle']);
+      expect(element.querySelector('.attacker .die')?.getAttribute('aria-label')).toBe('6');
+      expect(button('Noch einmal würfeln')).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('retreats with the button and with Escape', async () => {
+    const { element, button, out } = await render(makeView({ phase: 'attack' }, { brazil: 5 }));
+    button('Rückzug').click();
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(out).toEqual([['retreat'], ['retreat']]);
+  });
+
+  it('offers only closing when the source has a single army left', async () => {
+    const { element, button } = await render(makeView({ phase: 'attack' }, { brazil: 1 }));
+    expect(element.textContent).toContain('kann nicht weiter angreifen');
+    expect(button('Schließen')).toBeDefined();
+    expect(button(/würfeln/i)).toBeUndefined();
+  });
+
+  it('occupies with the slider value and cannot be dismissed with Escape', async () => {
+    const view = makeView({
+      phase: 'occupy',
+      occupation: { from: 'brazil', to: 'north-africa', minArmies: 2, maxArmies: 4 },
+    });
+    const { element, button, out, fixture } = await render(view);
+    expect(element.textContent).toContain('ist erobert');
+    const range = element.querySelector<HTMLInputElement>('input[type="range"]')!;
+    expect([range.min, range.max, range.value]).toEqual(['2', '4', '4']);
+    range.value = '3';
+    range.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    button('Nachrücken').click();
+    expect(out).toEqual([['occupy', 3]]);
+  });
+});

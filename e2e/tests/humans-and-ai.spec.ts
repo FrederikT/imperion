@@ -54,7 +54,7 @@ test('Zwei Menschen und eine KI am selben Gerät', async ({ page, request }) => 
   const human = view.players.find((p) => p.id === view.currentPlayer)!.name;
 
   // Übergabe an den Menschen, danach seine Karten und seine Mission
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog', { name: /Übergabe/ });
   await expect(dialog).toContainText(`Übergabe an ${human}`, { timeout: 30_000 });
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveCount(0);

@@ -100,81 +100,34 @@
       }
       @case ('attack') {
         @if (selection().source && selection().target) {
+          <p class="lead">
+            <strong>{{ name(selection().source) }}</strong> greift
+            <strong>{{ name(selection().target) }}</strong> an.
+          </p>
           <div class="row">
-            <span>
-              <strong>{{ name(selection().source) }}</strong> greift
-              <strong>{{ name(selection().target) }}</strong> an mit
-            </span>
-            <span class="stepper"
-              ><button
-                type="button"
-                (click)="step(dice, -1, 1, maxDice())"
-                aria-label="Ein Würfel weniger"
-              >
-                −
-              </button>
-              <output aria-live="polite">{{ dice() }} Würfel</output>
-              <button
-                type="button"
-                (click)="step(dice, 1, 1, maxDice())"
-                aria-label="Ein Würfel mehr"
-              >
-                +
-              </button></span
-            >
-            <button type="button" class="primary" (click)="attack()" [disabled]="busy()">
-              Angreifen
+            <button type="button" class="primary" (click)="openBattle.emit()" [disabled]="busy()">
+              Kampf beginnen
             </button>
             <button type="button" (click)="cancelSelection.emit()">Auswahl aufheben</button>
           </div>
         } @else if (selection().source) {
           <p class="lead">
-            Von <strong>{{ name(selection().source) }}</strong>: Wähle ein markiertes Nachbarland
-            als Ziel.
+            Von <strong>{{ name(selection().source) }}</strong> aus.
           </p>
+          <p class="hint">Wähle ein markiertes Nachbarland als Ziel.</p>
         } @else {
           <p class="hint">
             Wähle ein markiertes eigenes Land als Angriffsquelle oder beende die Angriffsphase.
           </p>
         }
-        <button type="button" (click)="act.emit({ type: 'endAttack' })" [disabled]="busy()">
-          Angriff beenden
-        </button>
+        <div class="row">
+          <button type="button" (click)="act.emit({ type: 'endAttack' })" [disabled]="busy()">
+            Angriff beenden
+          </button>
+        </div>
       }
       @case ('occupy') {
-        @if (view().occupation; as o) {
-          <div class="row">
-            <span
-              ><strong>{{ name(o.to) }}</strong> erobert! Nachrücken mit</span
-            >
-            <span class="stepper"
-              ><button
-                type="button"
-                (click)="step(count, -1, minCount(), maxCount())"
-                aria-label="Eine weniger"
-              >
-                −
-              </button>
-              <output aria-live="polite">{{ count() }}</output>
-              <button
-                type="button"
-                (click)="step(count, 1, minCount(), maxCount())"
-                aria-label="Eine mehr"
-              >
-                +
-              </button></span
-            >
-            <span>({{ o.minArmies }}–{{ o.maxArmies }})</span>
-            <button
-              type="button"
-              class="primary"
-              (click)="act.emit({ type: 'occupy', armies: count() })"
-              [disabled]="busy()"
-            >
-              Nachrücken
-            </button>
-          </div>
-        }
+        <p class="lead">Nachrücken in der Kampfansicht.</p>
       }
       @case ('fortify') {
         @if (selection().source && selection().target) {

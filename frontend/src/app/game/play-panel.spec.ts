@@ -60,37 +60,31 @@ describe('PlayPanel', () => {
     expect(actions).toEqual([{ type: 'placeArmies', territoryId: 'brazil', count: 2 }]);
   });
 
-  it('attacks with at most the dice the source allows and can end the attack', async () => {
+  it('opens the battle view once source and target are chosen, and can end the attack', async () => {
     const view = makeView({ phase: 'attack' }, { brazil: 3 });
-    const { actions, click, element } = await render(view, {
+    const { actions, click, element, fixture } = await render(view, {
       source: 'brazil',
       target: 'north-africa',
     });
+    let opened = 0;
+    fixture.componentInstance.openBattle.subscribe(() => opened++);
 
-    expect(element.querySelector('output')?.textContent).toBe('2 Würfel');
-    await click('Ein Würfel mehr'); // höchstens 2 bei 3 Einheiten
-    await click('Angreifen');
+    expect(element.textContent).toContain('greift');
+    await click('Kampf beginnen');
     await click('Angriff beenden');
 
-    expect(actions).toEqual([
-      { type: 'attack', from: 'brazil', to: 'north-africa', dice: 2 },
-      { type: 'endAttack' },
-    ]);
+    expect(opened).toBe(1);
+    expect(actions).toEqual([{ type: 'endAttack' }]);
   });
 
-  it('occupies within the allowed range', async () => {
+  it('points to the battle view while occupying', async () => {
     const view = makeView({
       phase: 'occupy',
       occupation: { from: 'brazil', to: 'north-africa', minArmies: 2, maxArmies: 4 },
     });
-    const { actions, click } = await render(view, { source: null, target: null });
-
-    for (let i = 0; i < 5; i++) {
-      await click('Eine weniger');
-    }
-    await click('Nachrücken');
-
-    expect(actions).toEqual([{ type: 'occupy', armies: 2 }]);
+    const { element } = await render(view, { source: null, target: null });
+    expect(element.textContent).toContain('Nachrücken in der Kampfansicht');
+    expect(element.querySelectorAll('button').length).toBe(0);
   });
 
   it('fortifies or ends the turn', async () => {

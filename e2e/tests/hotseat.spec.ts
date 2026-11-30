@@ -127,7 +127,7 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
   let moves = 0;
   for (let round = 0; round < 3; round++) {
     // Übergabe zu Beginn jedes Zuges: Karten und Aktionen bleiben verdeckt, bis der Spieler bestätigt
-    const dialog = page.getByRole('dialog');
+    const dialog = page.getByRole('dialog', { name: /Übergabe/ });
     await expect(dialog).toBeVisible();
     await expect(page.locator('app-play-panel')).toHaveCount(0);
     const next = await game.currentPlayer();
@@ -157,18 +157,26 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
     await game.choose(source.id);
     await game.choose(target.id);
     await expect(page.locator('app-play-panel')).toContainText('greift');
+    // Kampfansicht (Schritt 10.4): öffnen, würfeln bis erobert oder nicht mehr möglich
+    await game.button('Kampf beginnen').click();
+    const battle = page.getByRole('dialog', { name: / gegen / });
+    await expect(battle).toBeVisible();
     for (let i = 0; i < 40; i++) {
       if ((await game.phase()) !== 'Angreifen' || (await game.lands()).get(source.id)!.armies < 2) {
         break;
       }
-      await game.act(() => game.button('Angreifen').click());
-      await expect(page.locator('section.battle')).toContainText('gegen');
+      await game.act(() => battle.getByRole('button', { name: /würfeln$/i }).click());
+      await expect(battle).toContainText(/Verluste|erobert/);
     }
     if ((await game.phase()) === 'Nachrücken') {
-      await game.act(() => game.button('Nachrücken').click());
+      await game.act(() => battle.getByRole('button', { name: 'Nachrücken' }).click());
       expect((await game.lands()).get(target.id)!.owner).toBe(me);
       conquests++;
+    } else {
+      // Schließen (nur noch 1 Einheit) oder Rückzug
+      await battle.getByRole('button', { name: /^(Schließen|Rückzug)$/ }).click();
     }
+    await expect(battle).toHaveCount(0);
     await game.act(() => game.button('Angriff beenden').click());
     await expect.poll(() => game.phase()).toBe('Bewegen');
 
@@ -221,6 +229,6 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
   const status = page.locator('table.players tbody tr td:last-child');
   await expect(status.filter({ hasText: 'Sieger' })).toHaveCount(1);
   await expect(status.filter({ hasText: 'ausgeschieden' })).toHaveCount(2);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: /Übergabe/ })).toHaveCount(0);
   await expect(page.locator('app-play-panel')).toContainText('Die Partie ist beendet.');
 });

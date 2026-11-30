@@ -56,7 +56,7 @@ test('Ein Mensch gegen zwei KI-Sitze', async ({ page }) => {
 
   // Erster eigener Zug: keine Übergabe (nur ein Mensch), Verstärken, Angriff beenden, Zug beenden
   await humanTurn(page);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: /Übergabe/ })).toHaveCount(0);
   await expect.poll(() => phase(page)).toBe('Verstärken');
   const own = await page
     .locator('[data-territory]')
