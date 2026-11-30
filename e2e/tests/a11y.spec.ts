@@ -3,7 +3,8 @@ import { checkPage, contrast, unnamed } from './a11y';
 
 /**
  * Barrierefreiheit (F-57, Schritt 13.4): je Seite eine h1 und ein `main`, alle Bedienelemente und Bilder mit
- * zugänglichem Namen, Textkontrast nach WCAG 2.2 AA, Bedienung per Tastatur. Dialoge der Partie prüft hotseat.spec.
+ * zugänglichem Namen, Textkontrast nach WCAG 2.2 AA, Bedienung per Tastatur. Dialoge der Partie (Übergabe, Kampf, Ergebnis)
+ * prüft hotseat.spec, die Lobby online.spec.
  */
 
 for (const [path, heading] of [

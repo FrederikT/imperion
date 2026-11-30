@@ -169,14 +169,19 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
     await game.button('Kampf beginnen').click();
     const battle = page.getByRole('dialog', { name: / gegen / });
     await expect(battle).toBeVisible();
+    await checkContent(page, 6); // Kampfdialog vor dem ersten Wurf (F-57)
     for (let i = 0; i < 40; i++) {
       if ((await game.phase()) !== 'Angreifen' || (await game.lands()).get(source.id)!.armies < 2) {
         break;
       }
       await game.act(() => battle.getByRole('button', { name: /würfeln$/i }).click());
       await expect(battle).toContainText(/Verluste|erobert|nicht weiter angreifen/);
+      if (i === 0) {
+        await checkContent(page, 6); // Kampfdialog mit Würfelergebnis (F-57)
+      }
     }
     if ((await game.phase()) === 'Nachrücken') {
+      await checkContent(page, 6); // Kampfdialog beim Nachrücken mit Regler (F-57)
       await game.act(() => battle.getByRole('button', { name: 'Nachrücken' }).click());
       expect((await game.lands()).get(target.id)!.owner).toBe(me);
       conquests++;
