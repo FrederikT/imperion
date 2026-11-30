@@ -110,6 +110,6 @@ Engine, Server und Protokoll bleiben unverändert.
 
 | MS | Inhalt |
 |---|---|
-| M4 | Online-Lobby, Chat, getrennte Geräte; danach manuelle Verteidigerwahl (E-10). Vorab erledigt: Missbrauchsschutz und Aufbewahrung (Issue #19, [#31](https://github.com/FrederikT/conquer-rework/pull/31)); offen dafür: Limit für den Verbindungsaufbau je Adresse, verwaiste Lobbys (24 h) |
+| M4 | Online-Lobby, Chat, getrennte Geräte; danach manuelle Verteidigerwahl (E-10). Vorab erledigt: Missbrauchsschutz und Aufbewahrung (Issue #19, [#31](https://github.com/FrederikT/conquer-rework/pull/31)); Limit für den Verbindungsaufbau je Adresse (11.4) und Aufräumen verwaister Lobbys (11.1) ebenfalls erledigt |
 | M5 | Reconnect, Wiederaufnahme, KI-Übernahme |
 | M6 | Politur: Audio, Einstellungen, Übergänge, Regelseite, Credits, Barrierefreiheit vervollständigen |
