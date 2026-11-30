@@ -13,15 +13,29 @@ Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
   zeigt ein Gerät mit mehreren menschlichen Sitzen keine Hand und keine Mission (Zuschauersicht), und die
   Live-Regionen schweigen; das Protokoll enthält alle KI-Züge, angesagt wird der nächste menschliche Zugbeginn.
 
-## 2. Partie-Layout (Basis 1920×1080, proportional skaliert)
-- **Karte** zentral: 42 SVG-Länder in Spielerfarbe, Einheiten-Badges, Seewege als gestrichelte Linien.
-- **Oben links:** aktiver Spieler (Name, Farbe, Symbol), Phase.
-- **Links:** Inventar – unverteilte Einheiten, Länderzahl, Karten je Symbol, Missions-Panel (aufklappbar).
-- **Oben rechts:** Phasen-Buttons Verstärken / Angreifen / Bewegen / Zug beenden; nur aktiv, wenn erlaubt.
-- **Rechts:** Ereignisprotokoll (F-59), online zusätzlich Chat.
-- **Unten mittig:** Info zum fokussierten/überfahrenen Land.
-- **Kampf-Overlay:** Länderfarben links/rechts, Würfelwahl des Angreifers, Würfel mit Animation, danach
-  Nachrück-Schieberegler (GR-A-06).
+## 2. Partie-Layout (Gestaltung „Seekarte“, E-22, Schritte 10.1 … 10.5)
+Raster aus Kopf, linker Leiste, Karte und rechter Leiste; Vorlage `docs/design/mockups/a-seekarte.*`, Umsetzung und
+Abweichungen in `docs/design/UI_ALTERNATIVEN.md`.
+- **Kopf:** Zug, aktiver Spieler (Marke mit Farbe und Symbol, Name, „KI“), Phase; rechts die **Phasenleiste**
+  Verstärken → Angreifen → Bewegen als reine Anzeige (`occupy` zählt zu Angreifen, Pflichttausch zu Verstärken,
+  Startaufstellung und Spielende ohne Leiste). Phasenwechsel bleiben Knöpfe im Aktionsfeld („Angriff beenden“,
+  „Zug beenden“), nicht wie früher geplant Phasen-Buttons oben rechts.
+- **Linke Leiste:** Bestand (zu setzen, Länder, Einheiten, Karten je Symbol nur für das handelnde Gerät,
+  Kontinent-Übersicht mit Besitz und Bonus, F-62), geheime Mission (aufklappbar), Hand als Karteikarten mit Tausch.
+- **Karte** zentral mit Gradteilung: 42 SVG-Länder in Spielerfarbe mit Muster, Einheiten-Marken mit Symbol, Seewege,
+  Kartennetz, Kompassrose, Kontinentnamen mit Bonus. Wählbare Länder bleiben kräftig, die übrigen treten zurück;
+  Kurslinie von der Auswahl zum Ziel; Effekte aus den Ereignissen (Zahl steigt auf, Treffer, Eroberung).
+- **Unter der Karte:** Aktionsfeld (Texte und Knöpfe der Phase) und Info zum fokussierten/überfahrenen Land.
+- **Rechte Leiste:** Spielertabelle (Länderanteil als Balken, aktiver Sitz markiert) und Ereignisprotokoll (F-59);
+  online zusätzlich Chat.
+- **Kampfansicht** (Dialog): beide Länder mit Besitzer und Einheiten, Würfelwahl des Angreifers, Würfel mit
+  Rollphase und Wertung je Paar, danach Nachrück-Regler (GR-A-06). Öffnet über „Kampf beginnen“, „Rückzug“ hebt die
+  Auswahl auf.
+- **Ansage:** Kartusche am oberen Kartenrand bei Phasen- und Zugwechsel, rein dekorativ (angesagt wird über die
+  Live-Region).
+- **Übergabe:** deckender Schleier mit Spielermarke und „Ich bin …“; **Ergebnis:** Dialog mit Sieger und
+  aufgedeckten Missionen, „Neue Partie“ und „Karte ansehen“.
+- Unter 1200 px Breite: Karte über die volle Breite, die Leisten darunter.
 
 ## 3. Interaktion
 - Klick auf eigenes Land → Auswahl; gültige Ziele werden hervorgehoben (Nachbarn bzw. erreichbare Länder).

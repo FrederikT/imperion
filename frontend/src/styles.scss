@@ -294,6 +294,7 @@ input[type='range'] {
 /* Übergabe deckt alles ab: nichts von Karte und Händen bleibt sichtbar */
 .scrim.solid {
   background: var(--sea);
+  animation: none; /* sofort deckend, ohne Einblendung */
 }
 
 @keyframes fade {
