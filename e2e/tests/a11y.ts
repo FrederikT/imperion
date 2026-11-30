@@ -1,8 +1,10 @@
+import AxeBuilder from '@axe-core/playwright';
 import { Page, expect } from '@playwright/test';
 
 /**
- * Prüfungen zur Barrierefreiheit (F-57, Schritt 13.4) ohne zusätzliche Abhängigkeit: Accessibility-Baum von Chromium
- * (CDP) und berechnete Stile. Genutzt von `a11y.spec.ts`, `hotseat.spec.ts` (Dialoge) und
+ * Prüfungen zur Barrierefreiheit (F-57, Schritte 13.4 und 14.3): axe-core mit den WCAG-2.2-AA-Regeln (E-27) und eigene
+ * Prüfungen über den Accessibility-Baum von Chromium (CDP) und berechnete Stile. Die eigenen Prüfungen bleiben, weil sie
+ * zusätzlich zählen, wie viele Texte tatsächlich geprüft wurden. Genutzt von `a11y.spec.ts`, `hotseat.spec.ts` (Dialoge) und
  * `online.spec.ts` (Lobby).
  */
 
@@ -189,7 +191,17 @@ export async function checkPage(page: Page, minChecked = 5): Promise<void> {
 }
 
 /** Wie {@link checkPage}, ohne Überschrift und Landmarke (z. B. für einen offenen Dialog). */
+/** WCAG-Regeln, die axe prüft (A und AA bis 2.2). */
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/** Verstöße laut axe-core als „Regel: Ziel“ (leer, wenn alles passt). */
+export async function axeViolations(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  return violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`));
+}
+
 export async function checkContent(page: Page, minChecked = 5): Promise<void> {
+  expect(await axeViolations(page), 'Verstöße laut axe-core').toEqual([]);
   expect(await unnamed(page), 'Bedienelemente ohne Namen').toEqual([]);
   const c = await contrast(page);
   expect(c.problems, 'Texte mit zu geringem Kontrast').toEqual([]);
