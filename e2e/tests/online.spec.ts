@@ -1,4 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
+import { checkPage } from './a11y';
 
 /**
  * M4 (Schritt 11.2): zwei Geräte (getrennte Browserkontexte, also getrennter localStorage) treffen sich in einer Lobby
@@ -37,6 +38,10 @@ test('Zwei Geräte über eine Lobby in derselben Partie', async ({ browser }) =>
     await ben.getByLabel('Nachricht').fill('Hallo Anna');
     await ben.getByRole('button', { name: 'Senden' }).click();
     await expect(anna.getByRole('log')).toContainText('Ben: Hallo Anna');
+
+    // Barrierefreiheit der Lobby (F-57): Gastgeber- und Gastsicht
+    await checkPage(anna);
+    await checkPage(ben);
 
     // Start erst, wenn Ben bereit ist
     const start = anna.getByRole('button', { name: 'Partie starten' });
