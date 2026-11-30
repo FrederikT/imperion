@@ -41,6 +41,8 @@ describe('LobbyPage', () => {
         membership.set(null);
       },
       attach: async () => null,
+      chat: signal([]),
+      sendChat: async () => ({ ok: true, errorCode: null }),
     };
     const saved: [string, string[]][] = [];
     await TestBed.configureTestingModule({

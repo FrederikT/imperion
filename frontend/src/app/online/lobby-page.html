@@ -194,6 +194,8 @@
     @if (error(); as message) {
       <p class="alert warn" role="alert">{{ message }}</p>
     }
+
+    <app-chat-panel [messages]="client.chat()" [mine]="me()?.id ?? null" [send]="sendChat" />
   } @else {
     <p>Verbinde mit der Lobby …</p>
   }

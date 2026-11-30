@@ -12,6 +12,7 @@ import {
   AiStalledMessage,
   SubmitResponse,
 } from './protocol';
+import { ChatMessage, ChatResponse } from '../chat/chat-panel';
 
 /** Minimale Schnittstelle der SignalR-Verbindung (für Tests austauschbar). */
 export interface HubLike {
@@ -68,6 +69,8 @@ export class GameClient {
   readonly lastEvents = signal<GameEvent[]>([]);
   readonly log = signal<GameEvent[]>([]);
   readonly error = signal<string | null>(null);
+  /** Chat der angebundenen Partie (nur neue Nachrichten, höchstens 100, F-10). */
+  readonly chat = signal<ChatMessage[]>([]);
 
   readonly currentPlayer = computed(() => {
     const v = this.view();
@@ -136,6 +139,15 @@ export class GameClient {
       this.error.set(response.errorCode ?? 'session.notAuthorized');
     }
     return response;
+  }
+
+  /** Chatnachricht an alle Geräte der Partie (F-10). */
+  async sendChat(text: string): Promise<ChatResponse> {
+    if (!this.attached) {
+      return { ok: false, errorCode: 'session.notAuthorized' };
+    }
+    const hub = await this.connect();
+    return hub.invoke<ChatResponse>('SendChat', this.attached.gameId, text);
   }
 
   /** Sendet eine Aktion für den aktiven Sitz mit neuer actionId und der Version der aktuellen Sicht. */
@@ -207,6 +219,7 @@ export class GameClient {
     this.log.set([]);
     this.error.set(null);
     this.stalled.set(null);
+    this.chat.set([]);
   }
 
   private reloadSnapshot(): Promise<void> {
@@ -234,6 +247,11 @@ export class GameClient {
       this.state.set('connecting');
       const hub = this.createHub();
       hub.on('StateChanged', (message: StateChangedMessage) => this.applyStateChanged(message));
+      hub.on('ChatMessage', (message: ChatMessage) => {
+        if (this.attached?.gameId === message.id) {
+          this.chat.update((c) => [...c, message].slice(-100));
+        }
+      });
       hub.on('AiStalled', (message: AiStalledMessage) => {
         // Nur für die angebundene Partie: Beim Partiewechsel kann eine Meldung der vorigen noch eintreffen
         if (this.attached?.gameId === message.gameId) {

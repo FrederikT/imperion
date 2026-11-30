@@ -40,7 +40,8 @@
 | S→C | `LobbyChanged(lobby)` | an alle Mitglieder; mit `gameId` nach dem Start |
 | S→C | `LobbyClosed(lobbyId)` | letzter Mensch gegangen |
 | S→C | `LobbyRemoved(lobbyId)` | an die Verbindungen eines entfernten oder gegangenen Sitzes |
-| S→C | `ChatMessage(…)` | Chat |
+| C→S | `/hubs/lobby`: `SendChat(lobbyId, token, text)`; `/hubs/game`: `SendChat(gameId, text)` | → `{ok, errorCode}` (`chat.empty`, `chat.tooLong`, `chat.limited`) |
+| S→C | `ChatMessage({scope, id, sender, name, text, at})` | an alle Mitglieder bzw. alle verbundenen Geräte der Partie; Absender in der Partie ist der eigene (online) bzw. aktive Sitz |
 
 ## 4. Reconnect und Wiederaufnahme
 - SignalR-Auto-Reconnect; nach Wiederverbindung `Attach` + Snapshot.
@@ -65,6 +66,10 @@ Standard 10) und `Conquer:CallsPerSecond` (je Verbindung, Standard 20, Stoß bis
 sich alle Geräte das `CreateGame`-Kontingent einer Adresse; neue Verbindungen erhalten ein neues Kontingent. Für M4
 (öffentlich erreichbar) kommen ein Limit für den Verbindungsaufbau je Adresse und die Zusammenfassung von IPv6 auf /64
 hinzu.
+
+**Chat (F-10):** Text wird bereinigt (Steuerzeichen und Zeilenumbrüche zu Leerzeichen), 1–200 Zeichen, je Absender
+(Sitz, nicht Verbindung) höchstens `Conquer:ChatMessagesPer10Seconds` (Standard 5) in 10 s. Kein Verlauf auf dem Server;
+die Clients zeigen Text, nie Markup.
 
 **Lobbys (M4, ADR-0006):** `CreateLobby` teilt sich das Kontingent mit `CreateGame`; höchstens 5 offene Lobbys je
 Adresse und 500 offene je Server (gestartete zählen nicht mit, höchstens 2000 im Speicher, die ältesten fallen weg); `JoinLobby` je Adresse begrenzt (`Conquer:JoinLobbiesPerMinute`, Standard 60), damit

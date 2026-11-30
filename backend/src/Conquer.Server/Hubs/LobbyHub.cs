@@ -50,8 +50,11 @@ public sealed class LobbyConnections
 /// Jede Änderung geht als <see cref="LobbyChanged"/> an die Gruppe; ist <c>gameId</c> gesetzt, wechseln die Clients
 /// mit ihrem Token in die Partie.
 /// </summary>
-internal sealed class LobbyHub(LobbyService lobbies, LobbyConnections connections, AiDriver ai, IOptions<ConquerOptions> options) : Hub
+internal sealed class LobbyHub(LobbyService lobbies, LobbyConnections connections, AiDriver ai, ChatLimiter chat, TimeProvider clock,
+    IOptions<ConquerOptions> options) : Hub
 {
+    /// <summary>Chatnachricht an alle Mitglieder (F-10).</summary>
+    public const string ChatMessage = "ChatMessage";
     public const string LobbyChanged = "LobbyChanged";
 
     /// <summary>An die Verbindungen eines entfernten oder gegangenen Sitzes (danach keine Lobbydaten mehr).</summary>
@@ -176,6 +179,32 @@ internal sealed class LobbyHub(LobbyService lobbies, LobbyConnections connection
 
         await Publish(result.Value.Lobby).ConfigureAwait(false);
         return new LobbyActionResponse(true, null, null);
+    }
+
+    /// <summary>Chat in der Lobby (F-10): nur Mitglieder, Text geprüft, je Sitz begrenzt, kein Verlauf.</summary>
+    public async Task<ChatResponse> SendChat(Guid lobbyId, string token, string text)
+    {
+        var member = lobbies.Member(lobbyId, token);
+        if (!member.IsSuccess)
+        {
+            return new ChatResponse(false, member.Error!.Code);
+        }
+
+        var clean = Conquer.Application.Chat.ChatRules.Normalize(text);
+        if (!clean.IsSuccess)
+        {
+            return new ChatResponse(false, clean.Error!.Code);
+        }
+
+        var seat = member.Value.Lobby.Seats[member.Value.Seat];
+        if (!chat.TryAcquire($"lobby:{lobbyId:N}:{seat.Id}"))
+        {
+            return new ChatResponse(false, ChatLimiter.Limited);
+        }
+
+        var message = new Conquer.Application.Chat.ChatMessage("lobby", lobbyId, seat.Id, seat.Name, clean.Value, clock.GetUtcNow());
+        await Clients.Group(Group(lobbyId)).SendAsync(ChatMessage, message, CancellationToken.None).ConfigureAwait(false);
+        return new ChatResponse(true, null);
     }
 
     public override Task OnDisconnectedAsync(Exception? exception)

@@ -16,6 +16,7 @@ import { GameOptions } from '../core/protocol';
 import { onColor, playerColor } from '../core/theme';
 import { TokenStore } from '../core/token-store';
 import { playerSymbol } from '../map/world-map';
+import { ChatPanel } from '../chat/chat-panel';
 
 /**
  * Lobby einer Online-Partie (M4, ADR-0006): Sitze mit Farbe, Art und Bereitschaft, eigene Farbe und Bereitschaft,
@@ -24,7 +25,7 @@ import { playerSymbol } from '../map/world-map';
  */
 @Component({
   selector: 'app-lobby-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ChatPanel],
   templateUrl: './lobby-page.html',
   styleUrl: './online-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -117,6 +118,8 @@ export class LobbyPage implements OnInit {
       void this.run(() => this.client.setOptions({ ...l.options, [key]: value }));
     }
   }
+
+  readonly sendChat = (text: string) => this.client.sendChat(text);
 
   toggleReady = () => this.run(() => this.client.setReady(!this.me()?.ready));
   /** Abgelehnte Farbwahl: Auswahl auf den Stand der Lobby zurücksetzen (Review #48). */

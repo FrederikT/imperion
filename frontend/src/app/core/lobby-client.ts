@@ -2,6 +2,7 @@ import { Injectable, InjectionToken, computed, inject, signal } from '@angular/c
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { ConnectionState, HubLike } from './game-client';
 import { GameOptions } from './protocol';
+import { ChatMessage, ChatResponse } from '../chat/chat-panel';
 
 /** Sitz einer Lobby (Server: LobbySeatView); `id` ist eine stabile, nicht geheime Kennung. */
 export interface LobbySeat {
@@ -105,6 +106,8 @@ export class LobbyClient {
   readonly membership = signal<Membership | null>(null);
   /** Die Lobby wurde aufgelöst oder dieser Sitz entfernt. */
   readonly closed = signal(false);
+  /** Chat der aktuellen Lobby (nur neue Nachrichten, höchstens 100, F-10). */
+  readonly chat = signal<ChatMessage[]>([]);
 
   /** Eigener Sitz in der aktuellen Sicht (über die stabile Kennung). */
   readonly me = computed(() => {
@@ -160,6 +163,9 @@ export class LobbyClient {
     return hub.invoke<LobbySummary[]>('ListLobbies');
   }
 
+  /** Chatnachricht an alle Mitglieder (F-10). */
+  sendChat = (text: string) => this.call<ChatResponse>('SendChat', text);
+
   setReady = (ready: boolean) => this.act('SetReady', ready);
   setColor = (colorId: number) => this.act('SetColor', colorId);
   setOptions = (options: GameOptions) => this.act('SetOptions', options);
@@ -214,13 +220,20 @@ export class LobbyClient {
     }
   }
 
-  private async act(method: string, ...args: unknown[]): Promise<LobbyActionResponse> {
+  private act(method: string, ...args: unknown[]): Promise<LobbyActionResponse> {
+    return this.call<LobbyActionResponse>(method, ...args);
+  }
+
+  private async call<T extends { ok: boolean; errorCode: string | null }>(
+    method: string,
+    ...args: unknown[]
+  ): Promise<T> {
     const m = this.membership();
     if (!m) {
-      return { ok: false, errorCode: 'lobby.notMember', message: null };
+      return { ok: false, errorCode: 'lobby.notMember', message: null } as unknown as T;
     }
     const hub = await this.connect();
-    return hub.invoke<LobbyActionResponse>(method, m.lobbyId, m.token, ...args);
+    return hub.invoke<T>(method, m.lobbyId, m.token, ...args);
   }
 
   private accept(r: LobbyResponse): void {
@@ -242,6 +255,7 @@ export class LobbyClient {
     }
     this.membership.set(m);
     this.closed.set(false);
+    this.chat.set([]);
     this.lobby.set(r.lobby);
   }
 
@@ -270,6 +284,11 @@ export class LobbyClient {
       this.state.set('connecting');
       const hub = this.createHub();
       hub.on('LobbyChanged', (lobby: LobbyView) => this.onChanged(lobby));
+      hub.on('ChatMessage', (message: ChatMessage) => {
+        if (message.id === this.membership()?.lobbyId && !this.closed()) {
+          this.chat.update((c) => [...c, message].slice(-100));
+        }
+      });
       hub.on('LobbyRemoved', (lobbyId: string) => {
         if (lobbyId === this.membership()?.lobbyId) {
           this.markClosed();

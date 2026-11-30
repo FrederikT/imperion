@@ -19,7 +19,7 @@
 | F-07 | L-07 | Spielerfarbe (6, eindeutig) | TEIL | FERTIG | M1 | Farbwahl im Setup (7.8a); Eindeutigkeit prüft die Engine beim Aufbau (7.1); atomar serverseitig, zusätzlich Muster/Symbol je Spieler (Barrierefreiheit); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-08 | L-08 | Spieler entfernen | DEFEKT | FERTIG | M4 | Nur Lobby-Leiter, nur vor Spielstart; Server: nur Leiter, nur vor dem Start; UI: „Entfernen“ nur für die Leitung (11.2) |
 | F-09 | L-09 | Lobby verlassen | DEFEKT | FERTIG | M4 | Sauberes Verlassen, Leiterwechsel; Server: Verlassen mit Leiterwechsel, leere Lobby wird aufgelöst; UI: „Lobby verlassen“ (11.2) |
-| F-10 | L-10 | Chat (Lobby, Partie) | TEIL | GEPLANT | M4 | SignalR, Längenlimit, Rate-Limit, nur neue Nachrichten |
+| F-10 | L-10 | Chat (Lobby, Partie) | TEIL | FERTIG | M4 | SignalR, Längenlimit, Rate-Limit, nur neue Nachrichten; umgesetzt (11.3): Lobby und Online-Partie, 200 Zeichen, 5 Nachrichten je 10 s und Sitz, kein Verlauf, Text statt Markup |
 | F-11 | L-11 | Gemeinsamer Spielstart | TEIL | FERTIG | M1/M4 | Leiter startet; der Server lässt den Start nur zu, wenn alle bereit sind und ≥ 2 Sitze besetzt sind, und erzeugt die Aufstellung; Server: Start nur durch den Leiter, alle Menschen bereit, ≥ 2 Sitze; UI: „Bereit“, Start nur für die Leitung, danach Wechsel in die Partie (11.2); E2E mit zwei Browsern |
 | F-12 | L-12 | Länderverteilung | OK | FERTIG | M1 | GR-G-02, GR-G-03; Engine fertig (Schritt 7.1), Anzeige in der Partie (7.8b/c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-13 | L-13 | Startkontingent | DEFEKT | FERTIG | M1 | GR-G-04, GR-G-06; Engine fertig (Schritt 7.1), Anzeige in der Partie (7.8b/c); im E2E-Test der ganzen Partie geprüft (7.9) |

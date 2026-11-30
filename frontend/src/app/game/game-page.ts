@@ -27,6 +27,7 @@ import { Selection, highlightTargets, select } from './interaction';
 import { PlayPanel } from './play-panel';
 import { HandPanel } from './hand-panel';
 import { InventoryPanel, inventoryOf } from './inventory-panel';
+import { ChatPanel } from '../chat/chat-panel';
 import { PhaseBar } from './phase-bar';
 import { PhaseBanner } from './phase-banner';
 import { BattleRoll, BattleView } from './battle/battle-view';
@@ -103,6 +104,7 @@ export const ERROR_TEXTS: Record<string, string> = {
     PhaseBar,
     PhaseBanner,
     BattleView,
+    ChatPanel,
   ],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
@@ -383,6 +385,21 @@ export class GamePage implements OnInit, OnDestroy {
     const data = this.mapData();
     return v && data ? inventoryOf(v, data, this.client.canAct()) : null;
   });
+
+  /**
+   * Chat nur online (F-10): Dieses Gerät hält genau einen Sitz, und es gibt weitere Menschen. Im Hotseat sitzen alle am
+   * selben Gerät.
+   */
+  readonly showChat = computed(() => {
+    const v = this.view();
+    return (
+      this.client.seats().length === 1 &&
+      !!v &&
+      v.players.filter((p) => p.kind === 'human').length > 1
+    );
+  });
+  readonly mySeat = computed(() => String(this.client.seats()[0] ?? ''));
+  readonly sendChat = (text: string) => this.client.sendChat(text);
 
   /** Anteil der Länder je Spieler (Tuschebalken in der Spielerliste). */
   share(territories: number): number {
