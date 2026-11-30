@@ -357,11 +357,8 @@ export class GameClient {
       hub.onreconnecting(() => this.state.set('reconnecting'));
       hub.onreconnected(() => {
         this.state.set('connected');
-        if (this.attached) {
-          this.attach(this.attached.gameId, this.attached.tokens).catch(() =>
-            this.error.set('connection.lost'),
-          );
-        }
+        // wie ein eigener Neuversuch: bei Transportfehler später erneut, bei abgelehnter Partie Ende (Review #52)
+        void this.reconnect();
       });
       hub.onclose(() => {
         if (this.hub === hub) {

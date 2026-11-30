@@ -170,6 +170,19 @@ describe('GameClient', () => {
     }
   });
 
+  it('ends with a note when SignalR reconnects but the game is gone', async () => {
+    hub.responses.set('Attach', {
+      ok: false,
+      seats: [],
+      view: null,
+      errorCode: 'session.unknownGame',
+    });
+    hub.reconnected!();
+    await vi.waitFor(() => expect(client.lost()).toBe('session.unknownGame'));
+    expect(client.view()).toBeNull();
+    expect(client.canAct()).toBe(false);
+  });
+
   it('stops retrying after disconnect', async () => {
     vi.useFakeTimers();
     try {

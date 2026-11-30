@@ -98,7 +98,8 @@ button {
     transform: translateY(1px);
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     color: var(--ink-soft);
     border-color: var(--rule);
     border-style: dashed;
