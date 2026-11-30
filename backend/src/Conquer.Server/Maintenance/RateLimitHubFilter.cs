@@ -16,6 +16,7 @@ public sealed class RateLimitHubFilter : IHubFilter, IDisposable
 
     private readonly PartitionedRateLimiter<string> _createGames;
     private readonly PartitionedRateLimiter<string> _calls;
+    private readonly PartitionedRateLimiter<string> _joins;
 
     public RateLimitHubFilter(IOptions<ConquerOptions> options)
     {
@@ -23,6 +24,8 @@ public sealed class RateLimitHubFilter : IHubFilter, IDisposable
         var o = options.Value;
         _createGames = PartitionedRateLimiter.Create<string, string>(ip => RateLimitPartition.GetFixedWindowLimiter(ip, _ =>
             new FixedWindowRateLimiterOptions { PermitLimit = o.CreateGamesPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+        _joins = PartitionedRateLimiter.Create<string, string>(ip => RateLimitPartition.GetFixedWindowLimiter(ip, _ =>
+            new FixedWindowRateLimiterOptions { PermitLimit = o.JoinLobbiesPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         _calls = PartitionedRateLimiter.Create<string, string>(connection => RateLimitPartition.GetTokenBucketLimiter(connection, _ =>
             new TokenBucketRateLimiterOptions
             {
@@ -40,9 +43,15 @@ public sealed class RateLimitHubFilter : IHubFilter, IDisposable
         ArgumentNullException.ThrowIfNull(next);
 
         var context = invocationContext.Context;
-        using var lease = invocationContext.HubMethodName == nameof(GameHub.CreateGame)
-            ? _createGames.AttemptAcquire(context.GetHttpContext()?.Connection.RemoteIpAddress?.ToString() ?? "unbekannt")
-            : _calls.AttemptAcquire(context.ConnectionId);
+        // Anlegen von Partien und Lobbys teilt sich das Kontingent je Adresse (ROADMAP M4); Beitreten hat ein eigenes je
+        // Adresse, damit niemand Einladungscodes über viele Verbindungen durchprobiert (Review #47)
+        var ip = context.GetHttpContext()?.Connection.RemoteIpAddress?.ToString() ?? "unbekannt";
+        using var lease = invocationContext.HubMethodName switch
+        {
+            nameof(GameHub.CreateGame) or nameof(LobbyHub.CreateLobby) => _createGames.AttemptAcquire(ip),
+            nameof(LobbyHub.JoinLobby) => _joins.AttemptAcquire(ip),
+            _ => _calls.AttemptAcquire(context.ConnectionId),
+        };
         if (!lease.IsAcquired)
         {
             throw new HubException(ErrorMessage);
@@ -54,6 +63,7 @@ public sealed class RateLimitHubFilter : IHubFilter, IDisposable
     public void Dispose()
     {
         _createGames.Dispose();
+        _joins.Dispose();
         _calls.Dispose();
     }
 }

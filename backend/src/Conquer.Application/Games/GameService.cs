@@ -78,14 +78,26 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
 
     public MapDefinition Map { get; } = map ?? throw new ArgumentNullException(nameof(map));
 
-    /// <summary>Legt eine Partie an. Ohne <paramref name="seed"/> wird ein kryptografisch zufälliger Seed gewählt.</summary>
+    /// <summary>
+    /// Legt eine Partie an. Ohne <paramref name="seed"/> wird ein kryptografisch zufälliger Seed gewählt. Mit
+    /// <paramref name="tokenHashes"/> (Online-Lobby, ADR-0006) behalten menschliche Sitze die Hashes der Tokens, die ihre
+    /// Clients schon halten; für sie wird kein neues Token ausgegeben.
+    /// </summary>
     public async Task<Conquer.Engine.EngineResult<CreatedGame>> CreateGameAsync(
-        IReadOnlyList<SeatRequest> seats, RuleSet? rules = null, ulong? seed = null, CancellationToken cancellationToken = default)
+        IReadOnlyList<SeatRequest> seats, RuleSet? rules = null, ulong? seed = null, IReadOnlyList<string>? tokenHashes = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(seats);
+
         if (seats.Any(s => s is null || string.IsNullOrWhiteSpace(s.Name) || s.Name.Trim().Length > MaxNameLength))
         {
             return Conquer.Engine.EngineResult<CreatedGame>.Failure("game.invalidName", $"Namen sind Pflicht und höchstens {MaxNameLength} Zeichen lang (F-06).");
+        }
+
+        // ADR-0006: ein eigener Token-Hash je Mensch (Mitgliedstoken der Lobby), keine doppelten
+        if (tokenHashes is not null && !ValidTokenHashes(seats, tokenHashes))
+        {
+            return Conquer.Engine.EngineResult<CreatedGame>.Failure("game.invalidTokens", "Für jeden menschlichen Sitz ist ein eigener Token-Hash nötig.");
         }
 
         // E-20: mindestens ein Mensch; reine KI-Partien gibt es nicht (niemand würde sie bedienen)
@@ -103,9 +115,9 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
 
         // KI-Sitze spielt der Server (E-17): Sie bekommen kein ausgegebenes Token. Gespeichert wird der Hash eines
         // nie herausgegebenen Tokens, damit niemand mit ihnen eine Sicht (Hand, Mission) erhält (Review #33).
-        var tokens = seats.Select(s => s.Kind == SeatKind.Ai ? string.Empty : NewToken()).ToImmutableArray();
+        var tokens = seats.Select(s => s.Kind == SeatKind.Ai || tokenHashes is not null ? string.Empty : NewToken()).ToImmutableArray();
         var seatInfos = seats.Select((s, i) => new SeatInfo(i, s.Name.Trim(), s.Kind, s.ColorId,
-            HashToken(s.Kind == SeatKind.Ai ? NewToken() : tokens[i]))).ToImmutableArray();
+            s.Kind == SeatKind.Ai ? HashToken(NewToken()) : tokenHashes?[i] ?? HashToken(tokens[i]))).ToImmutableArray();
 
         // GR-G-07: Die Engine legt bei neutraler Armee einen zusätzlichen Sitz an; er bekommt einen Namen, aber nie ein Token.
         seatInfos = seatInfos.AddRange(setup.Value.State.Players.Skip(seats.Count)
@@ -114,6 +126,17 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
         await repository.CreateAsync(gameId, setup.Value.State, seatInfos, cancellationToken).ConfigureAwait(false);
         _sessions[gameId] = new GameSession(gameId, Map, setup.Value.State, seatInfos, repository) { LastUsed = _clock.GetUtcNow() };
         return Conquer.Engine.EngineResult<CreatedGame>.Success(new CreatedGame(gameId, tokens));
+    }
+
+    private static bool ValidTokenHashes(IReadOnlyList<SeatRequest> seats, IReadOnlyList<string> hashes)
+    {
+        if (hashes.Count != seats.Count)
+        {
+            return false;
+        }
+
+        var human = seats.Select((s, i) => (s, i)).Where(x => x.s.Kind == SeatKind.Human).Select(x => hashes[x.i]).ToList();
+        return human.All(h => !string.IsNullOrEmpty(h)) && human.Distinct(StringComparer.Ordinal).Count() == human.Count;
     }
 
     /// <summary>Sitzung aus dem Speicher oder aus der Persistenz (Wiederaufnahme nach Neustart).</summary>

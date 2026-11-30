@@ -299,7 +299,7 @@ public sealed class GameHubTests : IAsyncDisposable
         return state with { TurnOrder = [0, 1, 2], TurnIndex = current };
     }
 
-    private static void TryDelete(string path)
+    internal static void TryDelete(string path)
     {
         foreach (var file in new[] { path, path + "-shm", path + "-wal" })
         {

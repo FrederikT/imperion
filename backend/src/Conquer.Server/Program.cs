@@ -26,7 +26,9 @@ builder.Services.AddDbContextFactory<ConquerDbContext>(o =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IGameRepository, EfGameRepository>();
 builder.Services.AddSingleton<GameService>();
+builder.Services.AddSingleton<Conquer.Application.Lobbies.LobbyService>();
 builder.Services.AddSingleton<ConnectionRegistry>();
+builder.Services.AddSingleton<LobbyConnections>();
 builder.Services.AddSingleton<GameBroadcaster>();
 builder.Services.AddSingleton<AiDriver>();
 builder.Services.AddSingleton<RateLimitHubFilter>();
@@ -64,6 +66,7 @@ app.MapGet("/api/themes/{id}/colors", (string id) => id == "classic"
     : Results.NotFound());
 
 app.MapHub<GameHub>("/hubs/game");
+app.MapHub<LobbyHub>("/hubs/lobby");
 
 // NF-13: ein Prozess liefert auch das gebaute Frontend aus (Conquer:WebRoot, absolut oder relativ zum Inhaltsstamm).
 // Ohne Einstellung bleibt der Server reine API (Entwicklung mit `ng serve` und Proxy).

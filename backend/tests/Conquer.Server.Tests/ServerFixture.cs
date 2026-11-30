@@ -33,10 +33,10 @@ public sealed class ConquerFactory(string databasePath, bool allowFixedSeed = tr
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(values));
     }
 
-    public async Task<HubConnection> ConnectAsync()
+    public async Task<HubConnection> ConnectAsync(string hub = "hubs/game")
     {
         var connection = new HubConnectionBuilder()
-            .WithUrl(new Uri(Server.BaseAddress, "hubs/game"), o =>
+            .WithUrl(new Uri(Server.BaseAddress, hub), o =>
             {
                 o.HttpMessageHandlerFactory = _ => Server.CreateHandler();
                 o.Transports = HttpTransportType.LongPolling;

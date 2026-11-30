@@ -6,10 +6,11 @@ namespace Conquer.Server.Maintenance;
 
 /// <summary>
 /// Hintergrunddienst für NF-15 und Issue #19: löscht beendete Partien samt Ereignissen nach der Aufbewahrungsfrist und
-/// entlässt inaktive Sitzungen aus dem Speicher (sie werden bei Bedarf aus SQLite geladen).
+/// entlässt inaktive Sitzungen aus dem Speicher (sie werden bei Bedarf aus SQLite geladen); entfernt verwaiste Lobbys (M4).
 /// </summary>
 public sealed partial class MaintenanceService(
     GameService games,
+    Conquer.Application.Lobbies.LobbyService lobbies,
     IGameRepository repository,
     IOptions<ConquerOptions> options,
     TimeProvider clock,
@@ -27,9 +28,11 @@ public sealed partial class MaintenanceService(
         }
 
         var evicted = games.EvictIdle(TimeSpan.FromMinutes(o.SessionIdleMinutes));
-        if (deleted.Count > 0 || evicted > 0)
+        var now = clock.GetUtcNow();
+        var removedLobbies = lobbies.RemoveIdle(now - TimeSpan.FromHours(o.LobbyIdleHours), now - TimeSpan.FromMinutes(o.StartedLobbyMinutes));
+        if (deleted.Count > 0 || evicted > 0 || removedLobbies > 0)
         {
-            LogCleanup(logger, deleted.Count, evicted);
+            LogCleanup(logger, deleted.Count, evicted, removedLobbies);
         }
 
         return (deleted.Count, evicted);
@@ -58,8 +61,8 @@ public sealed partial class MaintenanceService(
         while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Wartung: {DeletedGames} beendete Partien gelöscht, {EvictedSessions} Sitzungen aus dem Speicher entlassen")]
-    private static partial void LogCleanup(ILogger logger, int deletedGames, int evictedSessions);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Wartung: {DeletedGames} beendete Partien gelöscht, {EvictedSessions} Sitzungen aus dem Speicher entlassen, {RemovedLobbies} Lobbys entfernt")]
+    private static partial void LogCleanup(ILogger logger, int deletedGames, int evictedSessions, int removedLobbies);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Wartung fehlgeschlagen")]
     private static partial void LogFailed(ILogger logger, Exception exception);
