@@ -25,8 +25,12 @@ Benutzerkonten.
 - **Regeln:** Leiter = Anleger; nur er ändert Regeln (nimmt die Bereitschaft der übrigen zurück), fügt KI-Sitze hinzu,
   entfernt Sitze und startet. Geht er, übernimmt der nächste Mensch; ohne Menschen wird die Lobby aufgelöst. Start mit
   mindestens 2 Sitzen, wenn alle Menschen bereit sind. Höchstens 6 Sitze, Farben atomar.
-- **Schutz:** Anlegen von Lobbys teilt sich mit dem Anlegen von Partien das Kontingent je Adresse; höchstens 500 Lobbys
-  je Server; unveränderte Lobbys werden nach `Conquer:LobbyIdleHours` (Standard 24) von der Wartung entfernt.
+- **Schutz:** Anlegen von Lobbys teilt sich mit dem Anlegen von Partien das Kontingent je Adresse; höchstens 5 offene
+  Lobbys je Adresse und 500 je Server; Beitreten je Adresse begrenzt. Offene Lobbys ohne Änderung entfernt die Wartung
+  nach `Conquer:LobbyIdleHours` (Standard 24), gestartete nach `Conquer:StartedLobbyMinutes` (Standard 60).
+- **Konsistenz:** Während der Start die Partie anlegt, sind Beitreten, Verlassen, Änderungen und Aufräumen gesperrt;
+  das Anlegen hängt nicht an der Verbindung des Leiters, und eine Ausnahme gibt die Lobby wieder frei. Jede Sicht trägt
+  eine Version. Entfernte und gegangene Sitze verlassen mit allen Verbindungen die Gruppe (`LobbyRemoved`).
 
 ## Konsequenzen
 - Kein Datenbankschema für Lobbys, keine Migration.

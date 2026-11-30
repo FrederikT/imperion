@@ -87,7 +87,7 @@ public sealed class LobbyTests
 
         Assert.Equal(LobbyErrors.NotLeader, _lobbies.AddAi(id, ben).Error!.Code);
         Assert.Equal(LobbyErrors.NotLeader, _lobbies.SetOptions(id, ben, new LobbyOptions()).Error!.Code);
-        Assert.Equal(LobbyErrors.NotLeader, _lobbies.RemoveSeat(id, ben, 0).Error!.Code);
+        Assert.Equal(LobbyErrors.NotLeader, _lobbies.RemoveSeat(id, ben, "x").Error!.Code);
 
         var changed = _lobbies.SetOptions(id, leader, new LobbyOptions(Victory: VictoryRule.Missions)).Value.Lobby;
         Assert.Equal(VictoryRule.Missions, changed.Options.Victory);
@@ -96,8 +96,9 @@ public sealed class LobbyTests
         var withAi = _lobbies.AddAi(id, leader).Value.Lobby;
         Assert.Equal(new LobbySeatView(2, withAi.Seats[2].Id, "KI 1", SeatKind.Ai, 3, Ready: true, Leader: false), withAi.Seats[2]);
 
-        Assert.Equal(LobbyErrors.UnknownSeat, _lobbies.RemoveSeat(id, leader, 0).Error!.Code); // eigener Sitz
-        var removed = _lobbies.RemoveSeat(id, leader, 1).Value.Lobby;
+        Assert.Equal(LobbyErrors.UnknownSeat, _lobbies.RemoveSeat(id, leader, withAi.Seats[0].Id).Error!.Code); // eigener Sitz
+        Assert.Equal(LobbyErrors.UnknownSeat, _lobbies.RemoveSeat(id, leader, "unbekannt").Error!.Code);
+        var removed = _lobbies.RemoveSeat(id, leader, withAi.Seats[1].Id).Value.Lobby;
         Assert.Equal(["Anna", "KI 1"], removed.Seats.Select(s => s.Name));
         Assert.Equal(withAi.Seats[2].Id, removed.Seats[1].Id); // Kennung bleibt, der Index verschiebt sich
         Assert.Equal(LobbyErrors.NotMember, _lobbies.SetReady(id, ben, true).Error!.Code);
@@ -110,13 +111,15 @@ public sealed class LobbyTests
         _lobbies.AddAi(id, leader);
         var ben = _lobbies.Join(code, "Ben").Value.Token!;
 
-        var after = _lobbies.Leave(id, leader).Value!;
+        var left = _lobbies.Leave(id, leader).Value;
+        var after = left.Lobby!;
+        Assert.Equal(8, left.SeatId.Length);
         Assert.Equal(["KI 1", "Ben"], after.Seats.Select(s => s.Name));
         Assert.True(after.Seats[1].Leader);
         Assert.True(after.Seats[1].Ready);
         Assert.True(_lobbies.AddAi(id, ben).IsSuccess);
 
-        Assert.Null(_lobbies.Leave(id, ben).Value); // nur noch KI-Sitze: aufgelöst
+        Assert.Null(_lobbies.Leave(id, ben).Value.Lobby); // nur noch KI-Sitze: aufgelöst
         Assert.Equal(0, _lobbies.Count);
     }
 
@@ -183,10 +186,15 @@ public sealed class LobbyTests
         _lobbies.SetReady(fresh, ben, true);
         await _lobbies.StartAsync(fresh, leader, seed: 1);
 
-        _clock.Advance(TimeSpan.FromHours(2));
-        Assert.Equal(1, _lobbies.RemoveIdle(_clock.GetUtcNow() - TimeSpan.FromHours(24)));
+        _clock.Advance(TimeSpan.FromMinutes(30));
+        var now = _clock.GetUtcNow();
+        Assert.Equal(0, _lobbies.RemoveIdle(now - TimeSpan.FromHours(24), now - TimeSpan.FromHours(1)));
+        _clock.Advance(TimeSpan.FromMinutes(90));
+        now = _clock.GetUtcNow();
+        // Die alte offene Lobby (25 h) und die gestartete (mehr als 1 h) gehen
+        Assert.Equal(2, _lobbies.RemoveIdle(now - TimeSpan.FromHours(24), now - TimeSpan.FromHours(1)));
         Assert.Equal(LobbyErrors.NotFound, _lobbies.Member(old, "x").Error!.Code);
-        Assert.True(_lobbies.Member(fresh, ben).IsSuccess);
+        Assert.Equal(LobbyErrors.NotFound, _lobbies.Member(fresh, ben).Error!.Code);
     }
 
     [Fact]
@@ -194,10 +202,154 @@ public sealed class LobbyTests
     {
         var invalid = await _games.CreateGameAsync(TestGame.Seats(2), tokenHashes: ["abc"]);
         var missing = await _games.CreateGameAsync(TestGame.Seats(2), tokenHashes: ["abc", ""]);
+        var twice = await _games.CreateGameAsync(TestGame.Seats(2), tokenHashes: ["abc", "abc"]);
 
         Assert.Equal("game.invalidTokens", invalid.Error!.Code);
         Assert.Equal("game.invalidTokens", missing.Error!.Code);
+        Assert.Equal("game.invalidTokens", twice.Error!.Code);
     }
+
+    [Fact]
+    public void EveryChangeRaisesTheVersion()
+    {
+        var created = _lobbies.Create("Anna", 1, isPublic: true).Value;
+        var token = created.Token!;
+        var id = created.Lobby.Id;
+
+        var joined = _lobbies.Join(created.Lobby.Code, "Ben").Value.Lobby;
+        var colored = _lobbies.SetColor(id, token, 4).Value.Lobby;
+
+        Assert.True(created.Lobby.Version < joined.Version);
+        Assert.True(joined.Version < colored.Version);
+        Assert.Equal(colored.Version, _lobbies.Member(id, token).Value.Lobby.Version); // Lesen ändert nichts
+    }
+
+    [Fact]
+    public void InvalidOptionsAndTooManyLobbiesPerOwnerAreRejected()
+    {
+        var bad = new LobbyOptions(Victory: (VictoryRule)99);
+        Assert.Equal(LobbyErrors.InvalidOptions, _lobbies.Create("Anna", 1, true, bad).Error!.Code);
+        var (id, _, leader) = Create();
+        Assert.Equal(LobbyErrors.InvalidOptions, _lobbies.SetOptions(id, leader, bad).Error!.Code);
+
+        for (var i = 0; i < LobbyService.MaxOpenLobbiesPerOwner; i++)
+        {
+            Assert.True(_lobbies.Create("Eva", 1, true, owner: "10.0.0.1").IsSuccess);
+        }
+
+        Assert.Equal(LobbyErrors.TooMany, _lobbies.Create("Eva", 1, true, owner: "10.0.0.1").Error!.Code);
+        Assert.True(_lobbies.Create("Udo", 1, true, owner: "10.0.0.2").IsSuccess);
+    }
+
+    [Fact]
+    public void AiNamesUseTheSmallestFreeNumber()
+    {
+        var (id, _, leader) = Create();
+        var first = _lobbies.AddAi(id, leader).Value.Lobby.Seats[1].Id;
+        _lobbies.AddAi(id, leader);
+        _lobbies.RemoveSeat(id, leader, first);
+
+        var names = _lobbies.AddAi(id, leader).Value.Lobby.Seats.Select(s => s.Name);
+
+        Assert.Equal(["Anna", "KI 2", "KI 1"], names);
+    }
+
+    [Fact]
+    public async Task TheNeutralArmyStartsOnlyWithTwoSeatsAndGetsNoToken()
+    {
+        var (id, code, anna) = Create();
+        _lobbies.AddAi(id, anna);
+        _lobbies.SetOptions(id, anna, new LobbyOptions(TwoPlayer: TwoPlayerRule.NeutralArmy));
+        var ben = _lobbies.Join(code, "Ben").Value.Token!;
+        _lobbies.SetReady(id, ben, true);
+        Assert.Equal(LobbyErrors.InvalidOptions, (await _lobbies.StartAsync(id, anna)).Error!.Code);
+
+        var aiId = _lobbies.Member(id, anna).Value.Lobby.Seats[1].Id;
+        _lobbies.RemoveSeat(id, anna, aiId);
+        var gameId = (await _lobbies.StartAsync(id, anna, seed: 9)).Value.GameId!.Value;
+        var session = (await _games.GetAsync(gameId))!;
+
+        Assert.Equal(3, session.Seats.Length); // Anna, Ben, Neutral
+        Assert.Equal(SeatKind.Neutral, session.State.Players[2].Kind);
+        Assert.Equal([0, 1], GameService.AuthorizedSeats(session, [anna, ben]).ToArray());
+        Assert.Empty(GameService.AuthorizedSeats(session, ["", "falsch"]));
+    }
+
+    [Fact]
+    public async Task AFailedStartLeavesTheLobbyUsable()
+    {
+        var games = new GameService(TestGame.Map, new ControlledRepository { Fail = true });
+        var lobbies = new LobbyService(games, _clock);
+        var created = lobbies.Create("Anna", 1, true).Value;
+        var ben = lobbies.Join(created.Lobby.Code, "Ben").Value.Token!;
+        lobbies.SetReady(created.Lobby.Id, ben, true);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => lobbies.StartAsync(created.Lobby.Id, created.Token!));
+
+        // Nicht dauerhaft „startend“: Änderungen und Aufräumen gehen weiter (Review #47)
+        Assert.True(lobbies.SetColor(created.Lobby.Id, ben, 5).IsSuccess);
+        Assert.Null(lobbies.Member(created.Lobby.Id, ben).Value.Lobby.GameId);
+    }
+
+    [Fact]
+    public async Task NobodyJoinsOrLeavesWhileTheGameIsBeingCreated()
+    {
+        var repository = new ControlledRepository { Gate = new TaskCompletionSource() };
+        var lobbies = new LobbyService(new GameService(TestGame.Map, repository), _clock);
+        var created = lobbies.Create("Anna", 1, true).Value;
+        var id = created.Lobby.Id;
+        var ben = lobbies.Join(created.Lobby.Code, "Ben").Value.Token!;
+        lobbies.SetReady(id, ben, true);
+
+        var start = lobbies.StartAsync(id, created.Token!, seed: 2);
+        await repository.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10)); // Anlegen läuft
+
+        Assert.Equal(LobbyErrors.Started, lobbies.Join(created.Lobby.Code, "Cem").Error!.Code);
+        Assert.Equal(LobbyErrors.Started, lobbies.Leave(id, ben).Error!.Code);
+        Assert.Equal(LobbyErrors.Started, (await lobbies.StartAsync(id, created.Token!)).Error!.Code);
+        Assert.Equal(0, lobbies.RemoveIdle(DateTimeOffset.MaxValue, DateTimeOffset.MaxValue));
+
+        repository.Gate.SetResult();
+        var result = await start;
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, result.Value.Seats.Length);
+    }
+}
+
+/// <summary>Repository, das beim Anlegen wartet oder wirft (Start-Nebenläufigkeit, Review #47).</summary>
+internal sealed class ControlledRepository : IGameRepository
+{
+    private readonly InMemoryGameRepository _inner = new();
+
+    public bool Fail { get; init; }
+    public TaskCompletionSource? Gate { get; init; }
+    public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public async Task CreateAsync(Guid gameId, Conquer.Engine.State.GameState state, System.Collections.Immutable.ImmutableArray<SeatInfo> seats,
+        CancellationToken cancellationToken)
+    {
+        Entered.TrySetResult();
+        if (Fail)
+        {
+            throw new InvalidOperationException("Datenbank nicht erreichbar");
+        }
+
+        if (Gate is not null)
+        {
+            await Gate.Task.ConfigureAwait(false);
+        }
+
+        await _inner.CreateAsync(gameId, state, seats, cancellationToken).ConfigureAwait(false);
+    }
+
+    public Task SaveAsync(Guid gameId, Conquer.Engine.State.GameState state, IReadOnlyList<Conquer.Engine.Events.GameEvent> events, Guid actionId,
+        CancellationToken cancellationToken) => _inner.SaveAsync(gameId, state, events, actionId, cancellationToken);
+
+    public Task<(Conquer.Engine.State.GameState State, System.Collections.Immutable.ImmutableArray<SeatInfo> Seats)?> LoadAsync(Guid gameId,
+        CancellationToken cancellationToken) => _inner.LoadAsync(gameId, cancellationToken);
+
+    public Task<IReadOnlyList<Guid>> DeleteFinishedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken) =>
+        _inner.DeleteFinishedBeforeAsync(cutoff, cancellationToken);
 }
 
 /// <summary>Einstellbare Uhr für Tests.</summary>

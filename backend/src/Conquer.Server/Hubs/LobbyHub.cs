@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using Conquer.Application.Lobbies;
 using Conquer.Engine;
@@ -22,14 +23,33 @@ public sealed record LobbyResponse(bool Ok, LobbyView? Lobby, int Seat, string? 
 public sealed record LobbyActionResponse(bool Ok, string? ErrorCode, string? Message);
 
 /// <summary>
+/// Welche Verbindung zu welchem Lobby-Sitz gehört (Review #47): Beim Entfernen oder Verlassen werden alle Verbindungen
+/// dieses Sitzes aus der Gruppe genommen, auch nach dem Neuladen oder in einem zweiten Tab.
+/// </summary>
+public sealed class LobbyConnections
+{
+    private readonly ConcurrentDictionary<string, (Guid LobbyId, string SeatId)> _connections = new();
+
+    public void Add(string connectionId, Guid lobbyId, string seatId) => _connections[connectionId] = (lobbyId, seatId);
+
+    public void Remove(string connectionId) => _connections.TryRemove(connectionId, out _);
+
+    public IReadOnlyList<string> Of(Guid lobbyId, string seatId) =>
+        [.. _connections.Where(kv => kv.Value.LobbyId == lobbyId && kv.Value.SeatId == seatId).Select(kv => kv.Key)];
+}
+
+/// <summary>
 /// SignalR-Hub für Lobbys (MULTIPLAYER §2, ADR-0006). Lobbydaten sind für alle Mitglieder gleich und enthalten keine
 /// Geheimnisse; verteilt wird daher über eine SignalR-Gruppe je Lobby (anders als die je Sitz gefilterten Partien).
 /// Jede Änderung geht als <see cref="LobbyChanged"/> an die Gruppe; ist <c>gameId</c> gesetzt, wechseln die Clients
 /// mit ihrem Token in die Partie.
 /// </summary>
-internal sealed class LobbyHub(LobbyService lobbies, AiDriver ai, IOptions<ConquerOptions> options) : Hub
+internal sealed class LobbyHub(LobbyService lobbies, LobbyConnections connections, AiDriver ai, IOptions<ConquerOptions> options) : Hub
 {
     public const string LobbyChanged = "LobbyChanged";
+
+    /// <summary>An die Verbindungen eines entfernten oder gegangenen Sitzes (danach keine Lobbydaten mehr).</summary>
+    public const string LobbyRemoved = "LobbyRemoved";
 
     /// <summary>Die Lobby gibt es nicht mehr (letzter Mensch gegangen).</summary>
     public const string LobbyClosed = "LobbyClosed";
@@ -37,10 +57,10 @@ internal sealed class LobbyHub(LobbyService lobbies, AiDriver ai, IOptions<Conqu
     public async Task<LobbyResponse> CreateLobby(CreateLobbyRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var result = lobbies.Create(request.Name, request.ColorId, request.Public, request.Options);
+        var result = lobbies.Create(request.Name, request.ColorId, request.Public, request.Options, Context.GetHttpContext()?.Connection.RemoteIpAddress?.ToString());
         if (result.IsSuccess)
         {
-            await Groups.AddToGroupAsync(Context.ConnectionId, Group(result.Value.Lobby.Id), Context.ConnectionAborted).ConfigureAwait(false);
+            await Enter(result.Value).ConfigureAwait(false);
         }
 
         return LobbyResponse.From(result);
@@ -51,7 +71,7 @@ internal sealed class LobbyHub(LobbyService lobbies, AiDriver ai, IOptions<Conqu
         var result = lobbies.Join(code, name);
         if (result.IsSuccess)
         {
-            await Groups.AddToGroupAsync(Context.ConnectionId, Group(result.Value.Lobby.Id), Context.ConnectionAborted).ConfigureAwait(false);
+            await Enter(result.Value).ConfigureAwait(false);
             await Publish(result.Value.Lobby).ConfigureAwait(false);
         }
 
@@ -64,7 +84,7 @@ internal sealed class LobbyHub(LobbyService lobbies, AiDriver ai, IOptions<Conqu
         var result = lobbies.Member(lobbyId, token);
         if (result.IsSuccess)
         {
-            await Groups.AddToGroupAsync(Context.ConnectionId, Group(lobbyId), Context.ConnectionAborted).ConfigureAwait(false);
+            await Enter(result.Value).ConfigureAwait(false);
         }
 
         return LobbyResponse.From(result);
@@ -81,7 +101,17 @@ internal sealed class LobbyHub(LobbyService lobbies, AiDriver ai, IOptions<Conqu
 
     public Task<LobbyActionResponse> AddAi(Guid lobbyId, string token) => Apply(lobbies.AddAi(lobbyId, token));
 
-    public Task<LobbyActionResponse> RemoveSeat(Guid lobbyId, string token, int seat) => Apply(lobbies.RemoveSeat(lobbyId, token, seat));
+    /// <summary>Entfernt den Sitz mit der Kennung <paramref name="seatId"/> (nicht den Index, Review #47).</summary>
+    public async Task<LobbyActionResponse> RemoveSeat(Guid lobbyId, string token, string seatId)
+    {
+        var result = lobbies.RemoveSeat(lobbyId, token, seatId);
+        if (result.IsSuccess)
+        {
+            await Expel(lobbyId, seatId).ConfigureAwait(false);
+        }
+
+        return await Apply(result).ConfigureAwait(false);
+    }
 
     public async Task<LobbyActionResponse> LeaveLobby(Guid lobbyId, string token)
     {
@@ -91,14 +121,14 @@ internal sealed class LobbyHub(LobbyService lobbies, AiDriver ai, IOptions<Conqu
             return new LobbyActionResponse(false, result.Error!.Code, result.Error.Message);
         }
 
-        await Groups.RemoveFromGroupAsync(Context.ConnectionId, Group(lobbyId), Context.ConnectionAborted).ConfigureAwait(false);
-        if (result.Value is { } view)
+        await Expel(lobbyId, result.Value.SeatId).ConfigureAwait(false);
+        if (result.Value.Lobby is { } view)
         {
             await Publish(view).ConfigureAwait(false);
         }
         else
         {
-            await Clients.Group(Group(lobbyId)).SendAsync(LobbyClosed, lobbyId, Context.ConnectionAborted).ConfigureAwait(false);
+            await Clients.Group(Group(lobbyId)).SendAsync(LobbyClosed, lobbyId, CancellationToken.None).ConfigureAwait(false);
         }
 
         return new LobbyActionResponse(true, null, null);
@@ -112,7 +142,7 @@ internal sealed class LobbyHub(LobbyService lobbies, AiDriver ai, IOptions<Conqu
             return new LobbyActionResponse(false, "game.fixedSeedNotAllowed", "Fester Seed ist nur in Entwicklung erlaubt.");
         }
 
-        var result = await lobbies.StartAsync(lobbyId, token, seed, Context.ConnectionAborted).ConfigureAwait(false);
+        var result = await lobbies.StartAsync(lobbyId, token, seed).ConfigureAwait(false);
         if (!result.IsSuccess)
         {
             return new LobbyActionResponse(false, result.Error!.Code, result.Error.Message);
@@ -134,8 +164,32 @@ internal sealed class LobbyHub(LobbyService lobbies, AiDriver ai, IOptions<Conqu
         return new LobbyActionResponse(true, null, null);
     }
 
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        connections.Remove(Context.ConnectionId);
+        return base.OnDisconnectedAsync(exception);
+    }
+
+    private async Task Enter(LobbyMembership membership)
+    {
+        connections.Add(Context.ConnectionId, membership.Lobby.Id, membership.Lobby.Seats[membership.Seat].Id);
+        await Groups.AddToGroupAsync(Context.ConnectionId, Group(membership.Lobby.Id), Context.ConnectionAborted).ConfigureAwait(false);
+    }
+
+    /// <summary>Nimmt alle Verbindungen eines Sitzes aus der Gruppe und teilt es ihnen mit.</summary>
+    private async Task Expel(Guid lobbyId, string seatId)
+    {
+        foreach (var id in connections.Of(lobbyId, seatId))
+        {
+            connections.Remove(id);
+            await Groups.RemoveFromGroupAsync(id, Group(lobbyId), CancellationToken.None).ConfigureAwait(false);
+            await Clients.Client(id).SendAsync(LobbyRemoved, lobbyId, CancellationToken.None).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Verteilen ohne das Abbruch-Token des Aufrufers: Trennt er gleich danach, kommt die Änderung trotzdem an.</summary>
     private Task Publish(LobbyView lobby) =>
-        Clients.Group(Group(lobby.Id)).SendAsync(LobbyChanged, lobby, Context.ConnectionAborted);
+        Clients.Group(Group(lobby.Id)).SendAsync(LobbyChanged, lobby, CancellationToken.None);
 
     internal static string Group(Guid lobbyId) => $"lobby:{lobbyId:N}";
 }

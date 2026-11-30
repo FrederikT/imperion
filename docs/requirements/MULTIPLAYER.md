@@ -13,12 +13,15 @@
 - Anlegen → Einladungscode (6 Zeichen, ohne verwechselbare Zeichen) und Lobby-Leiter.
 - Beitreten per Code oder aus der Liste offener Lobbys; max. 6 Sitze; Farbwahl atomar.
 - Leiter kann vor Start Sitze entfernen und KI-Sitze hinzufügen. Verlässt der Leiter die Lobby, übernimmt der
-  nächste Sitz.
+  nächste **menschliche** Sitz (KI-Sitze leiten nicht); ohne Menschen wird die Lobby aufgelöst.
 - Start durch den Leiter, sobald ≥ 2 Sitze besetzt sind und alle Menschen „bereit“ sind. Der **Server** erzeugt
   die Startaufstellung (ein Zustand für alle, Gegenmittel zu M-5).
 - Umsetzung (ADR-0006): Lobbys nur im Speicher; das Mitgliedstoken aus Anlegen/Beitreten wird beim Start das
   Sitzungstoken desselben Sitzes. Der Leiter ist immer bereit; Regeländerungen nehmen die Bereitschaft der übrigen
-  zurück. Verwaiste Lobbys verschwinden nach 24 h ohne Änderung.
+  zurück. Verwaiste Lobbys verschwinden nach 24 h ohne Änderung, gestartete nach 60 min (sie dienen nur noch dem
+  Neuladen). Jede Sicht trägt eine Version; Clients verwerfen ältere Stände. Entfernte oder gegangene Sitze verlassen
+  mit allen ihren Verbindungen die Gruppe und erhalten `LobbyRemoved`. Während der Start die Partie anlegt, sind
+  Beitreten, Verlassen und Änderungen gesperrt.
 
 ## 3. Hub-Schnittstelle (Entwurf)
 
@@ -36,6 +39,7 @@
 | C→S | `/hubs/lobby`: `SetReady`, `SetColor`, `SetOptions`, `AddAi`, `RemoveSeat`, `LeaveLobby`, `StartLobby(lobbyId, token, seed?)` | → `{ok, errorCode}`; Änderungen kommen als `LobbyChanged` |
 | S→C | `LobbyChanged(lobby)` | an alle Mitglieder; mit `gameId` nach dem Start |
 | S→C | `LobbyClosed(lobbyId)` | letzter Mensch gegangen |
+| S→C | `LobbyRemoved(lobbyId)` | an die Verbindungen eines entfernten oder gegangenen Sitzes |
 | S→C | `ChatMessage(…)` | Chat |
 
 ## 4. Reconnect und Wiederaufnahme
@@ -61,6 +65,10 @@ Standard 10) und `Conquer:CallsPerSecond` (je Verbindung, Standard 20, Stoß bis
 sich alle Geräte das `CreateGame`-Kontingent einer Adresse; neue Verbindungen erhalten ein neues Kontingent. Für M4
 (öffentlich erreichbar) kommen ein Limit für den Verbindungsaufbau je Adresse und die Zusammenfassung von IPv6 auf /64
 hinzu.
+
+**Lobbys (M4, ADR-0006):** `CreateLobby` teilt sich das Kontingent mit `CreateGame`; höchstens 5 offene Lobbys je
+Adresse und 500 je Server; `JoinLobby` je Adresse begrenzt (`Conquer:JoinLobbiesPerMinute`, Standard 60), damit
+Einladungscodes nicht über viele Verbindungen durchprobiert werden.
 
 **Nachtrag (15.11.2026, Review #35):** Hält eine Verbindung mehrere Sitze (Hotseat) und ist keiner davon am Zug
 (z. B. eine KI zieht), erhält sie die Zuschauersicht ohne Hand und Mission. Hält sie genau einen Sitz (online), sieht

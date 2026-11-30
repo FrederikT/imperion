@@ -28,7 +28,8 @@ public sealed partial class MaintenanceService(
         }
 
         var evicted = games.EvictIdle(TimeSpan.FromMinutes(o.SessionIdleMinutes));
-        var removedLobbies = lobbies.RemoveIdle(clock.GetUtcNow() - TimeSpan.FromHours(o.LobbyIdleHours));
+        var now = clock.GetUtcNow();
+        var removedLobbies = lobbies.RemoveIdle(now - TimeSpan.FromHours(o.LobbyIdleHours), now - TimeSpan.FromMinutes(o.StartedLobbyMinutes));
         if (deleted.Count > 0 || evicted > 0 || removedLobbies > 0)
         {
             LogCleanup(logger, deleted.Count, evicted, removedLobbies);

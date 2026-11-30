@@ -42,9 +42,17 @@ public sealed class ConquerOptions
     [System.ComponentModel.DataAnnotations.Range(1, 3650)]
     public int FinishedGameRetentionDays { get; set; } = 30;
 
-    /// <summary>ROADMAP M4: Lobbys ohne Änderung (verwaist oder gestartet) nach so vielen Stunden entfernen.</summary>
+    /// <summary>ROADMAP M4: offene Lobbys ohne Änderung nach so vielen Stunden entfernen (verwaist).</summary>
     [System.ComponentModel.DataAnnotations.Range(1, 720)]
     public int LobbyIdleHours { get; set; } = 24;
+
+    /// <summary>Gestartete Lobbys (nur noch zum Neuladen) nach so vielen Minuten entfernen (Review #47).</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, 1440)]
+    public int StartedLobbyMinutes { get; set; } = 60;
+
+    /// <summary>Beitrittsversuche je IP-Adresse und Minute (Codes nicht durchprobieren, Review #47).</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, 100_000)]
+    public int JoinLobbiesPerMinute { get; set; } = 60;
 
     /// <summary>Abstand der Wartungsdurchläufe.</summary>
     [System.ComponentModel.DataAnnotations.Range(1, 1440)]

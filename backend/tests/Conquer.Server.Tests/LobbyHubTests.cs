@@ -79,8 +79,8 @@ public sealed class LobbyHubTests : IAsyncDisposable
         var id = lobby.GetProperty("id").GetGuid();
 
         await using var reloaded = await _factory.ConnectAsync("hubs/lobby");
-        var closed = new TaskCompletionSource<Guid>();
-        reloaded.On<Guid>(LobbyHub.LobbyClosed, x => closed.TrySetResult(x));
+        var removed = new TaskCompletionSource<Guid>();
+        reloaded.On<Guid>(LobbyHub.LobbyRemoved, x => removed.TrySetResult(x));
         var (again, noToken, seat) = await OkAsync(reloaded.InvokeAsync<JsonElement>("AttachLobby", id, token));
         Assert.Equal(lobby.GetProperty("code").GetString(), again.GetProperty("code").GetString());
         Assert.Equal(0, seat);
@@ -90,8 +90,41 @@ public sealed class LobbyHubTests : IAsyncDisposable
         Assert.Equal("lobby.notMember", stranger.GetProperty("errorCode").GetString());
 
         Assert.True((await anna.InvokeAsync<JsonElement>("LeaveLobby", id, token)).GetProperty("ok").GetBoolean());
-        Assert.Equal(id, await closed.Task.WaitAsync(TimeSpan.FromSeconds(10)));
+        // Auch die zweite Verbindung desselben Sitzes (Neuladen) erfährt es und verlässt die Gruppe (Review #47)
+        Assert.Equal(id, await removed.Task.WaitAsync(TimeSpan.FromSeconds(10)));
         Assert.Empty((await anna.InvokeAsync<JsonElement>("ListLobbies")).EnumerateArray());
+    }
+
+    [Fact]
+    public async Task ARemovedSeatLeavesTheGroupAndSeesNoFurtherChanges()
+    {
+        await using var anna = await _factory.ConnectAsync("hubs/lobby");
+        await using var ben = await _factory.ConnectAsync("hubs/lobby");
+        var (lobby, annaToken, _) = await OkAsync(Create(anna));
+        var id = lobby.GetProperty("id").GetGuid();
+        var (joined, _, seat) = await OkAsync(ben.InvokeAsync<JsonElement>("JoinLobby", lobby.GetProperty("code").GetString(), "Ben"));
+        var benSeatId = joined.GetProperty("seats")[seat].GetProperty("id").GetString();
+        var removed = new TaskCompletionSource<Guid>();
+        var benSaw = 0;
+        ben.On<Guid>(LobbyHub.LobbyRemoved, x => removed.TrySetResult(x));
+        ben.On<JsonElement>(LobbyHub.LobbyChanged, _ => Interlocked.Increment(ref benSaw));
+        var annaSaw = new TaskCompletionSource<JsonElement>();
+        anna.On<JsonElement>(LobbyHub.LobbyChanged, l =>
+        {
+            if (l.GetProperty("seats").GetArrayLength() == 2 && l.GetProperty("seats")[1].GetProperty("kind").GetString() == "ai")
+            {
+                annaSaw.TrySetResult(l);
+            }
+        });
+
+        Assert.True((await anna.InvokeAsync<JsonElement>("RemoveSeat", id, annaToken, benSeatId)).GetProperty("ok").GetBoolean());
+        Assert.Equal(id, await removed.Task.WaitAsync(TimeSpan.FromSeconds(10)));
+        var before = Volatile.Read(ref benSaw);
+        Assert.True((await anna.InvokeAsync<JsonElement>("AddAi", id, annaToken)).GetProperty("ok").GetBoolean());
+        var after = await annaSaw.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.True(after.GetProperty("version").GetInt64() > lobby.GetProperty("version").GetInt64());
+        Assert.Equal(before, Volatile.Read(ref benSaw)); // Ben bekommt keine Lobbydaten mehr
     }
 
     [Fact]

@@ -24,7 +24,15 @@ public sealed record LobbyOptions(
 public sealed record LobbySeatView(int Index, string Id, string Name, SeatKind Kind, int ColorId, bool Ready, bool Leader);
 
 /// <summary>Öffentliche Sicht einer Lobby; <paramref name="GameId"/> ist gesetzt, sobald die Partie gestartet ist.</summary>
-public sealed record LobbyView(Guid Id, string Code, bool Public, LobbyOptions Options, ImmutableArray<LobbySeatView> Seats, Guid? GameId);
+/// <summary>
+/// Öffentliche Sicht einer Lobby. <paramref name="Version"/> steigt mit jeder Änderung (Clients verwerfen ältere Stände,
+/// die Verteilung kann sich überholen); <paramref name="GameId"/> ist gesetzt, sobald die Partie gestartet ist.
+/// </summary>
+public sealed record LobbyView(Guid Id, string Code, bool Public, LobbyOptions Options, ImmutableArray<LobbySeatView> Seats, Guid? GameId,
+    long Version);
+
+/// <summary>Ergebnis von <see cref="LobbyService.Leave"/>: neue Sicht (<c>null</c> = aufgelöst) und die Kennung des gegangenen Sitzes.</summary>
+public sealed record LobbyLeft(LobbyView? Lobby, string SeatId);
 
 /// <summary>Eintrag der Liste offener Lobbys (F-04).</summary>
 public sealed record LobbySummary(Guid Id, string Code, string Leader, int Seats, LobbyOptions Options);
@@ -47,6 +55,7 @@ public static class LobbyErrors
     public const string NotReady = "lobby.notReady";
     public const string UnknownSeat = "lobby.unknownSeat";
     public const string TooMany = "lobby.tooMany";
+    public const string InvalidOptions = "lobby.invalidOptions";
 }
 
 /// <summary>
@@ -61,6 +70,9 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
 
     /// <summary>Höchstzahl gleichzeitiger Lobbys je Server (Missbrauchsschutz).</summary>
     public const int MaxLobbies = 500;
+
+    /// <summary>Höchstzahl offener (nicht gestarteter) Lobbys je Anleger-Adresse (Review #47: kein Auffüllen aller Plätze).</summary>
+    public const int MaxOpenLobbiesPerOwner = 5;
 
     /// <summary>Zeichen des Einladungscodes ohne verwechselbare (0/O, 1/I/L).</summary>
     public const string CodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -84,7 +96,8 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
         }
     }
 
-    public EngineResult<LobbyMembership> Create(string name, int colorId, bool isPublic, LobbyOptions? options = null)
+    /// <param name="owner">Kennung des Anlegers für die Grenze je Adresse (Server: IP-Adresse); <c>null</c> = ohne Grenze.</param>
+    public EngineResult<LobbyMembership> Create(string name, int colorId, bool isPublic, LobbyOptions? options = null, string? owner = null)
     {
         if (!ValidName(name))
         {
@@ -96,15 +109,21 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
             return Fail(LobbyErrors.InvalidColor, "Unbekannte Farbe.");
         }
 
+        if (!ValidOptions(options ?? new LobbyOptions()))
+        {
+            return Fail(LobbyErrors.InvalidOptions, "Unbekannte Regeloption.");
+        }
+
         lock (_gate)
         {
-            if (_lobbies.Count >= MaxLobbies)
+            if (_lobbies.Count >= MaxLobbies
+                || (owner is not null && _lobbies.Values.Count(l => l.Owner == owner && l.GameId is null) >= MaxOpenLobbiesPerOwner))
             {
                 return Fail(LobbyErrors.TooMany, "Zu viele offene Lobbys, bitte später erneut versuchen.");
             }
 
             var token = GameService.NewToken();
-            var lobby = new Lobby(Guid.NewGuid(), NewCode(), isPublic, options ?? new LobbyOptions(), _clock.GetUtcNow());
+            var lobby = new Lobby(Guid.NewGuid(), NewCode(), isPublic, options ?? new LobbyOptions(), _clock.GetUtcNow()) { Owner = owner };
             lobby.Seats.Add(new Seat(name.Trim(), SeatKind.Human, colorId, GameService.HashToken(token)) { Ready = true });
             lobby.LeaderHash = lobby.Seats[0].TokenHash;
             _lobbies[lobby.Id] = lobby;
@@ -128,7 +147,8 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
                 return Fail(LobbyErrors.NotFound, "Keine Lobby mit diesem Code.");
             }
 
-            if (lobby.GameId is not null)
+            // Auch während des Starts nicht: Der Sitz fehlte sonst in der Partie (Review #47)
+            if (lobby.GameId is not null || lobby.Starting)
             {
                 return Fail(LobbyErrors.Started, "Die Partie hat schon begonnen.");
             }
@@ -190,6 +210,11 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
     public EngineResult<LobbyMembership> SetOptions(Guid lobbyId, string token, LobbyOptions options) =>
         WithLeader(lobbyId, token, (lobby, seat) =>
         {
+            if (!ValidOptions(options ?? new LobbyOptions()))
+            {
+                return Fail(LobbyErrors.InvalidOptions, "Unbekannte Regeloption.");
+            }
+
             lobby.Options = options ?? new LobbyOptions();
             foreach (var s in lobby.Seats.Where((_, i) => i != seat && lobby.Seats[i].Kind == SeatKind.Human))
             {
@@ -208,16 +233,21 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
                 return Fail(LobbyErrors.Full, "Die Lobby ist voll.");
             }
 
-            var number = lobby.Seats.Count(s => s.Kind == SeatKind.Ai) + 1;
+            // Kleinste freie Nummer (nach dem Entfernen von „KI 1“ entsteht kein zweites „KI 2“)
+            var number = Enumerable.Range(1, MaxSeats).First(n => lobby.Seats.All(s => s.Name != $"KI {n}"));
             lobby.Seats.Add(new Seat($"KI {number}", SeatKind.Ai, FreeColor(lobby), string.Empty) { Ready = true });
             return Ok(lobby, seat);
         });
 
-    /// <summary>Nur der Leiter, nur vor dem Start (F-08); den eigenen Sitz verlässt er über <see cref="Leave"/>.</summary>
-    public EngineResult<LobbyMembership> RemoveSeat(Guid lobbyId, string token, int index) =>
+    /// <summary>
+    /// Nur der Leiter, nur vor dem Start (F-08); den eigenen Sitz verlässt er über <see cref="Leave"/>. Der Sitz wird über
+    /// seine stabile Kennung bestimmt, nicht über den Index (der verschiebt sich, wenn jemand geht, Review #47).
+    /// </summary>
+    public EngineResult<LobbyMembership> RemoveSeat(Guid lobbyId, string token, string seatId) =>
         WithLeader(lobbyId, token, (lobby, seat) =>
         {
-            if (index < 0 || index >= lobby.Seats.Count || index == seat)
+            var index = lobby.Seats.FindIndex(s => s.Id == seatId);
+            if (index < 0 || index == seat)
             {
                 return Fail(LobbyErrors.UnknownSeat, "Diesen Sitz gibt es nicht.");
             }
@@ -230,33 +260,35 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
     /// Verlassen vor dem Start (F-09). Geht der Leiter, übernimmt der nächste Mensch; ohne Menschen wird die Lobby
     /// aufgelöst. Liefert die neue Sicht oder <c>null</c>, wenn die Lobby nicht mehr besteht.
     /// </summary>
-    public EngineResult<LobbyView?> Leave(Guid lobbyId, string token)
+    public EngineResult<LobbyLeft> Leave(Guid lobbyId, string token)
     {
         lock (_gate)
         {
             if (!_lobbies.TryGetValue(lobbyId, out var lobby))
             {
-                return EngineResult<LobbyView?>.Failure(LobbyErrors.NotFound, "Lobby nicht gefunden.");
+                return EngineResult<LobbyLeft>.Failure(LobbyErrors.NotFound, "Lobby nicht gefunden.");
             }
 
             var seat = SeatOf(lobby, token);
             if (seat < 0)
             {
-                return EngineResult<LobbyView?>.Failure(LobbyErrors.NotMember, "Kein Mitglied dieser Lobby.");
+                return EngineResult<LobbyLeft>.Failure(LobbyErrors.NotMember, "Kein Mitglied dieser Lobby.");
             }
 
-            if (lobby.GameId is not null)
+            // Auch während des Starts nicht: Die Partie hätte sonst einen Sitz, den niemand bedient (Review #47)
+            if (lobby.GameId is not null || lobby.Starting)
             {
-                return EngineResult<LobbyView?>.Failure(LobbyErrors.Started, "Die Partie hat schon begonnen.");
+                return EngineResult<LobbyLeft>.Failure(LobbyErrors.Started, "Die Partie hat schon begonnen.");
             }
 
+            var seatId = lobby.Seats[seat].Id;
             var wasLeader = IsLeader(lobby, seat);
             lobby.Seats.RemoveAt(seat);
             var next = lobby.Seats.FirstOrDefault(s => s.Kind == SeatKind.Human);
             if (next is null)
             {
                 _lobbies.Remove(lobbyId);
-                return EngineResult<LobbyView?>.Success(null);
+                return EngineResult<LobbyLeft>.Success(new LobbyLeft(null, seatId));
             }
 
             if (wasLeader)
@@ -266,15 +298,16 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
             }
 
             Touch(lobby);
-            return EngineResult<LobbyView?>.Success(View(lobby));
+            return EngineResult<LobbyLeft>.Success(new LobbyLeft(View(lobby), seatId));
         }
     }
 
     /// <summary>
     /// Start durch den Leiter (F-11): mindestens 2 Sitze, alle Menschen bereit. Die Partie bekommt die Sitze in
-    /// Lobby-Reihenfolge; die Mitgliedstoken werden zu ihren Sitzungstoken.
+    /// Lobby-Reihenfolge; die Mitgliedstoken werden zu ihren Sitzungstoken. Das Anlegen hängt nicht an der Verbindung des
+    /// Leiters (kein Abbruch-Token), und nach jedem Ausgang, auch einer Ausnahme, ist die Lobby wieder bedienbar.
     /// </summary>
-    public async Task<EngineResult<LobbyView>> StartAsync(Guid lobbyId, string token, ulong? seed = null, CancellationToken cancellationToken = default)
+    public async Task<EngineResult<LobbyView>> StartAsync(Guid lobbyId, string token, ulong? seed = null)
     {
         ImmutableArray<SeatRequest> requests;
         ImmutableArray<string> hashes;
@@ -307,20 +340,40 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
                 return EngineResult<LobbyView>.Failure(LobbyErrors.NotReady, "Noch nicht alle sind bereit.");
             }
 
+            if (lobby.Options.TwoPlayer == TwoPlayerRule.NeutralArmy && lobby.Seats.Count != 2)
+            {
+                return EngineResult<LobbyView>.Failure(LobbyErrors.InvalidOptions, "Die neutrale Armee gibt es nur bei zwei Sitzen.");
+            }
+
             lobby.Starting = true; // zweiter Start während des Anlegens: abgelehnt
             requests = [.. lobby.Seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId))];
             hashes = [.. lobby.Seats.Select(s => s.TokenHash)];
             rules = lobby.Options.ToRuleSet();
         }
 
-        var created = await games.CreateGameAsync(requests, rules, seed, hashes, cancellationToken).ConfigureAwait(false);
+        EngineResult<CreatedGame>? created = null;
+        try
+        {
+            created = await games.CreateGameAsync(requests, rules, seed, hashes, CancellationToken.None).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (created is null)
+            {
+                lock (_gate)
+                {
+                    if (_lobbies.TryGetValue(lobbyId, out var failed))
+                    {
+                        failed.Starting = false; // Ausnahme beim Anlegen: Lobby wieder freigeben (Review #47)
+                    }
+                }
+            }
+        }
+
         lock (_gate)
         {
-            if (!_lobbies.TryGetValue(lobbyId, out var lobby))
-            {
-                return EngineResult<LobbyView>.Failure(LobbyErrors.NotFound, "Lobby nicht gefunden.");
-            }
-
+            // Während des Starts sind Beitreten, Verlassen und Aufräumen gesperrt: Die Lobby besteht noch
+            var lobby = _lobbies[lobbyId];
             lobby.Starting = false;
             if (!created.IsSuccess)
             {
@@ -335,14 +388,16 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
     }
 
     /// <summary>
-    /// Aufräumen (ROADMAP M4): entfernt Lobbys, die seit <paramref name="cutoff"/> unverändert sind (verwaist oder
-    /// gestartet). Liefert die Anzahl.
+    /// Aufräumen (ROADMAP M4): entfernt offene Lobbys, die seit <paramref name="openCutoff"/> unverändert sind, und
+    /// gestartete seit <paramref name="startedCutoff"/> (sie dienen nur noch dem Neuladen). Liefert die Anzahl.
     /// </summary>
-    public int RemoveIdle(DateTimeOffset cutoff)
+    public int RemoveIdle(DateTimeOffset openCutoff, DateTimeOffset startedCutoff)
     {
         lock (_gate)
         {
-            var ids = _lobbies.Values.Where(l => l.LastActivity < cutoff && !l.Starting).Select(l => l.Id).ToList();
+            var ids = _lobbies.Values
+                .Where(l => !l.Starting && l.LastActivity < (l.GameId is null ? openCutoff : startedCutoff))
+                .Select(l => l.Id).ToList();
             foreach (var id in ids)
             {
                 _lobbies.Remove(id);
@@ -381,13 +436,18 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
             if (mutates && result.IsSuccess)
             {
                 Touch(lobby);
+                result = Ok(lobby, result.Value.Seat); // Sicht mit der neuen Version
             }
 
             return result;
         }
     }
 
-    private void Touch(Lobby lobby) => lobby.LastActivity = _clock.GetUtcNow();
+    private void Touch(Lobby lobby)
+    {
+        lobby.LastActivity = _clock.GetUtcNow();
+        lobby.Version++;
+    }
 
     private static int SeatOf(Lobby lobby, string token)
     {
@@ -406,6 +466,9 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
 
     private static int FreeColor(Lobby lobby) => Colors.First(c => lobby.Seats.All(s => s.ColorId != c));
 
+    private static bool ValidOptions(LobbyOptions o) =>
+        Enum.IsDefined(o.Victory) && Enum.IsDefined(o.CardValues) && Enum.IsDefined(o.Jokers) && Enum.IsDefined(o.TwoPlayer);
+
     private static bool ValidName(string name) =>
         !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= GameService.MaxNameLength;
 
@@ -423,7 +486,7 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
 
     private static LobbyView View(Lobby lobby) => new(lobby.Id, lobby.Code, lobby.Public, lobby.Options,
         [.. lobby.Seats.Select((s, i) => new LobbySeatView(i, s.Id, s.Name, s.Kind, s.ColorId, s.Ready, s.TokenHash == lobby.LeaderHash))],
-        lobby.GameId);
+        lobby.GameId, lobby.Version);
 
     private static EngineResult<LobbyMembership> Ok(Lobby lobby, int seat) =>
         EngineResult<LobbyMembership>.Success(new LobbyMembership(View(lobby), seat, null));
@@ -442,6 +505,8 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
         public List<Seat> Seats { get; } = [];
         public string LeaderHash { get; set; } = string.Empty;
         public Guid? GameId { get; set; }
+        public long Version { get; set; } = 1;
+        public string? Owner { get; init; }
         public bool Starting { get; set; }
     }
 

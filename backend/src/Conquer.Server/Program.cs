@@ -28,6 +28,7 @@ builder.Services.AddSingleton<IGameRepository, EfGameRepository>();
 builder.Services.AddSingleton<GameService>();
 builder.Services.AddSingleton<Conquer.Application.Lobbies.LobbyService>();
 builder.Services.AddSingleton<ConnectionRegistry>();
+builder.Services.AddSingleton<LobbyConnections>();
 builder.Services.AddSingleton<GameBroadcaster>();
 builder.Services.AddSingleton<AiDriver>();
 builder.Services.AddSingleton<RateLimitHubFilter>();
