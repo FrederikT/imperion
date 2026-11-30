@@ -138,6 +138,47 @@ public sealed class AbsenceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task TwoAbsentPlayersAreEachTakenOverAfterTheirOwnWait()
+    {
+        await using var c = await ConnectAsync();
+        var created = await c.InvokeAsync<JsonElement>("CreateGame", new
+        {
+            seats = new object[]
+            {
+                new { name = "Anna", kind = "human", colorId = 1 },
+                new { name = "Ben", kind = "human", colorId = 2 },
+                new { name = "Cem", kind = "human", colorId = 3 },
+            },
+            seed = 5UL,
+        });
+        var gameId = created.GetProperty("gameId").GetGuid();
+        string[] tokens = [.. created.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!)];
+        await using var waiting = await ConnectAsync(); // nur Sitz 0 ist da, 1 und 2 fehlen
+        var messages = Collect(waiting);
+        await Hub.AttachAsync(waiting, gameId, tokens[0]);
+
+        for (var i = 0; i < 20 && messages.Where(m => m.GetProperty("active").GetBoolean()).Select(m => m.GetProperty("seat").GetInt32()).Distinct().Count() < 2; i++)
+        {
+            var view = await waiting.InvokeAsync<JsonElement>("GetSnapshot", gameId);
+            if (view.GetProperty("currentPlayer").GetInt32() == 0)
+            {
+                var (seat, action) = Hub.PlaceFirst(view);
+                await Hub.SubmitAsync(waiting, gameId, seat, view.GetProperty("version").GetInt64(), action);
+                await Settle();
+                continue;
+            }
+
+            var before = messages.Count;
+            await Advance(Wait - 1);
+            Assert.Equal(before, messages.Count); // nie vor Ablauf der vollen Wartezeit (keine veraltete Wartezeit, Review #51)
+            await Advance(2);
+        }
+
+        var taken = messages.Where(m => m.GetProperty("active").GetBoolean()).Select(m => m.GetProperty("seat").GetInt32()).Distinct().Order();
+        Assert.Equal([1, 2], taken);
+    }
+
+    [Fact]
     public async Task NothingIsTakenOverInHotseatOrWhenThePlayerIsPresent()
     {
         var (gameId, tokens, _) = await CreateAsync();

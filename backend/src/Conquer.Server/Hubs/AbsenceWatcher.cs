@@ -32,6 +32,12 @@ internal sealed partial class AbsenceWatcher
     private readonly object _gate = new();
     private readonly Dictionary<Guid, Wait> _waits = [];
 
+    /// <summary>
+    /// Je Partie läuft die Bewertung nacheinander (Review #51): Eine Prüfung mit älterem Zustand darf die Wartezeit einer
+    /// neueren nicht abbrechen. Die Wartezeit selbst läuft außerhalb dieser Sperre.
+    /// </summary>
+    private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _serial = new();
+
     /// <summary>Laufende Wartezeit für (Sitz, Zug) einer Partie.</summary>
     private sealed record Wait(int Seat, int Turn, CancellationTokenSource Cancel);
 
@@ -47,7 +53,7 @@ internal sealed partial class AbsenceWatcher
         _lifetime = lifetime;
         _logger = logger;
         broadcaster.Changed += Watch; // nach jeder verteilten Aktion (Mensch oder KI)
-        ai.SubstitutionFailed += Watch; // Vertretung gescheitert: neu bewerten statt still zu stehen
+        ai.SubstitutionFailed += (gameId, seat, turn) => _ = Task.Run(() => FailedAsync(gameId, seat, turn));
     }
 
     /// <summary>Prüft die Partie (nach Aktionen, Anbinden und Trennen); startet bei Abwesenheit die Wartezeit.</summary>
@@ -82,11 +88,43 @@ internal sealed partial class AbsenceWatcher
         }
     }
 
+    /// <summary>Vertretung gescheitert: allen das Ende melden (kein falscher Hinweis „KI spielt“) und neu bewerten.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        Justification = "Läuft in einem nicht beobachteten Task; Fehler werden geloggt.")]
+    private async Task FailedAsync(Guid gameId, int seat, int turn)
+    {
+        try
+        {
+            LogSubstitutionFailed(_logger, gameId, seat, turn);
+            var version = (await _games.GetAsync(gameId).ConfigureAwait(false))?.State.Version ?? 0;
+            await _broadcaster.SeatSubstitutedAsync(gameId, new SeatSubstitutedMessage(gameId, version, seat, turn, Active: false)).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            LogFailed(_logger, ex, gameId);
+        }
+
+        Watch(gameId);
+    }
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
         Justification = "Läuft in einem nicht beobachteten Task; Fehler werden geloggt, die Partie bleibt spielbar.")]
     private async Task CheckAsync(Guid gameId)
     {
         var stopping = _lifetime.ApplicationStopping;
+        var serial = _serial.GetOrAdd(gameId, _ => new SemaphoreSlim(1, 1));
+        Wait wait;
+        int seat;
+        int turn;
+        try
+        {
+            await serial.WaitAsync(stopping).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
         try
         {
             var state = (await _games.GetAsync(gameId, stopping).ConfigureAwait(false))?.State;
@@ -96,8 +134,8 @@ internal sealed partial class AbsenceWatcher
                 return;
             }
 
-            var seat = state.CurrentPlayer;
-            var turn = state.Turn;
+            seat = state.CurrentPlayer;
+            turn = state.Turn;
             if (!Absent(gameId, seat))
             {
                 CancelWait(gameId);
@@ -111,7 +149,6 @@ internal sealed partial class AbsenceWatcher
                 return; // die KI spielt schon
             }
 
-            Wait wait;
             lock (_gate)
             {
                 if (_waits.TryGetValue(gameId, out var running) && running.Seat == seat && running.Turn == turn)
@@ -124,7 +161,23 @@ internal sealed partial class AbsenceWatcher
                 wait = new Wait(seat, turn, CancellationTokenSource.CreateLinkedTokenSource(stopping));
                 _waits[gameId] = wait;
             }
+        }
+        catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            LogFailed(_logger, ex, gameId);
+            return;
+        }
+        finally
+        {
+            serial.Release();
+        }
 
+        try
+        {
             try
             {
                 await Task.Delay(TimeSpan.FromSeconds(_options.Value.AbsentTurnSeconds), _clock, wait.Cancel.Token).ConfigureAwait(false);
@@ -196,6 +249,9 @@ internal sealed partial class AbsenceWatcher
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Partie {GameId}: Sitz {Seat} ist abwesend, die KI spielt Zug {Turn}")]
     private static partial void LogSubstituted(ILogger logger, Guid gameId, int seat, int turn);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Partie {GameId}: Vertretung von Sitz {Seat} in Zug {Turn} gescheitert, wird neu bewertet")]
+    private static partial void LogSubstitutionFailed(ILogger logger, Guid gameId, int seat, int turn);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Abwesenheitsprüfung für Partie {GameId} fehlgeschlagen")]
     private static partial void LogFailed(ILogger logger, Exception exception, Guid gameId);
