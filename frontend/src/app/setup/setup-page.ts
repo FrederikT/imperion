@@ -11,10 +11,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { GameOptions, SeatKind, SeatRequest } from '../core/protocol';
-import { SavedGame, TokenStore } from '../core/token-store';
+import { TokenStore } from '../core/token-store';
 import { APP_NAME } from '../core/app-name';
 import { onColor, playerColor } from '../core/theme';
 import { playerSymbol } from '../map/world-map';
+import { TitleHead } from '../shared/title-head';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
@@ -61,7 +62,7 @@ export function validateSeats(seats: SeatForm[]): string[] {
 /** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben, Mensch oder KI (E-20). */
 @Component({
   selector: 'app-setup-page',
-  imports: [RouterLink],
+  imports: [RouterLink, TitleHead],
   templateUrl: './setup-page.html',
   styleUrl: './setup-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,9 +74,6 @@ export class SetupPage {
   private readonly route = inject(ActivatedRoute);
 
   readonly appName = APP_NAME;
-  /** Titel zweizeilig wie im Entwurf: „Risiko“ und darunter „die bib Version“ (E-8). */
-  readonly titleMain = APP_NAME.split(' - ')[0];
-  readonly titleSub = APP_NAME.split(' - ').slice(1).join(' - ');
   readonly symbol = playerSymbol;
   readonly maxName = MAX_NAME_LENGTH;
   readonly mapData = signal<MapData | null>(null);
@@ -94,9 +92,6 @@ export class SetupPage {
   readonly errors = computed(() => validateSeats(this.seats()));
   readonly busy = signal(false);
   readonly serverError = signal<string | null>(null);
-  readonly lastGame = signal<string | null>(null);
-  /** Eigene Partien auf diesem Gerät (F-37). */
-  readonly savedGames = signal<SavedGame[]>([]);
   /** Fehler erst nach dem ersten Absendeversuch anzeigen; dann Fokus auf die Fehlerliste. */
   readonly showErrors = signal(false);
   private readonly errorRegion = viewChild<ElementRef<HTMLElement>>('errorRegion');
@@ -113,8 +108,6 @@ export class SetupPage {
       .catch(() =>
         this.serverError.set('Kartendaten konnten nicht geladen werden. Läuft der Server?'),
       );
-    this.lastGame.set(this.tokens.lastGameId());
-    this.savedGames.set(this.tokens.games());
   }
 
   colorName(colorId: number): string {
@@ -192,32 +185,6 @@ export class SetupPage {
       this.serverError.set('Keine Verbindung zum Server.');
     } finally {
       this.busy.set(false);
-    }
-  }
-
-  /** Partie auf diesem Gerät vergessen (die Partie selbst bleibt auf dem Server, bis sie aufgeräumt wird). */
-  forget(gameId: string): void {
-    this.tokens.forget(gameId);
-    this.savedGames.set(this.tokens.games());
-    if (this.lastGame() === gameId) {
-      this.lastGame.set(null);
-    }
-  }
-
-  savedAt(game: SavedGame): string {
-    if (!game.savedAt) {
-      return 'früher gespeichert';
-    }
-    return new Date(game.savedAt).toLocaleString('de-DE', {
-      dateStyle: 'short',
-      timeStyle: 'short',
-    });
-  }
-
-  async resume(): Promise<void> {
-    const id = this.lastGame();
-    if (id) {
-      await this.router.navigate(['/game', id]);
     }
   }
 }

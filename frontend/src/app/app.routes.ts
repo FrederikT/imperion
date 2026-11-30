@@ -4,8 +4,23 @@ import { APP_NAME } from './core/app-name';
 export const routes: Routes = [
   {
     path: '',
+    loadComponent: () => import('./title/title-page').then((m) => m.TitlePage),
+    title: APP_NAME,
+  },
+  {
+    path: 'new',
     loadComponent: () => import('./setup/setup-page').then((m) => m.SetupPage),
     title: `${APP_NAME} – Neue Partie`,
+  },
+  {
+    path: 'rules',
+    loadComponent: () => import('./title/rules-page').then((m) => m.RulesPage),
+    title: `${APP_NAME} – Spielregeln`,
+  },
+  {
+    path: 'credits',
+    loadComponent: () => import('./title/credits-page').then((m) => m.CreditsPage),
+    title: `${APP_NAME} – Credits`,
   },
   {
     path: 'online',

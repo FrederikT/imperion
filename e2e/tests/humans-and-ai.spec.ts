@@ -22,7 +22,7 @@ const successor = (v: View) =>
 test('Zwei Menschen und eine KI am selben Gerät', async ({ page, request }) => {
   const map = (await (await request.get('/api/maps/classic')).json()).logic as MapLogic;
 
-  await page.goto(`/?seed=${SEED}`);
+  await page.goto(`/new?seed=${SEED}`);
   await page.getByLabel('Siegbedingung').selectOption('missions');
   await page.getByLabel('Art von Spieler 3').selectOption('ai');
   await page.getByRole('button', { name: 'Partie starten' }).click();

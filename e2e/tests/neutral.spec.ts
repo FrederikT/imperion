@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 /** GR-G-07 (E-21): neutrale Armee bei 2 Spielern, im Setup wählbar. */
 test('Zwei Spieler mit neutraler Armee', async ({ page }) => {
-  await page.goto('/?seed=20261119');
+  await page.goto('/new?seed=20261119');
 
   // Bei 3 Spielern gibt es die Auswahl nicht
   await expect(page.getByLabel('Neutrale Armee')).toHaveCount(0);

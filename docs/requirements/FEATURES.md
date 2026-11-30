@@ -10,8 +10,8 @@
 
 | F | L | Funktion | Legacy | Neu | MS | Anmerkung |
 |---|---|---|---|---|---|---|
-| F-01 | L-01 | Titelbildschirm mit Logo-Animation, Menü | OK | GEPLANT | M1 | Buttons: Neue Partie, Beitreten, Regeln, Credits |
-| F-02 | L-02 | Tutorial/Regeln | OK | GEPLANT | M6 | Eigene Regelseite aus `GAME_RULES.md` statt Hasbro-PDF (S-6) |
+| F-01 | L-01 | Titelbildschirm mit Logo-Animation, Menü | OK | FERTIG | M6 | Buttons: Neue Partie, Beitreten, Regeln, Credits; Titel auf `/` mit Menü (Neue Partie, Online spielen, Spielregeln, Credits), eingeblendetem Schriftzug (ohne bei reduzierter Bewegung) und den eigenen Partien; Setup auf `/new` (13.1) |
+| F-02 | L-02 | Tutorial/Regeln | OK | FERTIG | M6 | Eigene Regelseite aus `GAME_RULES.md` statt Hasbro-PDF (S-6); Seite `/rules`, eigene Kurzfassung mit Inhaltsverzeichnis und Tabellen (13.1) |
 | F-03 | L-03 | Lobby erstellen | OK | FERTIG | M4 | Server-Lobby, Einladungscode; Server: `CreateLobby`, Einladungscode (ADR-0006); UI: „Online spielen“ → „Lobby anlegen“, Code in der Lobby-Ansicht (11.2) |
 | F-04 | L-04 | Lobby-Liste | TEIL | FERTIG | M4 | Nur offene Lobbys, Live-Aktualisierung; Server: `ListLobbies` (öffentlich, offen, nicht voll); UI: Liste offener Lobbys, alle 5 s aktualisiert (11.2) |
 | F-05 | L-05 | Lobby beitreten | TEIL | FERTIG | M4 | Prüfung auf laufende Partie und volle Lobby; Server: Beitritt per Code, Prüfung auf Start und volle Lobby; UI: Beitritt per Code oder aus der Liste (11.2) |
@@ -59,7 +59,7 @@
 | F-53 | Reconnect nach Verbindungsabbruch | FERTIG | M5 | Sitzungstoken; nach aufgegebenem SignalR-Reconnect neue Versuche nach 2/5/10/20/30 s und Knopf „Jetzt neu verbinden“, ohne Neuladen (12.2) |
 | F-54 | Wiederaufnahme nach Serverneustart | FERTIG | M5 | Snapshot + Ereignisse; Wiederaufnahme aus der Persistenz (7.7a), SQLite-Snapshot und Neustart-Test (7.7b); Client verbindet sich nach dem Neustart selbst wieder (12.2) |
 | F-55 | Sitzübernahme durch KI bei Abwesenheit | FERTIG | M5 | Zeitlimit konfigurierbar; umgesetzt (12.1): `Conquer:AbsentTurnSeconds` (Standard 90, 0 = aus), nur wenn andere verbunden sind, Hinweis an alle, Rückkehr beendet die Vertretung sofort |
-| F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | GEPLANT | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md` |
+| F-56 | Credits-Screen (Pflicht für CC-BY-Musik) | FERTIG | M6 | Spätestens mit dem PR, der Musik einbindet (F-33). Texte stehen in `assets/legacy/CREDITS.md`; Seite `/credits` mit Musik (CC BY 4.0), Schriften (OFL), Herkunft und Markenhinweis (13.1) |
 | F-57 | Barrierefreiheit: Tastatursteuerung der Karte, Screenreader-Texte, Kontrast, nicht nur Farbe | IN ARBEIT | M1 (Basis) / M6 | `UI_DESIGN.md` §4; Karte: ein Tab-Stopp, Pfeiltasten, Enter, zugängliche Namen, Muster und Symbole zusätzlich zur Farbe (7.8b); Fokus dunkel–hell–dunkel, Ringe am Abzeichen, Stepper statt freier Eingabe, Ansagen per Live-Region (7.8c) |
 | F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | IN ARBEIT | M2/M3 | Fertig: Siegbedingung, feste Tauschwerte, Joker (8.4), neutrale Armee bei 2 Spielern (9.4, E-21); offen: manuelle Verteidigung nach M4, weitere Bewegungsregeln |
 | F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | FERTIG | M1 | Ersetzt fehlendes Feedback; deutsches Protokoll und Live-Region für Screenreader (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |

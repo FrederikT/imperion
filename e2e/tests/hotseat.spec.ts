@@ -88,7 +88,7 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
   const game = new GamePage(page, neighbors);
 
   // --- Aufbau: drei Menschen (Standard), fester Seed
-  await page.goto(`/?seed=${SEED}`);
+  await page.goto(`/new?seed=${SEED}`);
   await expect(page).toHaveTitle('Risiko - die bib Version – Neue Partie');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Risiko - die bib Version');
   // Sitz-Art wählbar (E-20), Standard Mensch

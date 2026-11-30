@@ -1,0 +1,178 @@
+<main class="doc-page">
+  <header class="doc-head">
+    <h1>Spielregeln</h1>
+    <a routerLink="/">Zurück zum Titel</a>
+  </header>
+
+  <nav class="panel doc-toc" aria-label="Inhalt">
+    <ol>
+      <li><a href="rules#ziel">Ziel</a></li>
+      <li><a href="rules#aufbau">Aufbau</a></li>
+      <li><a href="rules#zug">Ein Zug</a></li>
+      <li><a href="rules#karten">Karten</a></li>
+      <li><a href="rules#ende">Ausscheiden und Spielende</a></li>
+      <li><a href="rules#online">Online und Bedienung</a></li>
+    </ol>
+  </nav>
+
+  <section id="ziel" aria-labelledby="ziel-title">
+    <h2 id="ziel-title">Ziel</h2>
+    <p>
+      Gespielt wird auf einer Weltkarte mit 42 Ländern in sechs Kontinenten. Im Standardmodus
+      <strong>Weltherrschaft</strong> gewinnt, wer alle 42 Länder besitzt. Im Modus
+      <strong>Missionen</strong> erhält jeder Sitz verdeckt einen eigenen Auftrag; wer ihn zuerst
+      erfüllt, gewinnt. Die Weltherrschaft gewinnt auch dort.
+    </p>
+  </section>
+
+  <section id="aufbau" aria-labelledby="aufbau-title">
+    <h2 id="aufbau-title">Aufbau</h2>
+    <ul>
+      <li>Es spielen 2 bis 6 Sitze, Menschen oder KI, mindestens ein Mensch.</li>
+      <li>Die Reihenfolge wird ausgelost. Die Länder werden zufällig und gleichmäßig verteilt.</li>
+      <li>
+        Jedes Land beginnt mit 1 Einheit. Danach setzen alle reihum je 1 Einheit auf ein eigenes
+        Land, bis ihr Startkontingent verbraucht ist.
+      </li>
+      <li>
+        Zu zweit kann eine <strong>neutrale Armee</strong> mitspielen: Sie besitzt ein Drittel der
+        Länder, verteidigt sich, greift aber nie an.
+      </li>
+    </ul>
+    <table class="doc-table">
+      <caption>
+        Startkontingent je Sitz (einschließlich der verteilten Einheiten)
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Sitze</th>
+          <th scope="col">Einheiten</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of startUnits; track row.players) {
+          <tr>
+            <td>{{ row.players }}</td>
+            <td>{{ row.units }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section id="zug" aria-labelledby="zug-title">
+    <h2 id="zug-title">Ein Zug</h2>
+    <p>Jeder Zug hat drei Phasen: <strong>Verstärken → Angreifen → Bewegen</strong>.</p>
+
+    <h3>Verstärken</h3>
+    <ul>
+      <li>Du erhältst ein Drittel deiner Länder als Einheiten (abgerundet), mindestens 3.</li>
+      <li>Für jeden Kontinent, der dir ganz gehört, kommt sein Bonus hinzu.</li>
+      <li>Karten kannst du zu Beginn eintauschen; ab 5 Karten musst du tauschen.</li>
+      <li>Erst wenn alle Einheiten gesetzt sind, beginnt der Angriff.</li>
+    </ul>
+    <table class="doc-table">
+      <caption>
+        Kontinentbonus
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Kontinent</th>
+          <th scope="col">Bonus</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of continents; track c.name) {
+          <tr>
+            <td>{{ c.name }}</td>
+            <td>{{ c.bonus }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <h3>Angreifen</h3>
+    <ul>
+      <li>
+        Angegriffen wird von einem eigenen Land mit mindestens 2 Einheiten auf ein benachbartes
+        fremdes Land. Seewege auf der Karte verbinden Länder über das Meer und zählen als
+        Nachbarschaft.
+      </li>
+      <li>
+        Der Angreifer wirft je Runde 1 bis 3 Würfel, höchstens einen weniger als Einheiten im Land.
+        Der Verteidiger wirft automatisch 2 Würfel, bei nur einer Einheit 1.
+      </li>
+      <li>
+        Die Würfel werden der Größe nach paarweise verglichen. Die höhere Zahl gewinnt, bei
+        Gleichstand gewinnt der Verteidiger. Wer einen Vergleich verliert, verliert 1 Einheit.
+      </li>
+      <li>
+        Fällt das Ziel auf 0 Einheiten, ist es erobert. Du ziehst mindestens so viele Einheiten
+        nach, wie du zuletzt Würfel geworfen hast, und höchstens alle bis auf eine.
+      </li>
+      <li>Du darfst beliebig oft angreifen oder die Phase jederzeit beenden.</li>
+      <li>Wer im Zug mindestens ein Land erobert hat, zieht am Zugende eine Karte.</li>
+    </ul>
+
+    <h3>Bewegen</h3>
+    <ul>
+      <li>
+        Einmal je Zug darfst du Einheiten von einem eigenen Land in ein anderes verschieben, wenn
+        beide über eine Kette eigener, benachbarter Länder verbunden sind.
+      </li>
+      <li>Im Ausgangsland bleibt mindestens 1 Einheit. Mit der Bewegung endet dein Zug.</li>
+    </ul>
+  </section>
+
+  <section id="karten" aria-labelledby="karten-title">
+    <h2 id="karten-title">Karten</h2>
+    <ul>
+      <li>
+        Jede Karte zeigt ein Land und ein Symbol: Infanterie, Kavallerie oder Artillerie. Tauschbar
+        sind drei gleiche oder drei verschiedene Symbole. Joker (Option) ersetzen jedes Symbol.
+      </li>
+      <li>
+        Steigende Werte (Standard): Der 1. bis 6. Tausch der Partie bringt 4, 6, 8, 10, 12 und 15
+        Einheiten, jeder weitere 5 mehr. Der Zähler gilt für alle gemeinsam.
+      </li>
+      <li>
+        Feste Werte (Option): drei Infanterie 4, drei Kavallerie 6, drei Artillerie 8, je eine 10.
+      </li>
+      <li>
+        Gehört dir ein Land einer getauschten Karte, erhält es 2 zusätzliche Einheiten (einmal je
+        Zug).
+      </li>
+      <li>
+        Wer einen anderen Sitz besiegt, übernimmt dessen Karten und muss ab 6 Karten sofort
+        tauschen.
+      </li>
+    </ul>
+  </section>
+
+  <section id="ende" aria-labelledby="ende-title">
+    <h2 id="ende-title">Ausscheiden und Spielende</h2>
+    <ul>
+      <li>Wer kein Land mehr besitzt, scheidet aus.</li>
+      <li>Die Partie endet, sobald ein Sitz die Weltherrschaft oder seine Mission erreicht.</li>
+      <li>Am Ende werden alle Missionen aufgedeckt.</li>
+    </ul>
+  </section>
+
+  <section id="online" aria-labelledby="online-title">
+    <h2 id="online-title">Online und Bedienung</h2>
+    <ul>
+      <li>
+        An einem Gerät (Hotseat) verdeckt ein Übergabebildschirm zwischen den Zügen die Karten und
+        Missionen.
+      </li>
+      <li>
+        Online spielt jede Person an ihrem eigenen Gerät. Bricht die Verbindung ab, verbindet sich
+        das Spiel selbst neu. Fehlt jemand länger, spielt die KI dessen Zug, bis die Person
+        zurückkehrt.
+      </li>
+      <li>
+        Tastatur: Mit Tab auf die Karte, mit den Pfeiltasten zu Nachbarländern, mit Enter wählen.
+      </li>
+    </ul>
+  </section>
+</main>

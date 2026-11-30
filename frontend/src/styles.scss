@@ -398,3 +398,82 @@ a.button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Textseiten: Spielregeln und Credits (F-02, F-56) ---------- */
+.doc-page {
+  display: grid;
+  gap: 1.2rem;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+
+  h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    margin: 0.8rem 0 0.3rem;
+    font-size: 1.15rem;
+  }
+
+  p,
+  ul {
+    margin: 0 0 0.5rem;
+    line-height: 1.5;
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
+
+  section {
+    scroll-margin-top: 1rem;
+  }
+}
+
+.doc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 3px double var(--ink);
+
+  h1 {
+    margin: 0;
+    font-size: 2.2rem;
+  }
+}
+
+.doc-toc ol {
+  margin: 0;
+  columns: 2 14rem;
+}
+
+.doc-table {
+  border-collapse: collapse;
+  margin: 0.3rem 0 0.6rem;
+
+  caption {
+    padding-bottom: 0.3rem;
+    text-align: left;
+    color: var(--ink-soft);
+  }
+
+  th,
+  td {
+    padding: 0.25rem 1rem 0.25rem 0;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  td:last-child {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.credits {
+  padding-left: 1.2rem;
+}

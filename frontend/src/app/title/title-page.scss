@@ -1,0 +1,68 @@
+/* Titelbildschirm (F-01) im Aufbau des Setups: Titelfeld links, Menü rechts */
+.title-page {
+  display: grid;
+  grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
+  min-height: 100vh;
+}
+
+.content {
+  display: grid;
+  align-content: center;
+  gap: 2rem;
+  max-width: 40rem;
+  padding: 2.5rem 3rem;
+}
+
+.menu {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: stretch;
+
+  a.button {
+    justify-content: center;
+  }
+
+  .big {
+    padding: 0.6rem 1.6rem;
+    font-size: 1.15rem;
+  }
+}
+
+.saved {
+  display: grid;
+  gap: 0.4rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--rule);
+
+    > span {
+      flex: 1;
+    }
+  }
+}
+
+@media (max-width: 62.5rem) {
+  .title-page {
+    grid-template-columns: 1fr;
+  }
+
+  .content {
+    padding: 1.5rem;
+  }
+}

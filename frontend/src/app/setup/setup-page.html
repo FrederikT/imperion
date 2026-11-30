@@ -1,12 +1,7 @@
 <main class="setup">
-  <header class="setup-head">
-    <h1 class="title">
-      <span class="title-main">{{ titleMain }}</span>
-      @if (titleSub) {
-        <span class="visually-hidden"> - </span><span class="title-sub">{{ titleSub }}</span>
-      }
-    </h1>
-  </header>
+  <app-title-head>
+    <a routerLink="/">Zurück zum Titel</a>
+  </app-title-head>
 
   <form
     class="setup-form"
@@ -141,32 +136,6 @@
 
     <div class="row setup-actions">
       <button type="submit" class="primary big" [disabled]="busy()">Partie starten</button>
-      @if (lastGame()) {
-        <button type="button" (click)="resume()">Letzte Partie fortsetzen</button>
-      }
-      <a class="button" routerLink="/online">Online spielen</a>
     </div>
-
-    @if (savedGames().length > 0) {
-      <section class="saved" aria-labelledby="saved-title">
-        <h3 id="saved-title">Deine Partien auf diesem Gerät</h3>
-        <ul>
-          @for (g of savedGames(); track g.id) {
-            <li>
-              <span
-                ><strong>{{ g.label || 'Partie' }}</strong>
-                <span class="hint"> · {{ savedAt(g) }}</span></span
-              >
-              <a class="button" [routerLink]="['/game', g.id]"
-                >Fortsetzen<span class="visually-hidden">: {{ g.label }}</span></a
-              >
-              <button type="button" (click)="forget(g.id)">
-                Vergessen<span class="visually-hidden">: {{ g.label }}</span>
-              </button>
-            </li>
-          }
-        </ul>
-      </section>
-    }
   </form>
 </main>

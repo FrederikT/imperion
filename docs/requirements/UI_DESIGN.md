@@ -5,6 +5,11 @@
 ## 1. Screens
 Titel → (Neue Partie: Hotseat-Setup | Online: Lobby erstellen/beitreten → Lobby) → Partie → Ergebnis. Dazu Regeln,
 Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
+- **Titel** (`/`, F-01, Schritt 13.1): Titelfeld mit Kartennetz wie im Setup, Schriftzug blendet ein (nicht bei
+  `prefers-reduced-motion`); rechts das Hauptmenü „Neue Partie an diesem Gerät“ (`/new`), „Online spielen“,
+  „Spielregeln“ (`/rules`), „Credits“ (`/credits`) und darunter „Deine Partien auf diesem Gerät“ mit „Fortsetzen“ und
+  „Vergessen“ (F-37). **Spielregeln:** eigene Kurzfassung von `GAME_RULES.md` (F-02). **Credits:** Musik, Schriften,
+  Herkunft (Klassenprojekt VPR) und Markenhinweis (F-56).
 - **Online spielen** (M4): eigener Name; „Lobby anlegen“ (Farbe, in der Liste zeigen) oder „Beitreten“ per
   Einladungscode bzw. aus der Liste offener Lobbys. **Lobby:** Einladungscode, Sitze mit Marke, Farbe und Status
   (Leitung, bereit, KI), eigene Farbe und „Bereit“; die Leitung ändert Regeln, fügt KI-Sitze hinzu, entfernt Sitze und

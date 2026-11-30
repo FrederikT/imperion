@@ -1,0 +1,34 @@
+<main class="title-page">
+  <app-title-head />
+
+  <div class="content">
+    <nav class="menu" aria-label="Hauptmenü">
+      <a class="button primary big" routerLink="/new">Neue Partie an diesem Gerät</a>
+      <a class="button big" routerLink="/online">Online spielen</a>
+      <a class="button" routerLink="/rules">Spielregeln</a>
+      <a class="button" routerLink="/credits">Credits</a>
+    </nav>
+
+    @if (savedGames().length > 0) {
+      <section class="saved" aria-labelledby="saved-title">
+        <h2 id="saved-title">Deine Partien auf diesem Gerät</h2>
+        <ul>
+          @for (g of savedGames(); track g.id) {
+            <li>
+              <span
+                ><strong>{{ g.label || 'Partie' }}</strong>
+                <span class="hint"> · {{ savedAt(g) }}</span></span
+              >
+              <a class="button" [routerLink]="['/game', g.id]"
+                >Fortsetzen<span class="visually-hidden">: {{ g.label || 'Partie' }}</span></a
+              >
+              <button type="button" (click)="forget(g.id)">
+                Vergessen<span class="visually-hidden">: {{ g.label || 'Partie' }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</main>

@@ -5,33 +5,6 @@
   min-height: 100vh;
 }
 
-.setup-head {
-  display: grid;
-  align-content: end;
-  padding: 3rem;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 79px, var(--sea-line) 79px 80px),
-    repeating-linear-gradient(90deg, transparent 0 79px, var(--sea-line) 79px 80px), var(--sea);
-  border-right: 3px double var(--ink);
-}
-
-.title {
-  margin: 0;
-}
-
-.title-main {
-  display: block;
-  font: 600 clamp(3.5rem, 9vw, 7rem) / 0.9 var(--serif);
-  letter-spacing: -0.02em;
-}
-
-.title-sub {
-  display: block;
-  margin-top: 0.6rem;
-  font: italic 400 1.6rem var(--serif);
-  color: var(--magenta);
-}
-
 .setup-form {
   display: grid;
   align-content: center;
@@ -127,47 +100,11 @@
     grid-template-columns: 1fr;
   }
 
-  .setup-head {
-    padding: 2rem;
-    border-right: 0;
-    border-bottom: 3px double var(--ink);
-  }
-
   .setup-form {
     padding: 1.5rem;
   }
 
   .seat {
     grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-}
-
-/* Eigene Partien (F-37) */
-.saved {
-  display: grid;
-  gap: 0.4rem;
-
-  h3 {
-    margin: 0;
-    font-size: 1.1rem;
-  }
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.3rem 0;
-    border-bottom: 1px solid var(--rule);
-
-    > span {
-      flex: 1;
-    }
   }
 }

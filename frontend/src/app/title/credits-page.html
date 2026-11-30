@@ -1,0 +1,53 @@
+<main class="doc-page">
+  <header class="doc-head">
+    <h1>Credits</h1>
+    <a routerLink="/">Zurück zum Titel</a>
+  </header>
+
+  <section aria-labelledby="game-title">
+    <h2 id="game-title">{{ appName }}</h2>
+    <p>
+      Neuauflage des Klassenprojekts „VPR“ (Klassen PBS2H17A und PBD2H17A, bib Paderborn) als
+      Webspiel. Regeln, Kartendaten und Missionen gehen auf das Originalprojekt zurück; der Code ist
+      neu geschrieben.
+    </p>
+    <p class="hint">
+      „Risiko“ ist eine Marke von Hasbro. Dieses Projekt steht in keiner Verbindung zu Hasbro.
+    </p>
+  </section>
+
+  <section aria-labelledby="music-title">
+    <h2 id="music-title">Musik</h2>
+    <ul class="credits">
+      @for (c of music; track c.work) {
+        <li>
+          <strong>{{ c.work }}</strong> –
+          {{ c.author }}
+          @if (c.authorUrl) {
+            (<a [href]="c.authorUrl" rel="noopener noreferrer" target="_blank">incompetech.com</a>)
+          }
+          <br />
+          Lizenziert unter
+          <a [href]="c.licenseUrl" rel="noopener noreferrer" target="_blank">{{ c.license }}</a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="fonts-title">
+    <h2 id="fonts-title">Schriften</h2>
+    <ul class="credits">
+      @for (c of fonts; track c.work) {
+        <li>
+          <strong>{{ c.work }}</strong> – {{ c.author }}<br />
+          <a [href]="c.licenseUrl" rel="noopener noreferrer" target="_blank">{{ c.license }}</a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="tech-title">
+    <h2 id="tech-title">Technik</h2>
+    <p>Angular, ASP.NET Core mit SignalR und Entity Framework Core (jeweils MIT-Lizenz).</p>
+  </section>
+</main>
