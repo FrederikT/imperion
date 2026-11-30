@@ -1,8 +1,10 @@
+import AxeBuilder from '@axe-core/playwright';
 import { Page, expect } from '@playwright/test';
 
 /**
- * Prüfungen zur Barrierefreiheit (F-57, Schritt 13.4) ohne zusätzliche Abhängigkeit: Accessibility-Baum von Chromium
- * (CDP) und berechnete Stile. Genutzt von `a11y.spec.ts`, `hotseat.spec.ts` (Dialoge) und
+ * Prüfungen zur Barrierefreiheit (F-57, Schritte 13.4 und 14.3): axe-core mit den WCAG-2.2-AA-Regeln (E-27) und eigene
+ * Prüfungen über den Accessibility-Baum von Chromium (CDP) und berechnete Stile. Die eigenen Prüfungen bleiben, weil sie
+ * zusätzlich zählen, wie viele Texte tatsächlich geprüft wurden. Genutzt von `a11y.spec.ts`, `hotseat.spec.ts` (Dialoge) und
  * `online.spec.ts` (Lobby).
  */
 
@@ -78,15 +80,7 @@ export interface ContrastResult {
  * nicht still ins Leere läuft (Review #56).
  */
 export async function contrast(page: Page): Promise<ContrastResult> {
-  // Endliche Animationen (z. B. Einblenden eines Dialogs) abwarten, sonst zählt die Deckkraft unter 1 als übersprungen
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
-  );
+  await settle(page);
   return page.evaluate(() => {
     const result = { problems: [] as string[], checked: 0, skipped: 0 };
     const parse = (c: string): number[] | 'transparent' | 'unknown' => {
@@ -188,8 +182,34 @@ export async function checkPage(page: Page, minChecked = 5): Promise<void> {
   await checkContent(page, minChecked);
 }
 
+/** WCAG-Regeln, die axe prüft (A und AA bis 2.2). */
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/**
+ * Endliche Animationen (z. B. Einblenden eines Dialogs) abwarten: Deckkraft unter 1 verfälscht beide Kontrastprüfungen
+ * (Review #62).
+ */
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+}
+
+/** Verstöße laut axe-core als „Regel: Ziel“ (leer, wenn alles passt). */
+export async function axeViolations(page: Page): Promise<string[]> {
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  return violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`));
+}
+
 /** Wie {@link checkPage}, ohne Überschrift und Landmarke (z. B. für einen offenen Dialog). */
 export async function checkContent(page: Page, minChecked = 5): Promise<void> {
+  expect(await axeViolations(page), 'Verstöße laut axe-core').toEqual([]);
   expect(await unnamed(page), 'Bedienelemente ohne Namen').toEqual([]);
   const c = await contrast(page);
   expect(c.problems, 'Texte mit zu geringem Kontrast').toEqual([]);

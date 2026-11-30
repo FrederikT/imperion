@@ -28,7 +28,7 @@ describe('ChatPanel', () => {
     );
     const log = element.querySelector('[role="log"]')!;
     expect(log.getAttribute('aria-live')).toBe('polite');
-    expect(log.querySelectorAll('li.mine').length).toBe(1);
+    expect(log.querySelectorAll('ol > li.mine').length).toBe(1); // Einträge bleiben in einer Liste (axe: listitem)
     expect(log.querySelector('b')).toBeNull(); // Text, nie HTML
     expect(log.textContent).toContain('<b>kein Markup</b>');
   });

@@ -43,17 +43,20 @@ const CHAT_ERRORS: Record<string, string> = {
   template: `
     <section class="panel chat" aria-labelledby="chat-title">
       <h2 id="chat-title" class="panel-title">Chat</h2>
-      <ol class="messages" role="log" aria-live="polite" #list>
-        @for (m of messages(); track $index) {
-          <li [class.mine]="m.sender === mine()">
-            <strong
-              ><bdi>{{ m.name }}</bdi></strong
-            >: <bdi class="text">{{ m.text }}</bdi>
-          </li>
-        } @empty {
-          <li class="hint">Noch keine Nachrichten.</li>
-        }
-      </ol>
+      <!-- Log um die Liste, nicht auf ihr: role="log" auf <ol> nähme den <li> ihre Liste (axe: listitem) -->
+      <div class="messages" role="log" aria-live="polite" #list>
+        <ol>
+          @for (m of messages(); track $index) {
+            <li [class.mine]="m.sender === mine()">
+              <strong
+                ><bdi>{{ m.name }}</bdi></strong
+              >: <bdi class="text">{{ m.text }}</bdi>
+            </li>
+          } @empty {
+            <li class="hint">Noch keine Nachrichten.</li>
+          }
+        </ol>
+      </div>
       <form class="row" (submit)="$event.preventDefault(); submit()">
         <input
           #field

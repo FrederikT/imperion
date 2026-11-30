@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { checkPage, contrast, unnamed } from './a11y';
+import { axeViolations, checkPage, contrast, unnamed } from './a11y';
 
 /**
  * Barrierefreiheit (F-57, Schritt 13.4): je Seite eine h1 und ein `main`, alle Bedienelemente und Bilder mit
@@ -72,4 +72,7 @@ test('Die Prüfungen erkennen Verstöße', async ({ page }) => {
   });
   expect(await unnamed(page)).toEqual(['button <button>']);
   expect((await contrast(page)).problems.join()).toContain('Kaum lesbar');
+  const axe = (await axeViolations(page)).join();
+  expect(axe).toContain('button-name');
+  expect(axe).toContain('color-contrast');
 });
