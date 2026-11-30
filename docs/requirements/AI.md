@@ -30,7 +30,7 @@
 - Nachrücken: alles, wenn das Quellland danach keine fremden Nachbarn hat, sonst `max(Würfelzahl, ⌈Hälfte⌉)` der
   verfügbaren Einheiten (wie oben unter 3).
 - Die KI arbeitet nur mit der Sicht ihres eigenen Sitzes, wenn dieser am Zug ist; sonst löst sie eine Ausnahme aus.
-- Bewegen: stärkstes Binnenland an das verbundene Frontland mit dem größten Rückstand zur Bedrohung.
+- Bewegen: stärkstes Binnenland an das verbundene Frontland mit dem größten Rückstand zur Bedrohung. Bei den Nachbar-Regeln (`AdjacentOnce`, `Unlimited`, 14.1) nur Binnenländer, die an ein Frontland grenzen, und nur in dieses; bei `Unlimited` wiederholt, bis kein solches Binnenland mit mehr als 1 Einheit bleibt (Frontländer sind nie Quelle, daher endlich).
 - Karten: erster gültiger Satz sofort (auch mit Joker).
 - Missionen (E-19): Länder in Kontinenten der eigenen Mission +60 beim Verstärken, Ziele dort +40 beim Angriff;
   bei „Farbe vernichten“ (ohne Ersatzauftrag) Frontländer an der Zielfarbe +40 und deren Länder als Ziel +40.

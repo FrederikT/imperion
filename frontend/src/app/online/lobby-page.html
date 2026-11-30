@@ -176,6 +176,16 @@
             </li>
             <li>Kartenwerte: {{ l.options.cardValues === 'fixed' ? 'fest' : 'steigend' }}</li>
             <li>Joker: {{ l.options.jokers === 'classic' ? 'mit 2 Jokern' : 'ohne' }}</li>
+            <li>
+              Bewegung:
+              {{
+                l.options.fortify === 'adjacentOnce'
+                  ? 'einmal in ein Nachbarland'
+                  : l.options.fortify === 'unlimited'
+                    ? 'beliebig oft je ein Nachbarland'
+                    : 'einmal über verbundene Länder'
+              }}
+            </li>
             @if (l.seats.length === 2) {
               <li>Neutrale Armee: {{ l.options.twoPlayer === 'neutralArmy' ? 'mit' : 'ohne' }}</li>
             }

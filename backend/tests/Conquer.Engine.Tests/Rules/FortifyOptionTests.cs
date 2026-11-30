@@ -34,7 +34,7 @@ public class FortifyOptionTests
     {
         var (s, p) = Chain(FortifyRule.AdjacentOnce);
 
-        Assert.Equal(ActionErrors.NotConnected, Rejected(s, p, new Fortify("alaska", "ontario", 1)));
+        Assert.Equal(ActionErrors.NotAdjacent, Rejected(s, p, new Fortify("alaska", "ontario", 1)));
         var outcome = Apply(s, p, new Fortify("alaska", "alberta", 2));
 
         Assert.Equal((3, 3), (outcome.State.Territories["alaska"].Armies, outcome.State.Territories["alberta"].Armies));
@@ -47,7 +47,7 @@ public class FortifyOptionTests
     {
         var (s, p) = Chain(FortifyRule.Unlimited);
 
-        Assert.Equal(ActionErrors.NotConnected, Rejected(s, p, new Fortify("alaska", "ontario", 1)));
+        Assert.Equal(ActionErrors.NotAdjacent, Rejected(s, p, new Fortify("alaska", "ontario", 1)));
         var first = Apply(s, p, new Fortify("alaska", "alberta", 4));
         Assert.Equal((p, GamePhase.Fortify), (first.State.CurrentPlayer, first.State.Phase));
         Assert.Equal([new ArmiesMoved(p, "alaska", "alberta", 4)], first.Events.ToArray());

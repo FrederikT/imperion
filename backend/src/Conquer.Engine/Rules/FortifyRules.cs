@@ -79,8 +79,9 @@ public sealed class AdjacentFortifyRule : IFortifyRule
 }
 
 /// <summary>
-/// Bewegen und Zugende (GR-B-01 … GR-B-03): höchstens eine freiwillige Bewegung, im Quellland bleibt mindestens
-/// 1 Einheit; mit der Bewegung oder dem Verzicht endet der Zug. Interne Bausteine von <see cref="GameRules"/>.
+/// Bewegen und Zugende (GR-B-01 … GR-B-03): bei <c>ConnectedOnce</c>/<c>AdjacentOnce</c> höchstens eine freiwillige
+/// Bewegung, mit ihr oder dem Verzicht endet der Zug; bei <c>Unlimited</c> beliebig viele Einzelschritte bis „Zug
+/// beenden“. Im Quellland bleibt immer mindestens 1 Einheit. Interne Bausteine von <see cref="GameRules"/>.
 /// </summary>
 internal static class FortifyRules
 {
@@ -116,9 +117,9 @@ internal static class FortifyRules
         // GR-B-01
         if (!RuleFor(state.Rules.Fortify).CanMove(map, state, playerId, action.From, action.To))
         {
-            return GameRules.Fail(ActionErrors.NotConnected, state.Rules.Fortify == FortifyRule.ConnectedOnce
-                ? $"'{action.From}' und '{action.To}' sind nicht über eigene Länder verbunden."
-                : $"'{action.From}' und '{action.To}' sind keine Nachbarn.");
+            return state.Rules.Fortify == FortifyRule.ConnectedOnce
+                ? GameRules.Fail(ActionErrors.NotConnected, $"'{action.From}' und '{action.To}' sind nicht über eigene Länder verbunden.")
+                : GameRules.Fail(ActionErrors.NotAdjacent, $"'{action.From}' und '{action.To}' sind nicht benachbart.");
         }
 
         var moved = state with

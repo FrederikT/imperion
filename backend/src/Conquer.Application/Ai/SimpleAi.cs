@@ -180,8 +180,14 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
     /// </summary>
     private GameAction Fortify(Board board, FortifyRule rule, int me)
     {
+        IEnumerable<string> Reachable(string from) =>
+            (rule == FortifyRule.ConnectedOnce ? board.ConnectedOwn(from, me) : board.OwnNeighbors(from, me))
+            .Where(t => board.ForeignNeighbors(t, me).Any());
+
+        // Bei Nachbar-Regeln nur Hinterländer, die an ein Grenzland stoßen (Review #57); ConnectedOnce wie bisher
         var interior = board.Owned(me)
             .Where(t => board.Armies(t) > 1 && !board.ForeignNeighbors(t, me).Any())
+            .Where(t => rule == FortifyRule.ConnectedOnce || Reachable(t).Any())
             .OrderByDescending(board.Armies).ThenBy(t => t, StringComparer.Ordinal)
             .FirstOrDefault();
         if (interior is null)
@@ -189,8 +195,7 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
             return new EndTurn();
         }
 
-        var candidates = rule == FortifyRule.ConnectedOnce ? board.ConnectedOwn(interior, me) : board.OwnNeighbors(interior, me);
-        var reachable = candidates.Where(t => board.ForeignNeighbors(t, me).Any()).ToList();
+        var reachable = Reachable(interior).ToList();
         if (reachable.Count == 0)
         {
             return new EndTurn();
