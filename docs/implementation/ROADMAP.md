@@ -84,6 +84,13 @@ Engine, Server und Protokoll bleiben unverändert.
 | 11.3 | `feat/chat` | Chat in Lobby und Partie (Längen- und Ratenlimit, F-10) | ☑ [#49](https://github.com/FrederikT/conquer-rework/pull/49) |
 | 11.4 | `feat/connection-limit` | Limit für den Verbindungsaufbau je Adresse, IPv6 als /64 (MULTIPLAYER §6) | ☑ [#50](https://github.com/FrederikT/conquer-rework/pull/50) |
 
+## M5 – Wiederverbinden und Vertretung (F-37, F-53 … F-55)
+
+| # | Branch | Inhalt | Stand |
+|---|---|---|---|
+| 12.1 | `feat/absent-takeover` | KI spielt den Zug eines abwesenden Menschen, solange andere warten (F-55) | ☑ [#51](https://github.com/FrederikT/conquer-rework/pull/51) |
+| 12.2 | `feat/reconnect` | Wiederverbinden ohne Neuladen, Hinweis bei Verbindungsverlust, eigene Partien fortsetzen (F-37, F-53) | ☐ |
+
 ## Danach
 
 | MS | Inhalt |

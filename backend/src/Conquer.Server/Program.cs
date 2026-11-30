@@ -32,6 +32,7 @@ builder.Services.AddSingleton<LobbyConnections>();
 builder.Services.AddSingleton<ChatLimiter>();
 builder.Services.AddSingleton<GameBroadcaster>();
 builder.Services.AddSingleton<AiDriver>();
+builder.Services.AddSingleton<AbsenceWatcher>();
 builder.Services.AddSingleton<RateLimitHubFilter>();
 builder.Services.AddSingleton<ConnectionLimitMiddleware>();
 builder.Services.AddSingleton<MaintenanceService>();
@@ -46,6 +47,7 @@ builder.Services
     .AddJsonProtocol(o => o.PayloadSerializerOptions = new JsonSerializerOptions(GameJson.Options));
 
 var app = builder.Build();
+_ = app.Services.GetRequiredService<AbsenceWatcher>(); // abonniert die verteilten Aktionen (F-55)
 
 // Schema anlegen (M1 ohne Migrationen, siehe ADR-0004 Nachtrag).
 await using (var scope = app.Services.CreateAsyncScope())

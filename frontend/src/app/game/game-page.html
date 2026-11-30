@@ -73,6 +73,11 @@
       </div>
       <div class="below" [attr.inert]="blocked() ? '' : null">
         <div class="below-main">
+          @if (client.substituted(); as s) {
+            <p class="alert substituted" role="status">
+              {{ seatName(s.seat) }} ist nicht verbunden. Die KI spielt diesen Zug.
+            </p>
+          }
           @if (client.aiStalled(); as s) {
             <p class="alert ai-stalled warn" role="alert">{{ stalledText(s.seat) }}</p>
           }

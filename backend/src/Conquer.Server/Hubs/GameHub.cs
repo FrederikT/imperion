@@ -62,6 +62,10 @@ public sealed class ConquerOptions
     [System.ComponentModel.DataAnnotations.Range(1, 100_000)]
     public int JoinLobbiesPerMinute { get; set; } = 60;
 
+    /// <summary>F-55: Sekunden, bis die KI den Zug eines abwesenden Menschen übernimmt (0 = aus).</summary>
+    [System.ComponentModel.DataAnnotations.Range(0, 3600)]
+    public int AbsentTurnSeconds { get; set; } = 90;
+
     /// <summary>Abstand der Wartungsdurchläufe.</summary>
     [System.ComponentModel.DataAnnotations.Range(1, 1440)]
     public int MaintenanceIntervalMinutes { get; set; } = 60;
@@ -136,8 +140,11 @@ public sealed class ConnectionRegistry
 /// aktiven Sitzes (MULTIPLAYER §5).
 /// </summary>
 internal sealed class GameHub(GameService games, ConnectionRegistry connections, GameBroadcaster broadcaster, AiDriver ai,
-    ChatLimiter chat, TimeProvider clock, IOptions<ConquerOptions> options) : Hub
+    ChatLimiter chat, TimeProvider clock, AbsenceWatcher absence, IOptions<ConquerOptions> options) : Hub
 {
+    /// <summary>Push, wenn die KI den Zug eines abwesenden Menschen spielt (F-55).</summary>
+    public const string SeatSubstituted = "SeatSubstituted";
+
     /// <summary>Chatnachricht an alle Verbindungen der Partie (F-10).</summary>
     public const string ChatMessage = "ChatMessage";
     public const string StateChanged = "StateChanged";
@@ -188,7 +195,9 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
 
         // Verteilt wird über die Registry je Verbindung (eigene Sicht), nicht über SignalR-Gruppen (ADR-0002, Nachtrag 7.7b).
         connections.Attach(Context.ConnectionId, gameId, safeTokens, seats);
+        await absence.ReturnedAsync(gameId, seats).ConfigureAwait(false); // Rückkehr beendet eine Vertretung sofort (F-55)
         ai.Kick(gameId); // z. B. nach einem Neustart, wenn ein KI-Sitz am Zug war
+        absence.Watch(gameId); // wer jetzt fehlt, wird erkannt
         return new AttachResponse(true, seats, View(session, seats), null);
     }
 
@@ -256,7 +265,13 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
 
     public override Task OnDisconnectedAsync(Exception? exception)
     {
+        var attached = connections.Get(Context.ConnectionId);
         connections.Detach(Context.ConnectionId);
+        if (attached is { } a)
+        {
+            absence.Watch(a.GameId); // wer am Zug ist und geht, wird nach der Wartezeit vertreten (F-55)
+        }
+
         return base.OnDisconnectedAsync(exception);
     }
 
