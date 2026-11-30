@@ -11,7 +11,7 @@ const SEED = 20261115;
 test('Missionspartie mit festen Tauschwerten und Jokern', async ({ page, request, baseURL }) => {
   const map = (await (await request.get('/api/maps/classic')).json()).logic as MapLogic;
 
-  await page.goto(`/?seed=${SEED}`);
+  await page.goto(`/new?seed=${SEED}`);
   await page.getByLabel('Siegbedingung').selectOption('missions');
   await page.getByLabel('Kartenwerte').selectOption('fixed');
   await page.getByLabel('Joker').selectOption('classic');

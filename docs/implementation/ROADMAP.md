@@ -91,6 +91,15 @@ Engine, Server und Protokoll bleiben unverändert.
 | 12.1 | `feat/absent-takeover` | KI spielt den Zug eines abwesenden Menschen, solange andere warten (F-55) | ☑ [#51](https://github.com/FrederikT/conquer-rework/pull/51) |
 | 12.2 | `feat/reconnect` | Wiederverbinden ohne Neuladen, Hinweis bei Verbindungsverlust, eigene Partien fortsetzen (F-37, F-53) | ☑ [#52](https://github.com/FrederikT/conquer-rework/pull/52) |
 
+## M6 – Politur (F-01, F-02, F-31 … F-36, F-56, F-57)
+
+| # | Branch | Inhalt | Stand |
+|---|---|---|---|
+| 13.1 | `feat/title-rules-credits` | Titelbildschirm mit Menü und eigenen Partien, Setup auf `/new`, Regelseite, Credits (F-01, F-02, F-56) | ☑ [#53](https://github.com/FrederikT/conquer-rework/pull/53) |
+| 13.2 | `feat/settings-audio` | Einstellungen (Musik, Klänge, Lautstärke, Animationen) gespeichert; Musik und Klänge erst nach Nutzerinteraktion (F-33, F-34, F-36) | ☐ |
+| 13.3 | `feat/transitions` | Bildschirmübergänge und Kampfanimation, überspringbar und mit `prefers-reduced-motion` (F-31, F-32) | ☐ |
+| 13.4 | `feat/a11y` | Barrierefreiheit abschließen: automatische Prüfung im E2E, Kontrast, Fokus, Live-Regionen (F-57) | ☐ |
+
 ## Danach
 
 | MS | Inhalt |

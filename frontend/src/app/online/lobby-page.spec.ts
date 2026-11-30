@@ -55,7 +55,6 @@ describe('LobbyPage', () => {
           provide: TokenStore,
           useValue: {
             save: (g: string, t: string[]) => saved.push([g, t]),
-            rememberLast: () => undefined,
           },
         },
       ],

@@ -17,7 +17,7 @@ async function humanTurn(page: Page): Promise<void> {
 }
 
 test('Ein Mensch gegen zwei KI-Sitze', async ({ page }) => {
-  await page.goto(`/?seed=${SEED}`);
+  await page.goto(`/new?seed=${SEED}`);
   await page.getByLabel('Art von Spieler 2').selectOption('ai');
   await page.getByLabel('Art von Spieler 3').selectOption('ai');
   await page.getByRole('button', { name: 'Partie starten' }).click();

@@ -460,13 +460,11 @@ describe('newActionId', () => {
 describe('TokenStore', () => {
   beforeEach(() => localStorage.clear());
 
-  it('stores tokens per game and the last game separately', () => {
+  it('stores tokens per game', () => {
     const store = new TokenStore();
     store.save('a', ['t1', 't2']);
-    store.rememberLast('a');
 
     expect(new TokenStore().load('a')).toEqual(['t1', 't2']);
-    expect(new TokenStore().lastGameId()).toBe('a');
     expect(new TokenStore().load('b')).toEqual([]);
   });
 
@@ -474,7 +472,6 @@ describe('TokenStore', () => {
     const store = new TokenStore();
     store.save('a', ['t1'], 'Anna, Ben');
     store.save('b', ['t2'], 'Online: Cem, Dora');
-    store.rememberLast('b');
 
     expect(store.games().map((g) => [g.id, g.label])).toEqual([
       ['b', 'Online: Cem, Dora'],
@@ -484,7 +481,6 @@ describe('TokenStore', () => {
     store.forget('b');
     expect(store.games().map((g) => g.id)).toEqual(['a']);
     expect(store.load('b')).toEqual([]);
-    expect(store.lastGameId()).toBeNull();
   });
 
   it('lists tokens saved before the index existed', () => {

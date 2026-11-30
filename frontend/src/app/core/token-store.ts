@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 const PREFIX = 'conquer.tokens.';
+/** Früher genutzter Schlüssel „letzte Partie“; wird beim Speichern entfernt (ersetzt durch den Index). */
 const LAST_GAME = 'conquer.lastGame';
 const INDEX = 'conquer.games';
 
@@ -32,6 +33,7 @@ export class TokenStore {
         localStorage.removeItem(PREFIX + dropped.id);
       }
       localStorage.setItem(INDEX, JSON.stringify(index.slice(0, MAX_SAVED_GAMES)));
+      localStorage.removeItem(LAST_GAME);
     } catch {
       // Speicher nicht verfügbar: nur im Arbeitsspeicher halten
     }
@@ -74,9 +76,6 @@ export class TokenStore {
     try {
       localStorage.removeItem(PREFIX + gameId);
       localStorage.setItem(INDEX, JSON.stringify(this.games().filter((g) => g.id !== gameId)));
-      if (localStorage.getItem(LAST_GAME) === gameId) {
-        localStorage.removeItem(LAST_GAME);
-      }
     } catch {
       // ignorieren
     }
@@ -93,23 +92,6 @@ export class TokenStore {
       return Array.isArray(parsed) ? parsed.filter((t): t is string => typeof t === 'string') : [];
     } catch {
       return [];
-    }
-  }
-
-  /** Zuletzt angelegte Partie (für „Fortsetzen“ nach einem Neuladen). */
-  lastGameId(): string | null {
-    try {
-      return localStorage.getItem(LAST_GAME);
-    } catch {
-      return null;
-    }
-  }
-
-  rememberLast(gameId: string): void {
-    try {
-      localStorage.setItem(LAST_GAME, gameId);
-    } catch {
-      // ignorieren
     }
   }
 }
