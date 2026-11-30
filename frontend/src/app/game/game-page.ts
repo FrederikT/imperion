@@ -279,6 +279,20 @@ export class GamePage implements OnInit, OnDestroy {
       : null;
   });
 
+  /**
+   * Verteidiger der letzten Eroberung des offenen Kampfes (aus dem Protokoll). Nach dem Neuladen im Nachrücken kennt
+   * die Kampfansicht ihn sonst nicht mehr, denn das Land gehört dann schon dem Angreifer.
+   */
+  readonly battleDefender = computed(() => {
+    const b = this.battle();
+    const e = b
+      ? [...this.client.log()]
+          .reverse()
+          .find((x) => x.type === 'territoryConquered' && x['to'] === b.to && x['from'] === b.from)
+      : undefined;
+    return e ? (e['defenderId'] as number) : null;
+  });
+
   /** Alles außer dem offenen Dialog ist inaktiv (Übergabe oder Kampf). */
   readonly blocked = computed(() => !!this.handoverTo() || !!this.battle());
 
@@ -298,7 +312,13 @@ export class GamePage implements OnInit, OnDestroy {
     this.battleOpen.set(false);
     this.battleRoll.set(null);
     this.selection.set({ source: null, target: null });
-    setTimeout(() => document.getElementById('panel-title')?.focus());
+    // Ist ein Kampf offen (Nachrücken nach dem Neuladen), geht der Fokus in den Dialog statt ins gesperrte Aktionsfeld
+    setTimeout(() =>
+      (
+        document.querySelector<HTMLElement>('app-battle-view .primary') ??
+        document.getElementById('panel-title')
+      )?.focus(),
+    );
   }
 
   private readonly onBattleRoll = effect(() => {
@@ -421,6 +441,8 @@ export class GamePage implements OnInit, OnDestroy {
     const phaseKey = `${turnKey}:${v.phase}:${v.phase === 'initialPlacement' ? v.version : ''}`;
     if (phaseKey !== this.lastPhaseKey) {
       const first = this.lastPhaseKey === '';
+      // Nach dem Nachrücken geht der Angriff weiter: keine neue Ansage
+      const resumed = this.lastPhaseKey.startsWith(`${turnKey}:occupy`) && v.phase === 'attack';
       this.lastPhaseKey = phaseKey;
       this.selection.set({ source: null, target: null });
       // Nachrücken gehört zum offenen Kampf; jede andere Phase schließt ihn
@@ -428,7 +450,7 @@ export class GamePage implements OnInit, OnDestroy {
         this.battleOpen.set(false);
       }
       // Ansage bei Phasen- und Zugwechsel, nicht beim Laden, in der Startaufstellung und beim Nachrücken
-      if (!first && !['initialPlacement', 'occupy', 'gameOver'].includes(v.phase)) {
+      if (!first && !resumed && !['initialPlacement', 'occupy', 'gameOver'].includes(v.phase)) {
         const p = v.players.find((x) => x.id === v.currentPlayer);
         this.banner.set({
           text: `${p?.name ?? ''} · ${PHASE_LABELS[v.phase]}`,

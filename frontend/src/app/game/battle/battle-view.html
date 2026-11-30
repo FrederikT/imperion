@@ -48,7 +48,9 @@
           </p>
           <label class="occupy">
             <span
-              >Nachrücken mit <strong>{{ count() }}</strong> von {{ o.maxArmies }}</span
+              >Einheiten in {{ sides()[1].land }}: <strong>{{ count() }}</strong> ({{
+                o.minArmies
+              }}–{{ o.maxArmies }})</span
             >
             <input
               type="range"

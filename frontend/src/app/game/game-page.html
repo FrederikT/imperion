@@ -71,7 +71,7 @@
         }
         <app-phase-banner [announce]="banner()" />
       </div>
-      <div class="below">
+      <div class="below" [attr.inert]="battle() ? '' : null">
         <div class="below-main">
           @if (client.aiStalled(); as s) {
             <p class="alert ai-stalled warn" role="alert">{{ stalledText(s.seat) }}</p>
@@ -232,6 +232,7 @@
           [from]="b.from"
           [to]="b.to"
           [roll]="battleRoll()"
+          [defenderId]="battleDefender()"
           [busy]="busy()"
           (attack)="attack($event)"
           (retreat)="retreat()"

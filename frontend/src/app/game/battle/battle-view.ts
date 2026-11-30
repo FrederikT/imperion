@@ -82,6 +82,8 @@ export class BattleView {
   /** Letzter Wurf dieses Kampfes; `null` vor dem ersten Wurf. */
   readonly roll = input<BattleRoll | null>(null);
   readonly busy = input(false);
+  /** Verteidiger nach der Eroberung (das Land gehört dann schon dem Angreifer); `null` = unbekannt. */
+  readonly defenderId = input<number | null>(null);
 
   readonly attack = output<number>();
   readonly retreat = output<void>();
@@ -170,8 +172,10 @@ export class BattleView {
         armies: this.territory(id)?.armies ?? 0,
       };
     };
+    // Nach der Eroberung gehört das Ziel schon dem Angreifer: Verteidiger aus dem Protokoll bzw. vom Kampfbeginn,
+    // nach dem Neuladen ohne beides unbekannt („–“)
     const defender = this.conquered()
-      ? (this.lastDefender() ?? this.owner(this.to()))
+      ? (this.view().players.find((p) => p.id === this.defenderId()) ?? this.lastDefender())
       : this.owner(this.to());
     return [
       side('attacker', this.from(), this.owner(this.from())),
