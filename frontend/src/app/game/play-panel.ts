@@ -87,7 +87,7 @@ export class PlayPanel {
   /** Die Hand steht in der linken Leiste (Review #44): Fokus dorthin, auch wenn sie außerhalb des Bildes liegt. */
   goToCards(): void {
     const title = document.getElementById('hand-title');
-    title?.scrollIntoView({ block: 'nearest' });
+    title?.scrollIntoView?.({ block: 'nearest' });
     title?.focus();
   }
 
