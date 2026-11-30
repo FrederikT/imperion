@@ -96,7 +96,8 @@ public sealed class ConnectionLimitMiddleware : IMiddleware, IDisposable
 
         return segments.Length switch
         {
-            2 => !request.Query.ContainsKey("id"),
+            // Wie der SignalR-Dispatcher: leere oder fehlende id = neue Verbindung (erneutes Review #50)
+            2 => Microsoft.Extensions.Primitives.StringValues.IsNullOrEmpty(request.Query["id"]),
             3 => string.Equals(segments[2], "negotiate", StringComparison.OrdinalIgnoreCase) && HttpMethods.IsPost(request.Method),
             _ => false,
         };

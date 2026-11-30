@@ -57,6 +57,9 @@ public sealed class ConnectionLimitTests
     [InlineData("POST", "/HUBS/Lobby/NEGOTIATE", "", true)]
     [InlineData("GET", "/hubs/game", "", true)] // WebSocket ohne Aushandlung (skipNegotiation)
     [InlineData("GET", "/hubs/game/", "", true)]
+    [InlineData("GET", "/hubs/game", "?id=", true)] // leere id: SignalR legt eine neue Verbindung an
+    [InlineData("GET", "/hubs/game", "?id", true)]
+    [InlineData("GET", "/hubs/lobby", "?id=&x=1", true)]
     [InlineData("GET", "/hubs/game", "?id=abc", false)] // Folgeanfrage einer Verbindung
     [InlineData("POST", "/hubs/game", "?id=abc", false)] // Long Polling sendet
     [InlineData("OPTIONS", "/hubs/game/negotiate", "", false)] // CORS-Preflight
@@ -102,6 +105,11 @@ public sealed class ConnectionLimitTests
         using var directResponse = await client.SendAsync(direct);
         Assert.Equal(HttpStatusCode.TooManyRequests, directResponse.StatusCode);
         Assert.True(directResponse.Headers.RetryAfter is not null);
+
+        // Echter WebSocket-Aufbau mit leerer id wird ebenfalls abgewiesen
+        var ws = factory.Server.CreateWebSocketClient();
+        ws.ConfigureRequest = r => r.Headers[TestAddressFilter.Header] = "2001:db8:1:2::a";
+        await Assert.ThrowsAnyAsync<Exception>(() => ws.ConnectAsync(new Uri(factory.Server.BaseAddress, "hubs/game?id="), CancellationToken.None));
 
         await factory.DisposeAsync();
         await limited.DisposeAsync();
