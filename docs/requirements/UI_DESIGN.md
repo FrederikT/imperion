@@ -34,8 +34,11 @@ Abweichungen in `docs/design/UI_ALTERNATIVEN.md`.
 - **Ansage:** Kartusche am oberen Kartenrand bei Phasen- und Zugwechsel, rein dekorativ (angesagt wird über die
   Live-Region).
 - **Übergabe:** deckender Schleier mit Spielermarke und „Ich bin …“; **Ergebnis:** Dialog mit Sieger und
-  aufgedeckten Missionen, „Neue Partie“ und „Karte ansehen“.
+  aufgedeckten Missionen, „Neue Partie“ und „Karte ansehen“ (auch Escape); „Ergebnis zeigen“ unter der Karte holt ihn
+  zurück.
 - Unter 1200 px Breite: Karte über die volle Breite, die Leisten darunter.
+- **Setup:** Titelfeld mit Kartennetz links („Risiko“ / „die bib Version“), Formular rechts mit Sitzen (Marke, Name,
+  Farbe, Art), Regeln und „Partie starten“; unter 1000 px einspaltig.
 
 ## 3. Interaktion
 - Klick auf eigenes Land → Auswahl; gültige Ziele werden hervorgehoben (Nachbarn bzw. erreichbare Länder).

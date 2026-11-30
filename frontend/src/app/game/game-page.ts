@@ -440,6 +440,30 @@ export class GamePage implements OnInit, OnDestroy {
   readonly resultHidden = signal(false);
   private readonly resultAction = viewChild<ElementRef<HTMLElement>>('resultAction');
   private readonly focusResult = effect(() => this.resultAction()?.nativeElement.focus());
+  /** Nach „Karte ansehen“ den Fokus auf „Ergebnis zeigen“ statt auf `<body>` (Review #46). */
+  private readonly resultShow = viewChild<ElementRef<HTMLElement>>('resultShow');
+  private readonly focusResultShow = effect(() => this.resultShow()?.nativeElement.focus());
+
+  /** Ergebnisdialog: Escape blendet ihn aus (wie „Karte ansehen“), Tab bleibt im Dialog (UI_ALTERNATIVEN §3.6). */
+  onResultKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.resultHidden.set(true);
+    } else if (event.key === 'Tab') {
+      const items = [
+        ...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('a[href], button'),
+      ];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+  }
 
   private readonly onViewChange = effect(() => {
     const v = this.view();

@@ -26,18 +26,17 @@
             >{{ symbol(i) }}</span
           >
           <label class="name">
-            <span class="visually-hidden">Name</span>
             <input
               type="text"
               [value]="seat.name"
               [attr.maxlength]="maxName"
+              placeholder="Name"
               (input)="update(i, { name: $any($event.target).value })"
               [attr.aria-label]="'Name von Spieler ' + (i + 1)"
               [attr.aria-invalid]="showErrors() && nameInvalid(seat.name)"
             />
           </label>
           <label>
-            <span class="visually-hidden">Farbe</span>
             <select
               [value]="seat.colorId"
               (change)="update(i, { colorId: +$any($event.target).value })"
@@ -49,7 +48,6 @@
             </select>
           </label>
           <label>
-            <span class="visually-hidden">Art</span>
             <select
               [value]="seat.kind"
               (change)="update(i, { kind: $any($event.target).value })"
@@ -128,7 +126,7 @@
       }
     </fieldset>
 
-    <div id="setup-errors" class="errors warn-list" role="alert" tabindex="-1" #errorRegion>
+    <div id="setup-errors" class="errors" role="alert" tabindex="-1" #errorRegion>
       @if (showErrors() && errors().length > 0) {
         <ul>
           @for (e of errors(); track e) {

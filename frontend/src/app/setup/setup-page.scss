@@ -111,7 +111,8 @@
     margin: 0;
   }
 
-  li::before {
+  li::before,
+  p::before {
     content: '⚠ ';
   }
 }
@@ -121,7 +122,7 @@
   font-size: 1.15rem;
 }
 
-@media (max-width: 62rem) {
+@media (max-width: 62.5rem) {
   .setup {
     grid-template-columns: 1fr;
   }

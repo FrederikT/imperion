@@ -365,10 +365,18 @@ a.button {
   border: 1.5px solid var(--ink);
   border-radius: 2px;
 
+  &:hover {
+    background: var(--paper-2);
+  }
+
   &.primary {
     color: #fff;
     background: var(--magenta);
     border-color: var(--magenta);
+
+    &:hover {
+      background: var(--magenta-dark);
+    }
   }
 }
 

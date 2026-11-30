@@ -71,7 +71,7 @@
         }
         <app-phase-banner [announce]="banner()" />
       </div>
-      <div class="below" [attr.inert]="battle() ? '' : null">
+      <div class="below" [attr.inert]="blocked() ? '' : null">
         <div class="below-main">
           @if (client.aiStalled(); as s) {
             <p class="alert ai-stalled warn" role="alert">{{ stalledText(s.seat) }}</p>
@@ -83,7 +83,9 @@
           }
           @if (winner() && resultHidden()) {
             <div class="row">
-              <button type="button" (click)="resultHidden.set(false)">Ergebnis zeigen</button>
+              <button type="button" (click)="resultHidden.set(false)" #resultShow>
+                Ergebnis zeigen
+              </button>
             </div>
           }
           @if (mapData(); as data) {
@@ -220,6 +222,7 @@
             role="dialog"
             aria-modal="true"
             aria-labelledby="gameover-title"
+            (keydown)="onResultKeydown($event)"
             [style.--c]="colorOf(w)"
             [style.--on-c]="onColorOf(w)"
           >

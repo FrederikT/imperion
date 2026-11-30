@@ -387,10 +387,18 @@ describe('GamePage hotseat handover', () => {
     expect(dialog()).toBeNull();
     expect(element.querySelector('.neatline')?.hasAttribute('inert')).toBe(false);
 
+    await new Promise((r) => setTimeout(r));
+    expect(document.activeElement?.textContent?.trim()).toBe('Ergebnis zeigen'); // Fokus nicht verloren
+
     [...element.querySelectorAll('button')]
       .find((b) => b.textContent?.trim() === 'Ergebnis zeigen')!
       .click();
     await fixture.whenStable();
     expect(dialog()).not.toBeNull();
+
+    // Escape blendet wie „Karte ansehen“ aus
+    dialog()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(dialog()).toBeNull();
   });
 });
