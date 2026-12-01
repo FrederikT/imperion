@@ -123,9 +123,12 @@ internal sealed partial class GameBroadcaster(IHubContext<GameHub> hub, Connecti
         catch (Exception ex)
         {
             LogSendFailed(logger, ex, method, gameId, version);
-            lock (box)
+            if (method != GameHub.Resync) // ein gescheitertes Resync nicht wiederholen, sonst Endlosschleife (Review #76)
             {
-                box.Dirty = true;
+                lock (box)
+                {
+                    box.Dirty = true;
+                }
             }
         }
         finally

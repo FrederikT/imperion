@@ -14,6 +14,7 @@ public sealed class OutboxTests
         public readonly ConcurrentQueue<(string Connection, object? Message)> Sent = new();
         public readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public int FlakyCalls;
+        public int BrokenCalls;
 
         public IHubClients Clients => this;
         public IGroupManager Groups => throw new NotSupportedException();
@@ -36,6 +37,12 @@ public sealed class OutboxTests
                 if (connectionId == "slow")
                 {
                     await owner.Release.Task.WaitAsync(cancellationToken);
+                }
+
+                if (connectionId == "broken")
+                {
+                    Interlocked.Increment(ref owner.BrokenCalls);
+                    throw new IOException("Verbindung weg (Test)");
                 }
 
                 if (connectionId == "flaky" && Interlocked.Increment(ref owner.FlakyCalls) == 1)
@@ -124,6 +131,19 @@ public sealed class OutboxTests
 
         await UntilAsync(() => hub.Sent.Count == 2);
         Assert.Equal([2, (object)"resync"], hub.Sent.Select(s => s.Message));
+    }
+
+    [Fact]
+    public async Task AFailedResyncIsNotRepeatedForever()
+    {
+        var hub = new FakeHubContext();
+        var game = Guid.NewGuid();
+        var broadcaster = Create(hub, game, "broken");
+
+        broadcaster.Enqueue("broken", game, 1, "m", 1); // jede Sendung scheitert, auch das Resync
+
+        await Task.Delay(300);
+        Assert.Equal(2, hub.BrokenCalls); // Nachricht und genau ein Resync
     }
 
     [Fact]
