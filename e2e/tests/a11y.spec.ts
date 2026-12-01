@@ -41,6 +41,8 @@ test('Barrierefreiheit: Partie und Karte per Tastatur', async ({ page }) => {
 
 test('Barrierefreiheit: Titel per Tastatur bedienbar', async ({ page }) => {
   await page.goto('/');
+  // Erst tabben, wenn das Menü gerendert ist (sonst landen frühe Tabs im Leeren; Flake auf main nach #73)
+  await expect(page.getByRole('link', { name: 'Credits' })).toBeVisible();
   const reached: string[] = [];
   for (let i = 0; i < 8; i++) {
     await page.keyboard.press('Tab');
