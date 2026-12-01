@@ -115,10 +115,15 @@ public sealed class TurnTimerTests : IAsyncDisposable
             await Submit(session, new PlaceArmies(s.Territories.First(t => t.Value.Owner == s.CurrentPlayer).Key, s.PlacementQuota));
         }
 
-        await ArmedAsync();
         var (seat, version) = (session.State.CurrentPlayer, session.State.Version);
-        _clock.Advance(TimeSpan.FromMinutes(2));
-        await UntilAsync(() => session.State.Version > version);
+        // Die letzte Bewertung kann noch laufen, wenn die Uhr vorrückt: in Schritten vorstellen statt einmal um 2 min
+        for (var i = 0; i < 12 && session.State.Version == version; i++)
+        {
+            _clock.Advance(TimeSpan.FromSeconds(15));
+            await Task.Delay(50);
+        }
+
+        await UntilAsync(() => session.State.Version > version); // hängt eine Uhr, bleibt der Zug für immer stehen
         Assert.NotEqual(seat, session.State.CurrentPlayer);
     }
 
