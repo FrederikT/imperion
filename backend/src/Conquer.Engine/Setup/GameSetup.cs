@@ -211,6 +211,11 @@ public static class GameSetup
                 $"InitialPlacementPerTurn muss zwischen {RuleSet.MinInitialPlacementPerTurn} und {RuleSet.MaxInitialPlacementPerTurn} liegen.");
         }
 
+        if (!RuleSet.TurnTimeLimits.Contains(rules.TurnTimeLimitMinutes))
+        {
+            return new EngineError(SetupErrors.UnsupportedRule, $"Zeitlimit je Zug muss eines von {string.Join(", ", RuleSet.TurnTimeLimits)} Minuten sein.");
+        }
+
         // GR-S-08: jeder Sitz braucht eine eigene Mission
         if (rules.Victory == VictoryRule.Missions && map.Missions.Count(m => MissionRules.IsAvailable(m, seats.Count)) < seats.Count)
         {

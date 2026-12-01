@@ -21,11 +21,7 @@ internal static class StallRules
         }
 
         var events = ImmutableArray.CreateBuilder<GameEvent>();
-
-        // GR-S-11: Offenes erledigen. Kartentausch entfällt; offenes Nachrücken bleibt bei der Mindestzahl (steht schon dort).
-        state = PlaceRoundRobin(state, playerId, state.PlacementQuota, events);
-        // Offener Angriff (GR-A-08) entfällt ungewürfelt.
-        state = state with { Occupation = null, PendingAttack = null };
+        state = Settle(state, playerId, events);
 
         var stalled = state.Players[playerId].StalledTurns + 1;
         var resigned = stalled >= ResignAfter;
@@ -48,13 +44,54 @@ internal static class StallRules
         }
 
         // Zugwechsel; der setzt den Zähler des Sitzes zurück, daher danach setzen.
+        var next = Advance(map, state, playerId, random, events);
+        next = next with { Players = next.Players.SetItem(playerId, next.Players[playerId] with { StalledTurns = stalled }) };
+        return Success(next, events);
+    }
+
+    /// <summary>
+    /// GR-S-14 (F-60, E-33): Zeit des Zugs abgelaufen. Wie ein Zwangszugende (Offenes erledigen, Zugwechsel), aber für
+    /// Menschen und ohne Zähler oder Aufgabe. Während einer offenen Verteidigerwahl wird nicht beendet (der Angriff läuft).
+    /// </summary>
+    public static EngineResult<ActionOutcome> TurnTimeout(MapDefinition map, GameState state, IRandomSource random)
+    {
+        var playerId = state.CurrentPlayer;
+        if (state.Rules.TurnTimeLimitMinutes <= 0)
+        {
+            return GameRules.Fail(ActionErrors.NoTurnTimer, "In dieser Partie gibt es kein Zeitlimit je Zug.");
+        }
+
+        if (state.Players[playerId].Kind != SeatKind.Human)
+        {
+            return GameRules.Fail(ActionErrors.NotHumanSeat, $"Zeitlimit nur für Menschen; Spieler {playerId} ist {state.Players[playerId].Kind}.");
+        }
+
+        if (state.Phase == GamePhase.AwaitDefense)
+        {
+            return GameRules.Fail(ActionErrors.AwaitingDefense, "Der Verteidiger wählt noch; das Zugende folgt danach.");
+        }
+
+        var events = ImmutableArray.CreateBuilder<GameEvent>();
+        state = Settle(state, playerId, events);
+        events.Add(new TurnTimedOut(playerId, state.Turn));
+        return Success(Advance(map, state, playerId, random, events), events);
+    }
+
+    /// <summary>GR-S-11/E-31: Offenes erledigen. Kartentausch entfällt; offenes Nachrücken bleibt bei der Mindestzahl; offener Angriff entfällt ungewürfelt.</summary>
+    private static GameState Settle(GameState state, int playerId, ImmutableArray<GameEvent>.Builder events)
+    {
+        state = PlaceRoundRobin(state, playerId, state.PlacementQuota, events);
+        return state with { Occupation = null, PendingAttack = null };
+    }
+
+    /// <summary>Nächster Setzschritt bzw. Zugwechsel (setzt die Zwangszugenden des Sitzes zurück).</summary>
+    private static GameState Advance(MapDefinition map, GameState state, int playerId, IRandomSource random, ImmutableArray<GameEvent>.Builder events)
+    {
         (GameState State, ImmutableArray<GameEvent> Events) advanced = state.Phase == GamePhase.InitialPlacement
             ? PlacementRules.BeginInitialPlacement(map, state with { PlacementQuota = 0 }, state.TurnIndex + 1)
             : TurnRules.EndTurn(map, state, playerId, random);
         events.AddRange(advanced.Events);
-        var next = advanced.State;
-        next = next with { Players = next.Players.SetItem(playerId, next.Players[playerId] with { StalledTurns = stalled }) };
-        return Success(next, events);
+        return advanced.State;
     }
 
     /// <summary>Weder ausgeschieden (GR-S-01) noch aufgegeben (GR-S-12): kommt in der Zugreihenfolge an die Reihe.</summary>

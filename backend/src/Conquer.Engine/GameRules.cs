@@ -35,6 +35,9 @@ public static class ActionErrors
     public const string TradeRequired = "action.tradeRequired";
     public const string NotAiSeat = "action.notAiSeat";
     public const string NotDefender = "action.notDefender";
+    public const string NoTurnTimer = "action.noTurnTimer";
+    public const string NotHumanSeat = "action.notHumanSeat";
+    public const string AwaitingDefense = "action.awaitingDefense";
     public const string Paused = "action.paused";
     public const string NotPaused = "action.notPaused";
     public const string AlreadyPaused = "action.alreadyPaused";
@@ -185,6 +188,7 @@ public static class GameRules
         var result = action switch
         {
             ForceEndTurn => StallRules.ForceEndTurn(map, state, random),
+            TurnTimeout => StallRules.TurnTimeout(map, state, random),
             ResolveDefense => AttackRules.ResolveDefense(map, state, random),
             _ => Fail(ActionErrors.UnknownAction, $"Unbekannte Systemaktion {action.GetType().Name}."),
         };

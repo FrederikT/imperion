@@ -13,7 +13,7 @@ public static class GameStateCanonical
     /// <summary>
     /// Schemaversion der Textform; erhöhen, wenn sich das Format ändert. Format 5 enthält die Zeile <c>missions=</c> nur im
     /// Missionsmodus, die Felder <c>stalled,resigned</c> einer <c>player=</c>-Zeile nur, wenn eines gesetzt ist
-    /// (GR-S-11/GR-S-12), die Zeile <c>pendingAttack=</c> nur bei offener Verteidigung (GR-A-08) und <c>pause=</c> nur während einer Pause
+    /// (GR-S-11/GR-S-12), die Zeile <c>pendingAttack=</c> nur bei offener Verteidigung (GR-A-08) und <c>pause=</c> nur während einer Pause, das Zeitlimit je Zug in <c>rules=</c> nur, wenn gesetzt
     /// (ADR-0008), sodass bestehende
     /// Zustände (und ihre Golden-Werte) unverändert bleiben.
     /// </summary>
@@ -29,7 +29,9 @@ public static class GameStateCanonical
         sb.Append(inv, $"version={state.Version}\n");
         sb.Append(inv, $"map={state.MapId}\n");
         var r = state.Rules;
-        sb.Append(inv, $"rules={r.Victory},{r.Fortify},{r.CardValues},{r.Jokers},{r.DefenderDice},{r.TwoPlayer},{r.InitialPlacementPerTurn}\n");
+        // Zeitlimit (F-60) nur, wenn gesetzt: bestehende Golden-Werte bleiben gleich
+        var timer = r.TurnTimeLimitMinutes > 0 ? string.Create(inv, $",{r.TurnTimeLimitMinutes}min") : "";
+        sb.Append(inv, $"rules={r.Victory},{r.Fortify},{r.CardValues},{r.Jokers},{r.DefenderDice},{r.TwoPlayer},{r.InitialPlacementPerTurn}{timer}\n");
         sb.Append(inv, $"phase={state.Phase}\n");
         foreach (var p in state.Players)
         {

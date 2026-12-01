@@ -12,6 +12,9 @@ public abstract record SystemAction;
 /// </summary>
 public sealed record ForceEndTurn : SystemAction;
 
+/// <summary>GR-S-14 (F-60): Die Zeit des Zugs ist abgelaufen (Server-Zeitgeber).</summary>
+public sealed record TurnTimeout : SystemAction;
+
 /// <summary>GR-P-01: Pause bis <paramref name="Until"/> beginnt; alle verbundenen aktiven Menschen haben zugestimmt (Server).</summary>
 public sealed record PauseGame(DateTimeOffset Until, int RequestedBy) : SystemAction;
 

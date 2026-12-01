@@ -100,7 +100,7 @@ Engine, Server und Protokoll bleiben unverändert.
 | 13.3 | `feat/transitions` | Bildschirmübergänge und Kampfanimation, überspringbar und mit `prefers-reduced-motion` (F-31, F-32) | ☑ [#55](https://github.com/FrederikT/conquer-rework/pull/55) |
 | 13.4 | `feat/a11y` | Barrierefreiheit abschließen: automatische Prüfung im E2E, Kontrast, Fokus, Live-Regionen (F-57) | ☑ [#56](https://github.com/FrederikT/conquer-rework/pull/56) |
 
-## Nach M6 – restliche Optionen und Entscheidungen vom 30.11. und 01.12.2026 (F-57, F-58, F-63)
+## Nach M6 – restliche Optionen und Entscheidungen vom 30.11. und 01.12.2026 (F-57, F-58, F-60, F-63)
 
 | # | Branch | Inhalt | Stand |
 |---|---|---|---|
@@ -109,6 +109,7 @@ Engine, Server und Protokoll bleiben unverändert.
 | 14.3 | `test/axe-core` | `@axe-core/playwright` in den E2E-Prüfungen zur Barrierefreiheit (F-57, E-27); Fund: Chat-Log nahm der Liste die Semantik | ☑ (dieser PR) |
 | 14.4 | `feat/manual-defense` | Manuelle Verteidigerwahl online mit 30 s Zeitlimit (F-58, E-28, ADR-0005, GR-A-08); aufgeteilt in Engine, Server, Oberfläche | ☑ [#67](https://github.com/FrederikT/conquer-rework/pull/67), dieser PR |
 | 14.5 | `feat/pause` | Pause in Online-Partien: Anfrage mit Dauer, Zustimmung, vorzeitiges Weiter nur mit allen, danach jeder; Zeitlimits ruhen (F-63, E-32) | ☑ [#70](https://github.com/FrederikT/conquer-rework/pull/70), [#71](https://github.com/FrederikT/conquer-rework/pull/71), [#72](https://github.com/FrederikT/conquer-rework/pull/72), dieser PR |
+| 14.6 | `feat/turn-timer` | Zug-Timer als Lobby-Option (aus, 2, 5, 10 Minuten), Zugende bei Ablauf (F-60, E-33, GR-S-14) | ☐ |
 
 ## Danach
 

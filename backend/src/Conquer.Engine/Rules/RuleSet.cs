@@ -75,6 +75,12 @@ public sealed record RuleSet
 
     public TwoPlayerRule TwoPlayer { get; init; } = TwoPlayerRule.NoNeutral;
 
+    /// <summary>GR-S-14 (F-60, E-33): Minuten je Zug; 0 = kein Zeitlimit. Nur Werte aus <see cref="TurnTimeLimits"/>.</summary>
+    public int TurnTimeLimitMinutes { get; init; }
+
+    /// <summary>Wählbare Zeitlimits je Zug in Minuten (E-33).</summary>
+    public static readonly System.Collections.Immutable.ImmutableArray<int> TurnTimeLimits = [0, 2, 5, 10];
+
     /// <summary>Einheiten je Spieler und Runde in der initialen Setzrunde (GR-G-05).</summary>
     public int InitialPlacementPerTurn { get; init; } = 1;
 
