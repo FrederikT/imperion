@@ -57,10 +57,10 @@ Würfelzahl des Angreifers; das ist mit diesem Nachtrag bestätigt.
 
 ## Nachtrag 2 (01.12.2026): Pause in Online-Partien
 
-Frage des Projektinhabers: Wie lässt sich eine Online-Partie pausieren, ohne dass Zeitlimits weiterlaufen? Der Agent
-schlug vier Varianten vor (Pause mit Zustimmung, Pause durch den Lobby-Leiter, begrenzte Pause für jeden, nur
-KI-Vertretung abschaltbar) und präzisierte Variante 1 (feste Dauer oder „bis alle weiter wollen“; vorzeitiges Ende nur
-mit Zustimmung aller menschlichen Sitze).
+Zusammenfassung des Agenten (nicht wörtlich): Der Projektinhaber fragte, wie sich eine Online-Partie pausieren lässt,
+ohne dass Zeitlimits weiterlaufen. Der Agent schlug vier Varianten vor (Pause mit Zustimmung, Pause durch den Lobby-Leiter, begrenzte Pause für jeden, nur
+KI-Vertretung abschaltbar) und präzisierte Variante 1 (alle Zeitgeber ruhen; feste Dauer oder „bis alle weiter wollen“;
+vorzeitiges Ende nur mit Zustimmung aller menschlichen Sitze). Wörtliche Antworten:
 
 > Eins klingt sinnvoll. Wie läuft das dann weiter? Kann jeder zu jeder Zeit einfach weiterklicken? Dann könnte ja die
 > Absprache sein, man macht eine halbe Stunde Pause und irgendwer drückt nach einer Minute schon auf Weiter. Oder

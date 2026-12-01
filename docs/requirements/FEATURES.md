@@ -3,7 +3,7 @@
 > Jede Legacy-Funktion `L-xx` (`LEGACY_ANALYSIS.md` §3) ist einem Feature `F-xx` zugeordnet.
 > **Legacy-Status:** OK · TEIL · DEFEKT · FEHLT · TOT (wie in der Analyse).
 > **Neu-Status:** `GEPLANT` · `IN ARBEIT` · `FERTIG` · `VERWORFEN` (mit Begründung).
-> **Meilenstein:** M1 Hotseat spielbar (Classic inkl. Karten) · M2 Missionen/Regeloptionen · M3 KI · M4 Online · M5 Reconnect/Wiederaufnahme · M6 Politur.
+> **Meilenstein:** M1 Hotseat spielbar (Classic inkl. Karten) · M2 Missionen/Regeloptionen · M3 KI · M4 Online · M5 Reconnect/Wiederaufnahme · M6 Politur · nach M6: Schritte 14.x (ROADMAP).
 > Der Status wird in jedem PR aktualisiert, der ein Feature berührt.
 
 ## 1. Übernommene Legacy-Funktionen
@@ -64,6 +64,6 @@
 | F-58 | Regeloptionen je Partie (Bewegung, Kartenwerte, Joker, Neutrale, Verteidigung, Modus) | FERTIG | M2/M3 | Siegbedingung, feste Tauschwerte, Joker (8.4), neutrale Armee bei 2 Spielern (9.4, E-21); Bewegungsregeln Nachbarland und Legacy-Einzelschritte (14.1, E-3); manuelle Verteidigung online mit 30 s Zeitlimit (14.4, E-28) |
 | F-59 | Aktionsprotokoll (Ereignisliste) in der Partie | FERTIG | M1 | Ersetzt fehlendes Feedback; deutsches Protokoll und Live-Region für Screenreader (7.8c); im E2E-Test der ganzen Partie geprüft (7.9) |
 | F-60 | Zug-Timer (online, optional) | GEPLANT | M4 | – |
-| F-63 | Pause in Online-Partien (Dauer wählbar, vorzeitig nur mit allen, danach jeder) | GEPLANT | nach M6 | E-32, GR-P-01 … GR-P-06, Schritt 14.5 |
 | F-61 | Gestaltung „Seekarte“ (Entwurf A) für Partie, Kampf, Setup, Übergabe und Ergebnis | FERTIG | M6 | E-22, `docs/design/UI_ALTERNATIVEN.md`; Schritte 10.1 … 10.5; Grundlage mit Variablen, Schriften und Farben (10.1); Karte mit Kartennetz, Kompassrose, Küstensaum, Kontinentnamen, Dimmen, Kurslinie und Effekten aus Ereignissen (10.2); Partie-Layout mit Kopf und Phasenleiste, Bestand, Mission, Hand als Karteikarten, Spielerliste, Protokoll und Landinfo (10.3); Kampfansicht mit Würfeln, Rollphase und Nachrück-Regler, Ansage bei Phasen- und Zugwechsel (10.4); Setup mit Titelfeld, deckende Übergabe, Ergebnisdialog, UI_DESIGN nachgezogen (10.5) |
 | F-62 | Kontinent-Übersicht im Bestand (Besitz und Bonus je Kontinent) | FERTIG | M6 | E-22; reine Anzeige aus der Sitzsicht (`inventoryOf`), Schritt 10.3 |
+| F-63 | Pause in Online-Partien (Dauer wählbar, vorzeitig nur mit allen, danach jeder) | GEPLANT | nach M6 (14.5) | E-32, GR-P-01 … GR-P-06, Schritt 14.5 |
