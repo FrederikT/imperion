@@ -25,6 +25,7 @@ Eine Option ist ein Wert im `RuleSet`; hinter jeder Option steht in der Engine e
 | `CardValues` | `Escalating` (4, 6, 8, 10, 12, 15, +5) / `Fixed` (M2) | `Escalating` | E-4, E-10; im Setup wählbar (E-12) |
 | `Jokers` | `None` / `Classic` (2 Joker, ersetzen jedes Symbol, M2) | `None` | E-4, E-14; im Setup wählbar (E-12) |
 | `DefenderDice` | `AutomaticMax` / `Manual` (GR-A-08) | `AutomaticMax`; Online-Partien immer `Manual` | E-6, E-28, ADR-0005 |
+| `TurnTimeLimitMinutes` | 0, 2, 5, 10 (GR-S-14) | 0 (aus) | E-33; nur in der Lobby wählbar |
 | `TwoPlayer` | `NoNeutral` (40 je Spieler) / `NeutralArmy` (M3, GR-G-07) | `NoNeutral` | E-5, E-10, E-21; bei 2 Spielern im Setup wählbar |
 | `InitialPlacementPerTurn` | 1 … 5 | 1 | – |
 

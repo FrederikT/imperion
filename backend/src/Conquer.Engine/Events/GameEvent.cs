@@ -78,6 +78,9 @@ public sealed record ResumeVoted(int PlayerId) : GameEvent;
 /// <summary>GR-P-03/GR-P-04: Die Pause ist beendet.</summary>
 public sealed record GameResumed : GameEvent;
 
+/// <summary>GR-S-14: Die Zeit des Zugs ist abgelaufen; der Zug wurde beendet.</summary>
+public sealed record TurnTimedOut(int PlayerId, int Turn) : GameEvent;
+
 /// <summary>GR-S-12: Der Sitz hat aufgegeben.</summary>
 public sealed record PlayerResigned(int PlayerId) : GameEvent;
 

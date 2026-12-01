@@ -41,3 +41,9 @@ die ein Client senden darf. Ein Mensch könnte sonst seinen eigenen Zug zwangswe
   wären Regeln im Server. Verworfen; `FallbackAction` bleibt als erste Stufe.
 - **Systemaktion als `GameAction` mit Sitzprüfung im Hub:** ein vergessener Filter öffnet die Aktion für Clients.
   Verworfen.
+
+## Nachtrag (01.12.2026, F-60, E-33)
+Dritte Systemaktion `TurnTimeout`: Der Server-Zeitgeber reicht sie ein, wenn die Zeit eines Menschen abgelaufen ist. Sie
+teilt mit `ForceEndTurn` das Erledigen offener Schritte und den Zugwechsel, zählt aber nichts und führt nie zur Aufgabe.
+Das Zeitlimit steht im `RuleSet` (`TurnTimeLimitMinutes`), die Uhr nur im Server.
+
