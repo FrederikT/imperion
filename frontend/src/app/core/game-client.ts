@@ -65,6 +65,8 @@ export class GameClient {
   private hub: HubLike | null = null;
   private starting: Promise<HubLike> | null = null;
   private attached: { gameId: string; tokens: string[] } | null = null;
+  /** Partie, deren Attach gerade läuft (Pushes dürfen vor der Antwort kommen). */
+  private attaching: string | null = null;
   private snapshotRequest: Promise<void> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryAttempt = 0;
@@ -167,7 +169,10 @@ export class GameClient {
       this.reset();
     }
     const generation = this.generation;
-    const response = await hub.invoke<AttachResponse>('Attach', gameId, tokens);
+    this.attaching = gameId;
+    const response = await hub
+      .invoke<AttachResponse>('Attach', gameId, tokens)
+      .finally(() => (this.attaching = null));
     if (generation !== this.generation) {
       return { ok: false, seats: [], view: null, errorCode: 'connection.closed' }; // inzwischen getrennt
     }
@@ -414,7 +419,8 @@ export class GameClient {
         }
       });
       hub.on('TurnDeadline', (message: TurnDeadlineMessage) => {
-        if (this.attached?.gameId === message.gameId) {
+        // Der Server meldet die Restzeit beim Anbinden; sie kann vor der Antwort auf Attach eintreffen
+        if ((this.attached?.gameId ?? this.attaching) === message.gameId) {
           this.turnDeadline.set({
             seat: message.seat,
             turn: message.turn,
