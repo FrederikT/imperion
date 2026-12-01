@@ -26,7 +26,17 @@
 /* ---------- Zug-Timer (GR-S-14, Schritt 14.6) ---------- */
 .turn-timer {
   margin: 0;
+  min-width: 7ch;
   font-variant-numeric: tabular-nums;
+
+  &.own {
+    font-weight: 700;
+  }
+
+  &.urgent {
+    padding: 0 0.3rem;
+    border: 2px solid currentColor;
+  }
 }
 
 /* ---------- Pause (GR-P, Schritt 14.5) ---------- */

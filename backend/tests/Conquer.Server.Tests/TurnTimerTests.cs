@@ -104,6 +104,25 @@ public sealed class TurnTimerTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task RapidStepsLeaveTheLatestClockRunning()
+    {
+        var session = await NewGameAsync(2);
+        await ArmedAsync();
+        for (var i = 0; i < 4; i++)
+        {
+            // Setzschritte direkt nacheinander: jede Bewertung startet einen eigenen Task (Review-Befund: Überholen)
+            var s = session.State;
+            await Submit(session, new PlaceArmies(s.Territories.First(t => t.Value.Owner == s.CurrentPlayer).Key, s.PlacementQuota));
+        }
+
+        await ArmedAsync();
+        var (seat, version) = (session.State.CurrentPlayer, session.State.Version);
+        _clock.Advance(TimeSpan.FromMinutes(2));
+        await UntilAsync(() => session.State.Version > version);
+        Assert.NotEqual(seat, session.State.CurrentPlayer);
+    }
+
+    [Fact]
     public async Task NoClockWithoutALimitOrDuringAPause()
     {
         await NewGameAsync(0);

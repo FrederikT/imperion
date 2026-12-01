@@ -15,7 +15,7 @@ public sealed record TurnDeadlineMessage(Guid GameId, int Seat, int Turn, int Re
 /// offenen Verteidigerwahl läuft sie weiter; ist sie dann abgelaufen, folgt das Zugende nach der Wahl. Die Wartezeit lebt
 /// nur im Speicher; nach einem Neustart beginnt sie beim nächsten Anbinden neu.
 /// </summary>
-internal sealed partial class TurnTimer
+internal sealed partial class TurnTimer : IDisposable
 {
     private readonly GameService _games;
     private readonly GameBroadcaster _broadcaster;
@@ -32,6 +32,9 @@ internal sealed partial class TurnTimer
     private sealed record Wait(Key Key, DateTimeOffset Deadline, CancellationTokenSource Cancel);
 
     private readonly object _gate = new();
+
+    // shortcut: ein Lock für alle Partien, damit sich Bewertungen nicht überholen; je Partie sperren, wenn es eng wird
+    private readonly SemaphoreSlim _order = new(1, 1);
     private readonly Dictionary<Guid, Wait> _waits = [];
 
     public TurnTimer(GameService games, GameBroadcaster broadcaster, AiDriver ai, TimeProvider clock, IHostApplicationLifetime lifetime,
@@ -45,6 +48,8 @@ internal sealed partial class TurnTimer
         _logger = logger;
         broadcaster.Changed += Watch; // nach jeder verteilten Aktion
     }
+
+    public void Dispose() => _order.Dispose();
 
     /// <summary>Laufende Wartezeiten (Tests warten darauf statt auf feste Zeiten).</summary>
     internal int Waiting
@@ -68,8 +73,11 @@ internal sealed partial class TurnTimer
         Justification = "Läuft in einem nicht beobachteten Task; Fehler werden geloggt.")]
     private async Task WatchAsync(Guid gameId, bool announce)
     {
+        Wait? fire = null;
+        await _order.WaitAsync(_lifetime.ApplicationStopping).ConfigureAwait(false);
         try
         {
+            // Lesen und Entscheiden in fester Reihenfolge: eine ältere Bewertung kann eine neuere nicht überschreiben
             var state = (await _games.GetAsync(gameId, _lifetime.ApplicationStopping).ConfigureAwait(false))?.State;
             var key = state is null ? null : KeyOf(state);
             Wait? wait;
@@ -97,7 +105,9 @@ internal sealed partial class TurnTimer
                         CancellationTokenSource.CreateLinkedTokenSource(_lifetime.ApplicationStopping));
                     _waits[gameId] = wait;
                     announce = true;
-                    _ = Task.Run(() => DelayAsync(gameId, wait));
+                    var token = wait.Cancel.Token; // vor einem späteren Dispose lesen
+                    var started = wait;
+                    _ = Task.Run(() => DelayAsync(gameId, started, token));
                 }
             }
 
@@ -109,20 +119,30 @@ internal sealed partial class TurnTimer
 
             if (fireNow)
             {
-                await FireAsync(gameId, wait).ConfigureAwait(false);
+                fire = wait;
             }
         }
         catch (Exception ex)
         {
             LogFailed(_logger, ex, gameId);
         }
+        finally
+        {
+            _order.Release();
+        }
+
+        if (fire is not null)
+        {
+            await FireAsync(gameId, fire).ConfigureAwait(false); // außerhalb: das Einreichen löst selbst eine Bewertung aus
+        }
     }
 
-    private async Task DelayAsync(Guid gameId, Wait wait)
+    private async Task DelayAsync(Guid gameId, Wait wait, CancellationToken token)
     {
         try
         {
-            await Task.Delay(wait.Deadline - _clock.GetUtcNow(), _clock, wait.Cancel.Token).ConfigureAwait(false);
+            var due = wait.Deadline - _clock.GetUtcNow();
+            await Task.Delay(due > TimeSpan.Zero ? due : TimeSpan.Zero, _clock, token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {

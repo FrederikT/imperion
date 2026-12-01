@@ -93,6 +93,21 @@ describe('GamePage hotseat handover', () => {
     expect(element.querySelector('.turn-timer')).toBeNull();
   });
 
+  it('marks the own turn and announces the last 30 seconds once (F-60, WCAG 2.2.1)', async () => {
+    const { fixture, element } = await render(makeView({ turn: 3, currentPlayer: 0 }));
+    const client = TestBed.inject(GameClient) as unknown as {
+      turnDeadline: { set(v: { seat: number; turn: number; endsAt: number } | null): void };
+    };
+
+    client.turnDeadline.set({ seat: 0, turn: 3, endsAt: Date.now() + 25_000 });
+    await fixture.whenStable();
+    const timer = element.querySelector('.turn-timer');
+    expect(timer?.classList).toContain('own');
+    expect(timer?.classList).toContain('urgent');
+    expect(timer?.textContent).toContain('Deine Zeit');
+    expect(element.textContent).toContain('Noch 30 Sekunden für deinen Zug.');
+  });
+
   it('hides hand and actions until the next human confirms, also after a reload', async () => {
     const { fixture, element, view } = await render(makeView({ turn: 1, hand }));
     document.body.appendChild(element);
