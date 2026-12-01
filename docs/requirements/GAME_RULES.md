@@ -103,6 +103,17 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-S-12 | Aufgabe (E-25, E-30): Endet ein Zug eines KI-Sitzes zum 4. Mal in Folge zwangsweise („mehr als 3 Runden“, E-25), gibt der Sitz auf. Er wird übersprungen, seine Länder und Einheiten bleiben als passive Armee stehen und können erobert werden; seine Mission kann nicht mehr erfüllt werden. Verliert er sein letztes Land, scheidet er normal aus (GR-S-01, Karten nach GR-K-05). Missionen auf seine Farbe bleiben Ziel, bis er ausscheidet; danach gilt GR-S-05 |
 | GR-S-13 | Ist nach einer Aufgabe nur noch ein Sitz aktiv (nicht ausgeschieden, nicht aufgegeben), gewinnt er sofort, auch im Missionsmodus (E-30; „nur noch ein Mensch“ als „ein Sitz aktiv“ ausgelegt, bestätigt) |
 
+## 8a. Pause (nur online, E-32)
+
+| Regel | Inhalt |
+|---|---|
+| GR-P-01 | Ein aktiver Mensch (nicht ausgeschieden, nicht aufgegeben) kann eine Pause von 5, 15, 30 oder 60 Minuten beantragen. Sie beginnt, wenn alle beim Antrag verbundenen aktiven Menschen zustimmen; die Anfrage verfällt nach 30 s, nach einer Ablehnung kann derselbe Spieler 5 Minuten lang keine neue stellen. Keine Obergrenze für Anzahl oder Gesamtdauer (`VORSCHLAG`) |
+| GR-P-02 | Während der Pause ist keine Spielaktion möglich; KI-Sitze ziehen nicht, KI-Vertretung (GR-S-07) und Zeitlimit der Verteidigung (GR-A-08) ruhen. Chat bleibt möglich (`VORSCHLAG`) |
+| GR-P-03 | Vor Ablauf der Dauer endet die Pause nur, wenn alle aktiven menschlichen Sitze zustimmen, auch nicht verbundene (`VORSCHLAG` zu „alle“: Ausgeschiedene und Aufgebende zählen nicht) |
+| GR-P-04 | Nach Ablauf der Dauer endet die Pause nicht von selbst; jeder Mensch der Partie kann sie mit „Weiter“ beenden |
+| GR-P-05 | Nach dem Ende der Pause beginnen alle Fristen neu (KI-Vertretung, Verteidigung) (`VORSCHLAG`) |
+| GR-P-06 | Im Hotseat (ein Gerät hält alle Sitze) gibt es keine Pause, weil dort keine Fristen laufen; erkannt daran, dass die anfragende Verbindung mehr als einen menschlichen Sitz hält (`VORSCHLAG`) |
+
 ## 9. Abweichungen vom Legacy-Ist-Stand (AB)
 
 | # | Legacy (Ist) | Neu | Begründung |

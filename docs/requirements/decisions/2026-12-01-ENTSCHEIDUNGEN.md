@@ -54,3 +54,22 @@ Verteidiger sieht die Würfelzahl; „ein Mensch übrig“ = „ein Sitz aktiv�
 
 Einordnung: Frage G (oben) betraf das Wurfergebnis; beide würfeln erst nach der Wahl. Sichtbar ist vorher nur die
 Würfelzahl des Angreifers; das ist mit diesem Nachtrag bestätigt.
+
+## Nachtrag 2 (01.12.2026): Pause in Online-Partien
+
+Frage des Projektinhabers: Wie lässt sich eine Online-Partie pausieren, ohne dass Zeitlimits weiterlaufen? Der Agent
+schlug vier Varianten vor (Pause mit Zustimmung, Pause durch den Lobby-Leiter, begrenzte Pause für jeden, nur
+KI-Vertretung abschaltbar) und präzisierte Variante 1 (feste Dauer oder „bis alle weiter wollen“; vorzeitiges Ende nur
+mit Zustimmung aller menschlichen Sitze).
+
+> Eins klingt sinnvoll. Wie läuft das dann weiter? Kann jeder zu jeder Zeit einfach weiterklicken? Dann könnte ja die
+> Absprache sein, man macht eine halbe Stunde Pause und irgendwer drückt nach einer Minute schon auf Weiter. Oder
+> verstehe ich das falsch? Dann sollte es zumindest noch eine Vorwahl an Pausenzeiten geben, bei denen das nicht
+> möglich ist, ohne dass alle zustimmen.
+
+> Ne, ich hätte, glaube ich, eine Mischform. Dass man zwar sagt, 30 Minuten oder 5, 15, 30, 60 Minuten und nach Ablauf
+> dieser Zeit kann jeder einfach weiterklicken und die Session läuft weiter. Oder bevor die Zeit abgelaufen ist, haben
+> alle die Möglichkeit, wenn alle zustimmen, auch schon vorher wieder weiterzuspielen.
+
+Umsetzung: E-32, GR-P-01 … GR-P-06.
+
