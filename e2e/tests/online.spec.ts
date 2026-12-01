@@ -24,6 +24,8 @@ test('Zwei Geräte über eine Lobby in derselben Partie', async ({ browser }) =>
     await anna.getByRole('button', { name: 'Lobby anlegen' }).click();
     await expect(anna).toHaveURL(/\/lobby\/[0-9a-f-]{36}\?seed=/);
     const code = (await anna.locator('.code-value').textContent())!.trim();
+    // Zug-Timer als Lobby-Option (F-60)
+    await anna.getByLabel('Zeit pro Zug').selectOption('2');
     expect(code).toMatch(/^[A-Z2-9]{6}$/);
 
     // Ben tritt per Code bei (Kleinschreibung genügt)
@@ -57,6 +59,11 @@ test('Zwei Geräte über eine Lobby in derselben Partie', async ({ browser }) =>
     for (const page of [anna, ben]) {
       await expect(page.locator('[data-territory]')).toHaveCount(42);
       await expect(page.getByRole('dialog', { name: /Übergabe/ })).toHaveCount(0);
+    }
+
+    // Restzeit des Zugs auf beiden Geräten (Server meldet sie beim Anbinden und bei jedem neuen Zug)
+    for (const page of [anna, ben]) {
+      await expect(page.locator('.turn-timer')).toContainText(/[0-2]:\d\d/);
     }
 
     // Nur das Gerät am Zug kann setzen; das andere wartet und sieht danach die neue Version

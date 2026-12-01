@@ -11,6 +11,7 @@ import {
   StateChangedMessage,
   AiStalledMessage,
   PauseRequestEndedMessage,
+  TurnDeadlineMessage,
   PauseRequestedMessage,
   PauseResponse,
   SeatSubstitutedMessage,
@@ -64,6 +65,8 @@ export class GameClient {
   private hub: HubLike | null = null;
   private starting: Promise<HubLike> | null = null;
   private attached: { gameId: string; tokens: string[] } | null = null;
+  /** Partie, deren Attach gerade läuft (Pushes dürfen vor der Antwort kommen). */
+  private attaching: string | null = null;
   private snapshotRequest: Promise<void> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryAttempt = 0;
@@ -87,6 +90,8 @@ export class GameClient {
   readonly error = signal<string | null>(null);
   /** Chat der angebundenen Partie (nur neue Nachrichten, höchstens 100, F-10). */
   readonly chat = signal<ChatMessage[]>([]);
+  /** GR-S-14: Ende des laufenden Zugs (Geräteuhr, aus der Restzeit beim Empfang). */
+  readonly turnDeadline = signal<{ seat: number; turn: number; endsAt: number } | null>(null);
   /** GR-P-01: offene Pause-Anfrage der Partie (Push `PauseRequested`). */
   readonly pauseRequest = signal<PauseRequestedMessage | null>(null);
   /** Letztes Ende einer Pause-Anfrage (für eine kurze Rückmeldung). */
@@ -164,7 +169,10 @@ export class GameClient {
       this.reset();
     }
     const generation = this.generation;
-    const response = await hub.invoke<AttachResponse>('Attach', gameId, tokens);
+    this.attaching = gameId;
+    const response = await hub
+      .invoke<AttachResponse>('Attach', gameId, tokens)
+      .finally(() => (this.attaching = null));
     if (generation !== this.generation) {
       return { ok: false, seats: [], view: null, errorCode: 'connection.closed' }; // inzwischen getrennt
     }
@@ -341,6 +349,7 @@ export class GameClient {
     this.chat.set([]);
     this.pauseRequest.set(null);
     this.pauseRequestEnded.set(null);
+    this.turnDeadline.set(null);
     clearTimeout(this.pauseTimer);
     clearTimeout(this.pauseEndedTimer);
   }
@@ -407,6 +416,16 @@ export class GameClient {
       hub.on('SeatSubstituted', (message: SeatSubstitutedMessage) => {
         if (this.attached?.gameId === message.gameId) {
           this.substitutedMessage.set(message);
+        }
+      });
+      hub.on('TurnDeadline', (message: TurnDeadlineMessage) => {
+        // Der Server meldet die Restzeit beim Anbinden; sie kann vor der Antwort auf Attach eintreffen
+        if ((this.attached?.gameId ?? this.attaching) === message.gameId) {
+          this.turnDeadline.set({
+            seat: message.seat,
+            turn: message.turn,
+            endsAt: Date.now() + message.remainingSeconds * 1000,
+          });
         }
       });
       hub.on('PauseRequested', (message: PauseRequestedMessage) => {

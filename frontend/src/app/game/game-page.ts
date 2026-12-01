@@ -1,6 +1,7 @@
 import { AudioControl } from '../shared/audio-control';
 import {
   ChangeDetectionStrategy,
+  DestroyRef,
   Component,
   OnDestroy,
   OnInit,
@@ -349,6 +350,52 @@ export class GamePage implements OnInit, OnDestroy {
     const v = this.view();
     const a = v?.phase === 'awaitDefense' ? v.pendingAttack : null;
     return a && this.client.seats().includes(a.defenderId) && !this.client.canAct() ? a : null;
+  });
+
+  /** Uhr für den Zug-Timer (einmal je Sekunde, nur wenn ein Limit läuft). */
+  private readonly now = signal(Date.now());
+  private readonly clockTick = setInterval(() => {
+    if (this.client.turnDeadline()) {
+      this.now.set(Date.now());
+    }
+  }, 1000);
+  private readonly stopClock = inject(DestroyRef).onDestroy(() => clearInterval(this.clockTick));
+
+  /** GR-S-14: Restzeit des laufenden Zugs in Sekunden, nur für den Zug, für den der Server sie gemeldet hat. */
+  readonly turnTimeLeft = computed(() => {
+    const d = this.client.turnDeadline();
+    const v = this.view();
+    if (
+      !d ||
+      !v ||
+      v.pause ||
+      d.seat !== v.currentPlayer ||
+      d.turn !== v.turn ||
+      v.phase === 'gameOver'
+    ) {
+      return null;
+    }
+    const s = Math.max(0, Math.ceil((d.endsAt - this.now()) / 1000));
+    return {
+      text: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`,
+      spoken: `${Math.floor(s / 60)} Minuten ${s % 60} Sekunden`,
+      own: this.client.canAct(),
+      urgent: s <= 30,
+    };
+  });
+
+  /** Einmalige Ansage für den eigenen Zug bei 60 und 30 s (WCAG 2.2.1, wie der Verteidigerdialog). */
+  readonly turnTimeWarning = computed(() => {
+    const left = this.turnTimeLeft();
+    if (!left?.own) {
+      return '';
+    }
+    const s = Math.ceil((this.client.turnDeadline()!.endsAt - this.now()) / 1000);
+    return s <= 30
+      ? 'Noch 30 Sekunden für deinen Zug.'
+      : s <= 60
+        ? 'Noch eine Minute für deinen Zug.'
+        : '';
   });
 
   /** GR-P: laufende Pause (alle Geräte). */

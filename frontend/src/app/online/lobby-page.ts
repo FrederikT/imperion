@@ -123,6 +123,8 @@ export class LobbyPage implements OnInit {
   }
 
   readonly sendChat = (text: string) => this.client.sendChat(text);
+  /** F-60: wählbare Zeit je Zug in Minuten (0 = aus), wie RuleSet.TurnTimeLimits. */
+  readonly turnLimits = [0, 2, 5, 10] as const;
 
   toggleReady = () => this.run(() => this.client.setReady(!this.me()?.ready));
   /** Abgelehnte Farbwahl: Auswahl auf den Stand der Lobby zurücksetzen (Review #48). */

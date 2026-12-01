@@ -127,6 +127,16 @@ export interface GameOptions {
   /** Nur bei 2 Spielern wählbar (GR-G-07, E-21). */
   twoPlayer: TwoPlayerRule;
   fortify: FortifyRule;
+  /** Zug-Timer in Minuten (F-60, nur Lobby); 0 oder fehlend = aus. */
+  turnTimeLimitMinutes?: number;
+}
+
+/** Push: Restzeit des laufenden Zugs (GR-S-14). */
+export interface TurnDeadlineMessage {
+  gameId: string;
+  seat: number;
+  turn: number;
+  remainingSeconds: number;
 }
 
 /** Regeloptionen der Partie (Server: RuleSet); weitere Felder sind für die Anzeige ohne Bedeutung. */

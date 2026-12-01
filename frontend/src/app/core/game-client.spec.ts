@@ -372,6 +372,24 @@ describe('GameClient', () => {
     expect(client.view()?.version).toBe(4);
   });
 
+  it('keeps the turn deadline that arrives before the attach response (F-60)', async () => {
+    client.disconnect();
+    hub.beforeResponse = (method) => {
+      if (method === 'Attach') {
+        (hub.handlers.get('TurnDeadline') as (m: unknown) => void)({
+          gameId: 'g',
+          seat: 0,
+          turn: 1,
+          remainingSeconds: 120,
+        });
+      }
+    };
+
+    await client.attach('g', ['t0', 't1']);
+
+    expect(client.turnDeadline()?.seat).toBe(0);
+  });
+
   it('ignores pushes before the first attach', () => {
     const fresh = TestBed.runInInjectionContext(() => new GameClient());
     fresh.applyStateChanged({ version: 1, events: [], view: view(1) });

@@ -49,6 +49,7 @@ describe('GamePage hotseat handover', () => {
       lost: signal<string | null>(null),
       pauseRequest: signal(null),
       pauseRequestEnded: signal(null),
+      turnDeadline: signal<{ seat: number; turn: number; endsAt: number } | null>(null),
       aiStalled: signal<{ version: number; seat: number; reason: string } | null>(null),
       substituted: signal<{
         gameId: string;
@@ -76,6 +77,36 @@ describe('GamePage hotseat handover', () => {
     const element = fixture.nativeElement as HTMLElement;
     return { fixture, element, view };
   }
+
+  it('shows the remaining turn time only for the turn the server reported (F-60)', async () => {
+    const { fixture, element, view } = await render(makeView({ turn: 3, currentPlayer: 0 }));
+    const client = TestBed.inject(GameClient) as unknown as {
+      turnDeadline: { set(v: { seat: number; turn: number; endsAt: number } | null): void };
+    };
+
+    client.turnDeadline.set({ seat: 0, turn: 3, endsAt: Date.now() + 125_000 });
+    await fixture.whenStable();
+    expect(element.querySelector('.turn-timer')?.textContent).toMatch(/2:0\d/); // Uhr der Komponente tickt sekundenweise
+
+    view.set(makeView({ turn: 3, currentPlayer: 1 })); // anderer Sitz: alte Restzeit nicht zeigen
+    await fixture.whenStable();
+    expect(element.querySelector('.turn-timer')).toBeNull();
+  });
+
+  it('marks the own turn and announces the last 30 seconds once (F-60, WCAG 2.2.1)', async () => {
+    const { fixture, element } = await render(makeView({ turn: 3, currentPlayer: 0 }));
+    const client = TestBed.inject(GameClient) as unknown as {
+      turnDeadline: { set(v: { seat: number; turn: number; endsAt: number } | null): void };
+    };
+
+    client.turnDeadline.set({ seat: 0, turn: 3, endsAt: Date.now() + 25_000 });
+    await fixture.whenStable();
+    const timer = element.querySelector('.turn-timer');
+    expect(timer?.classList).toContain('own');
+    expect(timer?.classList).toContain('urgent');
+    expect(timer?.textContent).toContain('Deine Zeit');
+    expect(element.textContent).toContain('Noch 30 Sekunden für deinen Zug.');
+  });
 
   it('hides hand and actions until the next human confirms, also after a reload', async () => {
     const { fixture, element, view } = await render(makeView({ turn: 1, hand }));
