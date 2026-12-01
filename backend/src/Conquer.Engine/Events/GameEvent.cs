@@ -66,6 +66,9 @@ public sealed record PlayerEliminated(int PlayerId, int EliminatedBy) : GameEven
 /// <summary>GR-S-11: Der Server hat den Zug des hängenden KI-Sitzes beendet (<paramref name="StalledTurns"/>. Mal in Folge).</summary>
 public sealed record TurnForceEnded(int PlayerId, int Turn, int StalledTurns) : GameEvent;
 
+/// <summary>GR-A-08: Angriff wartet auf die Würfelwahl des Verteidigers (öffentlich: Würfelzahl, nicht das Ergebnis).</summary>
+public sealed record DefenseRequested(int AttackerId, int DefenderId, string From, string To, int AttackerDice) : GameEvent;
+
 /// <summary>GR-S-12: Der Sitz hat aufgegeben.</summary>
 public sealed record PlayerResigned(int PlayerId) : GameEvent;
 

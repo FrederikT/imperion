@@ -21,6 +21,7 @@ public class ProtocolTests
     [InlineData("""{"type":"placeArmies","territoryId":"alaska","count":3}""", typeof(PlaceArmies))]
     [InlineData("""{"type":"attack","from":"alaska","to":"kamchatka","dice":3}""", typeof(Attack))]
     [InlineData("""{"type":"occupy","armies":2}""", typeof(Occupy))]
+    [InlineData("""{"type":"chooseDefense","dice":1}""", typeof(ChooseDefense))]
     [InlineData("""{"type":"endAttack"}""", typeof(EndAttack))]
     [InlineData("""{"type":"fortify","from":"alaska","to":"alberta","armies":1}""", typeof(Fortify))]
     [InlineData("""{"type":"endTurn"}""", typeof(EndTurn))]
@@ -56,7 +57,7 @@ public class ProtocolTests
     [Fact]
     public void Actions_AllEngineActionTypesAreKnown()
     {
-        Assert.Equal(["attack", "endAttack", "endTurn", "fortify", "occupy", "placeArmies", "tradeCards"], GameJson.ActionTypes.ToArray());
+        Assert.Equal(["attack", "chooseDefense", "endAttack", "endTurn", "fortify", "occupy", "placeArmies", "tradeCards"], GameJson.ActionTypes.ToArray());
     }
 
     [Fact]

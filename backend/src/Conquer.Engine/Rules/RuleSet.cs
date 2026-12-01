@@ -52,7 +52,7 @@ public enum TwoPlayerRule
 /// Regeloptionen einer Partie (`GAME_MODES.md`). Beim Partiestart festgelegt und danach unveränderlich.
 /// Implementiert sind die Standards sowie <see cref="VictoryRule.Missions"/>, <see cref="CardValueRule.Fixed"/> und
 /// <see cref="JokerRule.Classic"/> (M2), <see cref="TwoPlayerRule.NeutralArmy"/> (M3, E-21) und alle
-/// <see cref="FortifyRule"/>-Werte (14.1); <see cref="Unsupported"/> nennt vorgesehene, aber noch nicht umgesetzte
+/// <see cref="FortifyRule"/>-Werte (14.1) und <see cref="DefenderDiceRule.Manual"/> (14.4); <see cref="Unsupported"/> nennt vorgesehene, aber noch nicht umgesetzte
 /// Werte, die beim Partiestart abgelehnt werden.
 /// </summary>
 public sealed record RuleSet
@@ -79,14 +79,10 @@ public sealed record RuleSet
     public int InitialPlacementPerTurn { get; init; } = 1;
 
     /// <summary>Namen der gesetzten, aber noch nicht implementierten Optionen (leer = unterstützt).</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Erweiterungsstelle für künftige Optionen; Aufrufer nutzen die Instanz")]
     public IReadOnlyList<string> Unsupported()
     {
-        var list = new List<string>();
-        if (DefenderDice != DefenderDiceRule.AutomaticMax)
-        {
-            list.Add($"{nameof(DefenderDice)}={DefenderDice}");
-        }
-
-        return list;
+        // Alle Werte sind umgesetzt (DefenderDice = Manual seit 14.4); die Liste bleibt Erweiterungsstelle.
+        return [];
     }
 }

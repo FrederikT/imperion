@@ -11,3 +11,6 @@ public abstract record SystemAction;
 /// Folge gibt der Sitz auf.
 /// </summary>
 public sealed record ForceEndTurn : SystemAction;
+
+/// <summary>GR-A-08: Zeitlimit der Verteidigerwahl abgelaufen; der Verteidiger würfelt automatisch das Maximum (E-6, E-28).</summary>
+public sealed record ResolveDefense : SystemAction;

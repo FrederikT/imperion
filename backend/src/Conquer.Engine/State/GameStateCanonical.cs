@@ -12,8 +12,9 @@ public static class GameStateCanonical
 {
     /// <summary>
     /// Schemaversion der Textform; erhöhen, wenn sich das Format ändert. Format 5 enthält die Zeile <c>missions=</c> nur im
-    /// Missionsmodus und die Felder <c>stalled,resigned</c> einer <c>player=</c>-Zeile nur, wenn eines gesetzt ist
-    /// (GR-S-11/GR-S-12), sodass bestehende Zustände (und ihre Golden-Werte) unverändert bleiben.
+    /// Missionsmodus, die Felder <c>stalled,resigned</c> einer <c>player=</c>-Zeile nur, wenn eines gesetzt ist
+    /// (GR-S-11/GR-S-12), und die Zeile <c>pendingAttack=</c> nur bei offener Verteidigung (GR-A-08), sodass bestehende
+    /// Zustände (und ihre Golden-Werte) unverändert bleiben.
     /// </summary>
     public const int FormatVersion = 5;
 
@@ -42,6 +43,11 @@ public static class GameStateCanonical
         var occ = state.Occupation;
         var occupation = occ is null ? "-" : string.Create(inv, $"{occ.From},{occ.To},{occ.MinArmies},{occ.MaxArmies}");
         sb.Append(inv, $"occupation={occupation}\n");
+        if (state.PendingAttack is { } pa)
+        {
+            // Nur bei offener Verteidigung (GR-A-08), damit bestehende Golden-Werte gleich bleiben
+            sb.Append(inv, $"pendingAttack={pa.From},{pa.To},{pa.AttackerDice},{pa.DefenderId}\n");
+        }
         var winner = state.Winner is { } w ? w.ToString(inv) : "-";
         sb.Append(inv, $"winner={winner}\n");
         sb.Append(inv, $"conquered={state.ConqueredThisTurn}\n");

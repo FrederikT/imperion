@@ -34,6 +34,7 @@ public static class ActionErrors
     public const string InvalidBonusTerritory = "action.invalidBonusTerritory";
     public const string TradeRequired = "action.tradeRequired";
     public const string NotAiSeat = "action.notAiSeat";
+    public const string NotDefender = "action.notDefender";
 }
 
 /// <summary>
@@ -85,6 +86,7 @@ public static class GameRules
         {
             PlaceArmies place => PlacementRules.Place(map, state, playerId, place),
             Attack attack => AttackRules.Attack(map, state, playerId, attack, random),
+            ChooseDefense defense => AttackRules.ChooseDefense(map, state, playerId, defense, random),
             Occupy occupy => AttackRules.Occupy(state, playerId, occupy),
             EndAttack => AttackRules.EndAttack(state, playerId),
             Fortify fortify => FortifyRules.Fortify(map, state, playerId, fortify, random),
@@ -101,8 +103,10 @@ public static class GameRules
         var outcome = result.Value;
         if (outcome.State.Rules.Victory == VictoryRule.Missions)
         {
-            // Aktionen der Setzrunde zählen nicht für Missionen (GR-S-08), auch wenn danach Zug 1 beginnt
-            outcome = CheckMissions(map, outcome, state.Phase == GamePhase.InitialPlacement ? null : playerId);
+            // Aktionen der Setzrunde zählen nicht für Missionen (GR-S-08), auch wenn danach Zug 1 beginnt. Die Wahl des
+            // Verteidigers (GR-A-08) setzt den Angriff des aktiven Spielers fort; Handelnder ist der Angreifer.
+            int? actor = state.Phase == GamePhase.InitialPlacement ? null : action is ChooseDefense ? state.CurrentPlayer : playerId;
+            outcome = CheckMissions(map, outcome, actor);
         }
 
         return EngineResult<ActionOutcome>.Success(outcome with { State = outcome.State with { Version = state.Version + 1 } });
@@ -141,6 +145,7 @@ public static class GameRules
         var result = action switch
         {
             ForceEndTurn => StallRules.ForceEndTurn(map, state, random),
+            ResolveDefense => AttackRules.ResolveDefense(map, state, random),
             _ => Fail(ActionErrors.UnknownAction, $"Unbekannte Systemaktion {action.GetType().Name}."),
         };
 

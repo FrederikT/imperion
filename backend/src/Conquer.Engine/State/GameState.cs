@@ -38,6 +38,12 @@ public enum GamePhase
 
     /// <summary>GR-S-02: Partie beendet; <see cref="GameState.Winner"/> ist gesetzt, keine Aktion mehr möglich.</summary>
     GameOver,
+
+    /// <summary>
+    /// GR-A-08 (E-28): Ein Angriff wartet auf die Würfelwahl des Verteidigers (<see cref="GameState.PendingAttack"/>);
+    /// nur <see cref="Actions.ChooseDefense"/> des Verteidigers oder die Systemaktion <see cref="Actions.ResolveDefense"/>.
+    /// </summary>
+    AwaitDefense,
 }
 
 /// <summary>
@@ -47,6 +53,9 @@ public enum GamePhase
 /// <param name="MinArmies">Würfel der letzten Kampfrunde (Mindestzahl).</param>
 /// <param name="MaxArmies">Einheiten im Quellland vor dem Nachrücken minus 1.</param>
 public sealed record PendingOccupation(string From, string To, int MinArmies, int MaxArmies);
+
+/// <summary>GR-A-08: offener Angriff, der auf die Würfelwahl von <paramref name="DefenderId"/> wartet (noch nicht gewürfelt).</summary>
+public sealed record PendingAttack(string From, string To, int AttackerDice, int DefenderId);
 
 /// <summary>
 /// Spieler einer Partie. <see cref="Id"/> ist der Index in <see cref="GameState.Players"/> und entspricht der Sitzreihenfolge
@@ -111,6 +120,9 @@ public sealed record GameState
 
     /// <summary>Nur in Phase <see cref="GamePhase.Occupy"/> gesetzt.</summary>
     public PendingOccupation? Occupation { get; init; }
+
+    /// <summary>Nur in Phase <see cref="GamePhase.AwaitDefense"/> gesetzt.</summary>
+    public PendingAttack? PendingAttack { get; init; }
 
     /// <summary>Ob der aktive Spieler in diesem Zug mindestens ein Land erobert hat (GR-A-07).</summary>
     public bool ConqueredThisTurn { get; init; }

@@ -24,7 +24,8 @@ internal static class StallRules
 
         // GR-S-11: Offenes erledigen. Kartentausch entfällt; offenes Nachrücken bleibt bei der Mindestzahl (steht schon dort).
         state = PlaceRoundRobin(state, playerId, state.PlacementQuota, events);
-        state = state with { Occupation = null };
+        // Offener Angriff (GR-A-08) entfällt ungewürfelt.
+        state = state with { Occupation = null, PendingAttack = null };
 
         var stalled = state.Players[playerId].StalledTurns + 1;
         var resigned = stalled >= ResignAfter;
