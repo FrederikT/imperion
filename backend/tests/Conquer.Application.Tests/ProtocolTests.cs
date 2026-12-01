@@ -160,7 +160,8 @@ public class ProtocolTests
     public void Snapshot_KeepsThePauseAndTheViewShowsIt()
     {
         var state = GameSetup.Create(TestGame.Map, [new(SeatKind.Human, 1), new(SeatKind.Human, 2)], Engine.Rules.RuleSet.Classic, 9).Value.State;
-        var until = new DateTimeOffset(2026, 12, 1, 14, 30, 0, TimeSpan.Zero);
+        // Nicht-UTC-Versatz: derselbe Zeitpunkt muss nach dem Laden gleich sein (Review #71)
+        var until = new DateTimeOffset(2026, 12, 1, 15, 30, 0, TimeSpan.FromHours(1));
         state = state with { Pause = new PauseState(until, 1, [0]) };
 
         var restored = GameJson.DeserializeSnapshot(GameJson.SerializeSnapshot(state));
