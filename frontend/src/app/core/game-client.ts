@@ -10,6 +10,9 @@ import {
   SeatRequest,
   StateChangedMessage,
   AiStalledMessage,
+  PauseRequestEndedMessage,
+  PauseRequestedMessage,
+  PauseResponse,
   SeatSubstitutedMessage,
   SubmitResponse,
 } from './protocol';
@@ -84,6 +87,10 @@ export class GameClient {
   readonly error = signal<string | null>(null);
   /** Chat der angebundenen Partie (nur neue Nachrichten, höchstens 100, F-10). */
   readonly chat = signal<ChatMessage[]>([]);
+  /** GR-P-01: offene Pause-Anfrage der Partie (Push `PauseRequested`). */
+  readonly pauseRequest = signal<PauseRequestedMessage | null>(null);
+  /** Letztes Ende einer Pause-Anfrage (für eine kurze Rückmeldung). */
+  readonly pauseRequestEnded = signal<PauseRequestEndedMessage | null>(null);
 
   readonly currentPlayer = computed(() => {
     const v = this.view();
@@ -163,11 +170,29 @@ export class GameClient {
     }
     if (response.ok && response.view) {
       this.attached = { gameId, tokens };
+      this.setPauseRequest(null); // offene Anfragen gehen bei Neustart verloren; neue kommen per Push
       this.seats.set(response.seats);
       this.acceptView(response.view);
       this.error.set(null);
     } else {
       this.error.set(response.errorCode ?? 'session.notAuthorized');
+    }
+    return response;
+  }
+
+  /** GR-P: Pause beantragen, beantworten oder nach Ablauf weiterspielen (Hub-Methoden, ADR-0008). */
+  async pause(
+    method: 'RequestPause' | 'AnswerPause' | 'ResumeGame',
+    ...args: unknown[]
+  ): Promise<PauseResponse> {
+    if (!this.attached) {
+      return { ok: false, errorCode: 'session.notAuthorized' };
+    }
+    const hub = await this.connect();
+    const response = await hub.invoke<PauseResponse>(method, this.attached.gameId, ...args);
+    this.error.set(response.ok ? null : response.errorCode);
+    if (response.errorCode === 'pause.noRequest') {
+      this.setPauseRequest(null); // Anfrage gibt es auf dem Server nicht mehr
     }
     return response;
   }
@@ -314,6 +339,39 @@ export class GameClient {
     this.stalled.set(null);
     this.substitutedMessage.set(null);
     this.chat.set([]);
+    this.pauseRequest.set(null);
+    this.pauseRequestEnded.set(null);
+    clearTimeout(this.pauseTimer);
+    clearTimeout(this.pauseEndedTimer);
+  }
+
+  private pauseTimer?: ReturnType<typeof setTimeout>;
+  private pauseEndedTimer?: ReturnType<typeof setTimeout>;
+
+  /**
+   * Offene Pause-Anfrage setzen; nach `expiresAt` verschwindet sie auch ohne Push (Neustart, verlorene Meldung),
+   * damit kein Dialog hängen bleibt (Review #73).
+   */
+  private setPauseRequest(message: PauseRequestedMessage | null): void {
+    clearTimeout(this.pauseTimer);
+    this.pauseRequest.set(message);
+    if (message) {
+      const wait = Math.min(35_000, Math.max(0, Date.parse(message.expiresAt) - Date.now()) + 1000);
+      this.pauseTimer = setTimeout(() => {
+        if (this.pauseRequest()?.requestId === message.requestId) {
+          this.pauseRequest.set(null);
+        }
+      }, wait);
+    }
+  }
+
+  /** Rückmeldung zum Ende einer Anfrage; verschwindet nach einigen Sekunden. */
+  private setPauseEnded(message: PauseRequestEndedMessage | null): void {
+    clearTimeout(this.pauseEndedTimer);
+    this.pauseRequestEnded.set(message);
+    if (message) {
+      this.pauseEndedTimer = setTimeout(() => this.pauseRequestEnded.set(null), 8000);
+    }
   }
 
   private reloadSnapshot(): Promise<void> {
@@ -349,6 +407,20 @@ export class GameClient {
       hub.on('SeatSubstituted', (message: SeatSubstitutedMessage) => {
         if (this.attached?.gameId === message.gameId) {
           this.substitutedMessage.set(message);
+        }
+      });
+      hub.on('PauseRequested', (message: PauseRequestedMessage) => {
+        if (this.attached?.gameId === message.gameId) {
+          this.setPauseRequest(message);
+          this.setPauseEnded(null);
+        }
+      });
+      hub.on('PauseRequestEnded', (message: PauseRequestEndedMessage) => {
+        if (this.attached?.gameId === message.gameId) {
+          if (this.pauseRequest()?.requestId === message.requestId) {
+            this.setPauseRequest(null);
+          }
+          this.setPauseEnded(message.reason === 'started' ? null : message);
         }
       });
       hub.on('AiStalled', (message: AiStalledMessage) => {

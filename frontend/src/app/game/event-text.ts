@@ -51,6 +51,12 @@ export function describeEvent(
       return `${name(event['playerId'])} zieht ${num('totalArmies')} nach ${land(event['to'])}.`;
     case 'playerEliminated':
       return `${name(event['playerId'])} ist ausgeschieden.`;
+    case 'gamePaused':
+      return `${name(event['requestedBy'])} hat eine Pause bis ${new Date(String(event['until'])).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr eingelegt.`;
+    case 'resumeVoted':
+      return `${name(event['playerId'])} will weiterspielen.`;
+    case 'gameResumed':
+      return 'Die Pause ist vorbei, es geht weiter.';
     case 'turnForceEnded':
       return `${name(event['playerId'])} kommt nicht weiter: Zug beendet (${num('stalledTurns')}. Mal in Folge).`;
     case 'playerResigned':

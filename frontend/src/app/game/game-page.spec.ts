@@ -47,6 +47,8 @@ describe('GamePage hotseat handover', () => {
       aiToMove: signal(false),
       retrying: signal(false),
       lost: signal<string | null>(null),
+      pauseRequest: signal(null),
+      pauseRequestEnded: signal(null),
       aiStalled: signal<{ version: number; seat: number; reason: string } | null>(null),
       substituted: signal<{
         gameId: string;

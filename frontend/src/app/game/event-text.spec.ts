@@ -43,6 +43,11 @@ describe('event-text', () => {
 
   it('falls back for unknown players and ignores unknown events', () => {
     expect(text({ type: 'playerEliminated', playerId: 7 })).toBe('Spieler 7 ist ausgeschieden.');
+    expect(text({ type: 'resumeVoted', playerId: 7 })).toBe('Spieler 7 will weiterspielen.');
+    expect(text({ type: 'gameResumed' })).toBe('Die Pause ist vorbei, es geht weiter.');
+    expect(text({ type: 'gamePaused', requestedBy: 7, until: '2026-12-01T14:30:00Z' })).toContain(
+      'Pause bis',
+    );
     expect(
       text({
         type: 'defenseRequested',

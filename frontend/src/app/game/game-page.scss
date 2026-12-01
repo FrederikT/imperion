@@ -23,6 +23,48 @@
   border-bottom: 3px double var(--ink);
 }
 
+/* ---------- Pause (GR-P, Schritt 14.5) ---------- */
+.pause-menu {
+  position: relative;
+
+  > summary {
+    list-style: none;
+    min-height: 2.25rem;
+    padding: 0.38rem 0.95rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+    background: var(--paper);
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] > summary {
+    background: var(--paper-2);
+  }
+}
+
+.pause-options {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 0.4rem 1rem rgb(23 43 58 / 20%);
+  white-space: nowrap;
+}
+
+/* Live-Region bleibt im Fluss (nicht display: none), damit Meldungen sicher angesagt werden (Review #73) */
+.pause-status {
+  margin: 0;
+}
+
 .rail {
   display: flex;
   flex-direction: column;
