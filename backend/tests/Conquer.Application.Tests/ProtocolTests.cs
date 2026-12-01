@@ -133,6 +133,27 @@ public class ProtocolTests
     }
 
     [Theory]
+    [InlineData("""{"type":"forceEndTurn"}""")]
+    [InlineData("""{"type":"systemAction"}""")]
+    public void Actions_SystemActionsCannotBeSentByClients(string json)
+    {
+        // ADR-0007: Systemaktionen sind keine GameAction und daher nicht im Protokoll registriert
+        Assert.Null(Parse(json, out var error));
+        Assert.NotNull(error);
+    }
+
+    [Fact]
+    public void Snapshot_KeepsStallCounterAndResignation()
+    {
+        var state = GameSetup.Create(TestGame.Map, [new(SeatKind.Human, 1), new(SeatKind.Ai, 2)], Engine.Rules.RuleSet.Classic, 9).Value.State;
+        state = state with { Players = state.Players.SetItem(1, state.Players[1] with { StalledTurns = 3, Resigned = true }) };
+
+        var restored = GameJson.DeserializeSnapshot(GameJson.SerializeSnapshot(state));
+
+        Assert.Equal((3, true), (restored.Players[1].StalledTurns, restored.Players[1].Resigned));
+    }
+
+    [Theory]
     [InlineData("[1,2]")]
     [InlineData("null")]
     [InlineData("\"endTurn\"")]

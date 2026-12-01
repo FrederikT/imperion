@@ -12,7 +12,8 @@ public static class GameStateCanonical
 {
     /// <summary>
     /// Schemaversion der Textform; erhöhen, wenn sich das Format ändert. Format 5 enthält die Zeile <c>missions=</c> nur im
-    /// Missionsmodus, sodass Zustände ohne Missionen (und ihre Golden-Werte) unverändert bleiben.
+    /// Missionsmodus und die Felder <c>stalled,resigned</c> einer <c>player=</c>-Zeile nur, wenn eines gesetzt ist
+    /// (GR-S-11/GR-S-12), sodass bestehende Zustände (und ihre Golden-Werte) unverändert bleiben.
     /// </summary>
     public const int FormatVersion = 5;
 
@@ -30,7 +31,8 @@ public static class GameStateCanonical
         sb.Append(inv, $"phase={state.Phase}\n");
         foreach (var p in state.Players)
         {
-            sb.Append(inv, $"player={p.Id},{p.Kind},{p.ColorId},{p.StartingArmies},{p.ArmiesToPlace},{p.Eliminated}\n");
+            var stall = p.StalledTurns != 0 || p.Resigned ? string.Create(inv, $",{p.StalledTurns},{p.Resigned}") : "";
+            sb.Append(inv, $"player={p.Id},{p.Kind},{p.ColorId},{p.StartingArmies},{p.ArmiesToPlace},{p.Eliminated}{stall}\n");
         }
 
         sb.Append(inv, $"order={string.Join(',', state.TurnOrder)}\n");

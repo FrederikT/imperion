@@ -33,6 +33,7 @@ public static class ActionErrors
     public const string InvalidSet = "action.invalidSet";
     public const string InvalidBonusTerritory = "action.invalidBonusTerritory";
     public const string TradeRequired = "action.tradeRequired";
+    public const string NotAiSeat = "action.notAiSeat";
 }
 
 /// <summary>
@@ -102,6 +103,57 @@ public static class GameRules
         {
             // Aktionen der Setzrunde zählen nicht für Missionen (GR-S-08), auch wenn danach Zug 1 beginnt
             outcome = CheckMissions(map, outcome, state.Phase == GamePhase.InitialPlacement ? null : playerId);
+        }
+
+        return EngineResult<ActionOutcome>.Success(outcome with { State = outcome.State with { Version = state.Version + 1 } });
+    }
+
+    /// <summary>
+    /// Wendet eine Systemaktion des Servers an (ADR-0007): betrifft immer den aktiven Sitz, sonst wie
+    /// <see cref="Apply(MapDefinition, GameState, int, GameAction)"/> (Zufall, Missionsprüfung, Version + 1).
+    /// </summary>
+    public static EngineResult<ActionOutcome> ApplySystem(MapDefinition map, GameState state, SystemAction action)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        var random = new SeededRandomSource(state.Random);
+        var result = ApplySystem(map, state, action, random);
+        return result.IsSuccess
+            ? EngineResult<ActionOutcome>.Success(result.Value with { State = result.Value.State with { Random = random.State } })
+            : result;
+    }
+
+    internal static EngineResult<ActionOutcome> ApplySystem(MapDefinition map, GameState state, SystemAction action, IRandomSource random)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(action);
+
+        if (!string.Equals(map.Id, state.MapId, StringComparison.Ordinal))
+        {
+            return Fail(ActionErrors.MapMismatch, $"Karte '{map.Id}' passt nicht zur Partie ('{state.MapId}').");
+        }
+
+        if (state.Phase == GamePhase.GameOver)
+        {
+            return Fail(ActionErrors.GameOver, $"Die Partie ist beendet; Sieger ist Spieler {state.Winner}.");
+        }
+
+        var result = action switch
+        {
+            ForceEndTurn => StallRules.ForceEndTurn(map, state, random),
+            _ => Fail(ActionErrors.UnknownAction, $"Unbekannte Systemaktion {action.GetType().Name}."),
+        };
+
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        var outcome = result.Value;
+        if (outcome.State.Rules.Victory == VictoryRule.Missions)
+        {
+            // GR-S-08/E-31: Das automatische Setzen zählt wie eine Aktion des Sitzes (nicht in der Setzrunde).
+            outcome = CheckMissions(map, outcome, state.Phase == GamePhase.InitialPlacement ? null : state.CurrentPlayer);
         }
 
         return EngineResult<ActionOutcome>.Success(outcome with { State = outcome.State with { Version = state.Version + 1 } });

@@ -71,7 +71,8 @@ public static class MissionRules
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
-        if (state.Missions.IsDefaultOrEmpty || state.Players[player].Eliminated)
+        // GR-S-12: Wer aufgegeben hat, kann seine Mission nicht mehr erfüllen.
+        if (state.Missions.IsDefaultOrEmpty || state.Players[player].Eliminated || state.Players[player].Resigned)
         {
             return false;
         }

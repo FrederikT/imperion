@@ -174,12 +174,15 @@ internal static class TurnRules
         var drawn = CardRules.DrawAtTurnEnd(state, playerId, random);
         state = drawn.State;
 
-        // GR-S-01: Ausgeschiedene werden übersprungen. Es gibt immer einen aktiven Nachfolger, sonst wäre die Partie
-        // bereits mit einem Sieg beendet (GR-S-02).
+        // GR-S-11: Ein beendeter Zug setzt die Zwangszugenden zurück (StallRules setzt sie danach wieder, wenn erzwungen).
+        state = state with { Players = state.Players.SetItem(playerId, state.Players[playerId] with { StalledTurns = 0 }) };
+
+        // GR-S-01/GR-S-12: Ausgeschiedene und Aufgebende werden übersprungen. Es gibt immer einen aktiven Nachfolger,
+        // sonst wäre die Partie bereits beendet (GR-S-02, GR-S-13).
         var count = state.TurnOrder.Length;
         var nextIndex = Enumerable.Range(1, count)
             .Select(step => (state.TurnIndex + step) % count)
-            .First(i => !state.Players[state.TurnOrder[i]].Eliminated);
+            .First(i => StallRules.IsActive(state.Players[state.TurnOrder[i]]));
         var started = PlacementRules.StartTurn(map, state, nextIndex, state.Turn + 1);
         return (started.State, [.. drawn.Events, new TurnEnded(playerId, state.Turn), .. started.Events]);
     }
