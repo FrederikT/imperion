@@ -1,0 +1,45 @@
+# Antworten des Projektinhabers vom 01.12.2026
+
+Unverändert abgelegt. Die Fragen stellte der Agent nach PR #62.
+
+## Fragen (Kurzfassung)
+
+- A) Bewegung „beliebig oft“: Ausnahme in den Regeltext aufnehmen (a) oder Regeltext lassen (b)
+- B) Zwangszugende eines hängenden KI-Sitzes: nicht gesetzte Einheiten verfallen (a) oder werden automatisch gesetzt (b)
+- C) Länder eines aufgebenden Sitzes: bleiben als passive Armee, Karten an den, der das letzte Land erobert (a), oder
+  werden neutral, Karten auf den Ablagestapel (b)
+- D) Mission „Farbe X vernichten“, X gibt auf: Ziel bleibt (a) oder sofort Ersatzauftrag (b)
+- E) Nur noch ein Mensch übrig: gewinnt sofort (a) oder muss die passiven Armeen erobern (b)
+- F) Zählt in der Startaufstellung jeder Setzschritt als Runde: ja (a) oder nein (b)
+- G) Sieht der Verteidiger die Würfel des Angreifers vor seiner Wahl: nein, beide würfeln nach der Wahl (a), ja (b)
+- H) Manuelle Verteidigung online: immer (a) oder Lobby-Option (b)
+- I) Verteidiger nicht verbunden: sofort automatisch (a) oder trotzdem 30 s warten (b)
+- J) Serverneustart während offener Verteidigung: 30 s von vorn (a) oder sofort automatisch (b)
+
+## Antwort (wörtlich)
+
+> Bezüglich dem Legacy-Code sollte die Regel eigentlich sein, dass der Code selbst nicht einfach copy-pasted wird, weil
+> der halt einen sehr geringen Qualitätsstandard hat. Das hatte keinen Bezug zu Wiederverwendung vom Inhaltlichen. Und
+> das Design & Grafiken waren ja auch explizit erlaubt.
+>
+> Was sagt denn bei A das offizielle Hasbro-Regelwerk?
+> Gefühlt klingt das für mich nach irgendwas unter Einstellungen, Hausregel, mehrfach bewegen, wenn Hasbro das verbietet.
+> Dann sollte beides möglich sein und per Einstellung umschaltbar sein, wenn das geht.
+> B)b
+> C)a
+> D) gibt das Hasbro Regelwerk Informationen? Sonst a
+> E)a
+> F)a
+> G)a
+> H)a
+> I)b
+> J)a
+
+## Umsetzung
+
+- Legacy-Code: AGENTS.md §1.2 und E-23 präzisiert.
+- A: Laut Einschätzung in KL-08 (nicht gegen einen Originaltext geprüft) kennen die Classic-Ausgaben nur **eine**
+  Bewegung (je nach Ausgabe in ein Nachbarland oder über verbundene eigene Länder); mehrfaches Bewegen ist eine Hausregel
+  des Legacy-Projekts. Alle drei Varianten sind seit #57 per Einstellung wählbar: E-29.
+- D: Eine Regel zur Aufgabe ist aus den Classic-Regeln nicht bekannt (ebenfalls ungeprüft). Damit gilt a.
+- B: E-31. C, D, E: E-30. F: E-25. G … J: E-28.
