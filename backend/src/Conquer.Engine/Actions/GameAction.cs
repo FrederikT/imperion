@@ -20,6 +20,9 @@ public sealed record Attack(string From, string To, int Dice) : GameAction;
 /// <summary>GR-A-08: Der Verteidiger eines offenen Angriffs wählt <paramref name="Dice"/> Würfel (1 … min(2, Einheiten)).</summary>
 public sealed record ChooseDefense(int Dice) : GameAction;
 
+/// <summary>GR-P-03: Stimme für vorzeitiges Weiterspielen während einer Pause (die einzige Aktion, die dann erlaubt ist).</summary>
+public sealed record VoteResume : GameAction;
+
 /// <summary>GR-A-06: Nachrücken nach einer Eroberung mit <paramref name="Armies"/> Einheiten.</summary>
 public sealed record Occupy(int Armies) : GameAction;
 

@@ -57,7 +57,7 @@ public class ProtocolTests
     [Fact]
     public void Actions_AllEngineActionTypesAreKnown()
     {
-        Assert.Equal(["attack", "chooseDefense", "endAttack", "endTurn", "fortify", "occupy", "placeArmies", "tradeCards"], GameJson.ActionTypes.ToArray());
+        Assert.Equal(["attack", "chooseDefense", "endAttack", "endTurn", "fortify", "occupy", "placeArmies", "tradeCards", "voteResume"], GameJson.ActionTypes.ToArray());
     }
 
     [Fact]
@@ -135,6 +135,8 @@ public class ProtocolTests
 
     [Theory]
     [InlineData("""{"type":"forceEndTurn"}""")]
+    [InlineData("""{"type":"pauseGame","until":"2026-12-01T14:30:00Z","requestedBy":0}""")]
+    [InlineData("""{"type":"resumeGame","now":"2026-12-01T14:30:00Z"}""")]
     [InlineData("""{"type":"systemAction"}""")]
     public void Actions_SystemActionsCannotBeSentByClients(string json)
     {
@@ -152,6 +154,21 @@ public class ProtocolTests
         var restored = GameJson.DeserializeSnapshot(GameJson.SerializeSnapshot(state));
 
         Assert.Equal((3, true), (restored.Players[1].StalledTurns, restored.Players[1].Resigned));
+    }
+
+    [Fact]
+    public void Snapshot_KeepsThePauseAndTheViewShowsIt()
+    {
+        var state = GameSetup.Create(TestGame.Map, [new(SeatKind.Human, 1), new(SeatKind.Human, 2)], Engine.Rules.RuleSet.Classic, 9).Value.State;
+        var until = new DateTimeOffset(2026, 12, 1, 14, 30, 0, TimeSpan.Zero);
+        state = state with { Pause = new PauseState(until, 1, [0]) };
+
+        var restored = GameJson.DeserializeSnapshot(GameJson.SerializeSnapshot(state));
+        var view = ViewFactory.Create(Guid.NewGuid(), TestGame.Map, restored, ["A", "B"], 0);
+
+        Assert.Equal((until, 1), (restored.Pause!.Until, restored.Pause.RequestedBy));
+        Assert.Equal([0], restored.Pause.ResumeVotes.ToArray());
+        Assert.Equal(until, view.Pause!.Until);
     }
 
     [Theory]

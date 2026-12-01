@@ -13,7 +13,8 @@ public static class GameStateCanonical
     /// <summary>
     /// Schemaversion der Textform; erhöhen, wenn sich das Format ändert. Format 5 enthält die Zeile <c>missions=</c> nur im
     /// Missionsmodus, die Felder <c>stalled,resigned</c> einer <c>player=</c>-Zeile nur, wenn eines gesetzt ist
-    /// (GR-S-11/GR-S-12), und die Zeile <c>pendingAttack=</c> nur bei offener Verteidigung (GR-A-08), sodass bestehende
+    /// (GR-S-11/GR-S-12), die Zeile <c>pendingAttack=</c> nur bei offener Verteidigung (GR-A-08) und <c>pause=</c> nur während einer Pause
+    /// (ADR-0008), sodass bestehende
     /// Zustände (und ihre Golden-Werte) unverändert bleiben.
     /// </summary>
     public const int FormatVersion = 5;
@@ -43,6 +44,12 @@ public static class GameStateCanonical
         var occ = state.Occupation;
         var occupation = occ is null ? "-" : string.Create(inv, $"{occ.From},{occ.To},{occ.MinArmies},{occ.MaxArmies}");
         sb.Append(inv, $"occupation={occupation}\n");
+        if (state.Pause is { } pause)
+        {
+            // Nur während einer Pause (GR-P, ADR-0008), damit bestehende Golden-Werte gleich bleiben
+            sb.Append(inv, $"pause={pause.Until.UtcTicks},{pause.RequestedBy},{string.Join(';', pause.ResumeVotes)}\n");
+        }
+
         if (state.PendingAttack is { } pa)
         {
             // Nur bei offener Verteidigung (GR-A-08), damit bestehende Golden-Werte gleich bleiben

@@ -35,6 +35,12 @@ public static class ActionErrors
     public const string TradeRequired = "action.tradeRequired";
     public const string NotAiSeat = "action.notAiSeat";
     public const string NotDefender = "action.notDefender";
+    public const string Paused = "action.paused";
+    public const string NotPaused = "action.notPaused";
+    public const string AlreadyPaused = "action.alreadyPaused";
+    public const string PauseNotOver = "action.pauseNotOver";
+    public const string NotVoter = "action.notVoter";
+    public const string AlreadyVoted = "action.alreadyVoted";
 }
 
 /// <summary>
@@ -80,6 +86,20 @@ public static class GameRules
         if (state.Phase == GamePhase.GameOver)
         {
             return Fail(ActionErrors.GameOver, $"Die Partie ist beendet; Sieger ist Spieler {state.Winner}.");
+        }
+
+        // GR-P-02: Während der Pause ist nur die Stimme fürs Weiterspielen erlaubt (ADR-0008)
+        if (state.Pause is not null && action is not VoteResume)
+        {
+            return Fail(ActionErrors.Paused, "Die Partie ist pausiert.");
+        }
+
+        if (action is VoteResume)
+        {
+            var vote = PauseRules.Vote(state, playerId);
+            return vote.IsSuccess
+                ? EngineResult<ActionOutcome>.Success(vote.Value with { State = vote.Value.State with { Version = state.Version + 1 } })
+                : vote;
         }
 
         var result = action switch
@@ -140,6 +160,26 @@ public static class GameRules
         if (state.Phase == GamePhase.GameOver)
         {
             return Fail(ActionErrors.GameOver, $"Die Partie ist beendet; Sieger ist Spieler {state.Winner}.");
+        }
+
+        // ADR-0008: Pause und Weiter ändern nur den Pausenzustand (keine Missionsprüfung, kein Zufall)
+        var pauseResult = action switch
+        {
+            PauseGame pause => PauseRules.Pause(state, pause),
+            ResumeGame resume => PauseRules.Resume(state, resume),
+            _ => null,
+        };
+        if (pauseResult is not null)
+        {
+            return pauseResult.IsSuccess
+                ? EngineResult<ActionOutcome>.Success(pauseResult.Value with { State = pauseResult.Value.State with { Version = state.Version + 1 } })
+                : pauseResult;
+        }
+
+        // GR-P-02: Zwangszugende und Zeitlimit der Verteidigung ruhen während der Pause
+        if (state.Pause is not null)
+        {
+            return Fail(ActionErrors.Paused, "Die Partie ist pausiert.");
         }
 
         var result = action switch

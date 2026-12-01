@@ -55,6 +55,9 @@ public sealed record PlayerView
     /// <summary>GR-A-08: offener Angriff, der auf die Verteidigerwahl wartet (öffentlich: Würfelzahl, kein Ergebnis).</summary>
     public PendingAttack? PendingAttack { get; init; }
 
+    /// <summary>GR-P (ADR-0008): laufende Pause mit Ende und Stimmen fürs vorzeitige Weiterspielen (öffentlich).</summary>
+    public PauseState? Pause { get; init; }
+
     public required bool ConqueredThisTurn { get; init; }
 
     public required int? Winner { get; init; }
@@ -120,6 +123,7 @@ public static class ViewFactory
             Territories = [.. state.Territories.Select(kv => new TerritoryView(kv.Key, kv.Value.Owner, kv.Value.Armies))],
             Occupation = state.Occupation,
             PendingAttack = state.PendingAttack,
+            Pause = state.Pause,
             ConqueredThisTurn = state.ConqueredThisTurn,
             Winner = state.Winner,
             DrawPileCount = state.DrawPile.Length,

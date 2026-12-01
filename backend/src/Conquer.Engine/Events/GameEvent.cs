@@ -69,6 +69,15 @@ public sealed record TurnForceEnded(int PlayerId, int Turn, int StalledTurns) : 
 /// <summary>GR-A-08: Angriff wartet auf die Würfelwahl des Verteidigers (öffentlich: Würfelzahl, nicht das Ergebnis).</summary>
 public sealed record DefenseRequested(int AttackerId, int DefenderId, string From, string To, int AttackerDice) : GameEvent;
 
+/// <summary>GR-P-01: Die Partie ist bis <paramref name="Until"/> pausiert.</summary>
+public sealed record GamePaused(int RequestedBy, DateTimeOffset Until) : GameEvent;
+
+/// <summary>GR-P-03: Ein Sitz will vorzeitig weiterspielen.</summary>
+public sealed record ResumeVoted(int PlayerId) : GameEvent;
+
+/// <summary>GR-P-03/GR-P-04: Die Pause ist beendet.</summary>
+public sealed record GameResumed : GameEvent;
+
 /// <summary>GR-S-12: Der Sitz hat aufgegeben.</summary>
 public sealed record PlayerResigned(int PlayerId) : GameEvent;
 

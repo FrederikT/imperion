@@ -12,5 +12,11 @@ public abstract record SystemAction;
 /// </summary>
 public sealed record ForceEndTurn : SystemAction;
 
+/// <summary>GR-P-01: Pause bis <paramref name="Until"/> beginnt; alle verbundenen aktiven Menschen haben zugestimmt (Server).</summary>
+public sealed record PauseGame(DateTimeOffset Until, int RequestedBy) : SystemAction;
+
+/// <summary>GR-P-04: „Weiter“ nach Ablauf; <paramref name="Now"/> ist die Serverzeit.</summary>
+public sealed record ResumeGame(DateTimeOffset Now) : SystemAction;
+
 /// <summary>GR-A-08: Zeitlimit der Verteidigerwahl abgelaufen; der Verteidiger würfelt automatisch das Maximum (E-6, E-28).</summary>
 public sealed record ResolveDefense : SystemAction;
