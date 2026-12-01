@@ -153,7 +153,8 @@ public sealed class ConnectionRegistry
 /// aktiven Sitzes (MULTIPLAYER §5).
 /// </summary>
 internal sealed class GameHub(GameService games, ConnectionRegistry connections, GameBroadcaster broadcaster, AiDriver ai,
-    ChatLimiter chat, TimeProvider clock, AbsenceWatcher absence, DefenseTimer defense, PauseCoordinator pause, IOptions<ConquerOptions> options) : Hub
+    ChatLimiter chat, TimeProvider clock, AbsenceWatcher absence, DefenseTimer defense, PauseCoordinator pause, TurnTimer turnTimer,
+    IOptions<ConquerOptions> options) : Hub
 {
     /// <summary>Push, wenn die KI den Zug eines abwesenden Menschen spielt (F-55).</summary>
     public const string SeatSubstituted = "SeatSubstituted";
@@ -161,6 +162,9 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
     /// <summary>Chatnachricht an alle Verbindungen der Partie (F-10).</summary>
     public const string ChatMessage = "ChatMessage";
     public const string StateChanged = "StateChanged";
+
+    /// <summary>Push: Restzeit des laufenden Zugs (GR-S-14, F-60).</summary>
+    public const string TurnDeadline = "TurnDeadline";
 
     /// <summary>Push: offene Pause-Anfrage (GR-P-01, ADR-0008).</summary>
     public const string PauseRequested = "PauseRequested";
@@ -221,6 +225,7 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
         ai.Kick(gameId); // z. B. nach einem Neustart, wenn ein KI-Sitz am Zug war
         absence.Watch(gameId); // wer jetzt fehlt, wird erkannt
         defense.Watch(gameId); // nach einem Neustart beginnt das Zeitlimit einer offenen Verteidigung von vorn (E-28)
+        turnTimer.Announce(gameId); // Zug-Timer (F-60): Restzeit an alle, nach einem Neustart beginnt er von vorn
         return new AttachResponse(true, seats, View(session, seats), null);
     }
 

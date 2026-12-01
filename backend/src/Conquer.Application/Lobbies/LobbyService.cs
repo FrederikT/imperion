@@ -13,7 +13,8 @@ public sealed record LobbyOptions(
     CardValueRule CardValues = CardValueRule.Escalating,
     JokerRule Jokers = JokerRule.None,
     TwoPlayerRule TwoPlayer = TwoPlayerRule.NoNeutral,
-    FortifyRule Fortify = FortifyRule.ConnectedOnce)
+    FortifyRule Fortify = FortifyRule.ConnectedOnce,
+    int TurnTimeLimitMinutes = 0)
 {
     public RuleSet ToRuleSet() => RuleSet.Classic with
     {
@@ -23,6 +24,7 @@ public sealed record LobbyOptions(
         TwoPlayer = TwoPlayer,
         Fortify = Fortify,
         DefenderDice = DefenderDiceRule.Manual, // E-28: online wählt der Verteidiger immer selbst (GR-A-08)
+        TurnTimeLimitMinutes = TurnTimeLimitMinutes, // F-60, E-33: Zug-Timer nur online
     };
 }
 
@@ -487,7 +489,7 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
 
     private static bool ValidOptions(LobbyOptions o) =>
         Enum.IsDefined(o.Victory) && Enum.IsDefined(o.CardValues) && Enum.IsDefined(o.Jokers) && Enum.IsDefined(o.TwoPlayer) &&
-        Enum.IsDefined(o.Fortify);
+        Enum.IsDefined(o.Fortify) && RuleSet.TurnTimeLimits.Contains(o.TurnTimeLimitMinutes);
 
     private static bool ValidName(string name) =>
         !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= GameService.MaxNameLength;

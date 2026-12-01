@@ -1,6 +1,7 @@
 import { AudioControl } from '../shared/audio-control';
 import {
   ChangeDetectionStrategy,
+  DestroyRef,
   Component,
   OnDestroy,
   OnInit,
@@ -349,6 +350,33 @@ export class GamePage implements OnInit, OnDestroy {
     const v = this.view();
     const a = v?.phase === 'awaitDefense' ? v.pendingAttack : null;
     return a && this.client.seats().includes(a.defenderId) && !this.client.canAct() ? a : null;
+  });
+
+  /** Uhr für den Zug-Timer (einmal je Sekunde, nur wenn ein Limit läuft). */
+  private readonly now = signal(Date.now());
+  private readonly clockTick = setInterval(() => {
+    if (this.client.turnDeadline()) {
+      this.now.set(Date.now());
+    }
+  }, 1000);
+  private readonly stopClock = inject(DestroyRef).onDestroy(() => clearInterval(this.clockTick));
+
+  /** GR-S-14: Restzeit des laufenden Zugs als „m:ss“, nur für den Zug, für den der Server sie gemeldet hat. */
+  readonly turnTimeLeft = computed(() => {
+    const d = this.client.turnDeadline();
+    const v = this.view();
+    if (
+      !d ||
+      !v ||
+      v.pause ||
+      d.seat !== v.currentPlayer ||
+      d.turn !== v.turn ||
+      v.phase === 'gameOver'
+    ) {
+      return null;
+    }
+    const s = Math.max(0, Math.ceil((d.endsAt - this.now()) / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   });
 
   /** GR-P: laufende Pause (alle Geräte). */

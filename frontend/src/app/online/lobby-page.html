@@ -151,6 +151,19 @@
               </option>
             </select>
           </label>
+          <label>
+            Zeit pro Zug
+            <select
+              [value]="l.options.turnTimeLimitMinutes ?? 0"
+              (change)="setOption('turnTimeLimitMinutes', +$any($event.target).value)"
+            >
+              @for (m of turnLimits; track m) {
+                <option [value]="m" [selected]="(l.options.turnTimeLimitMinutes ?? 0) === m">
+                  {{ m === 0 ? 'Ohne Zeitlimit' : m + ' Minuten' }}
+                </option>
+              }
+            </select>
+          </label>
           @if (l.seats.length === 2 || l.options.twoPlayer === 'neutralArmy') {
             <label>
               Neutrale Armee
@@ -184,6 +197,14 @@
                   : l.options.fortify === 'unlimited'
                     ? 'beliebig oft je ein Nachbarland'
                     : 'einmal über verbundene Länder'
+              }}
+            </li>
+            <li>
+              Zeit pro Zug:
+              {{
+                l.options.turnTimeLimitMinutes
+                  ? l.options.turnTimeLimitMinutes + ' Minuten'
+                  : 'ohne Zeitlimit'
               }}
             </li>
             @if (l.seats.length === 2) {

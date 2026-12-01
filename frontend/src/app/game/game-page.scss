@@ -23,6 +23,12 @@
   border-bottom: 3px double var(--ink);
 }
 
+/* ---------- Zug-Timer (GR-S-14, Schritt 14.6) ---------- */
+.turn-timer {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Pause (GR-P, Schritt 14.5) ---------- */
 .pause-menu {
   position: relative;

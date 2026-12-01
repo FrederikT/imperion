@@ -35,6 +35,7 @@ builder.Services.AddSingleton<AiDriver>();
 builder.Services.AddSingleton<AbsenceWatcher>();
 builder.Services.AddSingleton<DefenseTimer>();
 builder.Services.AddSingleton<PauseCoordinator>();
+builder.Services.AddSingleton<TurnTimer>();
 builder.Services.AddSingleton<RateLimitHubFilter>();
 builder.Services.AddSingleton<ConnectionLimitMiddleware>();
 builder.Services.AddSingleton<MaintenanceService>();
@@ -51,6 +52,7 @@ builder.Services
 var app = builder.Build();
 _ = app.Services.GetRequiredService<AbsenceWatcher>(); // abonniert die verteilten Aktionen (F-55)
 _ = app.Services.GetRequiredService<DefenseTimer>(); // abonniert die verteilten Aktionen (GR-A-08)
+_ = app.Services.GetRequiredService<TurnTimer>(); // abonniert die verteilten Aktionen (F-60)
 
 // Schema anlegen (M1 ohne Migrationen, siehe ADR-0004 Nachtrag).
 await using (var scope = app.Services.CreateAsyncScope())

@@ -40,6 +40,13 @@
         >
       </div>
       <app-phase-bar [phase]="v.phase" />
+      @if (turnTimeLeft(); as left) {
+        <!-- shortcut: zählt mit der Geräteuhr ab Empfang der Restzeit; maßgeblich ist der Server -->
+        <p class="turn-timer">
+          <span class="visually-hidden">Restzeit des Zugs: </span
+          ><span aria-hidden="true">Zeit </span>{{ left }}
+        </p>
+      }
       @if (showChat() && !pause() && v.phase !== 'gameOver') {
         <!-- GR-P-01: Pause nur online (ein Sitz je Gerät) -->
         <details class="pause-menu" #pauseMenu>

@@ -51,6 +51,8 @@ export function describeEvent(
       return `${name(event['playerId'])} zieht ${num('totalArmies')} nach ${land(event['to'])}.`;
     case 'playerEliminated':
       return `${name(event['playerId'])} ist ausgeschieden.`;
+    case 'turnTimedOut':
+      return `Die Zeit von ${name(event['playerId'])} ist abgelaufen; der Zug endet.`;
     case 'gamePaused':
       return `${name(event['requestedBy'])} hat eine Pause bis ${new Date(String(event['until'])).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr eingelegt.`;
     case 'resumeVoted':
