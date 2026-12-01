@@ -16,7 +16,8 @@ public sealed record PlayerSummary(
     int Territories,
     int Armies,
     int Cards,
-    int ArmiesToPlace);
+    int ArmiesToPlace,
+    bool Resigned = false);
 
 /// <summary>Besitz und Truppen eines Landes (öffentlich).</summary>
 public sealed record TerritoryView(string Id, int Owner, int Armies);
@@ -112,7 +113,7 @@ public static class ViewFactory
             PlacementQuota = state.PlacementQuota,
             Players = [.. state.Players.Select(p => new PlayerSummary(
                 p.Id, names[p.Id], p.Kind, p.ColorId, p.Eliminated, state.TerritoryCount(p.Id), state.ArmiesOnBoard(p.Id),
-                state.Hands[p.Id].Length, p.ArmiesToPlace))],
+                state.Hands[p.Id].Length, p.ArmiesToPlace, p.Resigned))],
             Territories = [.. state.Territories.Select(kv => new TerritoryView(kv.Key, kv.Value.Owner, kv.Value.Armies))],
             Occupation = state.Occupation,
             ConqueredThisTurn = state.ConqueredThisTurn,

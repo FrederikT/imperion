@@ -43,6 +43,12 @@ describe('event-text', () => {
 
   it('falls back for unknown players and ignores unknown events', () => {
     expect(text({ type: 'playerEliminated', playerId: 7 })).toBe('Spieler 7 ist ausgeschieden.');
+    expect(text({ type: 'turnForceEnded', playerId: 7, turn: 3, stalledTurns: 2 })).toBe(
+      'Spieler 7 kommt nicht weiter: Zug beendet (2. Mal in Folge).',
+    );
+    expect(text({ type: 'playerResigned', playerId: 7 })).toBe(
+      'Spieler 7 gibt auf; die Armeen bleiben stehen.',
+    );
     expect(text({ type: 'gameWon', playerId: 1 })).toBe('Ben gewinnt die Partie!');
     expect(text({ type: 'somethingNew' })).toBeNull();
   });

@@ -177,32 +177,75 @@ public sealed class GameSession : IDisposable
                 return SubmitResult.Fail(State.Version, applied.Error!.Code, applied.Error.Message);
             }
 
-            var next = applied.Value;
-            try
-            {
-                await _repository.SaveAsync(Id, next.State, next.Events, actionId, CancellationToken.None).ConfigureAwait(false);
-            }
-            catch
-            {
-                Faulted = true;
-                throw;
-            }
-
-            State = next.State;
-            var result = SubmitResult.Ok(next.State.Version, next.Events);
+            var result = await CommitAsync(applied.Value, actionId, onAccepted).ConfigureAwait(false);
             Remember(actionId, seat, action, result);
-            if (onAccepted is not null)
-            {
-                // Fehler beim Verteilen ändern nichts am gespeicherten Ergebnis; der Aufrufer behandelt sie je Empfänger.
-                await onAccepted(result, next.State).ConfigureAwait(false);
-            }
-
             return result;
         }
         finally
         {
             _lock.Release();
         }
+    }
+
+    /// <summary>
+    /// Systemaktion des Servers (ADR-0007), z. B. Zwangszugende eines hängenden KI-Sitzes. Nur angewendet, wenn die Partie
+    /// noch in <paramref name="expectedVersion"/> steht; sonst <c>session.staleVersion</c> und keine Wirkung.
+    /// </summary>
+    public async Task<SubmitResult> SubmitSystemAsync(long expectedVersion, SystemAction action,
+        AcceptedCallback? onAccepted = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            ObjectDisposedException.ThrowIf(Faulted, this);
+            if (_evicted || expectedVersion != State.Version)
+            {
+                return SubmitResult.Fail(State.Version, SessionErrors.StaleVersion, $"Erwartete Version {expectedVersion}, aktuell {State.Version}.");
+            }
+
+            var applied = GameRules.ApplySystem(Map, State, action);
+            if (!applied.IsSuccess)
+            {
+                return SubmitResult.Fail(State.Version, applied.Error!.Code, applied.Error.Message);
+            }
+
+            // Eindeutige, nachvollziehbare ID im Ereignisprotokoll: Partie, Version und Art (ADR-0007)
+            var actionId = SystemActionId(Id, State.Version, action);
+            return await CommitAsync(applied.Value, actionId, onAccepted).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    private static Guid SystemActionId(Guid gameId, long version, SystemAction action) =>
+        new(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(FormattableString.Invariant($"{gameId}/{version}/{action.GetType().Name}")))[..16]);
+
+    /// <summary>Speichert den Folgezustand (unter der Sperre) und verteilt ihn.</summary>
+    private async Task<SubmitResult> CommitAsync(ActionOutcome next, Guid actionId, AcceptedCallback? onAccepted)
+    {
+        try
+        {
+            await _repository.SaveAsync(Id, next.State, next.Events, actionId, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch
+        {
+            Faulted = true;
+            throw;
+        }
+
+        State = next.State;
+        var result = SubmitResult.Ok(next.State.Version, next.Events);
+        if (onAccepted is not null)
+        {
+            // Fehler beim Verteilen ändern nichts am gespeicherten Ergebnis; der Aufrufer behandelt sie je Empfänger.
+            await onAccepted(result, next.State).ConfigureAwait(false);
+        }
+
+        return result;
     }
 
     public void Dispose() => _lock.Dispose();

@@ -18,6 +18,8 @@ export interface PlayerSummary {
   armies: number;
   cards: number;
   armiesToPlace: number;
+  /** GR-S-12: aufgegeben (passive Armee, kommt nicht mehr an die Reihe) */
+  resigned: boolean;
 }
 
 export interface TerritoryView {

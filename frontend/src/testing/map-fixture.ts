@@ -33,6 +33,7 @@ export function player(id: number, name: string, colorId = id + 1): PlayerSummar
     kind: 'human',
     colorId,
     eliminated: false,
+    resigned: false,
     territories: 0,
     armies: 0,
     cards: 0,

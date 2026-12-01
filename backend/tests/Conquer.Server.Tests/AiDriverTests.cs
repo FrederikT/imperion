@@ -122,62 +122,106 @@ public sealed class AiDriverTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task ClientsAreToldWhenTheAiFailsAndTheGameStands()
+    public async Task AStalledAiTurnIsForceEndedAndTheSeatResignsAfterTheFourthTime()
     {
-        // Issue #34: Wirft die KI, steht die Partie; alle Verbindungen erhalten AiStalled mit Version und Sitz.
+        // E-25, GR-S-11 … GR-S-13: Wirft die KI, beendet der Server ihren Zug (statt die Partie anzuhalten, Issue #34).
+        // Beide KI-Sitze hängen in jedem Setzschritt, geben beim 4. Mal auf, und die Menschin gewinnt.
         var driver = _factory.Services.GetRequiredService<AiDriver>();
         driver.CreateAi = _ => new ThrowingAi();
-        var (stalled, state, gameId) = await PlayUntilStalledAsync(_factory);
+        var (state, events, stalled) = await PlayUntilOverAsync(_factory, seed: 15);
 
-        Assert.Equal("ai.failed", stalled.GetProperty("reason").GetString());
-        Assert.Equal(state.Version, stalled.GetProperty("version").GetInt64());
-        Assert.Equal(state.CurrentPlayer, stalled.GetProperty("seat").GetInt32());
-        Assert.Equal(gameId, stalled.GetProperty("gameId").GetGuid());
-        Assert.Equal(SeatKind.Ai, state.Players[state.CurrentPlayer].Kind);
+        Assert.Equal((GamePhase.GameOver, 0), (state.Phase, state.Winner));
+        Assert.All(state.Players.Where(p => p.Kind == SeatKind.Ai), p => Assert.True(p.Resigned));
+        Assert.Equal(8, events.Count(e => e == "turnForceEnded"));
+        Assert.Equal(2, events.Count(e => e == "playerResigned"));
+        Assert.Equal(0, stalled);
     }
 
     [Fact]
-    public async Task ClientsAreToldWhenTheAiHitsTheActionLimit()
+    public async Task TheActionLimitAlsoEndsTheTurnInsteadOfStoppingTheGame()
     {
-        // Schutzgrenze 1: Nach einer KI-Aktion ist die zweite KI dran, der Durchlauf endet ohne Neustart.
+        // Schutzgrenze 1: Nach einer KI-Aktion endet der Durchlauf; der Server beendet den Zug, die Partie läuft weiter.
         await using var factory = new ConquerFactory(ConquerFactory.NewDatabasePath(),
             settings: new Dictionary<string, string?> { ["Conquer:AiMaxActionsPerRun"] = "1" });
-        var (stalled, state, _) = await PlayUntilStalledAsync(factory);
+        var (state, events, stalled) = await PlayUntilOverAsync(factory, seed: 15);
 
-        Assert.Equal("ai.limit", stalled.GetProperty("reason").GetString());
-        Assert.Equal(state.Version, stalled.GetProperty("version").GetInt64());
-        Assert.Equal(SeatKind.Ai, state.Players[state.CurrentPlayer].Kind);
+        Assert.Contains("turnForceEnded", events);
+        Assert.Equal(GamePhase.GameOver, state.Phase);
+        Assert.Equal(0, stalled);
     }
 
-    /// <summary>Ein Mensch, zwei KI: Der Mensch setzt, wann immer er dran ist, bis <c>AiStalled</c> eintrifft.</summary>
-    private static async Task<(JsonElement Stalled, GameState State, Guid GameId)> PlayUntilStalledAsync(ConquerFactory factory)
+    [Fact]
+    public async Task ASystemActionForAnOutdatedVersionHasNoEffect()
+    {
+        await using var c = await _factory.ConnectAsync();
+        var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = OneHumanTwoAi, seed = 16 });
+        var gameId = created.GetProperty("gameId").GetGuid();
+        await _factory.Services.GetRequiredService<AiDriver>().WhenIdleAsync(gameId);
+        var session = (await _factory.Services.GetRequiredService<GameService>().GetAsync(gameId))!;
+        var version = session.State.Version;
+
+        var result = await session.SubmitSystemAsync(version - 1, new Conquer.Engine.Actions.ForceEndTurn());
+
+        Assert.False(result.Accepted);
+        Assert.Equal(SessionErrors.StaleVersion, result.ErrorCode);
+        Assert.Equal(version, session.State.Version);
+    }
+
+    /// <summary>Ein Mensch, zwei KI: Der Mensch setzt (bzw. verzichtet), wann immer er dran ist, bis die Partie endet.</summary>
+    private static async Task<(GameState State, List<string> Events, int Stalled)> PlayUntilOverAsync(ConquerFactory factory, int seed)
     {
         var games = factory.Services.GetRequiredService<GameService>();
         var driver = factory.Services.GetRequiredService<AiDriver>();
         await using var c = await factory.ConnectAsync();
-        var stalled = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
-        c.On<JsonElement>("AiStalled", m => stalled.TrySetResult(m));
-        var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = OneHumanTwoAi, seed = 15 });
-        var gameId = created.GetProperty("gameId").GetGuid();
-        await Hub.AttachAsync(c, gameId, created.GetProperty("tokens")[0].GetString()!); // stößt die KI ggf. erneut an
-
-        for (var i = 0; i < 10 && !stalled.Task.IsCompleted; i++)
+        var events = new ConcurrentQueue<string>();
+        var stalled = 0;
+        c.On<JsonElement>("StateChanged", m =>
         {
+            foreach (var e in m.GetProperty("events").EnumerateArray())
+            {
+                events.Enqueue(e.GetProperty("type").GetString()!);
+            }
+        });
+        c.On<JsonElement>("AiStalled", _ => Interlocked.Increment(ref stalled));
+        var created = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = OneHumanTwoAi, seed });
+        var gameId = created.GetProperty("gameId").GetGuid();
+        await Hub.AttachAsync(c, gameId, created.GetProperty("tokens")[0].GetString()!);
+
+        GameState state;
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            Assert.True(deadline.Elapsed < TimeSpan.FromSeconds(60), "Partie endet nicht binnen 60 s");
             await driver.WhenIdleAsync(gameId);
-            var state = (await games.GetAsync(gameId))!.State;
-            if (state.Players[state.CurrentPlayer].Kind == SeatKind.Human)
+            state = (await games.GetAsync(gameId))!.State;
+            if (state.Phase == GamePhase.GameOver)
             {
-                var own = state.Territories.First(t => t.Value.Owner == state.CurrentPlayer).Key;
-                await Hub.SubmitAsync(c, gameId, state.CurrentPlayer, state.Version, new { type = "placeArmies", territoryId = own, count = state.PlacementQuota });
+                break;
             }
-            else
+
+            if (state.Players[state.CurrentPlayer].Kind != SeatKind.Human)
             {
-                await Task.WhenAny(stalled.Task, Task.Delay(200));
+                await Task.Delay(20);
+                continue;
             }
+
+            object action = state.Phase switch
+            {
+                GamePhase.Attack => new { type = "endAttack" },
+                GamePhase.Fortify => new { type = "endTurn" },
+                _ => new { type = "placeArmies", territoryId = state.Territories.First(t => t.Value.Owner == state.CurrentPlayer).Key, count = state.PlacementQuota },
+            };
+            await Hub.SubmitAsync(c, gameId, state.CurrentPlayer, state.Version, action);
         }
 
-        var message = await stalled.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        return (message, (await games.GetAsync(gameId))!.State, gameId);
+        for (var i = 0; i < 100 && !events.Contains("gameWon"); i++)
+        {
+            await Task.Delay(50); // Zustellung ist asynchron
+        }
+
+        Assert.Contains("gameWon", events);
+
+        return (state, [.. events], stalled);
     }
 
     private sealed class ThrowingAi : Conquer.Application.Ai.IAiPlayer
