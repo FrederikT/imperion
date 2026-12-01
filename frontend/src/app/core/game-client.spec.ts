@@ -228,6 +228,7 @@ describe('GameClient', () => {
         kind: 'human' as const,
         colorId: 1,
         eliminated: false,
+        resigned: false,
         territories: 21,
         armies: 30,
         cards: 0,
@@ -239,6 +240,7 @@ describe('GameClient', () => {
         kind: 'ai' as const,
         colorId: 2,
         eliminated: false,
+        resigned: false,
         territories: 21,
         armies: 30,
         cards: 0,
@@ -269,7 +271,14 @@ describe('GameClient', () => {
   });
 
   it('shows a stalled AI until a newer version arrives (Issue #34)', () => {
-    const seat = { eliminated: false, territories: 21, armies: 30, cards: 0, armiesToPlace: 0 };
+    const seat = {
+      eliminated: false,
+      resigned: false,
+      territories: 21,
+      armies: 30,
+      cards: 0,
+      armiesToPlace: 0,
+    };
     const players = [
       { ...seat, id: 0, name: 'Anna', kind: 'human' as const, colorId: 1 },
       { ...seat, id: 1, name: 'KI', kind: 'ai' as const, colorId: 2 },
@@ -283,7 +292,14 @@ describe('GameClient', () => {
   });
 
   it('ignores a stalled message of another game and forgets it on a game switch (Review #38)', async () => {
-    const seat = { eliminated: false, territories: 21, armies: 30, cards: 0, armiesToPlace: 0 };
+    const seat = {
+      eliminated: false,
+      resigned: false,
+      territories: 21,
+      armies: 30,
+      cards: 0,
+      armiesToPlace: 0,
+    };
     const players = [
       { ...seat, id: 0, name: 'Anna', kind: 'human' as const, colorId: 1 },
       { ...seat, id: 1, name: 'KI', kind: 'ai' as const, colorId: 2 },

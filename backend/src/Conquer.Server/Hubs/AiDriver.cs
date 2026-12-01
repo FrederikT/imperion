@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Conquer.Application.Ai;
 using Conquer.Application.Games;
 using Conquer.Application.Views;
+using Conquer.Engine.Actions;
 using Conquer.Engine.Maps;
 using Conquer.Engine.Rules;
 using Conquer.Engine.State;
@@ -128,6 +129,12 @@ internal sealed partial class AiDriver(
                     Kick(gameId);
                 }
             }
+            else if (await ForceEndTurnAsync(gameId, end).ConfigureAwait(false))
+            {
+                // GR-S-11: Zug des hängenden KI-Sitzes beendet; der Nächste (ggf. wieder eine KI) ist dran. Endet sicher:
+                // jeder Sitz gibt beim 4. Zwangszugende in Folge auf (GR-S-12), mindestens ein Mensch bleibt (E-20).
+                Kick(gameId);
+            }
             else
             {
                 await NotifyStalledAsync(gameId, end).ConfigureAwait(false);
@@ -173,6 +180,40 @@ internal sealed partial class AiDriver(
         {
             LogFailed(logger, ex, gameId);
             return null;
+        }
+    }
+
+    /// <summary>
+    /// GR-S-11 (E-25, ADR-0007): Beendet den Zug des hängenden KI-Sitzes per Systemaktion. <c>false</c>, wenn kein KI-Sitz
+    /// am Zug ist oder die Systemaktion scheitert; dann bleibt nur die Meldung <see cref="GameHub.AiStalled"/>.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        Justification = "Läuft in einem nicht beobachteten Task; Fehler werden geloggt und als AiStalled gemeldet.")]
+    private async Task<bool> ForceEndTurnAsync(Guid gameId, RunEnd end)
+    {
+        try
+        {
+            var session = await games.GetAsync(gameId).ConfigureAwait(false);
+            if (session is null || session.State.Phase == GamePhase.GameOver
+                || session.State.Players[session.State.CurrentPlayer].Kind != SeatKind.Ai)
+            {
+                return false;
+            }
+
+            var seat = session.State.CurrentPlayer;
+            var result = await session.SubmitSystemAsync(session.State.Version, new ForceEndTurn(),
+                (accepted, next) => broadcaster.BroadcastAsync(session, accepted, next)).ConfigureAwait(false);
+            if (result.Accepted)
+            {
+                LogForced(logger, gameId, seat, end.ToString());
+            }
+
+            return result.Accepted;
+        }
+        catch (Exception ex)
+        {
+            LogFailed(logger, ex, gameId);
+            return false;
         }
     }
 
@@ -352,6 +393,9 @@ internal sealed partial class AiDriver(
         BitConverter.TryWriteBytes(input[(16 + sizeof(int))..], version);
         return BitConverter.ToUInt64(SHA256.HashData(input));
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "KI-Sitz {Seat} in Partie {GameId} hängt ({Reason}); Zug zwangsweise beendet")]
+    private static partial void LogForced(ILogger logger, Guid gameId, int seat, string reason);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "KI-Aktion in Partie {GameId} für Sitz {Seat} abgelehnt: {ErrorCode}")]
     private static partial void LogRejected(ILogger logger, Guid gameId, int seat, string errorCode);

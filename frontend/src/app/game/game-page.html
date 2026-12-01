@@ -174,7 +174,7 @@
                 role="row"
                 class="player"
                 [class.active]="p.id === v.currentPlayer"
-                [class.eliminated]="p.eliminated"
+                [class.eliminated]="p.eliminated || p.resigned"
                 [style.--c]="colorOf(p)"
                 [style.--share]="share(p.territories)"
                 [attr.aria-current]="p.id === v.currentPlayer ? 'true' : null"
@@ -213,7 +213,15 @@
                   <span class="stat-label" aria-hidden="true">Karten </span>{{ p.cards }}
                 </td>
                 <td class="p-status" role="cell">
-                  {{ p.eliminated ? 'ausgeschieden' : p.id === v.winner ? 'Sieger' : '' }}
+                  {{
+                    p.eliminated
+                      ? 'ausgeschieden'
+                      : p.resigned
+                        ? 'aufgegeben'
+                        : p.id === v.winner
+                          ? 'Sieger'
+                          : ''
+                  }}
                 </td>
               </tr>
             }

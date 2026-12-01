@@ -49,6 +49,10 @@ export function describeEvent(
       return `${name(event['playerId'])} zieht ${num('totalArmies')} nach ${land(event['to'])}.`;
     case 'playerEliminated':
       return `${name(event['playerId'])} ist ausgeschieden.`;
+    case 'turnForceEnded':
+      return `${name(event['playerId'])} kommt nicht weiter: Zug beendet (${num('stalledTurns')}. Mal in Folge).`;
+    case 'playerResigned':
+      return `${name(event['playerId'])} gibt auf; die Armeen bleiben stehen.`;
     case 'gameWon':
       return `${name(event['playerId'])} gewinnt die Partie!`;
     case 'cardsTraded':
