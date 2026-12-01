@@ -12,6 +12,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { DEFENSE_SECONDS } from '../defense-dialog';
 import { MapData } from '../../core/map-data';
 import { PlayerSummary, PlayerView } from '../../core/protocol';
 import { onColor, playerColor } from '../../core/theme';
@@ -80,6 +81,9 @@ export class BattleView {
   /** Letzter Wurf dieses Kampfes; `null` vor dem ersten Wurf. */
   readonly roll = input<BattleRoll | null>(null);
   readonly busy = input(false);
+  /** GR-A-08: Der Verteidiger wählt gerade seine Würfel; statt der Bedienelemente erscheint ein Hinweis. */
+  readonly waiting = input(false);
+  readonly defenseSeconds = DEFENSE_SECONDS;
   /** Meldung zu einer abgelehnten Aktion; das Aktionsfeld liegt während des Kampfes unter dem Schleier. */
   readonly error = input<string | null>(null);
   /** Verteidiger nach der Eroberung (das Land gehört dann schon dem Angreifer); `null` = unbekannt. */
@@ -112,6 +116,7 @@ export class BattleView {
       this.conquered();
       this.exhausted();
       this.busy(); // „Würfeln“ ist währenddessen gesperrt und verliert den Fokus
+      this.waiting(); // Hinweis statt Knöpfen: Fokus auf den Hinweis
       untracked(() =>
         setTimeout(() => {
           if (this.destroyed) {
@@ -247,7 +252,8 @@ export class BattleView {
 
   /** Escape = Rückzug (nicht beim Nachrücken, das ist Pflicht); Tab bleibt im Dialog. */
   onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && !this.conquered()) {
+    // Kein Rückzug, solange der Verteidiger wählt (GR-A-08): der Angriff ist schon gesendet
+    if (event.key === 'Escape' && !this.conquered() && !this.waiting()) {
       event.preventDefault();
       this.retreat.emit();
     } else if (event.key === 'Tab') {
@@ -272,7 +278,9 @@ export class BattleView {
   private focusFirst(): void {
     const root = this.host.nativeElement;
     (
-      root.querySelector<HTMLElement>('.primary') ?? root.querySelector<HTMLElement>('button')
+      root.querySelector<HTMLElement>('.primary') ??
+      root.querySelector<HTMLElement>('button') ??
+      root.querySelector<HTMLElement>('.waiting')
     )?.focus();
   }
 }

@@ -41,6 +41,10 @@
     </div>
 
     <div class="battle-controls">
+      <!-- dauerhaft im DOM, damit Screenreader den Wechsel ansagen (GR-A-08, Review #68) -->
+      <p class="visually-hidden" role="status">
+        {{ waiting() ? 'Der Verteidiger wählt seine Würfel.' : '' }}
+      </p>
       @if (error(); as message) {
         <p class="alert warn" role="alert">{{ message }}</p>
       }
@@ -74,6 +78,10 @@
             </button>
           </div>
         }
+      } @else if (waiting()) {
+        <p class="result waiting" tabindex="-1">
+          Der Verteidiger wählt seine Würfel (höchstens {{ defenseSeconds }} s) …
+        </p>
       } @else if (rolling()) {
         <p class="result">Die Würfel rollen …</p>
         <div class="row">

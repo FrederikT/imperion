@@ -281,6 +281,18 @@
       }
     }
 
+    @if (defense(); as a) {
+      @if (mapData(); as data) {
+        <app-defense-dialog
+          [view]="v"
+          [data]="data"
+          [attack]="a"
+          [busy]="busy()"
+          (choose)="chooseDefense($event)"
+        />
+      }
+    }
+
     @if (battle(); as b) {
       @if (mapData(); as data) {
         <app-battle-view
@@ -290,7 +302,8 @@
           [to]="b.to"
           [roll]="battleRoll()"
           [defenderId]="battleDefender()"
-          [busy]="busy()"
+          [busy]="busy() || v.phase === 'awaitDefense'"
+          [waiting]="v.phase === 'awaitDefense'"
           [error]="errorText()"
           (attack)="attack($event)"
           (retreat)="retreat()"

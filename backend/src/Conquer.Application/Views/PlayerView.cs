@@ -52,6 +52,9 @@ public sealed record PlayerView
 
     public required PendingOccupation? Occupation { get; init; }
 
+    /// <summary>GR-A-08: offener Angriff, der auf die Verteidigerwahl wartet (öffentlich: Würfelzahl, kein Ergebnis).</summary>
+    public PendingAttack? PendingAttack { get; init; }
+
     public required bool ConqueredThisTurn { get; init; }
 
     public required int? Winner { get; init; }
@@ -116,6 +119,7 @@ public static class ViewFactory
                 state.Hands[p.Id].Length, p.ArmiesToPlace, p.Resigned))],
             Territories = [.. state.Territories.Select(kv => new TerritoryView(kv.Key, kv.Value.Owner, kv.Value.Armies))],
             Occupation = state.Occupation,
+            PendingAttack = state.PendingAttack,
             ConqueredThisTurn = state.ConqueredThisTurn,
             Winner = state.Winner,
             DrawPileCount = state.DrawPile.Length,
