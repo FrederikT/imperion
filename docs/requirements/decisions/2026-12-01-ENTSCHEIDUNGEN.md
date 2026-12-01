@@ -51,3 +51,6 @@ Mindestzahl; Vertretungen geben nie auf; automatische Verteidigung für KI, Neut
 Verteidiger sieht die Würfelzahl; „ein Mensch übrig“ = „ein Sitz aktiv“, auch im Missionsmodus)?
 
 > Ja, das passt so.
+
+Einordnung: Frage G (oben) betraf das Wurfergebnis; beide würfeln erst nach der Wahl. Sichtbar ist vorher nur die
+Würfelzahl des Angreifers; das ist mit diesem Nachtrag bestätigt.
