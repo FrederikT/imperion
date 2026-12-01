@@ -80,6 +80,8 @@ export class BattleView {
   /** Letzter Wurf dieses Kampfes; `null` vor dem ersten Wurf. */
   readonly roll = input<BattleRoll | null>(null);
   readonly busy = input(false);
+  /** GR-A-08: Der Verteidiger wählt gerade seine Würfel; statt der Bedienelemente erscheint ein Hinweis. */
+  readonly waiting = input(false);
   /** Meldung zu einer abgelehnten Aktion; das Aktionsfeld liegt während des Kampfes unter dem Schleier. */
   readonly error = input<string | null>(null);
   /** Verteidiger nach der Eroberung (das Land gehört dann schon dem Angreifer); `null` = unbekannt. */

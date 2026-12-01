@@ -62,6 +62,10 @@ public sealed class ConquerOptions
     [System.ComponentModel.DataAnnotations.Range(1, 100_000)]
     public int JoinLobbiesPerMinute { get; set; } = 60;
 
+    /// <summary>GR-A-08 (E-28): Sekunden, bis eine offene Verteidigerwahl automatisch mit dem Maximum entschieden wird.</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, 3600)]
+    public int DefenseTimeoutSeconds { get; set; } = 30;
+
     /// <summary>F-55: Sekunden, bis die KI den Zug eines abwesenden Menschen übernimmt (0 = aus).</summary>
     [System.ComponentModel.DataAnnotations.Range(0, 3600)]
     public int AbsentTurnSeconds { get; set; } = 90;
@@ -149,7 +153,7 @@ public sealed class ConnectionRegistry
 /// aktiven Sitzes (MULTIPLAYER §5).
 /// </summary>
 internal sealed class GameHub(GameService games, ConnectionRegistry connections, GameBroadcaster broadcaster, AiDriver ai,
-    ChatLimiter chat, TimeProvider clock, AbsenceWatcher absence, IOptions<ConquerOptions> options) : Hub
+    ChatLimiter chat, TimeProvider clock, AbsenceWatcher absence, DefenseTimer defense, IOptions<ConquerOptions> options) : Hub
 {
     /// <summary>Push, wenn die KI den Zug eines abwesenden Menschen spielt (F-55).</summary>
     public const string SeatSubstituted = "SeatSubstituted";
@@ -207,6 +211,7 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
         await absence.ReturnedAsync(gameId, seats).ConfigureAwait(false); // Rückkehr beendet eine Vertretung sofort (F-55)
         ai.Kick(gameId); // z. B. nach einem Neustart, wenn ein KI-Sitz am Zug war
         absence.Watch(gameId); // wer jetzt fehlt, wird erkannt
+        defense.Watch(gameId); // nach einem Neustart beginnt das Zeitlimit einer offenen Verteidigung von vorn (E-28)
         return new AttachResponse(true, seats, View(session, seats), null);
     }
 

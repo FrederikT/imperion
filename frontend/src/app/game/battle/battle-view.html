@@ -74,6 +74,8 @@
             </button>
           </div>
         }
+      } @else if (waiting()) {
+        <p class="result" role="status">Der Verteidiger wählt seine Würfel (höchstens 30 s) …</p>
       } @else if (rolling()) {
         <p class="result">Die Würfel rollen …</p>
         <div class="row">

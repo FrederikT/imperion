@@ -43,6 +43,16 @@ describe('event-text', () => {
 
   it('falls back for unknown players and ignores unknown events', () => {
     expect(text({ type: 'playerEliminated', playerId: 7 })).toBe('Spieler 7 ist ausgeschieden.');
+    expect(
+      text({
+        type: 'defenseRequested',
+        attackerId: 7,
+        defenderId: 8,
+        from: 'x',
+        to: 'y',
+        attackerDice: 2,
+      }),
+    ).toContain('mit 2 Würfeln an; Spieler 8 wählt die Verteidigung.');
     expect(text({ type: 'turnForceEnded', playerId: 7, turn: 3, stalledTurns: 2 })).toBe(
       'Spieler 7 kommt nicht weiter: Zug beendet (2. Mal in Folge).',
     );

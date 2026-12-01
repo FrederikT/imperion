@@ -32,6 +32,7 @@ import { ChatPanel } from '../chat/chat-panel';
 import { PhaseBar } from './phase-bar';
 import { PhaseBanner } from './phase-banner';
 import { BattleRoll, BattleView } from './battle/battle-view';
+import { DefenseDialog } from './defense-dialog';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -43,6 +44,7 @@ export const PHASE_LABELS: Record<GamePhase, string> = {
   fortify: 'Bewegen',
   forcedTrade: 'Pflichttausch',
   gameOver: 'Spielende',
+  awaitDefense: 'Verteidigung',
 };
 
 /**
@@ -105,6 +107,7 @@ export const ERROR_TEXTS: Record<string, string> = {
     PhaseBar,
     PhaseBanner,
     BattleView,
+    DefenseDialog,
     ChatPanel,
     AudioControl,
   ],
@@ -303,7 +306,11 @@ export class GamePage implements OnInit, OnDestroy {
       return { from: v.occupation.from, to: v.occupation.to };
     }
     const s = this.selection();
-    return v.phase === 'attack' && this.battleOpen() && s.source && s.target
+    // GR-A-08: Während der Verteidiger wählt, bleibt die Kampfansicht des Angreifers offen
+    return (v.phase === 'attack' || v.phase === 'awaitDefense') &&
+      this.battleOpen() &&
+      s.source &&
+      s.target
       ? { from: s.source, to: s.target }
       : null;
   });
@@ -322,10 +329,36 @@ export class GamePage implements OnInit, OnDestroy {
     return e ? (e['defenderId'] as number) : null;
   });
 
-  /** Alles außer dem offenen Dialog ist inaktiv (Übergabe, Kampf oder Ergebnis). */
+  /** GR-A-08: offener Angriff auf einen Sitz dieses Geräts, der nicht am Zug ist (online). */
+  readonly defense = computed(() => {
+    const v = this.view();
+    const a = v?.phase === 'awaitDefense' ? v.pendingAttack : null;
+    return a && this.client.seats().includes(a.defenderId) && !this.client.canAct() ? a : null;
+  });
+
+  /** Alles außer dem offenen Dialog ist inaktiv (Übergabe, Kampf, Verteidigung oder Ergebnis). */
   readonly blocked = computed(
-    () => !!this.handoverTo() || !!this.battle() || (!!this.winner() && !this.resultHidden()),
+    () =>
+      !!this.handoverTo() ||
+      !!this.battle() ||
+      !!this.defense() ||
+      (!!this.winner() && !this.resultHidden()),
   );
+
+  async chooseDefense(dice: number): Promise<void> {
+    const a = this.defense();
+    if (!a) {
+      return;
+    }
+    this.busy.set(true);
+    try {
+      await this.client.submit({ type: 'chooseDefense', dice }, a.defenderId);
+    } catch {
+      this.client.error.set('connection.lost');
+    } finally {
+      this.busy.set(false);
+    }
+  }
 
   openBattle(): void {
     this.battleRoll.set(null);
@@ -526,7 +559,9 @@ export class GamePage implements OnInit, OnDestroy {
     // Auswahl nach jeder Änderung von Phase oder aktivem Spieler zurücksetzen (z. B. Verstärken → Angreifen). In der
     // Startaufstellung ist jede Version eine eigene Setzaktion: Springt der Client nach schnellen KI-Zügen per Snapshot
     // über mehrere Versionen, sähe er sonst denselben Spieler wieder und behielte die alte Auswahl.
-    const phaseKey = `${turnKey}:${v.phase}:${v.phase === 'initialPlacement' ? v.version : ''}`;
+    // Die Verteidigerwahl (GR-A-08) gehört zum laufenden Angriff: kein Phasenwechsel für Auswahl und Ansage
+    const phase = v.phase === 'awaitDefense' ? 'attack' : v.phase;
+    const phaseKey = `${turnKey}:${phase}:${phase === 'initialPlacement' ? v.version : ''}`;
     if (phaseKey !== this.lastPhaseKey) {
       const first = this.lastPhaseKey === '';
       // Nach dem Nachrücken geht der Angriff weiter: keine neue Ansage

@@ -22,6 +22,7 @@ public sealed record LobbyOptions(
         Jokers = Jokers,
         TwoPlayer = TwoPlayer,
         Fortify = Fortify,
+        DefenderDice = DefenderDiceRule.Manual, // E-28: online wählt der Verteidiger immer selbst (GR-A-08)
     };
 }
 

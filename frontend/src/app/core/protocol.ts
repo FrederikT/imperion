@@ -6,7 +6,14 @@
 export type SeatKind = 'human' | 'ai' | 'neutral';
 
 export type GamePhase =
-  'initialPlacement' | 'reinforce' | 'attack' | 'occupy' | 'fortify' | 'forcedTrade' | 'gameOver';
+  | 'initialPlacement'
+  | 'reinforce'
+  | 'attack'
+  | 'occupy'
+  | 'fortify'
+  | 'forcedTrade'
+  | 'gameOver'
+  | 'awaitDefense';
 
 export interface PlayerSummary {
   id: number;
@@ -26,6 +33,13 @@ export interface TerritoryView {
   id: string;
   owner: number;
   armies: number;
+}
+
+export interface PendingAttack {
+  from: string;
+  to: string;
+  attackerDice: number;
+  defenderId: number;
 }
 
 export interface PendingOccupation {
@@ -49,6 +63,8 @@ export interface PlayerView {
   players: PlayerSummary[];
   territories: TerritoryView[];
   occupation: PendingOccupation | null;
+  /** GR-A-08: Angriff wartet auf die Würfelwahl des Verteidigers (nur in `awaitDefense`) */
+  pendingAttack?: PendingAttack | null;
   conqueredThisTurn: boolean;
   winner: number | null;
   drawPileCount: number;
@@ -124,6 +140,7 @@ export type GameAction =
   | { type: 'placeArmies'; territoryId: string; count: number }
   | { type: 'attack'; from: string; to: string; dice: number }
   | { type: 'occupy'; armies: number }
+  | { type: 'chooseDefense'; dice: number }
   | { type: 'endAttack' }
   | { type: 'fortify'; from: string; to: string; armies: number }
   | { type: 'endTurn' }
