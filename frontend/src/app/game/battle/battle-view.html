@@ -41,10 +41,11 @@
     </div>
 
     <div class="battle-controls">
+      <!-- dauerhaft im DOM, damit Screenreader den Wechsel ansagen (GR-A-08, Review #68) -->
+      <p class="visually-hidden" role="status">
+        {{ waiting() ? 'Der Verteidiger wählt seine Würfel.' : '' }}
+      </p>
       @if (error(); as message) {
-        <p class="visually-hidden" role="status">
-          {{ waiting() ? 'Der Verteidiger wählt seine Würfel.' : '' }}
-        </p>
         <p class="alert warn" role="alert">{{ message }}</p>
       }
       @if (conquered()) {
