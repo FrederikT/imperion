@@ -54,13 +54,88 @@ internal static class AttackRules
             return GameRules.Fail(ActionErrors.InvalidDice, $"Würfelzahl muss zwischen 1 und {maxDice} liegen, angegeben: {action.Dice}.");
         }
 
-        // GR-A-03 (E-6): die Engine fragt die Verteidigungsstrategie und prüft deren Antwort.
         var defenderId = target.Owner;
-        var defenderDice = DefenderStrategy(state, defenderId).ChooseDice(state, action.To, action.Dice);
+
+        // GR-A-08 (E-28): Manuell wählt nur ein Mensch mit echter Wahl (≥ 2 Einheiten); gewürfelt wird erst danach.
+        if (WaitsForDefender(state, defenderId, target))
+        {
+            var pending = new PendingAttack(action.From, action.To, action.Dice, defenderId);
+            var waiting = ImmutableArray.CreateBuilder<GameEvent>();
+            waiting.Add(new DefenseRequested(playerId, defenderId, action.From, action.To, action.Dice));
+            waiting.Add(new PhaseChanged(playerId, GamePhase.Attack, GamePhase.AwaitDefense));
+            return Success(state with { Phase = GamePhase.AwaitDefense, PendingAttack = pending }, waiting);
+        }
+
+        // GR-A-03 (E-6): die Engine fragt die Verteidigungsstrategie und prüft deren Antwort.
+        var defenderDice = AutomaticMaxDefender.Instance.ChooseDice(state, action.To, action.Dice);
+        return Resolve(map, state, playerId, action.From, action.To, action.Dice, defenderDice, random);
+    }
+
+    /// <summary>GR-A-08: Würfelwahl des Verteidigers eines offenen Angriffs.</summary>
+    public static EngineResult<ActionOutcome> ChooseDefense(MapDefinition map, GameState state, int playerId, ChooseDefense action, IRandomSource random)
+    {
+        if (state.Phase != GamePhase.AwaitDefense || state.PendingAttack is not { } pending)
+        {
+            return GameRules.Fail(ActionErrors.WrongPhase, $"Verteidigen ist in Phase {state.Phase} nicht möglich.");
+        }
+
+        if (playerId != pending.DefenderId)
+        {
+            return GameRules.Fail(ActionErrors.NotDefender, $"Spieler {pending.DefenderId} verteidigt, nicht {playerId}.");
+        }
+
+        var max = Combat.MaxDefenseDice(state.Territories[pending.To].Armies);
+        if (action.Dice < 1 || action.Dice > max)
+        {
+            return GameRules.Fail(ActionErrors.InvalidDice, $"Würfelzahl muss zwischen 1 und {max} liegen, angegeben: {action.Dice}.");
+        }
+
+        return ResolvePending(map, state, pending, action.Dice, random);
+    }
+
+    /// <summary>GR-A-08: Zeitlimit abgelaufen; automatisch das Maximum (E-6).</summary>
+    public static EngineResult<ActionOutcome> ResolveDefense(MapDefinition map, GameState state, IRandomSource random)
+    {
+        if (state.Phase != GamePhase.AwaitDefense || state.PendingAttack is not { } pending)
+        {
+            return GameRules.Fail(ActionErrors.WrongPhase, $"Kein offener Angriff in Phase {state.Phase}.");
+        }
+
+        return ResolvePending(map, state, pending, AutomaticMaxDefender.Instance.ChooseDice(state, pending.To, pending.AttackerDice), random);
+    }
+
+    private static EngineResult<ActionOutcome> ResolvePending(MapDefinition map, GameState state, PendingAttack pending, int defenderDice, IRandomSource random)
+    {
+        var attacker = state.CurrentPlayer;
+        var resumed = state with { Phase = GamePhase.Attack, PendingAttack = null };
+        var result = Resolve(map, resumed, attacker, pending.From, pending.To, pending.AttackerDice, defenderDice, random);
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        var events = result.Value.Events.Insert(0, new PhaseChanged(attacker, GamePhase.AwaitDefense, GamePhase.Attack));
+        return EngineResult<ActionOutcome>.Success(result.Value with { Events = events });
+    }
+
+    private static bool WaitsForDefender(GameState state, int defenderId, TerritoryState target) =>
+        state.Rules.DefenderDice == DefenderDiceRule.Manual
+        && state.Players[defenderId] is { Kind: SeatKind.Human, Resigned: false }
+        && Combat.MaxDefenseDice(target.Armies) > 1;
+
+    /// <summary>GR-A-04 … GR-A-06: eine Kampfrunde mit festgelegten Würfelzahlen auswerten (sofort oder nach GR-A-08).</summary>
+    private static EngineResult<ActionOutcome> Resolve(MapDefinition map, GameState state, int playerId, string from, string to, int attackerDice,
+        int defenderDice, IRandomSource random)
+    {
+        var source = state.Territories[from];
+        var target = state.Territories[to];
+        var defenderId = target.Owner;
         if (defenderDice < 1 || defenderDice > Combat.MaxDefenseDice(target.Armies))
         {
-            throw new InvalidOperationException($"Verteidigungsstrategie lieferte ungültige Würfelzahl {defenderDice}.");
+            throw new InvalidOperationException($"Ungültige Würfelzahl des Verteidigers {defenderDice}.");
         }
+
+        var action = new Attack(from, to, attackerDice);
 
         // GR-A-04
         var round = Combat.Roll(random, action.Dice, defenderDice);
@@ -179,14 +254,6 @@ internal static class AttackRules
         events.Add(new PhaseChanged(playerId, GamePhase.Attack, GamePhase.Fortify));
         return Success(state with { Phase = GamePhase.Fortify }, events);
     }
-
-    /// <summary>Strategie je Verteidiger; vorerst nur der Standard aus dem RuleSet (E-6).</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1859", Justification = "Erweiterungsstelle für weitere Strategien (ADR-0005)")]
-    private static IDefenderDiceStrategy DefenderStrategy(GameState state, int defenderId) => state.Rules.DefenderDice switch
-    {
-        DefenderDiceRule.AutomaticMax => AutomaticMaxDefender.Instance,
-        _ => throw new InvalidOperationException($"Verteidigungsregel {state.Rules.DefenderDice} für Spieler {defenderId} ist nicht implementiert."),
-    };
 
     private static EngineResult<ActionOutcome> Success(GameState state, ImmutableArray<GameEvent>.Builder events) =>
         EngineResult<ActionOutcome>.Success(new ActionOutcome(state, events.ToImmutable()));

@@ -203,7 +203,7 @@ public class GameSetupTests
         RuleSet.Classic with { Victory = (VictoryRule)5 },
         RuleSet.Classic with { Jokers = (JokerRule)(-1) },
         RuleSet.Classic with { Fortify = (FortifyRule)9 },
-        RuleSet.Classic with { DefenderDice = DefenderDiceRule.Manual },
+        RuleSet.Classic with { DefenderDice = (DefenderDiceRule)4 },
     ];
 
     [Theory]

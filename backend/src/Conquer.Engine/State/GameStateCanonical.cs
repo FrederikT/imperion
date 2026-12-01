@@ -42,6 +42,11 @@ public static class GameStateCanonical
         var occ = state.Occupation;
         var occupation = occ is null ? "-" : string.Create(inv, $"{occ.From},{occ.To},{occ.MinArmies},{occ.MaxArmies}");
         sb.Append(inv, $"occupation={occupation}\n");
+        if (state.PendingAttack is { } pa)
+        {
+            // Nur bei offener Verteidigung (GR-A-08), damit bestehende Golden-Werte gleich bleiben
+            sb.Append(inv, $"pendingAttack={pa.From},{pa.To},{pa.AttackerDice},{pa.DefenderId}\n");
+        }
         var winner = state.Winner is { } w ? w.ToString(inv) : "-";
         sb.Append(inv, $"winner={winner}\n");
         sb.Append(inv, $"conquered={state.ConqueredThisTurn}\n");
