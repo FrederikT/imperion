@@ -1,7 +1,8 @@
 # Spielregeln
 
 > **Status: FREIGEGEBEN** auf Basis der Entscheidungen E-1 … E-16 (vom Projektinhaber entschieden am 14. und
-> 15.11.2026, `DECISIONS.md`). Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
+> 15.11.2026), E-21 (16.11.2026) und E-23 … E-32 (30.11./01.12.2026), `DECISIONS.md`. Mit `VORSCHLAG` markierte Einzelheiten (§8a) warten
+> auf Bestätigung. Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
 > nur der Standard implementiert (`GAME_MODES.md`). Änderungen an dieser Datei brauchen eine Freigabe des
 > Projektinhabers (AGENTS.md §4).
 >
@@ -62,7 +63,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-A-04 | Würfel werden absteigend sortiert und paarweise verglichen; höhere Zahl gewinnt, **Gleichstand gewinnt der Verteidiger**. Je verlorenem Vergleich verliert die Seite 1 Einheit |
 | GR-A-05 | Angriffe dürfen beliebig oft wiederholt werden, auch auf verschiedene Ziele |
 | GR-A-06 | Fällt das Ziel auf 0 Einheiten, ist es erobert. Der Angreifer muss mindestens so viele Einheiten nachziehen, wie er in der letzten Kampfrunde Würfel geworfen hat, und darf bis zu `Einheiten im Quellland − 1` nachziehen (freie Wahl). Bis das Nachziehen abgeschlossen ist, ist keine andere Aktion möglich |
-| GR-A-08 | Manuelle Verteidigung (E-28): Hat das Ziel mindestens 2 Einheiten und gehört es einem Menschen, wählt der Verteidiger 1 oder 2 Würfel; erst danach würfeln beide. Er sieht vorher die Würfelzahl des Angreifers (E-28). Wählt er nicht binnen 30 s (auch ohne Verbindung; nach einem Serverneustart von vorn), würfelt er automatisch das Maximum. KI-, neutrale und aufgebende Sitze verteidigen automatisch (E-28). Bis zur Wahl ist keine andere Aktion möglich |
+| GR-A-08 | Manuelle Verteidigung (E-28): Hat das Ziel mindestens 2 Einheiten und gehört es einem Menschen, wählt der Verteidiger 1 oder 2 Würfel; erst danach würfeln beide. Er sieht vorher die Würfelzahl des Angreifers (E-28). Wählt er nicht binnen 30 s (auch ohne Verbindung; nach einem Serverneustart von vorn), würfelt er automatisch das Maximum. KI-, neutrale und aufgebende Sitze verteidigen automatisch (E-28). Bis zur Wahl ist keine andere Aktion möglich. Während einer Pause ruht das Zeitlimit (GR-P-02) |
 | GR-A-07 | Wer in seinem Zug mindestens ein Land erobert hat, zieht am Zugende **eine** Karte (sofern der Stapel nicht leer ist; abgelegte Karten werden gemischt und bilden einen neuen Stapel) |
 
 ## 6. Karten
@@ -102,6 +103,17 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-S-11 | Zwangszugende (E-25, E-31): Kommt ein KI-Sitz in seinem Zug nicht weiter, beendet der Server den Zug. Nicht gesetzte Einheiten werden automatisch gesetzt (E-31; Verteilung reihum je 1 auf die eigenen Länder in ID-Reihenfolge, bestätigt), ein offener Kartentausch entfällt, ein offenes Nachrücken bleibt bei der Mindestzahl. In der Startaufstellung gilt jeder Setzschritt als Zug. Eine Karte zieht der Sitz wie bei jedem Zugende (GR-A-07) |
 | GR-S-12 | Aufgabe (E-25, E-30): Endet ein Zug eines KI-Sitzes zum 4. Mal in Folge zwangsweise („mehr als 3 Runden“, E-25), gibt der Sitz auf. Er wird übersprungen, seine Länder und Einheiten bleiben als passive Armee stehen und können erobert werden; seine Mission kann nicht mehr erfüllt werden. Verliert er sein letztes Land, scheidet er normal aus (GR-S-01, Karten nach GR-K-05). Missionen auf seine Farbe bleiben Ziel, bis er ausscheidet; danach gilt GR-S-05 |
 | GR-S-13 | Ist nach einer Aufgabe nur noch ein Sitz aktiv (nicht ausgeschieden, nicht aufgegeben), gewinnt er sofort, auch im Missionsmodus (E-30; „nur noch ein Mensch“ als „ein Sitz aktiv“ ausgelegt, bestätigt) |
+
+## 8a. Pause (nur online, E-32)
+
+| Regel | Inhalt |
+|---|---|
+| GR-P-01 | Ein aktiver Mensch (nicht ausgeschieden, nicht aufgegeben) kann eine Pause von 5, 15, 30 oder 60 Minuten beantragen. Sie beginnt, wenn alle beim Antrag verbundenen aktiven Menschen zustimmen; der Antragsteller zählt als zustimmend (`VORSCHLAG`). Die Anfrage verfällt nach 30 s (`VORSCHLAG`); nach einer Ablehnung kann derselbe Spieler 5 Minuten lang keine neue stellen (`VORSCHLAG`). Keine Obergrenze für Anzahl oder Gesamtdauer (`VORSCHLAG`) |
+| GR-P-02 | Während der Pause ist keine Spielaktion möglich; KI-Sitze ziehen nicht, das Zeitlimit der Verteidigung (GR-A-08) ruht. Eine laufende KI-Vertretung (F-55, GR-S-07) endet mit dem Pausenbeginn, eine Wartezeit darauf wird abgebrochen. Chat bleibt möglich (`VORSCHLAG`) |
+| GR-P-03 | Vor Ablauf der Dauer endet die Pause nur, wenn alle aktiven menschlichen Sitze zustimmen, auch nicht verbundene (`VORSCHLAG` zu „alle“: Ausgeschiedene und Aufgebende zählen nicht). Ist jemand getrennt, kann er nicht abstimmen; die Pause endet dann erst nach Ablauf (GR-P-04) |
+| GR-P-04 | Nach Ablauf der Dauer endet die Pause nicht von selbst; jeder aktive Mensch der Partie kann sie mit „Weiter“ beenden |
+| GR-P-05 | Nach dem Ende der Pause beginnen alle Fristen neu (KI-Vertretung, Verteidigung) (`VORSCHLAG`) |
+| GR-P-06 | Im Hotseat (ein Gerät hält alle Sitze) gibt es keine Pause, weil dort keine Fristen laufen; erkannt daran, dass die anfragende Verbindung mehr als einen menschlichen Sitz hält (`VORSCHLAG`) |
 
 ## 9. Abweichungen vom Legacy-Ist-Stand (AB)
 

@@ -16,7 +16,7 @@
 > **Quelle von E-22:** Antwort des Projektinhabers vom 20.11.2026 auf die Frage, welcher der drei Entwürfe aus
 > [`docs/design/UI_ALTERNATIVEN.md`](../design/UI_ALTERNATIVEN.md) umgesetzt wird, wörtlich: „A · Seekarte“.
 >
-> **Quelle von E-23 … E-31:** Antworten des Projektinhabers vom 30.11.2026 und 01.12.2026, abgelegt unter
+> **Quelle von E-23 … E-32:** Antworten des Projektinhabers vom 30.11.2026 und 01.12.2026, abgelegt unter
 > [`decisions/2026-11-30-ENTSCHEIDUNGEN.md`](decisions/2026-11-30-ENTSCHEIDUNGEN.md) und
 > [`decisions/2026-12-01-ENTSCHEIDUNGEN.md`](decisions/2026-12-01-ENTSCHEIDUNGEN.md).
 >
@@ -56,6 +56,7 @@
 | E-29 | Mehrfaches Bewegen | **ENTSCHIEDEN** (01.12.2026) | „Dann sollte beides möglich sein und per Einstellung umschaltbar sein“: Alle Varianten bleiben per Einstellung wählbar (seit 14.1); GAME_RULES nennt mehrfaches Bewegen als Hausregel des Legacy-Projekts. Grundlage ist die Einschätzung aus KL-08, dass die Classic-Ausgaben nur eine Bewegung je Zug kennen (nicht gegen einen Originaltext geprüft) | GR-B-01, GR-B-03 |
 | E-30 | Folgen einer Aufgabe | **ENTSCHIEDEN** (01.12.2026) | Länder und Einheiten bleiben als passive Armee stehen und können erobert werden; die Handkarten erhält, wer das letzte Land erobert (GR-K-05). Missionen „Farbe X vernichten“ auf die aufgebende Farbe bleiben Ziel. Ist nur noch ein Mensch übrig, gewinnt er sofort. Auslegung (bestätigt 01.12.2026): gemeint ist „nur noch ein Sitz aktiv“ (nicht ausgeschieden, nicht aufgegeben), geprüft nach einer Aufgabe, auch im Missionsmodus | GR-S-12, GR-S-13 |
 | E-31 | Zwangszugende | **ENTSCHIEDEN** (01.12.2026) | Nicht gesetzte Einheiten werden beim Zwangszugende automatisch gesetzt. Auslegung (bestätigt 01.12.2026): reihum je 1 auf die eigenen Länder in ID-Reihenfolge; ein offener Kartentausch entfällt (Karten bleiben); ein offenes Nachrücken bleibt bei der Mindestzahl | GR-S-11 |
+| E-32 | Pause in Online-Partien | **ENTSCHIEDEN** (01.12.2026) | Pause mit wählbarer Dauer **5, 15, 30 oder 60 Minuten**. Vor Ablauf geht es nur weiter, wenn **alle** zustimmen; nach Ablauf darf **jeder** weiterklicken (kein automatisches Weiter). Während der Pause ruhen Züge und alle Zeitlimits (Teil der gewählten Variante 1: „Dann ruhen alle Timer“). Auslegung (`VORSCHLAG`): beantragen und zustimmen dürfen nur aktive Menschen; Beginn mit Zustimmung aller beim Antrag verbundenen aktiven Menschen (Anfrage verfällt nach 30 s, nach Ablehnung 5 min Sperre für denselben Spieler); „alle“ beim vorzeitigen Weiter = alle aktiven menschlichen Sitze, auch nicht verbundene; keine Obergrenze für Pausen; nach dem Weiter beginnen alle Fristen neu; Chat bleibt möglich; im Hotseat keine Pause | GR-P-01 … GR-P-06, ADR-0008, Schritt 14.5 |
 
 ## Begründungen und Anmerkungen
 
