@@ -60,12 +60,9 @@
   white-space: nowrap;
 }
 
+/* Live-Region bleibt im Fluss (nicht display: none), damit Meldungen sicher angesagt werden (Review #73) */
 .pause-status {
   margin: 0;
-
-  &:empty {
-    display: none;
-  }
 }
 
 .rail {
