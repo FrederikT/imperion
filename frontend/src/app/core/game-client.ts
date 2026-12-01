@@ -423,6 +423,12 @@ export class GameClient {
           this.setPauseEnded(message.reason === 'started' ? null : message);
         }
       });
+      // Issue #60: Der Server hat Nachrichten an diese Verbindung verworfen; Stand neu laden
+      hub.on('Resync', (message: { gameId: string }) => {
+        if (this.attached?.gameId === message.gameId) {
+          this.reloadSnapshot().catch(() => this.error.set('connection.lost'));
+        }
+      });
       hub.on('AiStalled', (message: AiStalledMessage) => {
         // Nur für die angebundene Partie: Beim Partiewechsel kann eine Meldung der vorigen noch eintreffen
         if (this.attached?.gameId === message.gameId) {

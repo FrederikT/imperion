@@ -505,6 +505,14 @@ describe('GameClient', () => {
       }
     });
   });
+
+  it('reloads the snapshot when the server asks for a resync (Issue #60)', async () => {
+    hub.responses.set('GetSnapshot', view(9));
+    (hub.handlers.get('Resync') as (m: { gameId: string }) => void)({ gameId: 'g' });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(hub.calls.some((c) => c.method === 'GetSnapshot')).toBe(true);
+  });
 });
 
 describe('newActionId', () => {

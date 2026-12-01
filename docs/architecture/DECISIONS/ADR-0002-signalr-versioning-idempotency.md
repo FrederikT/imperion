@@ -43,7 +43,7 @@ wendet doppelte Klicks doppelt an (M-9) und kennt keinen Reconnect (M-8).
   `StateChanged`-Nachricht gehören zusammen, und Nachrichten einer Partie gehen in Versionsreihenfolge hinaus.
 - Eine Idempotenz-Wiederholung liefert das gespeicherte Ergebnis, wird aber nicht erneut verteilt.
 - Jede Sendung hat eine Zeitgrenze (5 s); Fehler werden je Empfänger protokolliert. Ein Empfänger, der eine Version
-  verpasst, erkennt die Lücke und lädt den Snapshot. Eine Ausgangswarteschlange je Verbindung ist für M4 vorgemerkt (#19), noch nicht umgesetzt ([#60](https://github.com/FrederikT/conquer-rework/issues/60)).
+  verpasst, erkennt die Lücke und lädt den Snapshot. Eine Ausgangswarteschlange je Verbindung (Issue #60) reiht unter der Sperre ein und sendet danach; ein langsamer Empfänger hält die Partie nicht mehr auf, bei mehr als 64 wartenden Nachrichten wird verworfen; nach Verwerfen oder Sendefehler erhält die Verbindung, sobald ihre Schlange leer ist, `Resync` und lädt den Snapshot nach.
 
 ## Nachtrag (15.11.2026, Issue #19, #31)
 - Inaktive Sitzungen (Standard 30 min) werden aus dem Speicher verdrängt. Für die Idempotenz wirkt das wie ein
