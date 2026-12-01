@@ -79,3 +79,8 @@ Frage (Zusammenfassung des Agenten): Passen die als VORSCHLAG markierten Einzelh
 Ablehnung; nur aktive Menschen; vorzeitiges Weiter mit allen aktiven Menschen, auch getrennten; keine Obergrenze)?
 
 > Das mit dem Vorschlag ist so bestätigt für die Pausen. Bitte so implementieren.
+
+Einordnung (Agent): Die Antwort bezieht sich auf alle als `VORSCHLAG` markierten Pause-Einzelheiten aus GR-P-01 …
+GR-P-06, also zusätzlich zu den oben genannten: Antragsteller zählt als zustimmend, Chat bleibt in der Pause möglich,
+Fristen beginnen nach dem Weiter neu, Hotseat-Erkennung über mehr als einen Menschensitz je Verbindung, Beginn nur mit
+den verbundenen aktiven Menschen.
