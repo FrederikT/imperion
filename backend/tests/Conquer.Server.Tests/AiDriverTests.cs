@@ -188,9 +188,10 @@ public sealed class AiDriverTests : IAsyncDisposable
         await Hub.AttachAsync(c, gameId, created.GetProperty("tokens")[0].GetString()!);
 
         GameState state;
-        for (var i = 0; ; i++)
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
         {
-            Assert.True(i < 500, "Partie endet nicht");
+            Assert.True(deadline.Elapsed < TimeSpan.FromSeconds(60), "Partie endet nicht binnen 60 s");
             await driver.WhenIdleAsync(gameId);
             state = (await games.GetAsync(gameId))!.State;
             if (state.Phase == GamePhase.GameOver)
@@ -213,10 +214,12 @@ public sealed class AiDriverTests : IAsyncDisposable
             await Hub.SubmitAsync(c, gameId, state.CurrentPlayer, state.Version, action);
         }
 
-        for (var i = 0; i < 50 && !events.Contains("gameWon"); i++)
+        for (var i = 0; i < 100 && !events.Contains("gameWon"); i++)
         {
             await Task.Delay(50); // Zustellung ist asynchron
         }
+
+        Assert.Contains("gameWon", events);
 
         return (state, [.. events], stalled);
     }
