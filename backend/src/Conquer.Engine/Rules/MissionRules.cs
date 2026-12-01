@@ -86,7 +86,8 @@ public static class MissionRules
             // Ohne Ersatzauftrag ist die Zielfarbe im Spiel und noch nicht von einem anderen eliminiert worden
             // (OnEliminated); ist sie ausgeschieden, hat der Missionsinhaber sie selbst eliminiert.
             // Invariante: Jede Eliminierung muss über OnEliminated laufen (heute nur AttackRules); ein künftiger Weg
-            // (Aufgeben, Sitz verlassen) muss das ebenfalls tun, sonst gilt die Mission hier fälschlich als erfüllt.
+            // (z. B. Sitz verlassen) muss das ebenfalls tun, sonst gilt die Mission hier fälschlich als erfüllt. Eine Aufgabe
+            // (GR-S-12) ist keine Eliminierung; der Sitz scheidet erst mit seinem letzten Land aus.
             EliminateColorMission e => state.Players.Any(p => p.ColorId == e.ColorId && p.Eliminated),
             var other => throw new InvalidOperationException($"Unbekannte Mission {other.GetType().Name}."),
         };

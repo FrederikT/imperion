@@ -205,6 +205,50 @@ public sealed class StallTests
     }
 
     [Fact]
+    public void GR_S11_ForcedTradeIsSkippedTheArmiesArePlacedAndTheHandStays()
+    {
+        var state = UntilCurrentIs(CompleteInitialPlacement(NewGame(3)), Ai);
+        var cards = state.DrawPile.Take(6).ToArray();
+        state = WithHand(state, Ai, cards) with
+        {
+            Phase = GamePhase.ForcedTrade,
+            PlacementQuota = 3,
+            Players = state.Players.SetItem(Ai, state.Players[Ai] with { ArmiesToPlace = 3 }),
+        };
+        var before = state.ArmiesOnBoard(Ai);
+
+        var next = Force(state).State;
+
+        Assert.Equal(before + 3, next.ArmiesOnBoard(Ai));
+        Assert.Equal(cards, next.Hands[Ai].ToArray());
+        Assert.NotEqual(Ai, next.CurrentPlayer);
+    }
+
+    [Fact]
+    public void GR_S11_AutomaticPlacementCountsForTheMissionOfTheStalledSeat()
+    {
+        var state = UntilCurrentIs(CompleteInitialPlacement(NewGame(3, 7, RuleSet.Classic with { Victory = VictoryRule.Missions })), Ai);
+        var mission = Map.Missions.OfType<Conquer.Engine.Maps.TerritoriesMission>().First(m => m.MinArmiesEach == 1);
+        state = WithOwner(state, Ai, state.Territories.Keys.Take(mission.Count)) with
+        {
+            Missions = state.Missions.SetItem(Ai, new MissionAssignment(mission.Id, false)),
+        };
+
+        var outcome = Force(state);
+
+        Assert.Equal((GamePhase.GameOver, Ai), (outcome.State.Phase, outcome.State.Winner));
+        Assert.Contains(outcome.Events, e => e is MissionsRevealed);
+    }
+
+    [Fact]
+    public void ApplySystem_IsRejectedAfterTheGameEnded()
+    {
+        var state = CompleteInitialPlacement(NewGame(2)) with { Phase = GamePhase.GameOver, Winner = 0 };
+
+        Assert.Equal(ActionErrors.GameOver, GameRules.ApplySystem(Map, state, new ForceEndTurn()).Error?.Code);
+    }
+
+    [Fact]
     public void GR_S12_ClientActionsDoNotIncludeSystemActions()
     {
         Assert.False(typeof(GameAction).IsAssignableFrom(typeof(ForceEndTurn)));
