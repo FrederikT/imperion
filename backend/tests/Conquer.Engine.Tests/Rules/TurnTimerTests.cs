@@ -27,22 +27,67 @@ public sealed class TurnTimerTests
     {
         var state = Human(CompleteInitialPlacement(NewGame(3, 42, Timed)));
         var p = state.CurrentPlayer;
-        var before = state.ArmiesOnBoard(p) + state.PlacementQuota;
+        var quota = state.PlacementQuota;
+        var before = state.ArmiesOnBoard(p);
 
-        for (var i = 0; i < 5; i++)
+        var outcome = Timeout(state);
+
+        Assert.Equal(before + quota, outcome.State.ArmiesOnBoard(p));
+        Assert.Equal(quota, outcome.Events.OfType<ArmiesPlaced>().Sum(e => e.Count));
+        Assert.Contains(outcome.Events, e => e is TurnTimedOut t && t.PlayerId == p);
+        Assert.DoesNotContain(outcome.Events, e => e is PlayerResigned or TurnForceEnded);
+        Assert.NotEqual(p, outcome.State.CurrentPlayer);
+        Assert.Equal(0, outcome.State.Players[p].StalledTurns);
+    }
+
+    [Fact]
+    public void GR_S14_RepeatedTimeoutsNeverResign()
+    {
+        var state = CompleteInitialPlacement(NewGame(2, 42, Timed));
+        state = state with { Players = [.. state.Players.Select(pl => pl with { Kind = SeatKind.Human })] };
+        for (var i = 0; i < 8; i++)
         {
-            state = Human(state with { TurnIndex = state.TurnOrder.IndexOf(p) });
-            state = state with { Phase = GamePhase.Reinforce, PlacementQuota = 3, Players = state.Players.SetItem(p, state.Players[p] with { ArmiesToPlace = 3 }) };
-            var outcome = Timeout(state);
-            Assert.Contains(outcome.Events, e => e is TurnTimedOut t && t.PlayerId == p);
-            Assert.DoesNotContain(outcome.Events, e => e is PlayerResigned or TurnForceEnded);
-            state = outcome.State;
-            Assert.NotEqual(p, state.CurrentPlayer);
-            Assert.Equal(0, state.Players[p].StalledTurns);
-            Assert.False(state.Players[p].Resigned);
+            state = Timeout(state).State; // beide Menschen lassen abwechselnd die Zeit ablaufen
         }
 
-        Assert.True(state.ArmiesOnBoard(p) >= before);
+        Assert.All(state.Players, pl => Assert.False(pl.Resigned));
+        Assert.NotEqual(GamePhase.GameOver, state.Phase);
+    }
+
+    [Fact]
+    public void GR_S14_AnOpenOccupationStaysAtTheMinimum()
+    {
+        var state = Human(InAttackPhase(3)) with { Rules = Timed };
+        var p = state.CurrentPlayer;
+        var target = state.Territories.First(kv => kv.Value.Owner != p).Key;
+        var source = Map.NeighborsOf(target)[0];
+        state = state with
+        {
+            Phase = GamePhase.Occupy,
+            Territories = state.Territories.SetItem(source, new TerritoryState(p, 5)).SetItem(target, new TerritoryState(p, 2)),
+            Occupation = new PendingOccupation(source, target, 2, 4),
+            ConqueredThisTurn = true,
+        };
+
+        var next = Timeout(state).State;
+
+        Assert.Null(next.Occupation);
+        Assert.Equal((5, 2), (next.Territories[source].Armies, next.Territories[target].Armies));
+        Assert.NotEqual(p, next.CurrentPlayer);
+    }
+
+    [Fact]
+    public void GR_S14_AForcedTradeIsSkippedAndTheCardsStay()
+    {
+        var state = Human(InAttackPhase(3)) with { Rules = Timed };
+        var p = state.CurrentPlayer;
+        var cards = state.DrawPile.Take(6).ToArray();
+        state = WithHand(state, p, cards) with { Phase = GamePhase.ForcedTrade, PlacementQuota = 0 };
+
+        var next = Timeout(state).State;
+
+        Assert.Equal(cards, next.Hands[p].ToArray()); // Kartentausch entfällt (wie GR-S-11), Karten bleiben
+        Assert.NotEqual(p, next.CurrentPlayer);
     }
 
     [Fact]
