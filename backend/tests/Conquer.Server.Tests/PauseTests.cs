@@ -149,10 +149,12 @@ public sealed class PauseTests : IAsyncDisposable
         // Ben darf sofort; ohne Antwort verfällt die Anfrage nach 30 s
         Assert.Null(await Pause(ben, "RequestPause", gameId, 5));
         Assert.Equal(PauseErrors.RequestPending, await Pause(anna, "RequestPause", gameId, 5));
-        await Settle();
+        await Task.Delay(100); // Task.Delay des Verfalls ist registriert, sobald die Anfrage im Speicher steht
         _clock.Advance(PauseCoordinator.RequestLifetime);
         Assert.Equal("expired", (await UntilAsync(ended)).GetProperty("reason").GetString());
         Assert.Null((await State(gameId)).Pause);
+        Assert.Equal(0, _factory.Services.GetRequiredService<PauseCoordinator>().OpenRequests);
+        Assert.Equal(PauseErrors.NoRequest, await Pause(anna, "AnswerPause", gameId, Guid.NewGuid(), true)); // Antwort nach Verfall
 
         _clock.Advance(PauseCoordinator.Cooldown);
         Assert.Null(await Pause(anna, "RequestPause", gameId, 5)); // Sperre vorbei
@@ -219,6 +221,27 @@ public sealed class PauseTests : IAsyncDisposable
         await slow.DisposeAsync();
         await slowBase.DisposeAsync();
         GameHubTests.TryDelete(slowBase.DatabasePath);
+    }
+
+    [Fact]
+    public async Task AHotseatDeviceNextToAnOnlineDeviceIsNotAskedToAgree()
+    {
+        // Gerät 1 hält Anna, Gerät 2 hält Ben und Clara (Hotseat): Ben/Clara können nicht abstimmen und zählen nicht mit
+        var anna = await ConnectAsync();
+        var created = await anna.InvokeAsync<JsonElement>("CreateGame", new
+        {
+            seats = new object[] { new { name = "Anna", kind = "human", colorId = 1 }, new { name = "Ben", kind = "human", colorId = 2 }, new { name = "Clara", kind = "human", colorId = 3 } },
+            seed = 11UL,
+        });
+        var gameId = created.GetProperty("gameId").GetGuid();
+        string[] tokens = [.. created.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!)];
+        await Hub.AttachAsync(anna, gameId, tokens[0]);
+        var shared = await ConnectAsync();
+        await Hub.AttachAsync(shared, gameId, tokens[1], tokens[2]);
+
+        Assert.Null(await Pause(anna, "RequestPause", gameId, 5));
+
+        Assert.NotNull((await State(gameId)).Pause);
     }
 
     [Fact]

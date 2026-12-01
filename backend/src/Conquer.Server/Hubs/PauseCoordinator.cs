@@ -56,6 +56,18 @@ internal sealed partial class PauseCoordinator(
     private readonly Dictionary<Guid, Request> _requests = [];
     private readonly Dictionary<(Guid GameId, int Seat), DateTimeOffset> _cooldowns = [];
 
+    /// <summary>Offene Anfragen (Tests warten darauf statt auf feste Zeiten).</summary>
+    internal int OpenRequests
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _requests.Count;
+            }
+        }
+    }
+
     public async Task<PauseResponse> RequestAsync(Guid gameId, ImmutableArray<int> connectionSeats, int minutes)
     {
         if (!Durations.Contains(minutes))
@@ -83,13 +95,25 @@ internal sealed partial class PauseCoordinator(
                 return new PauseResponse(false, PauseErrors.RequestPending);
             }
 
+            // Abgelaufene Sperren entfernen, damit der Speicher nicht wächst (Review #72)
+            foreach (var key in _cooldowns.Where(kv => kv.Value <= now).Select(kv => kv.Key).ToList())
+            {
+                _cooldowns.Remove(key);
+            }
+
             if (_cooldowns.TryGetValue((gameId, seat), out var until) && now < until)
             {
                 return new PauseResponse(false, PauseErrors.Cooldown);
             }
 
-            // GR-P-01: alle beim Antrag verbundenen aktiven Menschen; der Antragsteller stimmt zu
-            var needed = connections.ForGame(gameId).SelectMany(c => c.Seats).Where(s => IsVoter(state, s)).Append(seat).ToImmutableHashSet();
+            // GR-P-01: alle beim Antrag verbundenen aktiven Menschen; der Antragsteller stimmt zu. Hotseat-Geräte (mehr als
+            // ein Menschensitz) können nicht abstimmen (GR-P-06) und zählen nicht mit (Review #72).
+            var needed = connections.ForGame(gameId)
+                .Where(c => c.Seats.Count(s => s >= 0 && s < state.Players.Length && state.Players[s].Kind == SeatKind.Human) == 1)
+                .SelectMany(c => c.Seats)
+                .Where(s => IsVoter(state, s))
+                .Append(seat)
+                .ToImmutableHashSet();
             request = new Request(Guid.NewGuid(), seat, minutes, now + RequestLifetime, needed, [seat]);
             _requests[gameId] = request;
         }
@@ -99,8 +123,9 @@ internal sealed partial class PauseCoordinator(
             return await StartAsync(gameId, request).ConfigureAwait(false);
         }
 
-        await PushRequestedAsync(gameId, request).ConfigureAwait(false);
+        // Verfall zuerst planen: Scheitert der Push, bleibt keine Anfrage ohne Ablauf hängen (Review #72)
         _ = Task.Run(() => ExpireAsync(gameId, request.Id));
+        await PushRequestedAsync(gameId, request).ConfigureAwait(false);
         return new PauseResponse(true, null);
     }
 
