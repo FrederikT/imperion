@@ -247,8 +247,9 @@ internal sealed partial class AiDriver(
     /// <summary>Ob der Treiber spielt: ein KI-Sitz ist am Zug oder ein abwesender Mensch in seinem übernommenen Zug (F-55).</summary>
     private bool IsDriven(Guid gameId, GameState state)
     {
-        // GR-A-08: Während der Verteidigerwahl handelt nur der Verteidiger (oder das Zeitlimit), nie die KI des Angreifers
-        if (state.Phase is GamePhase.GameOver or GamePhase.AwaitDefense)
+        // GR-A-08: Während der Verteidigerwahl handelt nur der Verteidiger (oder das Zeitlimit), nie die KI des Angreifers.
+        // GR-P-02: Während einer Pause zieht keine KI (sonst Ablehnung → falsches Zwangszugende).
+        if (state.Phase is GamePhase.GameOver or GamePhase.AwaitDefense || state.Pause is not null)
         {
             return false;
         }

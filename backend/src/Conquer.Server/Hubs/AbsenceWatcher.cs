@@ -134,6 +134,14 @@ internal sealed partial class AbsenceWatcher
                 return;
             }
 
+            // GR-P-02: Pause beendet eine laufende Vertretung und bricht die Wartezeit ab; nach dem Weiter beginnt sie neu
+            if (state.Pause is not null)
+            {
+                CancelWait(gameId);
+                await ReturnedAsync(gameId, [state.CurrentPlayer]).ConfigureAwait(false);
+                return;
+            }
+
             seat = state.CurrentPlayer;
             turn = state.Turn;
             if (!Absent(gameId, seat))
@@ -199,7 +207,7 @@ internal sealed partial class AbsenceWatcher
             }
 
             var now = (await _games.GetAsync(gameId, stopping).ConfigureAwait(false))?.State;
-            if (now is null || now.Phase == GamePhase.GameOver || now.CurrentPlayer != seat || now.Turn != turn)
+            if (now is null || now.Phase == GamePhase.GameOver || now.CurrentPlayer != seat || now.Turn != turn || now.Pause is not null)
             {
                 Watch(gameId); // Lage hat sich geändert: neu bewerten statt aufzugeben (Review #51)
                 return;

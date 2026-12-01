@@ -34,6 +34,7 @@ builder.Services.AddSingleton<GameBroadcaster>();
 builder.Services.AddSingleton<AiDriver>();
 builder.Services.AddSingleton<AbsenceWatcher>();
 builder.Services.AddSingleton<DefenseTimer>();
+builder.Services.AddSingleton<PauseCoordinator>();
 builder.Services.AddSingleton<RateLimitHubFilter>();
 builder.Services.AddSingleton<ConnectionLimitMiddleware>();
 builder.Services.AddSingleton<MaintenanceService>();
