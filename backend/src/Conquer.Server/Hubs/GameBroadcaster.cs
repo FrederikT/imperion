@@ -6,14 +6,18 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace Conquer.Server.Hubs;
 
+/// <summary>Push <see cref="GameHub.Resync"/>: Nachrichten gingen verloren, bitte den Snapshot neu laden (Issue #60).</summary>
+public sealed record ResyncMessage(Guid GameId);
+
 /// <summary>
 /// Verteilt angenommene Aktionen je Verbindung mit gefilterter Sicht (ADR-0002). Genutzt vom Hub für Aktionen der
 /// Clients und vom KI-Treiber für KI-Züge, damit beide gleich verteilen.
 /// <para>
 /// Ausgangswarteschlange je Verbindung (Issue #60): Nachrichten werden unter der Sitzungssperre in Versionsreihenfolge
 /// eingereiht, gesendet wird danach. Ein langsamer Empfänger hält so weder die Partie noch andere Empfänger auf. Staut sich
-/// eine Verbindung, verwirft die Schlange weitere Nachrichten; der Client erkennt die Lücke an der Version und lädt den
-/// Snapshot (ADR-0002).
+/// eine Verbindung, verwirft die Schlange weitere Nachrichten; ist sie wieder leer, bekommt die Verbindung
+/// <see cref="GameHub.Resync"/> und lädt den Snapshot nach. Das gilt auch nach einem Sendefehler – so geht auch eine
+/// verlorene letzte Nachricht nicht unbemerkt verloren (Review #76).
 /// </para>
 /// </summary>
 internal sealed partial class GameBroadcaster(IHubContext<GameHub> hub, ConnectionRegistry connections, ILogger<GameBroadcaster> logger)
@@ -31,6 +35,9 @@ internal sealed partial class GameBroadcaster(IHubContext<GameHub> hub, Connecti
     {
         public Task Tail = Task.CompletedTask;
         public int Pending;
+
+        /// <summary>Es ging etwas verloren (verworfen oder Sendefehler): nach dem Leeren <see cref="GameHub.Resync"/>.</summary>
+        public bool Dirty;
     }
 
     private readonly ConcurrentDictionary<string, Outbox> _outboxes = new();
@@ -76,19 +83,32 @@ internal sealed partial class GameBroadcaster(IHubContext<GameHub> hub, Connecti
     /// <summary>Reiht eine Nachricht für eine Verbindung ein; je Verbindung in Reihenfolge, über Verbindungen hinweg parallel.</summary>
     internal void Enqueue(string connectionId, Guid gameId, long version, string method, object message)
     {
+        // Getrennte Verbindung: keine neue Schlange anlegen, die niemand mehr entfernt (Review #76)
+        if (connections.Get(connectionId) is null)
+        {
+            return;
+        }
+
         var box = _outboxes.GetOrAdd(connectionId, _ => new Outbox());
         lock (box)
         {
             if (box.Pending >= MaxPending)
             {
+                box.Dirty = true;
                 LogDropped(logger, gameId, version, connectionId);
                 return;
             }
 
-            box.Pending++;
-            box.Tail = box.Tail.ContinueWith(_ => SendOneAsync(box, connectionId, gameId, version, method, message),
-                CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+            Append(box, connectionId, gameId, version, method, message);
         }
+    }
+
+    /// <summary>Hängt eine Sendung an die Kette (unter <c>lock (box)</c>).</summary>
+    private void Append(Outbox box, string connectionId, Guid gameId, long version, string method, object message)
+    {
+        box.Pending++;
+        box.Tail = box.Tail.ContinueWith(_ => SendOneAsync(box, connectionId, gameId, version, method, message),
+            CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
@@ -103,12 +123,22 @@ internal sealed partial class GameBroadcaster(IHubContext<GameHub> hub, Connecti
         catch (Exception ex)
         {
             LogSendFailed(logger, ex, method, gameId, version);
+            lock (box)
+            {
+                box.Dirty = true;
+            }
         }
         finally
         {
             lock (box)
             {
                 box.Pending--;
+                if (box.Pending == 0 && box.Dirty)
+                {
+                    // Schlange leer, aber etwas fehlt: Client lädt den Snapshot nach (ADR-0002)
+                    box.Dirty = false;
+                    Append(box, connectionId, gameId, -1, GameHub.Resync, new ResyncMessage(gameId));
+                }
             }
         }
     }

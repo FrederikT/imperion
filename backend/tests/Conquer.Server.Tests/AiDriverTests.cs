@@ -132,7 +132,8 @@ public sealed class AiDriverTests : IAsyncDisposable
 
         Assert.Equal((GamePhase.GameOver, 0), (state.Phase, state.Winner));
         Assert.All(state.Players.Where(p => p.Kind == SeatKind.Ai), p => Assert.True(p.Resigned));
-        Assert.Equal(8, events.Count(e => e == "turnForceEnded"));
+        // Mindestens die Züge nach dem Anbinden (eine KI kann vor dem Attach schon zwangsbeendet worden sein)
+        Assert.InRange(events.Count(e => e == "turnForceEnded"), 6, 8);
         Assert.Equal(2, events.Count(e => e == "playerResigned"));
         Assert.Equal(0, stalled);
     }

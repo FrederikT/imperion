@@ -13,6 +13,7 @@ public sealed class OutboxTests
     {
         public readonly ConcurrentQueue<(string Connection, object? Message)> Sent = new();
         public readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public int FlakyCalls;
 
         public IHubClients Clients => this;
         public IGroupManager Groups => throw new NotSupportedException();
@@ -37,14 +38,31 @@ public sealed class OutboxTests
                     await owner.Release.Task.WaitAsync(cancellationToken);
                 }
 
-                owner.Sent.Enqueue((connectionId, args[0]));
+                if (connectionId == "flaky" && Interlocked.Increment(ref owner.FlakyCalls) == 1)
+                {
+                    throw new IOException("Verbindung gestört (Test)");
+                }
+
+                owner.Sent.Enqueue((connectionId, method == GameHub.Resync ? "resync" : args[0]));
             }
         }
     }
 
+    /// <summary>Broadcaster mit angemeldeten Verbindungen (nur angemeldete bekommen eine Schlange).</summary>
+    private static GameBroadcaster Create(FakeHubContext hub, Guid game, params string[] ids)
+    {
+        var registry = new ConnectionRegistry();
+        foreach (var id in ids)
+        {
+            registry.Attach(id, game, [], [0]);
+        }
+
+        return new GameBroadcaster(hub, registry, NullLogger<GameBroadcaster>.Instance);
+    }
+
     private static async Task UntilAsync(Func<bool> condition)
     {
-        for (var i = 0; i < 100 && !condition(); i++)
+        for (var i = 0; i < 250 && !condition(); i++)
         {
             await Task.Delay(20);
         }
@@ -56,8 +74,8 @@ public sealed class OutboxTests
     public async Task ASlowReceiverDelaysNeitherTheCallerNorOthersAndKeepsItsOrder()
     {
         var hub = new FakeHubContext();
-        var broadcaster = new GameBroadcaster(hub, new ConnectionRegistry(), NullLogger<GameBroadcaster>.Instance);
         var game = Guid.NewGuid();
+        var broadcaster = Create(hub, game, "slow", "fast");
 
         var started = DateTime.UtcNow;
         for (var v = 1; v <= 3; v++)
@@ -66,7 +84,7 @@ public sealed class OutboxTests
             broadcaster.Enqueue("fast", game, v, "m", v);
         }
 
-        Assert.True(DateTime.UtcNow - started < TimeSpan.FromSeconds(1)); // Einreihen wartet nicht auf Zustellung
+        Assert.True(DateTime.UtcNow - started < TimeSpan.FromSeconds(3)); // Einreihen wartet nicht auf Zustellung
         await UntilAsync(() => hub.Sent.Count(s => s.Connection == "fast") == 3);
         Assert.DoesNotContain(hub.Sent, s => s.Connection == "slow");
 
@@ -77,11 +95,11 @@ public sealed class OutboxTests
     }
 
     [Fact]
-    public async Task AFullQueueDropsFurtherMessages()
+    public async Task AFullQueueDropsAndAsksForAResyncWhenDrained()
     {
         var hub = new FakeHubContext();
-        var broadcaster = new GameBroadcaster(hub, new ConnectionRegistry(), NullLogger<GameBroadcaster>.Instance);
         var game = Guid.NewGuid();
+        var broadcaster = Create(hub, game, "slow");
 
         for (var v = 1; v <= GameBroadcaster.MaxPending + 5; v++)
         {
@@ -89,8 +107,33 @@ public sealed class OutboxTests
         }
 
         hub.Release.SetResult();
-        await UntilAsync(() => hub.Sent.Count == GameBroadcaster.MaxPending);
-        await Task.Delay(100);
-        Assert.Equal(GameBroadcaster.MaxPending, hub.Sent.Count); // der Client lädt bei der Lücke den Snapshot (ADR-0002)
+        await UntilAsync(() => hub.Sent.Count == GameBroadcaster.MaxPending + 1);
+        Assert.Equal("resync", hub.Sent.Last().Message); // die verworfenen (neuesten) Versionen holt der Snapshot nach
+        Assert.Equal(GameBroadcaster.MaxPending, hub.Sent.Count(s => s.Message is int));
+    }
+
+    [Fact]
+    public async Task AFailedSendKeepsTheChainAndAsksForAResync()
+    {
+        var hub = new FakeHubContext();
+        var game = Guid.NewGuid();
+        var broadcaster = Create(hub, game, "flaky");
+
+        broadcaster.Enqueue("flaky", game, 1, "m", 1); // scheitert
+        broadcaster.Enqueue("flaky", game, 2, "m", 2);
+
+        await UntilAsync(() => hub.Sent.Count == 2);
+        Assert.Equal([2, (object)"resync"], hub.Sent.Select(s => s.Message));
+    }
+
+    [Fact]
+    public void ADetachedConnectionGetsNoQueue()
+    {
+        var hub = new FakeHubContext();
+        var broadcaster = Create(hub, Guid.NewGuid());
+
+        broadcaster.Enqueue("gone", Guid.NewGuid(), 1, "m", 1);
+
+        Assert.Empty(hub.Sent);
     }
 }

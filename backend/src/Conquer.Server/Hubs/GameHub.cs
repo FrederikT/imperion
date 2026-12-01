@@ -168,6 +168,9 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
     /// <summary>Push: Pause-Anfrage beendet (gestartet, abgelehnt, verfallen, fehlgeschlagen).</summary>
     public const string PauseRequestEnded = "PauseRequestEnded";
 
+    /// <summary>Push: Nachrichten an diese Verbindung gingen verloren; Snapshot neu laden (Issue #60).</summary>
+    public const string Resync = "Resync";
+
     /// <summary>Push, wenn die KI nicht weiterkommt (Issue #34).</summary>
     public const string AiStalled = "AiStalled";
 
