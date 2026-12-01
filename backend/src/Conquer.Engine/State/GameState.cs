@@ -54,6 +54,12 @@ public enum GamePhase
 /// <param name="MaxArmies">Einheiten im Quellland vor dem Nachrücken minus 1.</param>
 public sealed record PendingOccupation(string From, string To, int MinArmies, int MaxArmies);
 
+/// <summary>
+/// GR-P-01 … GR-P-05 (E-32, ADR-0008): laufende Pause. <paramref name="Until"/> liefert der Server (die Engine liest keine
+/// Uhr); <paramref name="ResumeVotes"/> sind die Sitze, die vorzeitig weiterspielen wollen.
+/// </summary>
+public sealed record PauseState(DateTimeOffset Until, int RequestedBy, ImmutableArray<int> ResumeVotes);
+
 /// <summary>GR-A-08: offener Angriff, der auf die Würfelwahl von <paramref name="DefenderId"/> wartet (noch nicht gewürfelt).</summary>
 public sealed record PendingAttack(string From, string To, int AttackerDice, int DefenderId);
 
@@ -123,6 +129,9 @@ public sealed record GameState
 
     /// <summary>Nur in Phase <see cref="GamePhase.AwaitDefense"/> gesetzt.</summary>
     public PendingAttack? PendingAttack { get; init; }
+
+    /// <summary>GR-P (ADR-0008): gesetzt, solange die Partie pausiert; unabhängig von der Phase.</summary>
+    public PauseState? Pause { get; init; }
 
     /// <summary>Ob der aktive Spieler in diesem Zug mindestens ein Land erobert hat (GR-A-07).</summary>
     public bool ConqueredThisTurn { get; init; }
