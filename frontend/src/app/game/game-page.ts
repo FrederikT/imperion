@@ -93,6 +93,18 @@ export const ERROR_TEXTS: Record<string, string> = {
   'action.mapMismatch': 'Die Karte passt nicht zur Partie.',
   'session.staleVersion': 'Der Spielstand hat sich geändert; bitte erneut versuchen.',
   'connection.lost': 'Keine Verbindung zum Server.',
+  'action.paused': 'Die Partie ist pausiert.',
+  'action.notPaused': 'Die Partie ist nicht pausiert.',
+  'action.alreadyPaused': 'Die Partie ist bereits pausiert.',
+  'action.pauseNotOver': 'Die Pause ist noch nicht vorbei.',
+  'action.notVoter': 'Du kannst über die Pause nicht abstimmen.',
+  'action.alreadyVoted': 'Du hast schon für das Weiterspielen gestimmt.',
+  'pause.invalidDuration': 'Diese Pausendauer gibt es nicht.',
+  'pause.requestPending': 'Es läuft schon eine Pause-Anfrage.',
+  'pause.noRequest': 'Diese Pause-Anfrage gibt es nicht mehr.',
+  'pause.cooldown': 'Nach einer Ablehnung kannst du erst in 5 Minuten wieder eine Pause anfragen.',
+  'pause.hotseat': 'Am gemeinsamen Gerät gibt es keine Pause.',
+  'pause.notVoter': 'Du kannst über die Pause nicht abstimmen.',
 };
 
 /** Partie-Seite (UI_DESIGN §2): Status, Karte, Aktionen, Kampf, Protokoll, Übergabebildschirm, Spielende. */
@@ -367,7 +379,7 @@ export class GamePage implements OnInit, OnDestroy {
       case 'expired':
         return 'Die Pause-Anfrage ist abgelaufen.';
       case 'failed':
-        return 'Die Pause konnte nicht beginnen.';
+        return 'Die Pause konnte nicht beginnen. Bitte erneut versuchen.';
       default:
         return '';
     }
@@ -385,8 +397,19 @@ export class GamePage implements OnInit, OnDestroy {
   );
 
   async requestPause(minutes: number, menu: HTMLDetailsElement): Promise<void> {
-    menu.open = false;
+    if (this.busy() || this.ownPauseRequest()) {
+      return;
+    }
+    this.closePauseMenu(menu);
     await this.pauseCall('RequestPause', minutes);
+  }
+
+  /** Menü schließen, Fokus auf „Pause“ (statt `<body>`); auch mit Escape. */
+  closePauseMenu(menu: HTMLDetailsElement): void {
+    if (menu.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
   }
 
   async answerPause(accept: boolean): Promise<void> {
@@ -434,7 +457,7 @@ export class GamePage implements OnInit, OnDestroy {
   private readonly onPauseClosed = effect(() => {
     const open = !!this.pause() || !!this.pauseQuestion();
     untracked(() => {
-      if (this.pauseWasOpen && !open) {
+      if (this.pauseWasOpen && !open && !this.blocked()) {
         setTimeout(() => document.getElementById('panel-title')?.focus());
       }
       this.pauseWasOpen = open;

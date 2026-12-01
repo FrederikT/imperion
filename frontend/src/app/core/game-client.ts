@@ -170,6 +170,7 @@ export class GameClient {
     }
     if (response.ok && response.view) {
       this.attached = { gameId, tokens };
+      this.setPauseRequest(null); // offene Anfragen gehen bei Neustart verloren; neue kommen per Push
       this.seats.set(response.seats);
       this.acceptView(response.view);
       this.error.set(null);
@@ -190,6 +191,9 @@ export class GameClient {
     const hub = await this.connect();
     const response = await hub.invoke<PauseResponse>(method, this.attached.gameId, ...args);
     this.error.set(response.ok ? null : response.errorCode);
+    if (response.errorCode === 'pause.noRequest') {
+      this.setPauseRequest(null); // Anfrage gibt es auf dem Server nicht mehr
+    }
     return response;
   }
 
@@ -335,6 +339,39 @@ export class GameClient {
     this.stalled.set(null);
     this.substitutedMessage.set(null);
     this.chat.set([]);
+    this.pauseRequest.set(null);
+    this.pauseRequestEnded.set(null);
+    clearTimeout(this.pauseTimer);
+    clearTimeout(this.pauseEndedTimer);
+  }
+
+  private pauseTimer?: ReturnType<typeof setTimeout>;
+  private pauseEndedTimer?: ReturnType<typeof setTimeout>;
+
+  /**
+   * Offene Pause-Anfrage setzen; nach `expiresAt` verschwindet sie auch ohne Push (Neustart, verlorene Meldung),
+   * damit kein Dialog hängen bleibt (Review #73).
+   */
+  private setPauseRequest(message: PauseRequestedMessage | null): void {
+    clearTimeout(this.pauseTimer);
+    this.pauseRequest.set(message);
+    if (message) {
+      const wait = Math.min(35_000, Math.max(0, Date.parse(message.expiresAt) - Date.now()) + 1000);
+      this.pauseTimer = setTimeout(() => {
+        if (this.pauseRequest()?.requestId === message.requestId) {
+          this.pauseRequest.set(null);
+        }
+      }, wait);
+    }
+  }
+
+  /** Rückmeldung zum Ende einer Anfrage; verschwindet nach einigen Sekunden. */
+  private setPauseEnded(message: PauseRequestEndedMessage | null): void {
+    clearTimeout(this.pauseEndedTimer);
+    this.pauseRequestEnded.set(message);
+    if (message) {
+      this.pauseEndedTimer = setTimeout(() => this.pauseRequestEnded.set(null), 8000);
+    }
   }
 
   private reloadSnapshot(): Promise<void> {
@@ -374,15 +411,16 @@ export class GameClient {
       });
       hub.on('PauseRequested', (message: PauseRequestedMessage) => {
         if (this.attached?.gameId === message.gameId) {
-          this.pauseRequest.set(message);
+          this.setPauseRequest(message);
+          this.setPauseEnded(null);
         }
       });
       hub.on('PauseRequestEnded', (message: PauseRequestEndedMessage) => {
         if (this.attached?.gameId === message.gameId) {
           if (this.pauseRequest()?.requestId === message.requestId) {
-            this.pauseRequest.set(null);
+            this.setPauseRequest(null);
           }
-          this.pauseRequestEnded.set(message);
+          this.setPauseEnded(message.reason === 'started' ? null : message);
         }
       });
       hub.on('AiStalled', (message: AiStalledMessage) => {

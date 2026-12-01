@@ -454,6 +454,57 @@ describe('GameClient', () => {
 
     expect(client.canAct()).toBe(false);
   });
+  describe('pause requests (GR-P, Review #73)', () => {
+    const request = (id: string, expiresInMs = 30_000) => ({
+      gameId: 'g',
+      requestId: id,
+      seat: 1,
+      minutes: 5,
+      expiresAt: new Date(Date.now() + expiresInMs).toISOString(),
+      pending: [0],
+    });
+    const pushRequest = (m: ReturnType<typeof request>) =>
+      (hub.handlers.get('PauseRequested') as (x: ReturnType<typeof request>) => void)(m);
+
+    it('drops a request after it expired even without the end push', () => {
+      vi.useFakeTimers();
+      try {
+        pushRequest(request('r1', 30_000));
+        expect(client.pauseRequest()?.requestId).toBe('r1');
+        vi.advanceTimersByTime(31_000);
+        expect(client.pauseRequest()).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('forgets the request on a new attach and when the server no longer knows it', async () => {
+      pushRequest(request('r2'));
+      await client.attach('g', ['t0', 't1']);
+      expect(client.pauseRequest()).toBeNull();
+
+      pushRequest(request('r3'));
+      hub.responses.set('AnswerPause', { ok: false, errorCode: 'pause.noRequest' });
+      await client.pause('AnswerPause', 'r3', true);
+      expect(client.pauseRequest()).toBeNull();
+    });
+
+    it('shows a rejection only for a few seconds', () => {
+      vi.useFakeTimers();
+      try {
+        (hub.handlers.get('PauseRequestEnded') as (x: unknown) => void)({
+          gameId: 'g',
+          requestId: 'r4',
+          reason: 'rejected',
+        });
+        expect(client.pauseRequestEnded()?.reason).toBe('rejected');
+        vi.advanceTimersByTime(8000);
+        expect(client.pauseRequestEnded()).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });
 
 describe('newActionId', () => {

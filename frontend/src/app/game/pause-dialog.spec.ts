@@ -30,7 +30,8 @@ describe('Pause (GR-P)', () => {
     const { element, out } = await renderView({ until, requestedBy: 0, resumeVotes: [1] });
 
     expect(element.querySelector('[role="dialog"]')?.getAttribute('aria-modal')).toBe('true');
-    expect(element.querySelector('#pause-text')?.textContent).toContain('1 von 2');
+    expect(element.textContent).toContain('1 von 2 wollen vorzeitig weiterspielen');
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('1 von 2');
     const button = element.querySelector<HTMLButtonElement>('button.primary')!;
     expect(button.textContent?.trim()).toBe('Vorzeitig weiterspielen');
     button.click();

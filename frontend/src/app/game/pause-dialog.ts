@@ -47,7 +47,7 @@ export function voters(view: PlayerView): number[] {
         <h2 id="pause-request-title">Pause?</h2>
         <p id="pause-request-text">
           <bdi>{{ requester() }}</bdi> möchte die Partie für {{ request().minutes }} Minuten
-          pausieren. Vorher weiterspielen geht nur, wenn alle zustimmen.
+          pausieren. Du kannst zustimmen oder ablehnen; die Anfrage gilt 30 Sekunden.
         </p>
         <div class="row">
           <button
@@ -105,39 +105,34 @@ export class PauseRequestDialog {
         aria-describedby="pause-text"
       >
         <h2 id="pause-title">Pause</h2>
-        @if (over()) {
-          <p id="pause-text">
+        <p id="pause-text">
+          @if (over()) {
             Die vereinbarte Zeit ist um ({{ until() }} Uhr). Jeder kann jetzt weiterspielen.
-          </p>
-          <div class="row">
-            <button
-              type="button"
-              class="primary"
-              [attr.aria-disabled]="busy() || null"
-              (click)="!busy() && continueGame.emit()"
-              #primary
-            >
-              Weiter
-            </button>
-          </div>
-        } @else {
-          <p id="pause-text">
+          } @else {
             Pause bis {{ until() }} Uhr (noch {{ minutesLeft() }}
             {{ minutesLeft() === 1 ? 'Minute' : 'Minuten' }}). Vorher geht es nur weiter, wenn alle
-            zustimmen: {{ pause().resumeVotes.length }} von {{ voterCount() }}.
-          </p>
-          <div class="row">
-            <button
-              type="button"
-              class="primary"
-              [attr.aria-disabled]="busy() || voted() || null"
-              (click)="!busy() && !voted() && vote.emit()"
-              #primary
-            >
-              {{ voted() ? 'Du willst weiterspielen' : 'Vorzeitig weiterspielen' }}
-            </button>
-          </div>
+            zustimmen.
+          }
+        </p>
+        @if (!over()) {
+          <p>{{ votesText() }}</p>
         }
+        <!-- dauerhaft im DOM: sagt Stimmen und das Ende der Zeit an (nicht die Minuten) -->
+        <p class="visually-hidden" role="status">{{ announcement() }}</p>
+        <div class="row">
+          <!-- ein Knopf, damit der Fokus beim Ablauf der Zeit erhalten bleibt (Review #73) -->
+          <button
+            type="button"
+            class="primary"
+            [attr.aria-disabled]="busy() || (!over() && voted()) || null"
+            (click)="press()"
+            #primary
+          >
+            {{
+              over() ? 'Weiter' : voted() ? 'Du willst weiterspielen' : 'Vorzeitig weiterspielen'
+            }}
+          </button>
+        </div>
         <ng-content />
       </section>
     </div>
@@ -162,10 +157,29 @@ export class PauseView {
     Math.max(1, Math.ceil((Date.parse(this.pause().until) - this.now()) / 60_000)),
   );
   readonly voterCount = computed(() => voters(this.view()).length);
+  readonly votesText = computed(
+    () =>
+      `${this.pause().resumeVotes.length} von ${this.voterCount()} wollen vorzeitig weiterspielen.`,
+  );
+  readonly announcement = computed(() =>
+    this.over() ? 'Die Zeit ist um. Jeder kann jetzt weiterspielen.' : this.votesText(),
+  );
   readonly voted = computed(() => {
     const s = this.seat();
     return s !== null && this.pause().resumeVotes.includes(s);
   });
+
+  /** Vor Ablauf: eigene Stimme (einmal); danach: Weiter für jeden. */
+  press(): void {
+    if (this.busy()) {
+      return;
+    }
+    if (this.over()) {
+      this.continueGame.emit();
+    } else if (!this.voted()) {
+      this.vote.emit();
+    }
+  }
 
   constructor() {
     const timer = setInterval(() => this.now.set(Date.now()), 1000);
