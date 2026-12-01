@@ -108,7 +108,7 @@ Engine, Server und Protokoll bleiben unverändert.
 | 14.2 | `feat/system-actions`, `feat/ai-stall` | Systemaktionen (ADR-0007); festhängender KI-Sitz: Zwangszugende, beim 4. Zwangszugende in Folge Aufgabe (E-25, E-30, E-31, GR-S-11 … GR-S-13) | ☑ [#64](https://github.com/FrederikT/conquer-rework/pull/64), dieser PR |
 | 14.3 | `test/axe-core` | `@axe-core/playwright` in den E2E-Prüfungen zur Barrierefreiheit (F-57, E-27); Fund: Chat-Log nahm der Liste die Semantik | ☑ (dieser PR) |
 | 14.4 | `feat/manual-defense` | Manuelle Verteidigerwahl online mit 30 s Zeitlimit (F-58, E-28, ADR-0005, GR-A-08); aufgeteilt in Engine, Server, Oberfläche | ☑ [#67](https://github.com/FrederikT/conquer-rework/pull/67), dieser PR |
-| 14.5 | `feat/pause` | Pause in Online-Partien: Anfrage mit Dauer, Zustimmung, vorzeitiges Weiter nur mit allen, danach jeder; Zeitlimits ruhen (F-63, E-32) | ☐ |
+| 14.5 | `feat/pause` | Pause in Online-Partien: Anfrage mit Dauer, Zustimmung, vorzeitiges Weiter nur mit allen, danach jeder; Zeitlimits ruhen (F-63, E-32) | ☑ [#70](https://github.com/FrederikT/conquer-rework/pull/70), [#71](https://github.com/FrederikT/conquer-rework/pull/71), [#72](https://github.com/FrederikT/conquer-rework/pull/72), dieser PR |
 
 ## Danach
 

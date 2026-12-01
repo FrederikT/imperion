@@ -35,6 +35,35 @@ export interface TerritoryView {
   armies: number;
 }
 
+/** GR-P: laufende Pause; `until` als ISO-Zeitpunkt des Servers. */
+export interface PauseState {
+  until: string;
+  requestedBy: number;
+  resumeVotes: number[];
+}
+
+/** Push: offene Pause-Anfrage (GR-P-01) mit noch fehlenden Zusagen. */
+export interface PauseRequestedMessage {
+  gameId: string;
+  requestId: string;
+  seat: number;
+  minutes: number;
+  expiresAt: string;
+  pending: number[];
+}
+
+/** Push: Pause-Anfrage beendet. */
+export interface PauseRequestEndedMessage {
+  gameId: string;
+  requestId: string;
+  reason: 'started' | 'rejected' | 'expired' | 'failed';
+}
+
+export interface PauseResponse {
+  ok: boolean;
+  errorCode: string | null;
+}
+
 export interface PendingAttack {
   from: string;
   to: string;
@@ -65,6 +94,8 @@ export interface PlayerView {
   occupation: PendingOccupation | null;
   /** GR-A-08: Angriff wartet auf die Würfelwahl des Verteidigers (nur in `awaitDefense`) */
   pendingAttack?: PendingAttack | null;
+  /** GR-P (ADR-0008): laufende Pause */
+  pause?: PauseState | null;
   conqueredThisTurn: boolean;
   winner: number | null;
   drawPileCount: number;
@@ -141,6 +172,7 @@ export type GameAction =
   | { type: 'attack'; from: string; to: string; dice: number }
   | { type: 'occupy'; armies: number }
   | { type: 'chooseDefense'; dice: number }
+  | { type: 'voteResume' }
   | { type: 'endAttack' }
   | { type: 'fortify'; from: string; to: string; armies: number }
   | { type: 'endTurn' }

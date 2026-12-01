@@ -33,6 +33,7 @@ import { PhaseBar } from './phase-bar';
 import { PhaseBanner } from './phase-banner';
 import { BattleRoll, BattleView } from './battle/battle-view';
 import { DefenseDialog } from './defense-dialog';
+import { PAUSE_MINUTES, PauseRequestDialog, PauseView } from './pause-dialog';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -108,6 +109,8 @@ export const ERROR_TEXTS: Record<string, string> = {
     PhaseBanner,
     BattleView,
     DefenseDialog,
+    PauseRequestDialog,
+    PauseView,
     ChatPanel,
     AudioControl,
   ],
@@ -336,14 +339,107 @@ export class GamePage implements OnInit, OnDestroy {
     return a && this.client.seats().includes(a.defenderId) && !this.client.canAct() ? a : null;
   });
 
-  /** Alles außer dem offenen Dialog ist inaktiv (Übergabe, Kampf, Verteidigung oder Ergebnis). */
+  /** GR-P: laufende Pause (alle Geräte). */
+  readonly pause = computed(() => this.view()?.pause ?? null);
+  /** GR-P-01: Anfrage eines anderen, die dieses Gerät noch beantworten muss. */
+  readonly pauseQuestion = computed(() => {
+    const r = this.client.pauseRequest();
+    const seat = this.client.seats()[0];
+    return r && seat !== undefined && r.pending.includes(seat) ? r : null;
+  });
+  /** Eigene offene Anfrage (Statuszeile „Warte auf Zustimmung …“). */
+  readonly ownPauseRequest = computed(() => {
+    const r = this.client.pauseRequest();
+    return r && r.seat === this.client.seats()[0] ? r : null;
+  });
+  readonly pauseMinutes = PAUSE_MINUTES;
+  readonly pauseNames = computed(() => {
+    const v = this.view();
+    const r = this.ownPauseRequest();
+    return v && r
+      ? r.pending.map((id) => v.players.find((p) => p.id === id)?.name ?? '').join(', ')
+      : '';
+  });
+  readonly pauseEndedText = computed(() => {
+    switch (this.client.pauseRequestEnded()?.reason) {
+      case 'rejected':
+        return 'Die Pause wurde abgelehnt.';
+      case 'expired':
+        return 'Die Pause-Anfrage ist abgelaufen.';
+      case 'failed':
+        return 'Die Pause konnte nicht beginnen.';
+      default:
+        return '';
+    }
+  });
+
+  /** Alles außer dem offenen Dialog ist inaktiv (Übergabe, Kampf, Verteidigung, Pause oder Ergebnis). */
   readonly blocked = computed(
     () =>
       !!this.handoverTo() ||
       !!this.battle() ||
       !!this.defense() ||
+      !!this.pause() ||
+      !!this.pauseQuestion() ||
       (!!this.winner() && !this.resultHidden()),
   );
+
+  async requestPause(minutes: number, menu: HTMLDetailsElement): Promise<void> {
+    menu.open = false;
+    await this.pauseCall('RequestPause', minutes);
+  }
+
+  async answerPause(accept: boolean): Promise<void> {
+    const r = this.pauseQuestion();
+    if (r) {
+      await this.pauseCall('AnswerPause', r.requestId, accept);
+    }
+  }
+
+  async voteResume(): Promise<void> {
+    const seat = this.client.seats()[0];
+    if (seat === undefined) {
+      return;
+    }
+    this.busy.set(true);
+    try {
+      await this.client.submit({ type: 'voteResume' }, seat);
+    } catch {
+      this.client.error.set('connection.lost');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async resumeGame(): Promise<void> {
+    await this.pauseCall('ResumeGame');
+  }
+
+  private async pauseCall(
+    method: 'RequestPause' | 'AnswerPause' | 'ResumeGame',
+    ...args: unknown[]
+  ): Promise<void> {
+    this.busy.set(true);
+    try {
+      await this.client.pause(method, ...args);
+    } catch {
+      this.client.error.set('connection.lost');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** Nach Pause oder Anfrage geht der Fokus aufs Aktionsfeld statt auf `<body>`. */
+  private pauseWasOpen = false;
+  private readonly onPauseClosed = effect(() => {
+    const open = !!this.pause() || !!this.pauseQuestion();
+    untracked(() => {
+      if (this.pauseWasOpen && !open) {
+        setTimeout(() => document.getElementById('panel-title')?.focus());
+      }
+      this.pauseWasOpen = open;
+    });
+  });
 
   /** Nach der Verteidigerwahl (oder dem Zeitlimit) geht der Fokus aufs Aktionsfeld statt auf `<body>`. */
   private defenseWasOpen = false;

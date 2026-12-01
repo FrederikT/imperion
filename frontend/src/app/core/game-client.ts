@@ -10,6 +10,9 @@ import {
   SeatRequest,
   StateChangedMessage,
   AiStalledMessage,
+  PauseRequestEndedMessage,
+  PauseRequestedMessage,
+  PauseResponse,
   SeatSubstitutedMessage,
   SubmitResponse,
 } from './protocol';
@@ -84,6 +87,10 @@ export class GameClient {
   readonly error = signal<string | null>(null);
   /** Chat der angebundenen Partie (nur neue Nachrichten, höchstens 100, F-10). */
   readonly chat = signal<ChatMessage[]>([]);
+  /** GR-P-01: offene Pause-Anfrage der Partie (Push `PauseRequested`). */
+  readonly pauseRequest = signal<PauseRequestedMessage | null>(null);
+  /** Letztes Ende einer Pause-Anfrage (für eine kurze Rückmeldung). */
+  readonly pauseRequestEnded = signal<PauseRequestEndedMessage | null>(null);
 
   readonly currentPlayer = computed(() => {
     const v = this.view();
@@ -169,6 +176,20 @@ export class GameClient {
     } else {
       this.error.set(response.errorCode ?? 'session.notAuthorized');
     }
+    return response;
+  }
+
+  /** GR-P: Pause beantragen, beantworten oder nach Ablauf weiterspielen (Hub-Methoden, ADR-0008). */
+  async pause(
+    method: 'RequestPause' | 'AnswerPause' | 'ResumeGame',
+    ...args: unknown[]
+  ): Promise<PauseResponse> {
+    if (!this.attached) {
+      return { ok: false, errorCode: 'session.notAuthorized' };
+    }
+    const hub = await this.connect();
+    const response = await hub.invoke<PauseResponse>(method, this.attached.gameId, ...args);
+    this.error.set(response.ok ? null : response.errorCode);
     return response;
   }
 
@@ -349,6 +370,19 @@ export class GameClient {
       hub.on('SeatSubstituted', (message: SeatSubstitutedMessage) => {
         if (this.attached?.gameId === message.gameId) {
           this.substitutedMessage.set(message);
+        }
+      });
+      hub.on('PauseRequested', (message: PauseRequestedMessage) => {
+        if (this.attached?.gameId === message.gameId) {
+          this.pauseRequest.set(message);
+        }
+      });
+      hub.on('PauseRequestEnded', (message: PauseRequestEndedMessage) => {
+        if (this.attached?.gameId === message.gameId) {
+          if (this.pauseRequest()?.requestId === message.requestId) {
+            this.pauseRequest.set(null);
+          }
+          this.pauseRequestEnded.set(message);
         }
       });
       hub.on('AiStalled', (message: AiStalledMessage) => {

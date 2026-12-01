@@ -40,6 +40,30 @@
         >
       </div>
       <app-phase-bar [phase]="v.phase" />
+      @if (showChat() && !pause() && v.phase !== 'gameOver') {
+        <!-- GR-P-01: Pause nur online (ein Sitz je Gerät) -->
+        <details class="pause-menu" #pauseMenu>
+          <summary>Pause</summary>
+          <div class="pause-options" role="group" aria-label="Pausendauer">
+            @for (m of pauseMinutes; track m) {
+              <button
+                type="button"
+                [disabled]="busy() || !!ownPauseRequest()"
+                (click)="requestPause(m, pauseMenu)"
+              >
+                {{ m }} Minuten
+              </button>
+            }
+          </div>
+        </details>
+      }
+      <p class="pause-status" aria-live="polite">
+        @if (ownPauseRequest()) {
+          Pause angefragt, warte auf Zustimmung von {{ pauseNames() }} …
+        } @else {
+          {{ pauseEndedText() }}
+        }
+      </p>
       <app-audio-control [inline]="true" />
     </header>
 
@@ -279,6 +303,25 @@
           </section>
         </div>
       }
+    }
+
+    @if (pauseQuestion(); as r) {
+      <app-pause-request [view]="v" [request]="r" [busy]="busy()" (answer)="answerPause($event)" />
+    }
+
+    @if (pause(); as p) {
+      <app-pause-view
+        [view]="v"
+        [pause]="p"
+        [seat]="client.seats()[0] ?? null"
+        [busy]="busy()"
+        (vote)="voteResume()"
+        (continueGame)="resumeGame()"
+      >
+        @if (showChat()) {
+          <app-chat-panel [messages]="client.chat()" [mine]="mySeat()" [send]="sendChat" />
+        }
+      </app-pause-view>
     }
 
     @if (defense(); as a) {
