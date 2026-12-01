@@ -44,7 +44,7 @@ export function describeEvent(
       );
     }
     case 'defenseRequested':
-      return `${name(event['attackerId'])} greift ${land(event['to'])} mit ${num('attackerDice')} Würfeln an; ${name(event['defenderId'])} wählt die Verteidigung.`;
+      return `${name(event['attackerId'])} greift ${land(event['to'])} von ${land(event['from'])} mit ${num('attackerDice')} ${num('attackerDice') === 1 ? 'Würfel' : 'Würfeln'} an; ${name(event['defenderId'])} wählt die Verteidigung.`;
     case 'territoryConquered':
       return `${name(event['attackerId'])} erobert ${land(event['to'])}.`;
     case 'armiesMoved':

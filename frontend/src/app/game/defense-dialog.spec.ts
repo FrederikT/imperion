@@ -38,6 +38,8 @@ describe('DefenseDialog (GR-A-08)', () => {
     expect(element.querySelector('#defense-text')?.textContent).toContain('3 Würfeln');
     const buttons = [...element.querySelectorAll('button')];
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Mit 1 Würfel', 'Mit 2 Würfeln']);
+    expect(element.querySelector('#defense-text')?.textContent).toContain('4 Einheiten');
+    expect(buttons[1].classList).toContain('primary');
 
     buttons[0].click();
     expect(chosen).toEqual([1]);
@@ -49,9 +51,18 @@ describe('DefenseDialog (GR-A-08)', () => {
     );
     expect(element.querySelector('.time')?.textContent).toContain(`Noch ${DEFENSE_SECONDS} s`);
 
+    expect(element.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
+
     vi.advanceTimersByTime(5000);
     fixture.detectChanges();
-
     expect(element.querySelector('.time')?.textContent).toContain(`Noch ${DEFENSE_SECONDS - 5} s`);
+
+    vi.advanceTimersByTime((DEFENSE_SECONDS - 15) * 1000);
+    fixture.detectChanges();
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('Noch 10 Sekunden');
+
+    vi.advanceTimersByTime(10_000);
+    fixture.detectChanges();
+    expect(element.querySelector('.time')?.textContent).toContain('automatisch getroffen');
   });
 });

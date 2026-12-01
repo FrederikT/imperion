@@ -345,6 +345,18 @@ export class GamePage implements OnInit, OnDestroy {
       (!!this.winner() && !this.resultHidden()),
   );
 
+  /** Nach der Verteidigerwahl (oder dem Zeitlimit) geht der Fokus aufs Aktionsfeld statt auf `<body>`. */
+  private defenseWasOpen = false;
+  private readonly onDefenseClosed = effect(() => {
+    const open = !!this.defense();
+    untracked(() => {
+      if (this.defenseWasOpen && !open) {
+        setTimeout(() => document.getElementById('panel-title')?.focus());
+      }
+      this.defenseWasOpen = open;
+    });
+  });
+
   async chooseDefense(dice: number): Promise<void> {
     const a = this.defense();
     if (!a) {

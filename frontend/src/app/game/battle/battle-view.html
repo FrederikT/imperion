@@ -42,6 +42,9 @@
 
     <div class="battle-controls">
       @if (error(); as message) {
+        <p class="visually-hidden" role="status">
+          {{ waiting() ? 'Der Verteidiger wählt seine Würfel.' : '' }}
+        </p>
         <p class="alert warn" role="alert">{{ message }}</p>
       }
       @if (conquered()) {
@@ -75,7 +78,9 @@
           </div>
         }
       } @else if (waiting()) {
-        <p class="result" role="status">Der Verteidiger wählt seine Würfel (höchstens 30 s) …</p>
+        <p class="result waiting" tabindex="-1">
+          Der Verteidiger wählt seine Würfel (höchstens {{ defenseSeconds }} s) …
+        </p>
       } @else if (rolling()) {
         <p class="result">Die Würfel rollen …</p>
         <div class="row">

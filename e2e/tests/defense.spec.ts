@@ -120,9 +120,13 @@ test('Online wählt der Verteidiger seine Würfel selbst', async ({ browser, req
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText('Noch');
     await checkContent(defender, 3);
+    // Fokus auf der Empfehlung (Maximum); gewählt wird per Tastatur das Minimum
+    await expect(dialog.getByRole('button', { name: 'Mit 2 Würfeln' })).toBeFocused();
+    await defender.keyboard.press('Shift+Tab');
     await expect(dialog.getByRole('button', { name: 'Mit 1 Würfel' })).toBeFocused();
     await defender.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);
+    await expect(defender.locator('#panel-title')).toBeFocused(); // Fokus kehrt ins Aktionsfeld zurück
 
     // Angreifer sieht das Ergebnis mit einem Verteidigerwürfel
     await expect(battle).toContainText(/Verluste|erobert|nicht weiter angreifen/);

@@ -181,8 +181,10 @@ export class GameClient {
     return hub.invoke<ChatResponse>('SendChat', this.attached.gameId, text);
   }
 
-  /** Sendet eine Aktion für den aktiven Sitz mit neuer actionId und der Version der aktuellen Sicht. */
-  /** Sendet eine Aktion für den aktiven Sitz oder (Verteidigerwahl, GR-A-08) für `seat`. */
+  /**
+   * Sendet eine Aktion mit neuer actionId und der Version der aktuellen Sicht: für den aktiven Sitz oder
+   * (Verteidigerwahl, GR-A-08) für `seat`.
+   */
   async submit(action: GameAction, seat?: number): Promise<SubmitResponse> {
     const view = this.view();
     if (!this.hub || !this.attached || !view) {

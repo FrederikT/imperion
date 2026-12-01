@@ -6,6 +6,7 @@ using Conquer.Engine.State;
 using Conquer.Server.Hubs;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Conquer.Server.Tests;
@@ -16,6 +17,20 @@ public sealed class DefenseTimerTests : IAsyncDisposable
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero));
     private readonly ConquerFactory _base = new(ConquerFactory.NewDatabasePath());
     private readonly Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> _factory;
+    private string[]? _tokens;
+
+    private async Task<HubConnection> ConnectAsync()
+    {
+        var connection = new HubConnectionBuilder()
+            .WithUrl(new Uri(_factory.Server.BaseAddress, "hubs/game"), o =>
+            {
+                o.HttpMessageHandlerFactory = _ => _factory.Server.CreateHandler();
+                o.Transports = Microsoft.AspNetCore.Http.Connections.HttpTransportType.LongPolling;
+            })
+            .Build();
+        await connection.StartAsync();
+        return connection;
+    }
 
     public DefenseTimerTests() =>
         _factory = _base.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(_clock)));
@@ -54,6 +69,7 @@ public sealed class DefenseTimerTests : IAsyncDisposable
         var created = await games.CreateGameAsync(
             [new SeatRequest("Anna", SeatKind.Human, 1), new SeatRequest("Ben", SeatKind.Human, 2)],
             RuleSet.Classic with { DefenderDice = DefenderDiceRule.Manual }, 11);
+        _tokens = [.. created.Value.Tokens];
         var session = (await games.GetAsync(created.Value.GameId))!;
         var map = session.Map;
 
@@ -80,11 +96,25 @@ public sealed class DefenseTimerTests : IAsyncDisposable
         return session;
     }
 
+    /// <summary>Wartet, bis der Zeitgeber seine Wartezeit registriert hat (statt auf eine feste Zeit, Review #68).</summary>
+    private async Task TimerArmedAsync()
+    {
+        var timer = _factory.Services.GetRequiredService<DefenseTimer>();
+        for (var i = 0; i < 200 && timer.Waiting == 0; i++)
+        {
+            await Task.Delay(25);
+        }
+
+        Assert.Equal(1, timer.Waiting);
+        await Task.Delay(50); // Task.Delay am FakeTimeProvider ist direkt nach TryAdd registriert
+    }
+
     [Fact]
     public async Task WithoutAChoiceTheMaximumIsRolledAfterThirtySeconds()
     {
         var session = await AwaitingDefenseAsync();
         var version = session.State.Version;
+        await TimerArmedAsync();
 
         await Advance(29);
         Assert.Equal(GamePhase.AwaitDefense, session.State.Phase);
@@ -104,12 +134,33 @@ public sealed class DefenseTimerTests : IAsyncDisposable
     public async Task AChoiceInTimeIsNotOverriddenByTheTimeout()
     {
         var session = await AwaitingDefenseAsync();
-        await Settle();
+        await TimerArmedAsync();
         await Submit(session, session.State.PendingAttack!.DefenderId, new ChooseDefense(1));
         var version = session.State.Version;
 
         await Advance(60);
 
+        Assert.Equal(version, session.State.Version);
+    }
+
+    [Fact]
+    public async Task OnlyTheDefendersDeviceCanChooseOverTheHub()
+    {
+        var session = await AwaitingDefenseAsync();
+        var attacker = session.State.CurrentPlayer;
+        var defender = session.State.PendingAttack!.DefenderId;
+        var tokens = _tokens!;
+        await using var c = await ConnectAsync();
+        await Hub.AttachAsync(c, session.Id, tokens[attacker]);
+        var version = session.State.Version;
+
+        // Angreifer-Gerät für den Verteidiger-Sitz: kein Token
+        var foreign = await Hub.SubmitAsync(c, session.Id, defender, version, new { type = "chooseDefense", dice = 1 });
+        Assert.Equal(SessionErrors.NotAuthorized, foreign.GetProperty("errorCode").GetString());
+
+        // Angreifer-Sitz selbst: nicht der Verteidiger
+        var own = await Hub.SubmitAsync(c, session.Id, attacker, version, new { type = "chooseDefense", dice = 1 });
+        Assert.Equal("action.notDefender", own.GetProperty("errorCode").GetString());
         Assert.Equal(version, session.State.Version);
     }
 

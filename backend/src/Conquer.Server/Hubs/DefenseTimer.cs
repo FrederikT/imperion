@@ -39,6 +39,9 @@ internal sealed partial class DefenseTimer
         broadcaster.Changed += Watch; // nach jeder verteilten Aktion
     }
 
+    /// <summary>Anzahl laufender Wartezeiten (Tests warten darauf, statt auf feste Zeiten).</summary>
+    internal int Waiting => _waiting.Count;
+
     /// <summary>Startet die Wartezeit, wenn die Partie auf eine Verteidigerwahl wartet und noch keine dafür läuft.</summary>
     public void Watch(Guid gameId) => _ = Task.Run(() => WatchAsync(gameId));
 

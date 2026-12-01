@@ -129,6 +129,9 @@
       @case ('occupy') {
         <p class="lead">Nachrücken in der Kampfansicht.</p>
       }
+      @case ('awaitDefense') {
+        <p class="hint">Der Verteidiger wählt seine Würfel …</p>
+      }
       @case ('fortify') {
         @if (selection().source && selection().target) {
           <div class="row">

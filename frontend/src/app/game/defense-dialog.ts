@@ -14,18 +14,22 @@ import {
 import { MapData } from '../core/map-data';
 import { PendingAttack, PlayerView } from '../core/protocol';
 
-/** GR-A-08: Zeitlimit der Verteidigerwahl (Server: Conquer:DefenseTimeoutSeconds). */
+/** GR-A-08: Zeitlimit der Verteidigerwahl; muss zu `Conquer:DefenseTimeoutSeconds` des Servers passen (Standard 30). */
 export const DEFENSE_SECONDS = 30;
 
+/** Restzeiten, die Screenreadern einmal angesagt werden (nicht jede Sekunde). */
+const ANNOUNCE_AT = [10, 5];
+
 /**
- * Verteidigerwahl (GR-A-08, E-28): Der Verteidiger sieht Angreifer, Länder und Würfelzahl des Angriffs und wählt 1 oder 2
- * Würfel. Nach dem Zeitlimit entscheidet der Server automatisch (Maximum). Per Tastatur bedienbar, Restzeit als Text.
+ * Verteidigerwahl (GR-A-08, E-28): Der Verteidiger sieht Angreifer, Länder, eigene Einheiten und Würfelzahl des Angriffs
+ * und wählt 1 oder 2 Würfel. Nach dem Zeitlimit entscheidet der Server automatisch (Maximum). Per Tastatur bedienbar,
+ * Restzeit als Text; Screenreader hören sie nur zu Beginn, bei 10 und 5 Sekunden.
  */
 @Component({
   selector: 'app-defense-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="scrim">
+    <div class="scrim defense-scrim">
       <section
         class="defense"
         role="alertdialog"
@@ -35,48 +39,58 @@ export const DEFENSE_SECONDS = 30;
       >
         <h2 id="defense-title">Du wirst angegriffen</h2>
         <p id="defense-text">
-          <bdi>{{ attackerName() }}</bdi> greift <strong>{{ land(attack().to) }}</strong> von
-          {{ land(attack().from) }} aus mit {{ attack().attackerDice }}
-          {{ attack().attackerDice === 1 ? 'Würfel' : 'Würfeln' }} an. Mit wie vielen Würfeln
-          verteidigst du?
+          <bdi>{{ attackerName() }}</bdi> greift <strong>{{ land(attack().to) }}</strong> (dort hast
+          du {{ armies() }} Einheiten) von {{ land(attack().from) }} aus mit
+          {{ attack().attackerDice }} {{ attack().attackerDice === 1 ? 'Würfel' : 'Würfeln' }} an.
+          Mit wie vielen Würfeln verteidigst du? Zeit: {{ seconds }} Sekunden.
         </p>
         <!-- shortcut: Restzeit zählt ab dem Öffnen auf diesem Gerät, nicht ab dem Angriff auf dem Server; reicht, weil der Server entscheidet -->
-        <p class="time">Noch {{ secondsLeft() }} s, danach automatisch mit {{ maxDice() }}.</p>
+        <p class="time" aria-hidden="true">
+          @if (secondsLeft() > 0) {
+            Noch {{ secondsLeft() }} s, danach automatisch mit {{ maxDice() }}.
+          } @else {
+            Die Wahl wird automatisch getroffen …
+          }
+        </p>
+        <p class="visually-hidden" role="status">{{ announcement() }}</p>
         <div class="row">
           @for (n of options(); track n) {
-            <button
-              type="button"
-              [class.primary]="n === maxDice()"
-              [disabled]="busy()"
-              (click)="choose.emit(n)"
-              #choice
-            >
-              Mit {{ n }} {{ n === 1 ? 'Würfel' : 'Würfeln' }}
-            </button>
+            @if (n === maxDice()) {
+              <button
+                type="button"
+                class="primary"
+                [attr.aria-disabled]="busy() || null"
+                (click)="pick(n)"
+                #primary
+              >
+                Mit {{ n }} {{ n === 1 ? 'Würfel' : 'Würfeln' }}
+              </button>
+            } @else {
+              <button type="button" [attr.aria-disabled]="busy() || null" (click)="pick(n)">
+                Mit {{ n }} {{ n === 1 ? 'Würfel' : 'Würfeln' }}
+              </button>
+            }
           }
         </div>
       </section>
     </div>
   `,
   styles: `
-    .scrim {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      background: color-mix(in srgb, var(--ink) 45%, transparent);
+    .defense-scrim {
       z-index: 50;
     }
     .defense {
       display: grid;
       gap: 0.75rem;
       max-width: 28rem;
-      margin: 1rem;
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
       padding: 1.25rem 1.5rem;
       background: var(--paper);
       color: var(--ink);
       border: 1px solid var(--rule);
       border-radius: 6px;
+      box-shadow: 0 0.5rem 2rem rgb(23 43 58 / 30%);
     }
     .time {
       font-variant-numeric: tabular-nums;
@@ -95,21 +109,36 @@ export class DefenseDialog {
   readonly busy = input(false);
   readonly choose = output<number>();
 
-  private readonly choice = viewChild<ElementRef<HTMLButtonElement>>('choice');
+  readonly seconds = DEFENSE_SECONDS;
+  private readonly primary = viewChild<ElementRef<HTMLButtonElement>>('primary');
   readonly secondsLeft = signal(DEFENSE_SECONDS);
 
-  readonly maxDice = computed(() =>
-    Math.min(2, this.view().territories.find((t) => t.id === this.attack().to)?.armies ?? 1),
+  readonly armies = computed(
+    () => this.view().territories.find((t) => t.id === this.attack().to)?.armies ?? 1,
   );
+  readonly maxDice = computed(() => Math.min(2, this.armies()));
   readonly options = computed(() => Array.from({ length: this.maxDice() }, (_, i) => i + 1));
   readonly attackerName = computed(
     () => this.view().players.find((p) => p.id === this.view().currentPlayer)?.name ?? '',
   );
+  readonly announcement = computed(() => {
+    const s = this.secondsLeft();
+    const due = ANNOUNCE_AT.filter((a) => s <= a);
+    return due.length ? `Noch ${due[due.length - 1]} Sekunden.` : '';
+  });
 
   constructor() {
     const timer = setInterval(() => this.secondsLeft.update((s) => Math.max(0, s - 1)), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
-    afterNextRender(() => this.choice()?.nativeElement.focus());
+    // Fokus auf die Empfehlung (Maximum), damit ein schnelles Enter nicht das Minimum wählt
+    afterNextRender(() => this.primary()?.nativeElement.focus());
+  }
+
+  /** `aria-disabled` statt `disabled`: Der Fokus bleibt beim Senden erhalten. */
+  pick(dice: number): void {
+    if (!this.busy()) {
+      this.choose.emit(dice);
+    }
   }
 
   land(id: string): string {
