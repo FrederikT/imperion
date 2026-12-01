@@ -16,8 +16,9 @@
 > **Quelle von E-22:** Antwort des Projektinhabers vom 20.11.2026 auf die Frage, welcher der drei Entwürfe aus
 > [`docs/design/UI_ALTERNATIVEN.md`](../design/UI_ALTERNATIVEN.md) umgesetzt wird, wörtlich: „A · Seekarte“.
 >
-> **Quelle von E-23 … E-30:** Antworten des Projektinhabers vom 30.11.2026, abgelegt unter
-> [`decisions/2026-11-30-ENTSCHEIDUNGEN.md`](decisions/2026-11-30-ENTSCHEIDUNGEN.md).
+> **Quelle von E-23 … E-31:** Antworten des Projektinhabers vom 30.11.2026 und 01.12.2026, abgelegt unter
+> [`decisions/2026-11-30-ENTSCHEIDUNGEN.md`](decisions/2026-11-30-ENTSCHEIDUNGEN.md) und
+> [`decisions/2026-12-01-ENTSCHEIDUNGEN.md`](decisions/2026-12-01-ENTSCHEIDUNGEN.md).
 >
 > Regeloptionen sind im `RuleSet` der Engine konfigurierbar, sodass eine spätere Änderung einer
 > Entscheidung keinen Umbau erfordert (`ARCHITECTURE.md` §2.1, `GAME_MODES.md`).
@@ -46,14 +47,15 @@
 | E-20 | KI im Setup | **ENTSCHIEDEN** (15.11.2026) | Die Auswahl „KI“ kommt zurück (beendet E-13); **mindestens ein Sitz muss ein Mensch sein** | Schritt 9.2 (Server), 9.3 (Setup) |
 | E-21 | Neutrale Armee | **ENTSCHIEDEN** (16.11.2026) | Bei 2 Spielern **wählbar** (Standard ohne, E-5): Länder auf drei Seiten verteilt, die Neutralen erhalten das Startkontingent sofort, ziehen und verstärken nie und verteidigen nur; eine Eroberung bringt wie sonst eine Karte. Umsetzungsdetails (Arbeitsgrundlage): 40 Einheiten gleichmäßig auf die 14 neutralen Länder, eigene graue Farbe außerhalb der sechs Spielerfarben, keine Mission „Farbe vernichten“ auf die Neutralen | GR-G-07, Schritt 9.4 |
 | E-22 | Gestaltung der Oberfläche | **ENTSCHIEDEN** (20.11.2026) | Umgesetzt wird **Entwurf A „Seekarte“** aus `docs/design/UI_ALTERNATIVEN.md` mit den Mockups unter `docs/design/mockups/`. Auslegung als Arbeitsgrundlage (`VORSCHLAG`, aus dem gewählten Entwurf abgeleitet): seine Schriften Spectral und Barlow Semi Condensed statt Roboto (lokal eingebunden), seine Spielerfarben im Frontend, die Kontinent-Übersicht im Bestand, Neutral-Grau `#A3ABB0` statt `#999999`; kein Ton | Schritte 10.1 … 10.5 |
-| E-23 | Urheberrecht | **ENTSCHIEDEN** (30.11.2026) | Wortlaut: „Jeglicher Code & Design aus dem alten Projekt darf verwendet werden (sofern es kein Hasbro Copyright verletzt)“; die Ersteller haben zugestimmt. Bedenklich ist nur, was Rechte von Hasbro („Risiko“) berührt; diese sind **nicht geprüft**. Auslegung (`VORSCHLAG`): „Design“ umfasst Grafiken und Daten des Teams. Frage 7 (Vorgehen vor einer Veröffentlichung) ist damit nicht als Option beantwortet. Ergänzt E-9 | AGENTS.md §1.2/§1.7, ASSET_INVENTORY |
+| E-23 | Urheberrecht und Legacy-Code | **ENTSCHIEDEN** (30.11., präzisiert 01.12.2026) | Inhalte (Regeln, Daten, Texte), Design und Grafiken des Legacy-Projekts dürfen verwendet werden; die Ersteller haben zugestimmt. **Legacy-Code wird nicht per Copy-paste übernommen**, weil seine Qualität gering ist (das war der Sinn der alten Regel „Kein Legacy-Code“). Bedenklich ist nur, was Rechte von Hasbro („Risiko“) berührt; diese sind **nicht geprüft**. Ergänzt E-9 | AGENTS.md §1.2/§1.7, ASSET_INVENTORY |
 | E-24 | ADR-0006 | **ENTSCHIEDEN** (30.11.2026) | ADR-0006 (Lobby im Speicher, Mitgliedstoken werden Sitzungstoken) ist bestätigt | ADR-0006 |
-| E-25 | Festhängender KI-Sitz | **ENTSCHIEDEN** (30.11.2026) | Kommt ein KI-Sitz in seinem Zug nicht weiter, beendet der Server den Zug automatisch. Bei „kontinuierlichem Festhängen über mehr als 3 Runden“ gibt der Sitz auf. Auslegung (`VORSCHLAG`): „Runde“ = ein eigener Zug des Sitzes; gezählt werden aufeinanderfolgende Züge mit Festhängen. Vertretungen abwesender Menschen (F-55) behalten ihren eigenen Ablauf. Was „Aufgabe“ für Länder, Einheiten und Karten bedeutet, ist **OFFEN** (E-30) | Schritt 14.2 |
+| E-25 | Festhängender KI-Sitz | **ENTSCHIEDEN** (30.11.2026, Einzelheiten 01.12.2026) | Kommt ein KI-Sitz in seinem Zug nicht weiter, beendet der Server den Zug automatisch. Bei „kontinuierlichem Festhängen über mehr als 3 Runden“ gibt der Sitz auf. „Runde“ = ein eigener Zug des Sitzes, in der Startaufstellung jeder Setzschritt (01.12.2026); gezählt werden aufeinanderfolgende Züge mit Festhängen, beim 4. gibt der Sitz auf. Auslegung (`VORSCHLAG`): Vertretungen abwesender Menschen (F-55) behalten ihren eigenen Ablauf und geben nie auf | Schritt 14.2, GR-S-11 … GR-S-13 |
 | E-26 | Mission 9 mit neutraler Armee | **ENTSCHIEDEN** (30.11.2026) | Wird nicht vergeben, wie bei 2 Spielern ohne Neutrale (E-16) | bereits umgesetzt (GR-S-08, `NeutralArmyTests`) |
 | E-27 | axe-core | **ENTSCHIEDEN** (30.11.2026) | `@axe-core/playwright` darf als Testabhängigkeit in `e2e/` aufgenommen werden | Schritt 14.3 |
-| E-28 | Manuelle Verteidigerwahl | **ENTSCHIEDEN** (30.11.2026) | Nur online: Der Verteidiger wählt 1 oder 2 Würfel, Zeitlimit 30 s, danach automatisch das Maximum (E-6). Im Hotseat bleibt die Wahl automatisch. Auslegung (`VORSCHLAG`): ebenso für KI-Sitze | Schritt 14.4, ADR-0005 |
-| E-29 | Wortlaut GR-B-01/GR-B-03 bei „beliebig oft“ | **OFFEN** (Rückfrage 30.11.2026) | Regeltext sagt „einmal je Zug, danach endet der Zug“; die Option „beliebig oft je ein Nachbarland“ (14.1) erlaubt mehrere Bewegungen mit Zugende per Knopf. Vorschlag: Ausnahme in GAME_RULES.md aufnehmen | GAME_RULES.md nach Freigabe |
-| E-30 | Folgen einer Aufgabe (E-25) | **OFFEN** (30.11.2026) | Was mit Ländern, Einheiten, Karten und Missionen eines aufgebenden Sitzes geschieht | Schritt 14.2 |
+| E-28 | Manuelle Verteidigerwahl | **ENTSCHIEDEN** (30.11., ergänzt 01.12.2026) | In Online-Partien **immer**: Der Verteidiger wählt 1 oder 2 Würfel, Zeitlimit 30 s, danach automatisch das Maximum (E-6). Beide würfeln erst nach der Wahl; der Verteidiger sieht vorher nur, mit wie vielen Würfeln angegriffen wird. Auch bei getrennter Verbindung läuft das volle Zeitlimit; nach einem Serverneustart beginnt es von vorn. Im Hotseat bleibt die Wahl automatisch. Auslegung (`VORSCHLAG`): ebenso automatisch für KI-, neutrale und aufgebende Sitze und bei nur 1 Einheit im Zielland (keine echte Wahl) | Schritt 14.4, GR-A-03, GR-A-08, ADR-0005 |
+| E-29 | Mehrfaches Bewegen | **ENTSCHIEDEN** (01.12.2026) | Hasbro kennt nur eine Bewegung je Zug (KL-08); mehrfaches Bewegen ist eine Hausregel des Legacy-Projekts. Alle Varianten bleiben per Einstellung wählbar (seit 14.1); GAME_RULES nennt die Hausregel als Ausnahme | GR-B-01, GR-B-03 |
+| E-30 | Folgen einer Aufgabe | **ENTSCHIEDEN** (01.12.2026) | Länder und Einheiten bleiben als passive Armee stehen und können erobert werden; die Handkarten erhält, wer das letzte Land erobert (GR-K-05). Missionen „Farbe X vernichten“ auf die aufgebende Farbe bleiben Ziel. Ist nur noch ein Sitz aktiv, gewinnt er sofort | GR-S-12, GR-S-13 |
+| E-31 | Zwangszugende | **ENTSCHIEDEN** (01.12.2026) | Nicht gesetzte Einheiten werden beim Zwangszugende automatisch gesetzt. Auslegung (`VORSCHLAG`): reihum je 1 auf die eigenen Länder in ID-Reihenfolge; ein offener Kartentausch entfällt (Karten bleiben); ein offenes Nachrücken bleibt bei der Mindestzahl | GR-S-11 |
 
 ## Begründungen und Anmerkungen
 
@@ -117,6 +119,9 @@ Spalte „Stand“ enthält Empfehlungen des Agenten, keine Entscheidungen):
 
 **E-25.** „Hängt“ heißt: Die KI-Aktion wird abgelehnt, die Schutzgrenze an Aktionen je Zug greift oder die KI wirft
 einen Fehler (`AiStalledReasons`). Bisher blieb die Partie stehen und meldete das nur.
+
+**E-31.** Der Projektinhaber hat bewusst „setzen“ statt „verfallen“ gewählt. Dadurch kann ein hängender Sitz im
+Missionsmodus durch das automatische Setzen seine Mission erfüllen; das wird wie jede andere Aktion geprüft (GR-S-08).
 
 **E-28.** Ändert ADR-0005 (Verteidigung blockierte online den Angriff). Mit Zeitlimit wartet der Angreifer höchstens
 30 s je Wurf.

@@ -58,10 +58,11 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 |---|---|
 | GR-A-01 | Angriff von einem eigenen Land mit mindestens 2 Einheiten auf ein benachbartes fremdes Land |
 | GR-A-02 | Der Angreifer wählt je Kampfrunde 1 bis `min(3, Einheiten − 1)` Würfel |
-| GR-A-03 | Der Verteidiger würfelt [**automatisch `min(2, Einheiten)`** / manuell] (E-6) |
+| GR-A-03 | Der Verteidiger würfelt [**automatisch `min(2, Einheiten)`** / manuell] (E-6). Manuell gilt in Online-Partien immer, sonst automatisch (E-28, GR-A-08) |
 | GR-A-04 | Würfel werden absteigend sortiert und paarweise verglichen; höhere Zahl gewinnt, **Gleichstand gewinnt der Verteidiger**. Je verlorenem Vergleich verliert die Seite 1 Einheit |
 | GR-A-05 | Angriffe dürfen beliebig oft wiederholt werden, auch auf verschiedene Ziele |
 | GR-A-06 | Fällt das Ziel auf 0 Einheiten, ist es erobert. Der Angreifer muss mindestens so viele Einheiten nachziehen, wie er in der letzten Kampfrunde Würfel geworfen hat, und darf bis zu `Einheiten im Quellland − 1` nachziehen (freie Wahl). Bis das Nachziehen abgeschlossen ist, ist keine andere Aktion möglich |
+| GR-A-08 | Manuelle Verteidigung (E-28): Hat das Ziel mindestens 2 Einheiten und gehört es einem Menschen, wählt der Verteidiger 1 oder 2 Würfel; er sieht vorher nur die Würfelzahl des Angreifers. Erst danach würfeln beide. Wählt er nicht binnen 30 s (auch ohne Verbindung; nach einem Serverneustart von vorn), würfelt er automatisch das Maximum. KI-, neutrale und aufgebende Sitze verteidigen automatisch. Bis zur Wahl ist keine andere Aktion möglich |
 | GR-A-07 | Wer in seinem Zug mindestens ein Land erobert hat, zieht am Zugende **eine** Karte (sofern der Stapel nicht leer ist; abgelegte Karten werden gemischt und bilden einen neuen Stapel) |
 
 ## 6. Karten
@@ -80,9 +81,9 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 
 | Regel | Inhalt |
 |---|---|
-| GR-B-01 | Freiwillig, höchstens einmal je Zug: [**eine Bewegung zwischen zwei eigenen Ländern, die über eine durchgehende Kette eigener, benachbarter Länder verbunden sind** / eine Bewegung in ein angrenzendes eigenes Land / beliebig viele Einzelschritte (Legacy)] (E-3) |
+| GR-B-01 | Freiwillig, höchstens einmal je Zug: [**eine Bewegung zwischen zwei eigenen Ländern, die über eine durchgehende Kette eigener, benachbarter Länder verbunden sind** / eine Bewegung in ein angrenzendes eigenes Land] (E-3, KL-08). Hausregel (Legacy, E-29): beliebig viele Einzelschritte in angrenzende eigene Länder |
 | GR-B-02 | Im Quellland bleibt mindestens 1 Einheit |
-| GR-B-03 | Mit der Bewegung (oder dem Verzicht) endet der Zug |
+| GR-B-03 | Mit der Bewegung (oder dem Verzicht) endet der Zug; bei der Hausregel endet er erst mit „Zug beenden“ |
 
 ## 8. Spielende
 
@@ -98,6 +99,9 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-S-08 | Missionsvergabe (E-15, E-16): Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen; bei 2 Spielern wird Mission 9 nicht vergeben (umgesetzt als: keine Ländermission mit mindestens 2 Einheiten je Land). Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag „24 Länder“ nach fremder Eliminierung, GR-S-05); ist sie erfüllt, gewinnt er sofort. Missionen zählen erst ab dem ersten Zug, nicht in der Setzrunde |
 | GR-S-09 | Die eigene Mission ist bis Spielende nur dem eigenen Sitz sichtbar; im Hotseat erst nach der Übergabe (E-11) |
 | GR-S-10 | Bei Spielende werden alle Missionen aufgedeckt (E-11) |
+| GR-S-11 | Zwangszugende (E-25, E-31): Kommt ein KI-Sitz in seinem Zug nicht weiter, beendet der Server den Zug. Nicht gesetzte Einheiten werden reihum je 1 auf die eigenen Länder (ID-Reihenfolge) gesetzt, ein offener Kartentausch entfällt, ein offenes Nachrücken bleibt bei der Mindestzahl, eine offene Verteidigungswahl wird automatisch entschieden. In der Startaufstellung gilt jeder Setzschritt als Zug. Eine Karte zieht der Sitz wie bei jedem Zugende (GR-A-07) |
+| GR-S-12 | Aufgabe (E-25, E-30): Endet ein Zug eines KI-Sitzes zum 4. Mal in Folge zwangsweise, gibt der Sitz auf. Er wird übersprungen, seine Länder und Einheiten bleiben als passive Armee stehen und können erobert werden; seine Mission kann nicht mehr erfüllt werden. Verliert er sein letztes Land, scheidet er normal aus (GR-S-01, Karten nach GR-K-05). Missionen auf seine Farbe bleiben Ziel |
+| GR-S-13 | Ist nach einer Aufgabe nur noch ein Sitz aktiv (nicht ausgeschieden, nicht aufgegeben), gewinnt er sofort (E-30) |
 
 ## 9. Abweichungen vom Legacy-Ist-Stand (AB)
 
@@ -124,10 +128,10 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | # | Klassisch | Hier | Begründung |
 |---|---|---|---|
 | KL-01 | 44 Karten inkl. 2 Joker | 42 Karten ohne Joker (§1, GR-K-01) | Legacy-Daten R-21 enthalten keine Joker; E-4. Option `Jokers = Classic` ab M2 (GR-K-06) |
-| KL-02 | Verteidiger wählt 1 oder 2 Würfel | Automatisch `min(2, Einheiten)` (GR-A-03) | Online sonst Wartezeit bei jedem Angriff; E-6, ADR-0005 |
+| KL-02 | Verteidiger wählt 1 oder 2 Würfel | Online wie Classic mit 30 s Zeitlimit (GR-A-08); im Hotseat automatisch `min(2, Einheiten)` (GR-A-03) | Hotseat: Verteidiger sitzt nicht am Gerät; E-6, E-28, ADR-0005 |
 | KL-03 | 2 Spieler je nach Ausgabe mit neutraler Armee | 2 Spieler à 40 ohne Neutrale (GR-G-06) | Bewusste Abweichung (E-5), Legacy-Tabelle R-03. Option `TwoPlayer = NeutralArmy` ab M3 wählbar (GR-G-07, E-21) |
 | KL-04 | Missionskarten der jeweiligen Auflage | Die 15 Missionen der Legacy-Daten (R-22) | Daten sind maßgeblich (E-1); Texte vor Veröffentlichung neu formulieren (E-9) |
 | KL-05 | Startaufstellung teils durch Länderwahl reihum | Zufällige Verteilung (GR-G-03) | Legacy-Verhalten L-12, zügiger Start |
 | KL-06 | Ausgabenabhängig: feste Werte je Kombination (deutsche Ausgabe, auf die R-24 verweist) oder partieweit steigende Werte (internationale Classic-Ausgaben) | Steigend 4, 6, 8, 10, 12, 15, +5 (GR-K-02), fest als Option | Entscheidung des Projektinhabers (E-4) |
 | KL-07 | Missionsmodus ist in der deutschen Ausgabe Standard | Weltherrschaft ist Standard, Missionen folgen als Option (M2) | E-1 |
-| KL-08 | Ausgabenabhängig: Bewegung nur in ein Nachbarland (ältere Ausgaben) oder über verbundene eigene Länder (neuere Ausgaben) | Verbundene Kette eigener Länder (GR-B-01) | E-3 |
+| KL-08 | Ausgabenabhängig: Bewegung nur in ein Nachbarland (ältere Ausgaben) oder über verbundene eigene Länder (neuere Ausgaben); immer nur eine | Verbundene Kette eigener Länder (GR-B-01); beide Ausgaben und die Legacy-Hausregel (mehrfach) wählbar | E-3, E-29 |

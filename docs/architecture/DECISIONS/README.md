@@ -11,3 +11,4 @@ Neue ADRs erhalten die nächste freie Nummer und werden im PR verlinkt.
 | [0004](ADR-0004-database-sqlite.md) | EF Core mit SQLite | Angenommen |
 | [0005](ADR-0005-defender-dice-automatic.md) | Verteidigerwürfel automatisch maximal über eine Verteidigungsstrategie der Engine | Angenommen (E-6, 14.11.2026) |
 | [0006](ADR-0006-lobby-in-memory-tokens.md) | Lobby im Speicher, Mitgliedstoken werden Sitzungstoken | Angenommen |
+| [0007](ADR-0007-system-actions.md) | Systemaktionen des Servers (Zwangszugende, Aufgabe, Zeitlimit der Verteidigung) | Angenommen |
