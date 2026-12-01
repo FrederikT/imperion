@@ -43,3 +43,11 @@ Unverändert abgelegt. Die Fragen stellte der Agent nach PR #62.
   des Legacy-Projekts. Alle drei Varianten sind seit #57 per Einstellung wählbar: E-29.
 - D: Eine Regel zur Aufgabe ist aus den Classic-Regeln nicht bekannt (ebenfalls ungeprüft). Damit gilt a.
 - B: E-31. C, D, E: E-30. F: E-25. G … J: E-28.
+
+## Nachtrag (01.12.2026, nach PR #68)
+
+Frage: Passen die als VORSCHLAG markierten Auslegungen (Verteilung reihum, Kartentausch entfällt, Nachrücken bei der
+Mindestzahl; Vertretungen geben nie auf; automatische Verteidigung für KI, Neutrale, Aufgebende und bei 1 Einheit;
+Verteidiger sieht die Würfelzahl; „ein Mensch übrig“ = „ein Sitz aktiv“, auch im Missionsmodus)?
+
+> Ja, das passt so.
