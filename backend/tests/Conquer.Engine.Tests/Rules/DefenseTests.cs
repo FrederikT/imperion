@@ -156,6 +156,24 @@ public sealed class DefenseTests
     }
 
     [Fact]
+    public void GR_A08_EliminationAndVictoryAfterTheChooseKeepTheEventOrder()
+    {
+        var (s, p, q) = Duel(5, 2);
+        s = WithOwner(s, p, s.Territories.Keys.Where(t => t != Target));
+        var waiting = Ok(GameRules.Apply(Map, s, p, new Attack(Source, Target, 3))).State;
+
+        var outcome = Ok(GameRules.Apply(Map, waiting, q, new ChooseDefense(2), ScriptedRandomSource.Dice(6, 6, 6, 1, 1)));
+
+        Assert.Equal((GamePhase.GameOver, p), (outcome.State.Phase, outcome.State.Winner));
+        Assert.Null(outcome.State.PendingAttack);
+        Assert.Equal(
+            [typeof(PhaseChanged), typeof(DiceRolled), typeof(TerritoryConquered), typeof(PlayerEliminated), typeof(PhaseChanged), typeof(GameWon)],
+            outcome.Events.Where(e => e is not CardsTransferred).Select(e => e.GetType()).ToArray());
+        Assert.Equal(GamePhase.AwaitDefense, ((PhaseChanged)outcome.Events[0]).From);
+        Assert.Equal(GamePhase.GameOver, outcome.Events.OfType<PhaseChanged>().Last().To);
+    }
+
+    [Fact]
     public void GR_S11_AForcedTurnEndDropsAnOpenAttackUnrolled()
     {
         var (s, p, _) = Duel(5, 3);

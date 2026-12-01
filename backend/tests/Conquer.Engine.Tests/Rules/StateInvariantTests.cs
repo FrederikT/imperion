@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Conquer.Engine.Actions;
 using Conquer.Engine.Events;
 using Conquer.Engine.Rules;
@@ -50,28 +51,58 @@ public class StateInvariantTests
     }
 
     [Theory]
-    [InlineData(2, 11UL)]
-    [InlineData(3, 12UL)]
-    [InlineData(4, 13UL)]
-    [InlineData(6, 14UL)]
-    public void Invariants_HoldThroughAnAttackPhaseWithRealDice(int players, ulong seed)
+    [InlineData(2, 11UL, false)]
+    [InlineData(3, 12UL, false)]
+    [InlineData(4, 13UL, false)]
+    [InlineData(6, 14UL, false)]
+    [InlineData(3, 12UL, true)] // GR-A-08: manuelle Verteidigung, Verteidiger wählt abwechselnd 1 und 2
+    [InlineData(6, 14UL, true)]
+    public void Invariants_HoldThroughAnAttackPhaseWithRealDice(int players, ulong seed, bool manual)
     {
         // Einfacher Bot: greift aus dem stärksten Land das schwächste fremde Nachbarland an, rückt mit dem Maximum nach,
         // höchstens 40 Aktionen, dann Ende der Angriffsphase.
         var state = InAttackPhase(players, seed);
+        if (manual)
+        {
+            // alle Sitze menschlich, damit jeder Verteidiger wählt
+            state = state with
+            {
+                Rules = state.Rules with { DefenderDice = DefenderDiceRule.Manual },
+                Players = [.. state.Players.Select(pl => pl with { Kind = SeatKind.Human })],
+            };
+
+            // je Land mindestens 2 Einheiten, damit Verteidiger eine echte Wahl haben; der Angreifer erhält Reserven
+            var strongest = state.Territories.Where(kv => kv.Value.Owner == state.CurrentPlayer).MaxBy(kv => kv.Value.Armies).Key;
+            state = state with
+            {
+                Territories = state.Territories
+                    .ToImmutableSortedDictionary(kv => kv.Key, kv => kv.Value with { Armies = Math.Max(2, kv.Value.Armies) }, StringComparer.Ordinal)
+                    .SetItem(strongest, state.Territories[strongest] with { Armies = 30 }),
+            };
+        }
+
         var p = state.CurrentPlayer;
+        var waits = 0;
         var armiesBefore = state.Territories.Values.Sum(t => t.Armies);
         var lost = 0;
         var rounds = 0;
         var conquests = 0;
         AssertInvariants(state);
 
-        for (var i = 0; i < 40 && state.Phase is GamePhase.Attack or GamePhase.Occupy; i++)
+        for (var i = 0; i < 40 && state.Phase is GamePhase.Attack or GamePhase.Occupy or GamePhase.AwaitDefense; i++)
         {
             ActionOutcome outcome;
             if (state.Phase == GamePhase.Occupy)
             {
                 outcome = Apply(state, p, new Occupy(state.Occupation!.MaxArmies));
+            }
+            else if (state.Phase == GamePhase.AwaitDefense)
+            {
+                waits++;
+                outcome = Apply(state, state.PendingAttack!.DefenderId, new ChooseDefense(1 + (waits % 2)));
+                lost += outcome.Events.OfType<DiceRolled>().Sum(d => d.AttackerLosses + d.DefenderLosses);
+                rounds += outcome.Events.OfType<DiceRolled>().Count();
+                conquests += outcome.Events.OfType<TerritoryConquered>().Count();
             }
             else
             {
@@ -109,6 +140,7 @@ public class StateInvariantTests
         // Der Test ist nur aussagekräftig, wenn wirklich gewürfelt und erobert wurde (Occupy-Zweig abgedeckt).
         Assert.True(rounds > 0, "Bot hat nicht angegriffen");
         Assert.True(conquests > 0, "Bot hat nichts erobert");
+        Assert.True(!manual || waits > 0, "Keine manuelle Verteidigung erreicht");
 
         state = Apply(state, p, new EndAttack()).State;
         Assert.Equal(GamePhase.Fortify, state.Phase);
@@ -125,8 +157,24 @@ public class StateInvariantTests
         });
 
         var active = s.Players[s.CurrentPlayer];
+        if (s.Phase != GamePhase.AwaitDefense)
+        {
+            Assert.Null(s.PendingAttack);
+        }
+
         switch (s.Phase)
         {
+            case GamePhase.AwaitDefense:
+                // GR-A-08: offener Angriff des aktiven Spielers auf einen anderen, noch nicht gewürfelt
+                var a = Assert.IsType<PendingAttack>(s.PendingAttack);
+                Assert.Null(s.Occupation);
+                Assert.Equal(0, s.PlacementQuota);
+                Assert.Equal(s.CurrentPlayer, s.Territories[a.From].Owner);
+                Assert.Equal(a.DefenderId, s.Territories[a.To].Owner);
+                Assert.NotEqual(s.CurrentPlayer, a.DefenderId);
+                Assert.InRange(a.AttackerDice, 1, Combat.MaxAttackDice(s.Territories[a.From].Armies));
+                Assert.True(s.Territories[a.To].Armies >= 2);
+                break;
             case GamePhase.InitialPlacement:
                 Assert.Equal(0, s.Turn);
                 Assert.InRange(s.PlacementQuota, 1, Math.Min(s.Rules.InitialPlacementPerTurn, active.ArmiesToPlace));

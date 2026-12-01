@@ -12,8 +12,9 @@ public static class GameStateCanonical
 {
     /// <summary>
     /// Schemaversion der Textform; erhöhen, wenn sich das Format ändert. Format 5 enthält die Zeile <c>missions=</c> nur im
-    /// Missionsmodus und die Felder <c>stalled,resigned</c> einer <c>player=</c>-Zeile nur, wenn eines gesetzt ist
-    /// (GR-S-11/GR-S-12), sodass bestehende Zustände (und ihre Golden-Werte) unverändert bleiben.
+    /// Missionsmodus, die Felder <c>stalled,resigned</c> einer <c>player=</c>-Zeile nur, wenn eines gesetzt ist
+    /// (GR-S-11/GR-S-12), und die Zeile <c>pendingAttack=</c> nur bei offener Verteidigung (GR-A-08), sodass bestehende
+    /// Zustände (und ihre Golden-Werte) unverändert bleiben.
     /// </summary>
     public const int FormatVersion = 5;
 
