@@ -53,7 +53,8 @@ internal sealed partial class DefenseTimer
         try
         {
             var session = await _games.GetAsync(gameId, stopping).ConfigureAwait(false);
-            if (session?.State is not { Phase: GamePhase.AwaitDefense } state)
+            // GR-P-02: Während der Pause ruht das Zeitlimit; nach dem Weiter startet es über den Broadcast neu
+            if (session?.State is not { Phase: GamePhase.AwaitDefense, Pause: null } state)
             {
                 return;
             }

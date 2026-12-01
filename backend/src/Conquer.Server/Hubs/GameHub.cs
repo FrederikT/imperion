@@ -153,7 +153,7 @@ public sealed class ConnectionRegistry
 /// aktiven Sitzes (MULTIPLAYER §5).
 /// </summary>
 internal sealed class GameHub(GameService games, ConnectionRegistry connections, GameBroadcaster broadcaster, AiDriver ai,
-    ChatLimiter chat, TimeProvider clock, AbsenceWatcher absence, DefenseTimer defense, IOptions<ConquerOptions> options) : Hub
+    ChatLimiter chat, TimeProvider clock, AbsenceWatcher absence, DefenseTimer defense, PauseCoordinator pause, IOptions<ConquerOptions> options) : Hub
 {
     /// <summary>Push, wenn die KI den Zug eines abwesenden Menschen spielt (F-55).</summary>
     public const string SeatSubstituted = "SeatSubstituted";
@@ -161,6 +161,12 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
     /// <summary>Chatnachricht an alle Verbindungen der Partie (F-10).</summary>
     public const string ChatMessage = "ChatMessage";
     public const string StateChanged = "StateChanged";
+
+    /// <summary>Push: offene Pause-Anfrage (GR-P-01, ADR-0008).</summary>
+    public const string PauseRequested = "PauseRequested";
+
+    /// <summary>Push: Pause-Anfrage beendet (gestartet, abgelehnt, verfallen, fehlgeschlagen).</summary>
+    public const string PauseRequestEnded = "PauseRequestEnded";
 
     /// <summary>Push, wenn die KI nicht weiterkommt (Issue #34).</summary>
     public const string AiStalled = "AiStalled";
@@ -244,6 +250,33 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
         }
 
         return new SubmitResponse(result.Accepted, result.Version, result.ErrorCode, result.Message);
+    }
+
+    /// <summary>GR-P-01: Pause von <paramref name="minutes"/> (5, 15, 30, 60) beantragen.</summary>
+    public async Task<PauseResponse> RequestPause(Guid gameId, int minutes)
+    {
+        var (session, seats) = await Attached(gameId).ConfigureAwait(false);
+        return session is null
+            ? new PauseResponse(false, SessionErrors.NotAuthorized)
+            : await pause.RequestAsync(gameId, seats, minutes).ConfigureAwait(false);
+    }
+
+    /// <summary>GR-P-01: Pause-Anfrage annehmen oder ablehnen.</summary>
+    public async Task<PauseResponse> AnswerPause(Guid gameId, Guid requestId, bool accept)
+    {
+        var (session, seats) = await Attached(gameId).ConfigureAwait(false);
+        return session is null
+            ? new PauseResponse(false, SessionErrors.NotAuthorized)
+            : await pause.AnswerAsync(gameId, requestId, seats, accept).ConfigureAwait(false);
+    }
+
+    /// <summary>GR-P-04: „Weiter“ nach Ablauf der Pause.</summary>
+    public async Task<PauseResponse> ResumeGame(Guid gameId)
+    {
+        var (session, seats) = await Attached(gameId).ConfigureAwait(false);
+        return session is null
+            ? new PauseResponse(false, SessionErrors.NotAuthorized)
+            : await pause.ResumeAsync(gameId, seats).ConfigureAwait(false);
     }
 
     /// <summary>

@@ -46,6 +46,25 @@ internal sealed partial class GameBroadcaster(IHubContext<GameHub> hub, Connecti
         Changed?.Invoke(session.Id);
     }
 
+    /// <summary>Sendet eine Nachricht an alle Verbindungen der Partie (z. B. Pause-Anfragen, ADR-0008); ohne Sitzungssperre.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        Justification = "Ein Fehler bei einem Empfänger darf die anderen nicht aufhalten.")]
+    public async Task SendAsync(Guid gameId, string method, object message)
+    {
+        foreach (var (connectionId, _) in connections.ForGame(gameId))
+        {
+            using var timeout = new CancellationTokenSource(SendTimeout);
+            try
+            {
+                await hub.Clients.Client(connectionId).SendAsync(method, message, timeout.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                LogSendFailed(logger, ex, gameId, -1);
+            }
+        }
+    }
+
     /// <summary>Sendet <see cref="GameHub.SeatSubstituted"/> an alle Verbindungen der Partie (F-55).</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types",
         Justification = "Ein Fehler bei einem Empfänger darf die anderen nicht aufhalten.")]
