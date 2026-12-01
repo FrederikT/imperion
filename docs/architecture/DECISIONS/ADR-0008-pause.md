@@ -15,8 +15,9 @@ zustimmen, nach Ablauf darf jeder weiterklicken. Während der Pause dürfen wede
 - **Ein einziger Schutz:** Während der Pause lehnt die Engine jede Spielaktion mit `action.paused` ab, außer
   `VoteResume`; `ApplySystem` lehnt `ForceEndTurn` und `ResolveDefense` ab.
 - **Operationen:**
-  - `PauseGame(Until, RequestedBy)` – Systemaktion (ADR-0007), weil sie Serverzeit und die eingesammelte Zustimmung
-    trägt. Abweichend von ADR-0007 nennt sie den beantragenden Sitz (nur für Anzeige und Protokoll).
+  - `PauseGame(Until, RequestedBy)` – Systemaktion (ADR-0007), weil sie die Serverzeit trägt; die Zustimmung prüft
+    der Server vor dem Einreichen. Abweichend von ADR-0007 nennt sie den beantragenden Sitz (nur für Anzeige und
+    Protokoll) und trägt einen Zeitpunkt als Wert (die Engine liest weiterhin keine Uhr).
   - `VoteResume` – Client-Aktion (Weg über Token, Sitzprüfung, Idempotenz wie jede Aktion). Haben alle aktiven
     Menschen gestimmt, hebt die Engine die Pause im selben Übergang auf.
   - `ResumeGame(Now)` – Systemaktion für „Weiter“ nach Ablauf. Ausgelöst **nur** durch die Hub-Methode `ResumeGame`
@@ -34,8 +35,13 @@ zustimmen, nach Ablauf darf jeder weiterklicken. Während der Pause dürfen wede
     festgelegt (alle verbundenen aktiven Menschen).
   - `ResumeGame(gameId)` – „Weiter“ nach Ablauf.
   - Vorzeitiges Weiter: Aktion `voteResume` über `SubmitAction`.
-  - Pushes: `PauseRequested` (auch bei jeder Zusage), `PauseRequestEnded` (gestartet, abgelehnt, verfallen); Beginn,
-    Stimmen und Ende kommen als `StateChanged` mit `GamePaused`, `ResumeVoted`, `GameResumed`.
+  - Pushes: `PauseRequested` (auch bei jeder Zusage), `PauseRequestEnded` (gestartet, abgelehnt, verfallen,
+    fehlgeschlagen); Beginn, Stimmen und Ende kommen als `StateChanged` mit `GamePaused`, `ResumeVoted`, `GameResumed`.
+  - Fehler: `pause.invalidDuration`, `pause.requestPending`, `pause.noRequest` (Antwort ohne passende Anfrage),
+    `pause.cooldown`, `pause.hotseat`, `pause.notVoter`; aus der Engine `action.alreadyPaused` (Antrag während der Pause),
+    `action.notPaused`, `action.pauseNotOver` („Weiter“ vor Ablauf), `action.gameOver`.
+- **Asymmetrie (bewusst, `VORSCHLAG`):** Den Beginn bestätigen nur verbundene Menschen, das vorzeitige Weiter alle aktiven
+  Menschen. Wer getrennt ist, kann nicht abstimmen; solange jemand fehlt, endet die Pause erst nach Ablauf mit „Weiter“.
 - **Server:** `AiDriver`, `AbsenceWatcher` und `DefenseTimer` handeln während der Pause nicht; eine laufende Vertretung
   endet mit Pausenbeginn (GR-P-02). Nach dem Weiter startet der Broadcast die Fristen neu (volle Dauer).
 - **Begriff:** „Pause“ meint hier die Spielpause (`GameState.Pause`), nicht die KI-Wartezeit zwischen Aktionen

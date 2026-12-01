@@ -1,6 +1,6 @@
 # Antworten des Projektinhabers vom 01.12.2026
 
-Unverändert abgelegt. Die Fragen stellte der Agent nach PR #62.
+Antworten des Projektinhabers wörtlich; Fragen und Umsetzung sind Texte des Agenten und als solche gekennzeichnet. Die Fragen stellte der Agent nach PR #62.
 
 ## Fragen (Kurzfassung)
 
