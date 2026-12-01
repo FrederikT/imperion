@@ -64,7 +64,8 @@ internal static class PlacementRules
 
         if (state.Phase == GamePhase.InitialPlacement)
         {
-            // GR-G-05: reihum weiter beim nächsten Spieler mit Restkontingent.
+            // GR-G-05: reihum weiter beim nächsten Spieler mit Restkontingent. GR-S-11: Setzschritt normal beendet.
+            next = next with { Players = next.Players.SetItem(playerId, next.Players[playerId] with { StalledTurns = 0 }) };
             var advanced = BeginInitialPlacement(map, next, fromIndex: next.TurnIndex + 1);
             events.AddRange(advanced.Events);
             return Success(advanced.State, events);
@@ -95,7 +96,9 @@ internal static class PlacementRules
             }
         }
 
-        var started = StartTurn(map, state with { PlacementQuota = 0 }, turnIndex: 0, turn: 1);
+        // GR-S-12: Wer in der Setzrunde aufgegeben hat, beginnt Zug 1 nicht.
+        var first = Enumerable.Range(0, count).First(i => StallRules.IsActive(state.Players[state.TurnOrder[i]]));
+        var started = StartTurn(map, state with { PlacementQuota = 0 }, turnIndex: first, turn: 1);
         return (started.State, [new InitialPlacementCompleted(), .. started.Events]);
     }
 

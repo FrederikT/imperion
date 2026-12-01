@@ -57,7 +57,10 @@ public sealed record PendingOccupation(string From, string To, int MinArmies, in
 /// <param name="ArmiesToPlace">Noch zu setzende Einheiten: in der initialen Setzrunde der Rest des Startkontingents,
 /// im Zug die noch nicht gesetzten Verstärkungen.</param>
 /// <param name="Eliminated">GR-S-01: ohne Länder ausgeschieden; bleibt in <see cref="GameState.TurnOrder"/>, wird aber übersprungen.</param>
-public sealed record PlayerState(int Id, SeatKind Kind, int ColorId, int StartingArmies, int ArmiesToPlace, bool Eliminated = false);
+/// <param name="StalledTurns">GR-S-11: Zwangszugende in Folge; ein normal beendeter Zug oder Setzschritt setzt auf 0.</param>
+/// <param name="Resigned">GR-S-12: aufgegeben; wird übersprungen, Länder bleiben als passive Armee stehen.</param>
+public sealed record PlayerState(
+    int Id, SeatKind Kind, int ColorId, int StartingArmies, int ArmiesToPlace, bool Eliminated = false, int StalledTurns = 0, bool Resigned = false);
 
 /// <summary>
 /// GR-S-08: Mission eines Sitzes (ID aus der Karte). <paramref name="Fallback"/>: Ersatzauftrag nach GR-S-05 gilt.

@@ -63,6 +63,12 @@ public sealed record TurnEnded(int PlayerId, int Turn) : GameEvent;
 /// <summary>GR-S-01: Spieler ohne Länder ist ausgeschieden.</summary>
 public sealed record PlayerEliminated(int PlayerId, int EliminatedBy) : GameEvent;
 
+/// <summary>GR-S-11: Der Server hat den Zug des hängenden KI-Sitzes beendet (<paramref name="StalledTurns"/>. Mal in Folge).</summary>
+public sealed record TurnForceEnded(int PlayerId, int Turn, int StalledTurns) : GameEvent;
+
+/// <summary>GR-S-12: Der Sitz hat aufgegeben.</summary>
+public sealed record PlayerResigned(int PlayerId) : GameEvent;
+
 /// <summary>GR-S-02: Partie gewonnen.</summary>
 public sealed record GameWon(int PlayerId, int Turn) : GameEvent;
 
