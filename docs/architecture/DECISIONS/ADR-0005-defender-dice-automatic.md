@@ -26,5 +26,7 @@ Der Projektinhaber verlangt zusätzlich, dass später manuelle Wahl und untersch
 
 ## Nachtrag (30.11.2026, E-28)
 Der Projektinhaber hat die manuelle Verteidigerwahl für Online-Partien beschlossen: 30 s Zeitlimit, danach automatisch
-das Maximum; im Hotseat bleibt es automatisch. Damit gilt die Konsequenz „ein Angriff ist eine einzige Aktion“ online
-nicht mehr. Die Zwischenphase und ihre Umsetzung beschreibt ein Nachtrag mit Schritt 14.4.
+das Maximum; im Hotseat bleibt es automatisch (GR-A-08). Damit gilt die Konsequenz „ein Angriff ist eine einzige
+Aktion“ online nicht mehr: Der Angriff eines Menschen auf einen Menschen öffnet eine Zwischenphase, in der nur der
+Verteidiger seine Würfelzahl wählt; erst danach wird gewürfelt. Das Zeitlimit löst der Server mit einer Systemaktion aus
+(ADR-0007), die Uhr kennt die Engine nicht. Umsetzung: Schritt 14.4.

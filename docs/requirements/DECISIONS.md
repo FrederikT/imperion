@@ -27,7 +27,7 @@
 |---|---|---|---|---|
 | E-1 | Regelwerk | **ENTSCHIEDEN** (13./14.11.2026) | Legacy-Regeln sind Referenz, aber ohne deren Fehler und Lücken. Fehlendes nach klassischem Risiko ergänzen (Verstärkung, Kontinentboni, Karten, Siegbedingung, vollständige Phasen). Ziel zuerst: **vollständig spielbarer Classic-Modus mit Weltherrschaft**. Missionsdaten bleiben für einen späteren Missionsmodus erhalten. Abweichungen zu Legacy (`GAME_RULES.md` §9) und Classic (§10) dokumentieren | M1 (Schritte 7.1 … 7.9), Missionsmodus M2 |
 | E-2 | Verstärkung | **ENTSCHIEDEN** (14.11.2026) | `max(3, ⌊eigene Länder / 3⌋)` + Kontinentboni aus den Stammdaten (5/2/5/3/7/2, geprüft durch MD-2) | Schritt 7.2 (GR-V-01, GR-V-02) |
-| E-3 | Truppenbewegung | **ENTSCHIEDEN** (14.11.2026) | Eine freiwillige Bewegung am Zugende zwischen zwei eigenen Ländern über eine **durchgehend verbundene Kette eigener Länder**; im Ausgangsland bleibt mindestens 1 Einheit. Weitere Varianten über austauschbare Bewegungsregel, zunächst nicht implementiert | Schritt 7.4 (GR-B-01 … GR-B-03) |
+| E-3 | Truppenbewegung | **ENTSCHIEDEN** (14.11.2026) | Eine freiwillige Bewegung am Zugende zwischen zwei eigenen Ländern über eine **durchgehend verbundene Kette eigener Länder**; im Ausgangsland bleibt mindestens 1 Einheit. Weitere Varianten über austauschbare Bewegungsregel; „Nachbarland“ und Legacy-Einzelschritte seit 14.1 wählbar (E-29) | Schritt 7.4, 14.1 (GR-B-01 … GR-B-03) |
 | E-4 | Karten | **ENTSCHIEDEN** (14.11.2026) | Zunächst ohne Joker (fehlen in den Daten). Klassische Kombinationen, **partieweit steigende Tauschwerte 4, 6, 8, 10, 12, 15, danach jeweils +5**. Karte bei Eroberung, Tauschpflicht bei zu vielen Karten, +2 für ein eigenes Land einer getauschten Karte (klassisch vorgesehen). Joker später ohne Umbau ergänzbar | Schritt 7.6 (GR-K-01 … GR-K-05, GR-V-03, GR-A-07) |
 | E-5 | 2 Spieler | **ENTSCHIEDEN** (14.11.2026) | Legacy-Variante: 40 Starteinheiten je Spieler, keine neutrale Armee; bewusst als Abweichung vom Classic dokumentiert (KL-03). Architektur erlaubt später eine Zwei-Spieler-Regel mit neutraler Armee | Schritt 7.1 (GR-G-04, GR-G-06) |
 | E-6 | Verteidigerwürfel | **ENTSCHIEDEN** (14.11.2026) | Standard: automatisch die maximal erlaubte Zahl, `min(2, Einheiten)`. Entscheidet die Engine über die Verteidigungsstrategie, **nie der angreifende Client**. Strategie erweiterbar (manuelle Wahl, KI-Strategien) | Schritt 7.3 (GR-A-03, ADR-0005) |
@@ -52,9 +52,9 @@
 | E-25 | Festhängender KI-Sitz | **ENTSCHIEDEN** (30.11.2026, Einzelheiten 01.12.2026) | Kommt ein KI-Sitz in seinem Zug nicht weiter, beendet der Server den Zug automatisch. Bei „kontinuierlichem Festhängen über mehr als 3 Runden“ gibt der Sitz auf. „Runde“ = ein eigener Zug des Sitzes, in der Startaufstellung jeder Setzschritt (01.12.2026); gezählt werden aufeinanderfolgende Züge mit Festhängen, beim 4. gibt der Sitz auf. Auslegung (`VORSCHLAG`): Vertretungen abwesender Menschen (F-55) behalten ihren eigenen Ablauf und geben nie auf | Schritt 14.2, GR-S-11 … GR-S-13 |
 | E-26 | Mission 9 mit neutraler Armee | **ENTSCHIEDEN** (30.11.2026) | Wird nicht vergeben, wie bei 2 Spielern ohne Neutrale (E-16) | bereits umgesetzt (GR-S-08, `NeutralArmyTests`) |
 | E-27 | axe-core | **ENTSCHIEDEN** (30.11.2026) | `@axe-core/playwright` darf als Testabhängigkeit in `e2e/` aufgenommen werden | Schritt 14.3 |
-| E-28 | Manuelle Verteidigerwahl | **ENTSCHIEDEN** (30.11., ergänzt 01.12.2026) | In Online-Partien **immer**: Der Verteidiger wählt 1 oder 2 Würfel, Zeitlimit 30 s, danach automatisch das Maximum (E-6). Beide würfeln erst nach der Wahl; der Verteidiger sieht vorher nur, mit wie vielen Würfeln angegriffen wird. Auch bei getrennter Verbindung läuft das volle Zeitlimit; nach einem Serverneustart beginnt es von vorn. Im Hotseat bleibt die Wahl automatisch. Auslegung (`VORSCHLAG`): ebenso automatisch für KI-, neutrale und aufgebende Sitze und bei nur 1 Einheit im Zielland (keine echte Wahl) | Schritt 14.4, GR-A-03, GR-A-08, ADR-0005 |
-| E-29 | Mehrfaches Bewegen | **ENTSCHIEDEN** (01.12.2026) | Hasbro kennt nur eine Bewegung je Zug (KL-08); mehrfaches Bewegen ist eine Hausregel des Legacy-Projekts. Alle Varianten bleiben per Einstellung wählbar (seit 14.1); GAME_RULES nennt die Hausregel als Ausnahme | GR-B-01, GR-B-03 |
-| E-30 | Folgen einer Aufgabe | **ENTSCHIEDEN** (01.12.2026) | Länder und Einheiten bleiben als passive Armee stehen und können erobert werden; die Handkarten erhält, wer das letzte Land erobert (GR-K-05). Missionen „Farbe X vernichten“ auf die aufgebende Farbe bleiben Ziel. Ist nur noch ein Sitz aktiv, gewinnt er sofort | GR-S-12, GR-S-13 |
+| E-28 | Manuelle Verteidigerwahl | **ENTSCHIEDEN** (30.11., ergänzt 01.12.2026) | In Online-Partien **immer**: Der Verteidiger wählt 1 oder 2 Würfel, Zeitlimit 30 s, danach automatisch das Maximum (E-6). Beide würfeln erst nach der Wahl. Auslegung (`VORSCHLAG`): Der Verteidiger sieht vorher, mit wie vielen Würfeln angegriffen wird (nicht das Ergebnis). Auch bei getrennter Verbindung läuft das volle Zeitlimit; nach einem Serverneustart beginnt es von vorn. Im Hotseat bleibt die Wahl automatisch. Auslegung (`VORSCHLAG`): ebenso automatisch für KI-, neutrale und aufgebende Sitze und bei nur 1 Einheit im Zielland (keine echte Wahl) | Schritt 14.4, GR-A-03, GR-A-08, ADR-0005 |
+| E-29 | Mehrfaches Bewegen | **ENTSCHIEDEN** (01.12.2026) | „Dann sollte beides möglich sein und per Einstellung umschaltbar sein“: Alle Varianten bleiben per Einstellung wählbar (seit 14.1); GAME_RULES nennt mehrfaches Bewegen als Hausregel des Legacy-Projekts. Grundlage ist die Einschätzung aus KL-08, dass die Classic-Ausgaben nur eine Bewegung je Zug kennen (nicht gegen einen Originaltext geprüft) | GR-B-01, GR-B-03 |
+| E-30 | Folgen einer Aufgabe | **ENTSCHIEDEN** (01.12.2026) | Länder und Einheiten bleiben als passive Armee stehen und können erobert werden; die Handkarten erhält, wer das letzte Land erobert (GR-K-05). Missionen „Farbe X vernichten“ auf die aufgebende Farbe bleiben Ziel. Ist nur noch ein Mensch übrig, gewinnt er sofort. Auslegung (`VORSCHLAG`): gemeint ist „nur noch ein Sitz aktiv“ (nicht ausgeschieden, nicht aufgegeben), geprüft nach einer Aufgabe, auch im Missionsmodus | GR-S-12, GR-S-13 |
 | E-31 | Zwangszugende | **ENTSCHIEDEN** (01.12.2026) | Nicht gesetzte Einheiten werden beim Zwangszugende automatisch gesetzt. Auslegung (`VORSCHLAG`): reihum je 1 auf die eigenen Länder in ID-Reihenfolge; ein offener Kartentausch entfällt (Karten bleiben); ein offenes Nachrücken bleibt bei der Mindestzahl | GR-S-11 |
 
 ## Begründungen und Anmerkungen
@@ -68,7 +68,7 @@ Die Bonuswerte der Stammdaten entsprechen dem klassischen Brett.
 
 **E-3.** Der Projektinhaber hat die Variante „verbundene Kette“ gewählt. Sie entspricht neueren Classic-Ausgaben;
 ältere Ausgaben erlauben nur den Zug in ein Nachbarland (KL-08). Der frühere Vorschlag `AdjacentOnce` ist damit
-ersetzt und bleibt nur als mögliche spätere Variante im Modell.
+ersetzt und bleibt Standard; `AdjacentOnce` und `Unlimited` sind seit Schritt 14.1 als Optionen wählbar.
 
 **E-4.** Der frühere Vorschlag „feste Werte“ ist ersetzt. Steigende Werte sind partieweit (ein gemeinsamer
 Zähler für alle Spieler). Die Tauschpflicht gilt ab 5 Handkarten zu Beginn der Verstärkung und nach einer
@@ -117,8 +117,9 @@ Spalte „Stand“ enthält Empfehlungen des Agenten, keine Entscheidungen):
 | Regeltexte, Verweis auf die Hasbro-Anleitung | Text der Anleitung | nicht übernommen; Regelseite neu formuliert |
 | Spielmechanik (Länder, Kontinente, Würfel, Karten) | Spielregeln als solche sind nicht urheberrechtlich geschützt | unkritisch |
 
-**E-25.** „Hängt“ heißt: Die KI-Aktion wird abgelehnt, die Schutzgrenze an Aktionen je Zug greift oder die KI wirft
-einen Fehler (`AiStalledReasons`). Bisher blieb die Partie stehen und meldete das nur.
+**E-25.** „Hängt“ heißt: Die KI-Aktion und die Ersatzaktion des Treibers (`AiDriver.FallbackAction`, Review #33)
+werden abgelehnt, die Schutzgrenze an Aktionen greift oder die KI wirft einen Fehler (`AiStalledReasons`). Bisher blieb
+die Partie dann stehen und meldete das nur (Issue #34).
 
 **E-31.** Der Projektinhaber hat bewusst „setzen“ statt „verfallen“ gewählt. Dadurch kann ein hängender Sitz im
 Missionsmodus durch das automatische Setzen seine Mission erfüllen; das wird wie jede andere Aktion geprüft (GR-S-08).

@@ -38,9 +38,8 @@ Unverändert abgelegt. Die Fragen stellte der Agent nach PR #62.
 ## Umsetzung
 
 - Legacy-Code: AGENTS.md §1.2 und E-23 präzisiert.
-- A: Hasbro-Ausgaben kennen nur **eine** Bewegung (je nach Ausgabe in ein Nachbarland oder über verbundene eigene Länder,
-  KL-08); mehrfaches Bewegen ist eine Hausregel des Legacy-Projekts. Alle drei Varianten sind seit #57 per Einstellung
-  wählbar. E-29 entschieden: Regeltext nennt die Hausregel als Ausnahme.
-- D: Hasbro kennt keine Aufgabe; für ausgeschiedene Spieler gilt dort der Ersatzauftrag nur, wenn ein anderer die Farbe
-  vernichtet (GR-S-05). Damit gilt a.
-- B, C, E, F: E-30, E-31. G … J: E-28 ergänzt.
+- A: Laut Einschätzung in KL-08 (nicht gegen einen Originaltext geprüft) kennen die Classic-Ausgaben nur **eine**
+  Bewegung (je nach Ausgabe in ein Nachbarland oder über verbundene eigene Länder); mehrfaches Bewegen ist eine Hausregel
+  des Legacy-Projekts. Alle drei Varianten sind seit #57 per Einstellung wählbar: E-29.
+- D: Eine Regel zur Aufgabe ist aus den Classic-Regeln nicht bekannt (ebenfalls ungeprüft). Damit gilt a.
+- B: E-31. C, D, E: E-30. F: E-25. G … J: E-28.

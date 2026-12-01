@@ -9,10 +9,11 @@
 ## 1. Grundsätze
 
 1. **Legacy bleibt unverändert.** Das Repo `pbDS2h17a/VPR` und der lokale Ordner `../VPR` werden nur gelesen.
-2. **Kein Copy-paste von Legacy-Code.** Java-Quellen werden nicht kopiert oder Zeile für Zeile übersetzt, weil ihre
-   Qualität gering ist. Inhalte (Regeln, Daten, Texte), Design und Grafiken des Legacy-Projekts dürfen verwendet werden;
-   die Ersteller haben zugestimmt (E-23). Ausgenommen ist alles, was Rechte von Hasbro („Risiko“) berührt; diese sind
-   nicht geprüft. Referenz bleiben `docs/analysis/*` und die Kartendaten. Legacy-Dateien werden immer aus dem Git-Objekt gelesen
+2. **Kein Copy-paste von Legacy-Code.** Java-Quellen werden nicht einfach kopiert, weil ihre Qualität gering ist.
+   Inhalte (Regeln, Daten, Texte), Design und Grafiken des Legacy-Projekts dürfen verwendet werden; die Ersteller haben
+   zugestimmt (E-23). Ausgenommen ist alles, was Rechte von Hasbro („Risiko“) berührt; diese sind nicht geprüft. Was
+   übernommen wird, muss den Regeln dieser Datei genügen (Engine, Tests, Stil). Referenz bleiben `docs/analysis/*` und
+   die Kartendaten. Legacy-Dateien werden immer aus dem Git-Objekt gelesen
    (`git -C ../VPR show 05d1969f:<pfad>`), nie aus dem Arbeitsverzeichnis (Windows-`autocrlf` verändert
    dort die Zeilenenden und damit die Hashes).
 3. **Keine Secrets.** Keine Zugangsdaten, Tokens oder Verbindungszeichenfolgen mit Passwort im Repo.
