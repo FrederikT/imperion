@@ -1,8 +1,7 @@
 # Spielregeln
 
 > **Status: FREIGEGEBEN** auf Basis der Entscheidungen E-1 … E-16 (vom Projektinhaber entschieden am 14. und
-> 15.11.2026), E-21 (16.11.2026) und E-23 … E-32 (30.11./01.12.2026), `DECISIONS.md`. Mit `VORSCHLAG` markierte Einzelheiten (§8a) warten
-> auf Bestätigung. Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
+> 15.11.2026), E-21 (16.11.2026) und E-23 … E-32 (30.11./01.12.2026), `DECISIONS.md`. Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
 > nur der Standard implementiert (`GAME_MODES.md`). Änderungen an dieser Datei brauchen eine Freigabe des
 > Projektinhabers (AGENTS.md §4).
 >
@@ -108,12 +107,12 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 
 | Regel | Inhalt |
 |---|---|
-| GR-P-01 | Ein aktiver Mensch (nicht ausgeschieden, nicht aufgegeben) kann eine Pause von 5, 15, 30 oder 60 Minuten beantragen. Sie beginnt, wenn alle beim Antrag verbundenen aktiven Menschen zustimmen; der Antragsteller zählt als zustimmend (`VORSCHLAG`). Die Anfrage verfällt nach 30 s (`VORSCHLAG`); nach einer Ablehnung kann derselbe Spieler 5 Minuten lang keine neue stellen (`VORSCHLAG`). Keine Obergrenze für Anzahl oder Gesamtdauer (`VORSCHLAG`) |
-| GR-P-02 | Während der Pause ist keine Spielaktion möglich; KI-Sitze ziehen nicht, das Zeitlimit der Verteidigung (GR-A-08) ruht. Eine laufende KI-Vertretung (F-55, GR-S-07) endet mit dem Pausenbeginn, eine Wartezeit darauf wird abgebrochen. Chat bleibt möglich (`VORSCHLAG`) |
-| GR-P-03 | Vor Ablauf der Dauer endet die Pause nur, wenn alle aktiven menschlichen Sitze zustimmen, auch nicht verbundene (`VORSCHLAG` zu „alle“: Ausgeschiedene und Aufgebende zählen nicht). Ist jemand getrennt, kann er nicht abstimmen; die Pause endet dann erst nach Ablauf (GR-P-04) |
+| GR-P-01 | Ein aktiver Mensch (nicht ausgeschieden, nicht aufgegeben) kann eine Pause von 5, 15, 30 oder 60 Minuten beantragen. Sie beginnt, wenn alle beim Antrag verbundenen aktiven Menschen zustimmen; der Antragsteller zählt als zustimmend. Die Anfrage verfällt nach 30 s; nach einer Ablehnung kann derselbe Spieler 5 Minuten lang keine neue stellen. Keine Obergrenze für Anzahl oder Gesamtdauer |
+| GR-P-02 | Während der Pause ist keine Spielaktion möglich; KI-Sitze ziehen nicht, das Zeitlimit der Verteidigung (GR-A-08) ruht. Eine laufende KI-Vertretung (F-55, GR-S-07) endet mit dem Pausenbeginn, eine Wartezeit darauf wird abgebrochen. Chat bleibt möglich |
+| GR-P-03 | Vor Ablauf der Dauer endet die Pause nur, wenn alle aktiven menschlichen Sitze zustimmen, auch nicht verbundene (Ausgeschiedene und Aufgebende zählen nicht). Ist jemand getrennt, kann er nicht abstimmen; die Pause endet dann erst nach Ablauf (GR-P-04) |
 | GR-P-04 | Nach Ablauf der Dauer endet die Pause nicht von selbst; jeder aktive Mensch der Partie kann sie mit „Weiter“ beenden |
-| GR-P-05 | Nach dem Ende der Pause beginnen alle Fristen neu (KI-Vertretung, Verteidigung) (`VORSCHLAG`) |
-| GR-P-06 | Im Hotseat (ein Gerät hält alle Sitze) gibt es keine Pause, weil dort keine Fristen laufen; erkannt daran, dass die anfragende Verbindung mehr als einen menschlichen Sitz hält (`VORSCHLAG`) |
+| GR-P-05 | Nach dem Ende der Pause beginnen alle Fristen neu (KI-Vertretung, Verteidigung) |
+| GR-P-06 | Im Hotseat (ein Gerät hält alle Sitze) gibt es keine Pause, weil dort keine Fristen laufen; erkannt daran, dass die anfragende Verbindung mehr als einen menschlichen Sitz hält |
 
 ## 9. Abweichungen vom Legacy-Ist-Stand (AB)
 

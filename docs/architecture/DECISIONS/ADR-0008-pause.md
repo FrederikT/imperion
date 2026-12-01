@@ -1,6 +1,6 @@
 # ADR-0008: Pause als Zustand der Engine
 
-- Status: Angenommen (E-32, 01.12.2026; Einzelheiten als `VORSCHLAG` in GR-P-01 … GR-P-06)
+- Status: Angenommen (E-32, 01.12.2026; Einzelheiten in GR-P-01 … GR-P-06 bestätigt)
 - Datum: 2026-12-01
 
 ## Kontext
@@ -40,7 +40,7 @@ zustimmen, nach Ablauf darf jeder weiterklicken. Während der Pause dürfen wede
   - Fehler: `pause.invalidDuration`, `pause.requestPending`, `pause.noRequest` (Antwort ohne passende Anfrage),
     `pause.cooldown`, `pause.hotseat`, `pause.notVoter`; aus der Engine `action.alreadyPaused` (Antrag während der Pause),
     `action.notPaused`, `action.pauseNotOver` („Weiter“ vor Ablauf), `action.gameOver`.
-- **Asymmetrie (bewusst, `VORSCHLAG`):** Den Beginn bestätigen nur verbundene Menschen, das vorzeitige Weiter alle aktiven
+- **Asymmetrie (bewusst, bestätigt):** Den Beginn bestätigen nur verbundene Menschen, das vorzeitige Weiter alle aktiven
   Menschen. Wer getrennt ist, kann nicht abstimmen; solange jemand fehlt, endet die Pause erst nach Ablauf mit „Weiter“.
 - **Server:** `AiDriver`, `AbsenceWatcher` und `DefenseTimer` handeln während der Pause nicht; eine laufende Vertretung
   endet mit Pausenbeginn (GR-P-02). Nach dem Weiter startet der Broadcast die Fristen neu (volle Dauer).

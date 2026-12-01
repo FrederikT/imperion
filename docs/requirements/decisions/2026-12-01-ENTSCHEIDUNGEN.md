@@ -73,3 +73,14 @@ vorzeitiges Ende nur mit Zustimmung aller menschlichen Sitze). Wörtliche Antwor
 
 Umsetzung: E-32, GR-P-01 … GR-P-06.
 
+## Nachtrag 3 (01.12.2026): Einzelheiten der Pause
+
+Frage (Zusammenfassung des Agenten): Passen die als VORSCHLAG markierten Einzelheiten (30 s Verfall, 5 min Sperre nach
+Ablehnung; nur aktive Menschen; vorzeitiges Weiter mit allen aktiven Menschen, auch getrennten; keine Obergrenze)?
+
+> Das mit dem Vorschlag ist so bestätigt für die Pausen. Bitte so implementieren.
+
+Einordnung (Agent): Die Antwort bezieht sich auf alle als `VORSCHLAG` markierten Pause-Einzelheiten aus GR-P-01 …
+GR-P-06, also zusätzlich zu den oben genannten: Antragsteller zählt als zustimmend, Chat bleibt in der Pause möglich,
+Fristen beginnen nach dem Weiter neu, Hotseat-Erkennung über mehr als einen Menschensitz je Verbindung, Beginn nur mit
+den verbundenen aktiven Menschen.
