@@ -314,6 +314,7 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
     {
         var attached = connections.Get(Context.ConnectionId);
         connections.Detach(Context.ConnectionId);
+        broadcaster.Forget(Context.ConnectionId); // Ausgangswarteschlange freigeben (Issue #60)
         if (attached is { } a)
         {
             absence.Watch(a.GameId); // wer am Zug ist und geht, wird nach der Wartezeit vertreten (F-55)
