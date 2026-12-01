@@ -117,7 +117,7 @@ public sealed class TurnTimerTests : IAsyncDisposable
 
         var (seat, version) = (session.State.CurrentPlayer, session.State.Version);
         // Die letzte Bewertung kann noch laufen, wenn die Uhr vorrückt: in Schritten vorstellen statt einmal um 2 min
-        for (var i = 0; i < 12 && session.State.Version == version; i++)
+        for (var i = 0; i < 60 && session.State.Version == version; i++) // bis 15 min Spielzeit, endet beim Zugende
         {
             _clock.Advance(TimeSpan.FromSeconds(15));
             await Task.Delay(50);
