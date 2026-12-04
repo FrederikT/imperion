@@ -12,7 +12,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LobbyClient, LobbySeat, lobbyErrorText } from '../core/lobby-client';
 import { MapData, MapDataService } from '../core/map-data';
-import { GameOptions } from '../core/protocol';
+import { GameOptions, MAP_NAMES, MapId } from '../core/protocol';
 import { onColor, playerColor } from '../core/theme';
 import { TokenStore } from '../core/token-store';
 import { playerSymbol } from '../map/world-map';
@@ -125,6 +125,9 @@ export class LobbyPage implements OnInit {
   readonly sendChat = (text: string) => this.client.sendChat(text);
   /** F-60: wählbare Zeit je Zug in Minuten (0 = aus), wie RuleSet.TurnTimeLimits. */
   readonly turnLimits = [0, 2, 5, 10] as const;
+  /** Wählbare Karten (ADR-0009). */
+  readonly mapChoices = Object.entries(MAP_NAMES) as [MapId, string][];
+  readonly mapName = (id: MapId | undefined): string => MAP_NAMES[id ?? 'classic'] ?? id ?? '';
 
   toggleReady = () => this.run(() => this.client.setReady(!this.me()?.ready));
   /** Abgelehnte Farbwahl: Auswahl auf den Stand der Lobby zurücksetzen (Review #48). */

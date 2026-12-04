@@ -119,8 +119,14 @@ export type TwoPlayerRule = 'noNeutral' | 'neutralArmy';
 /** Bewegung am Zugende (GR-B-01, E-3). */
 export type FortifyRule = 'connectedOnce' | 'adjacentOnce' | 'unlimited';
 
+/** Wählbare Karten (ADR-0009); `classic` heißt in der Oberfläche „Modern“. */
+export type MapId = 'classic' | 'antike';
+export const MAP_NAMES: Record<MapId, string> = { classic: 'Modern', antike: 'Antike' };
+
 /** Im Setup wählbare Regeloptionen (E-12). */
 export interface GameOptions {
+  /** Karte (ADR-0009); fehlend = `classic`. */
+  map?: MapId;
   victory: VictoryRule;
   cardValues: CardValueRule;
   jokers: JokerRule;

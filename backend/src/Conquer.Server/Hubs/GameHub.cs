@@ -87,7 +87,8 @@ public sealed record GameOptionsDto(
     CardValueRule CardValues = CardValueRule.Escalating,
     JokerRule Jokers = JokerRule.None,
     TwoPlayerRule TwoPlayer = TwoPlayerRule.NoNeutral,
-    FortifyRule Fortify = FortifyRule.ConnectedOnce)
+    FortifyRule Fortify = FortifyRule.ConnectedOnce,
+    string Map = "classic")
 {
     public RuleSet ToRuleSet() => RuleSet.Classic with
     {
@@ -192,8 +193,9 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
         }
 
         var seats = request.Seats.IsDefault ? [] : request.Seats;
+        var gameOptions = request.Options ?? new GameOptionsDto();
         var created = await games.CreateGameAsync([.. seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId))],
-            rules: (request.Options ?? new GameOptionsDto()).ToRuleSet(), seed: request.Seed, cancellationToken: Context.ConnectionAborted).ConfigureAwait(false);
+            rules: gameOptions.ToRuleSet(), seed: request.Seed, mapId: gameOptions.Map ?? string.Empty, cancellationToken: Context.ConnectionAborted).ConfigureAwait(false);
         if (!created.IsSuccess)
         {
             return new CreateGameResponse(false, Guid.Empty, [], created.Error!.Code, created.Error.Message);

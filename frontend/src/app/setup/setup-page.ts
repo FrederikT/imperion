@@ -10,7 +10,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
-import { GameOptions, SeatKind, SeatRequest } from '../core/protocol';
+import { GameOptions, MAP_NAMES, MapId, SeatKind, SeatRequest } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { APP_NAME } from '../core/app-name';
 import { onColor, playerColor } from '../core/theme';
@@ -84,6 +84,7 @@ export class SetupPage {
   ]);
   /** Regeloptionen (E-12); Standard wie M1. */
   readonly options = signal<GameOptions>({
+    map: 'classic',
     victory: 'worldDomination',
     cardValues: 'escalating',
     jokers: 'none',
@@ -124,6 +125,8 @@ export class SetupPage {
   }
 
   readonly colorIds = [1, 2, 3, 4, 5, 6];
+  /** Wählbare Karten (ADR-0009). */
+  readonly mapChoices = Object.entries(MAP_NAMES) as [MapId, string][];
 
   update(index: number, patch: Partial<SeatForm>): void {
     this.seats.update((list) => list.map((s, i) => (i === index ? { ...s, ...patch } : s)));

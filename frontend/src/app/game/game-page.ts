@@ -188,10 +188,6 @@ export class GamePage implements OnInit, OnDestroy {
       return;
     }
     try {
-      this.mapData.set(await this.maps.load());
-      if (this.destroyed) {
-        return;
-      }
       const tokens = this.tokens.load(this.id());
       if (tokens.length === 0) {
         this.loadError.set('Für diese Partie liegen auf diesem Gerät keine Zugangsdaten vor.');
@@ -204,6 +200,12 @@ export class GamePage implements OnInit, OnDestroy {
             ? 'Partie nicht gefunden.'
             : 'Kein Zugriff auf diese Partie.',
         );
+        return;
+      }
+      // Die Partie bestimmt die Karte (ADR-0009)
+      const data = await this.maps.load(attached.view?.mapId);
+      if (!this.destroyed) {
+        this.mapData.set(data);
       }
     } catch {
       this.loadError.set('Keine Verbindung zum Server.');

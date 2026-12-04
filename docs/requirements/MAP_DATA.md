@@ -17,6 +17,7 @@
   `python -I tools/map-data/generate-geometry.py <ne_10m_admin_1_states_provinces.geojson> classic [--png vorschau.ppm]`,
   danach `python -I tools/map-data/build-map.py`. Das Skript meldet Landgrenzen, die nicht in der Logik stehen; dann
   die Zuordnung anpassen.
+- Die antike Karte (`data/maps/antike/map.json`) entsteht aus denselben Skripten, siehe §5.
 - Die Legacy-Umrisse aus `stammdaten4.csv` (Lizenzstatus PRÜFEN, ASSET_INVENTORY A-38) liegen nur noch in der
   Analyse-JSON; `build-map.py` braucht sie für die Transformation (`derivedMapGroupTransform`), übernimmt sie aber nicht.
 
@@ -81,8 +82,26 @@ Missionen werden **strukturiert** abgelegt (Typ + Parameter), der Legacy-Text bl
 | MD-8 | Jede Länder-ID hat Geometrie und Label-Position |
 | MD-9 | 24 Seewege (die 17 der Legacy-Karte und 7 neue), jeder entspricht einer Kante |
 
+Die Invarianten MD-1 … MD-9 gelten für `classic` („Modern“). Für `antike` siehe §5.
+
 ## 4. Stabile IDs
 
 Lesbare englische Slugs (`alaska`, `north-africa`, …) als Schlüssel. Die numerische Legacy-ID bleibt als
 `legacyId` erhalten, damit Bezüge zur Analyse nachvollziehbar sind. Die Index-Kopplung „ID − 1 = Array-Index“
 (T-6) entfällt.
+
+## 5. Antike Karte (`antike`, VORSCHLAG, E-34)
+
+- Gebiete: `REGIONS["antike"]` in `generate-geometry.py`, Namen, Kontinente und Boni in `build-map.py`
+  (`ANTIKE_TERRITORIES`, `ANTIKE_BONUS`). Kontinent-IDs wie `classic`, daher gelten dieselben 15 Missionen.
+- Kanten = Landgrenzen aus der Geometrie plus die Seewege in `ANTIKE_SEA_ROUTES`; der Generator schreibt sie nach
+  `tools/map-data/geometry/antike.json` (`edges`). Beringia – Hyperborea (über den Kartenrand) ist Kante ohne Linie.
+- Neu erzeugen: `python -I tools/map-data/generate-geometry.py <geojson> antike`, danach `build-map.py`.
+
+| # | Invariante (`antike`) |
+|---|---|
+| MA-1 | 42 Gebiete, 6 Kontinente mit 8/5/8/6/11/4 Gebieten |
+| MA-2 | Boni 5/3/5/3/7/2 |
+| MA-3 | Karten 14/14/14, eine je Gebiet (reihum in `legacyId`-Reihenfolge) |
+| MA-4 | Graph zusammenhängend, jeder gezeichnete Seeweg ist eine Kante |
+| MA-5 | Missionen identisch mit `classic` |

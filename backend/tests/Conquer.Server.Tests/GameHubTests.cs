@@ -28,6 +28,8 @@ public sealed class GameHubTests : IAsyncDisposable
         using var map = JsonDocument.Parse(await client.GetStringAsync(new Uri("/api/maps/classic", UriKind.Relative)));
         using var colors = JsonDocument.Parse(await client.GetStringAsync(new Uri("/api/themes/classic/colors", UriKind.Relative)));
         using var missing = await client.GetAsync(new Uri("/api/maps/atlantis", UriKind.Relative));
+        using var antike = JsonDocument.Parse(await client.GetStringAsync(new Uri("/api/maps/antike", UriKind.Relative)));
+        Assert.Equal("antike", antike.RootElement.GetProperty("id").GetString());
 
         Assert.Equal(42, map.RootElement.GetProperty("logic").GetProperty("territories").GetArrayLength());
         Assert.Equal(42, map.RootElement.GetProperty("geometry").GetProperty("territories").EnumerateObject().Count());
@@ -208,6 +210,23 @@ public sealed class GameHubTests : IAsyncDisposable
         Assert.Equal(JsonValueKind.Number, view.GetProperty("mission").GetProperty("missionId").ValueKind);
         Assert.Equal(JsonValueKind.Null, view.GetProperty("nextTradeValue").ValueKind);
         Assert.Equal(44, view.GetProperty("drawPileCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task CreateGame_UsesTheChosenMapAndRejectsUnknownOnes()
+    {
+        await using var c = await _factory.ConnectAsync();
+        var ok = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, seed = 3, options = new { map = "antike" } });
+        Assert.True(ok.GetProperty("ok").GetBoolean(), ok.ToString());
+        var tokens = ok.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!).ToArray();
+        var view = (await Hub.AttachAsync(c, ok.GetProperty("gameId").GetGuid(), tokens[0])).GetProperty("view");
+        Assert.Contains("antike", view.ToString());
+
+        foreach (var map in new[] { "atlantis", null })
+        {
+            var bad = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { map } });
+            Assert.Equal("game.unknownMap", bad.GetProperty("errorCode").GetString());
+        }
     }
 
     [Fact]
