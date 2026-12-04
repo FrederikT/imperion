@@ -117,4 +117,4 @@ Frage (Zusammenfassung des Agenten): Sollen zwei Randfälle wie bei den Verstär
 
 > Ja, genauso
 
-Einordnung (Agent): Beide Punkte sind bestätigt. Damit enthält E-33 keine offenen `VORSCHLAG`-Punkte mehr.
+Einordnung (Agent): Beide Punkte sind bestätigt. Damit enthält E-33 keine offenen `VORSCHLAG`-Punkte mehr. Die Pausenregel folgt aus E-32 und Nachtrag 3; sie wurde nicht eigens bestätigt.
