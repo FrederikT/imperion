@@ -46,7 +46,7 @@
   font-weight: 600;
 
   .phase-no {
-    color: #fff;
+    color: var(--on-magenta);
     background: var(--magenta);
     border-color: var(--magenta);
     box-shadow: 0 0 0 3px var(--magenta-soft);

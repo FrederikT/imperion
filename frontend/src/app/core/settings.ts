@@ -3,6 +3,9 @@ import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular
 /** Animationen: wie im Betriebssystem eingestellt (`prefers-reduced-motion`) oder immer reduziert. */
 export type MotionSetting = 'system' | 'reduce';
 
+/** Darstellung: wie im Betriebssystem (`prefers-color-scheme`), immer hell oder immer dunkel. */
+export type ThemeSetting = 'system' | 'light' | 'dark';
+
 /** Einstellungen dieses Geräts (F-36): Musik, Klänge, Lautstärke, Animationen. Sprache: nur Deutsch. */
 export interface Settings {
   music: boolean;
@@ -10,6 +13,7 @@ export interface Settings {
   /** 0 … 1 */
   volume: number;
   motion: MotionSetting;
+  theme: ThemeSetting;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -17,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sounds: true,
   volume: 0.4,
   motion: 'system',
+  theme: 'system',
 };
 
 const KEY = 'conquer.settings';
@@ -40,12 +45,14 @@ export function parseSettings(raw: string | null): Settings {
         ? Math.min(1, Math.max(0, s.volume))
         : DEFAULT_SETTINGS.volume,
     motion: s.motion === 'reduce' ? 'reduce' : 'system',
+    theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : 'system',
   };
 }
 
 /**
  * Hält die Einstellungen als Signal und speichert sie im `localStorage`. Setzt `data-motion="reduce"` am
- * Wurzelelement, damit die globalen Stile Animationen auch ohne Systemeinstellung abschalten.
+ * Wurzelelement, damit die globalen Stile Animationen auch ohne Systemeinstellung abschalten, und
+ * `data-theme="dark"` bzw. `"light"` für das Design.
  */
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
@@ -54,7 +61,17 @@ export class SettingsService {
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
 
+  private readonly systemDark = signal(
+    typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+
   readonly settings = signal<Settings>(parseSettings(this.read()));
+
+  /** Dunkles Design aktiv: eigene Einstellung oder, bei „wie im System“, die Systemeinstellung. */
+  readonly dark = computed(() => {
+    const theme = this.settings().theme;
+    return theme === 'dark' || (theme === 'system' && this.systemDark());
+  });
 
   /** Animationen reduzieren: eigene Einstellung oder Systemeinstellung. */
   readonly reducedMotion = computed(
@@ -66,7 +83,14 @@ export class SettingsService {
       matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) =>
         this.systemReduced.set(e.matches),
       );
+      matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (e) =>
+        this.systemDark.set(e.matches),
+      );
     }
+    effect(() => {
+      // immer gesetzt: „light“ schaltet auch den CSS-Rückfall auf die Systemeinstellung ab
+      this.document.documentElement.setAttribute('data-theme', this.dark() ? 'dark' : 'light');
+    });
     effect(() => {
       const s = this.settings();
       const root = this.document.documentElement;

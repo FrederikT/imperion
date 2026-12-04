@@ -66,6 +66,9 @@ Abweichungen in `docs/design/UI_ALTERNATIVEN.md`.
 - Spieler zusätzlich zur Farbe per Symbol/Muster unterscheidbar; Kontrast WCAG 2.2 AA für Texte.
 - `prefers-reduced-motion` oder die Einstellung „Animationen reduziert“ (`data-motion="reduce"`) reduziert Animationen;
   alle Animationen überspringbar. Seitenwechsel blenden kurz über (View Transitions, F-32) und entfallen dann ganz.
+- Dunkles Design (E-35, F-65): Einstellung „Darstellung“ wie im System (`prefers-color-scheme`), hell oder dunkel;
+  setzt `data-theme="dark"` bzw. `"light"`; vor dem Start der App greift `prefers-color-scheme` per CSS. Es tauscht nur die Variablen in `styles.scss` (`--paper`, `--ink`, `--card`, `--halo`,
+  `--on-magenta` …); Komponenten nutzen keine festen Weißwerte mehr. Texte ≥ 4,5:1, Spielerfarben unverändert.
 - Live-Region für Ereignisse (Würfelergebnis, Eroberung).
 
 ## 5. Grafiken
