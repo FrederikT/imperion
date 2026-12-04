@@ -96,4 +96,14 @@ Frage (Zusammenfassung des Agenten): Passen die als VORSCHLAG markierten Einzelh
 
 Einordnung (Agent): Die Antwort gilt für die sechs gefragten Punkte. Dass der Timer in einer Pause ruht und danach neu
 beginnt, folgt bereits aus E-32 und Nachtrag 3 („alle Zeitlimits ruhen“, Fristen beginnen neu). Nicht gefragt und deshalb
-weiter `VORSCHLAG`: Bei Ablauf werden offene Einheiten wie beim Zwangszugende (GR-S-11) gesetzt.
+weiter `VORSCHLAG`: Bei Ablauf werden offene Einheiten wie beim Zwangszugende (GR-S-11) gesetzt (siehe Nachtrag 5).
+
+## Nachtrag 5 (04.12.2026): Offene Einheiten bei Ablauf des Zug-Timers
+
+Frage (Zusammenfassung des Agenten): Sollen bei Ablauf des Zug-Timers offene Verstärkungen automatisch gesetzt werden
+(wie beim Zwangszugende einer hängenden KI, so umgesetzt) oder verfallen?
+
+> Ja, automatisch setzen
+
+Einordnung (Agent): Bestätigt ist das Setzen offener Einheiten. Offenes Nachrücken nach einer Eroberung war nicht
+gefragt und bleibt `VORSCHLAG` (Mindestzahl wie GR-S-11).
