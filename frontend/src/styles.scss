@@ -18,6 +18,7 @@
 @import '@fontsource/eb-garamond/latin-600.css';
 
 :root {
+  color-scheme: light;
   /* Farben */
   --paper: #f3f6f5; /* Kartenpapier, Flächen */
   --paper-2: #e6ecec; /* abgesetzte Flächen */
@@ -32,8 +33,9 @@
   --magenta: #a3195b; /* Auszeichnung: Auswahl, Kurslinien, Hauptknopf */
   --magenta-dark: #861248;
   --magenta-soft: #f3dbe6;
-  --card: #fff; /* Karteikarten, Würfel */
-  --halo: #fff; /* Lichthof um Markierungen */
+  --on-magenta: #fff; /* Schrift auf Magenta */
+  --card: #fff; /* Karten, Abzeichen, Eingaben */
+  --halo: #fff; /* Saum in Papierfarbe um Markierungen und Zahlen (dunkel: fast schwarz) */
   /* Schrift */
   --serif: 'Spectral', 'Iowan Old Style', Georgia, serif;
   --sans: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
@@ -42,6 +44,41 @@
   --t-fast: 140ms;
   --t-mid: 320ms;
   --t-slow: 700ms;
+}
+
+/*
+ * Dunkles Design (Einstellung „Darstellung“, Standard: wie im System). Nur Variablen; Kontraste ≥ 4,5:1 für Text
+ * (Tusche auf Papier 14:1, Nebentext 8:1, Magenta 6:1, Papier auf Magenta 6:1). Spielerfarben bleiben unverändert.
+ */
+@mixin dark-theme {
+  color-scheme: dark;
+  --paper: #131d25;
+  --paper-2: #1c2a34;
+  --ink: #e2eaee;
+  --ink-soft: #a6b6c0;
+  --rule: #56697a;
+  --sea: #0f2a38;
+  --sea-line: #1d4254;
+  --sea-label: #86aabd;
+  --coast-far: #163646;
+  --coast-near: #1d4558;
+  --magenta: #ec74aa;
+  --magenta-dark: #f293bd;
+  --magenta-soft: #3d1f2e;
+  --on-magenta: #131d25;
+  --card: #1a2630;
+  --halo: #0f181f;
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+}
+
+/* Vor dem Start der App (kein Lichtblitz): Systemeinstellung, solange nicht ausdrücklich „Hell“ gewählt ist */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+  }
 }
 
 *,
@@ -70,6 +107,7 @@ h3 {
  * der antiken Karte läuft; alle Komponenten nutzen die Variablen, daher genügt das Umschalten hier.
  */
 :root[data-map-style='antike'] {
+  color-scheme: light; /* überschreibt das dunkle Design: Pergament bleibt hell */
   --paper: #f1e6c8;
   --paper-2: #e6d5ab;
   --ink: #3b2814;
@@ -83,6 +121,7 @@ h3 {
   --magenta: #8c1d18;
   --magenta-dark: #6b1410;
   --magenta-soft: #f0d5c6;
+  --on-magenta: #fff;
   --card: #f8f0db;
   --halo: #fbf4e2;
   --serif: 'EB Garamond', Garamond, Georgia, serif;
@@ -178,7 +217,7 @@ button {
   }
 
   &.primary {
-    color: #fff;
+    color: var(--on-magenta);
     background: var(--magenta);
     border-color: var(--magenta);
 
@@ -205,7 +244,7 @@ select {
   padding: 0.3rem 0.5rem;
   font: 500 1rem var(--sans);
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1.5px solid var(--ink);
   border-radius: 2px;
 }
@@ -449,7 +488,7 @@ a.button {
   }
 
   &.primary {
-    color: #fff;
+    color: var(--on-magenta);
     background: var(--magenta);
     border-color: var(--magenta);
 
