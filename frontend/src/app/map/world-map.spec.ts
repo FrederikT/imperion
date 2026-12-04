@@ -127,7 +127,7 @@ describe('WorldMap', () => {
     expect(element.querySelector('[data-territory="alaska"]')?.getAttribute('aria-label')).toBe(
       'Alaska, Anna (gelb), 1 Einheit',
     );
-    expect(element.querySelectorAll('.sea-route').length).toBe(17);
+    expect(element.querySelectorAll('.sea-route').length).toBe(21);
   });
 
   it('distinguishes players not only by color but by symbol and pattern', async () => {

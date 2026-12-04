@@ -121,14 +121,14 @@ public class ClassicMapTests
     }
 
     [Fact]
-    public void MD9_SeventeenSeaRoutesEachMatchAnEdge()
+    public void MD9_TwentyOneSeaRoutesEachMatchAnEdge()
     {
         using var doc = JsonDocument.Parse(MapJson);
         var routes = doc.RootElement.GetProperty("geometry").GetProperty("seaRoutes").EnumerateArray()
             .Select(r => (From: r.GetProperty("from").GetString()!, To: r.GetProperty("to").GetString()!))
             .ToList();
 
-        Assert.Equal(17, routes.Count);
+        Assert.Equal(21, routes.Count);
         Assert.Equal(routes.Count, routes.Distinct().Count());
         Assert.All(routes, r => Assert.True(Map.AreAdjacent(r.From, r.To), $"{r.From}–{r.To} ist keine Kante"));
         Assert.DoesNotContain(routes, r => r is ("alaska", "kamchatka"));

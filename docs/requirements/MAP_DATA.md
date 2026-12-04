@@ -7,9 +7,17 @@
 - Ziel: `data/maps/classic/map.json` und `data/themes/classic/colors.json`, erzeugt durch
   `python -I tools/map-data/build-map.py` (nur Standardbibliothek). **Nie per Hand ändern.**
 - Das Skript ist idempotent; der Workflow `data` prüft mit `--check`, dass ein erneuter Lauf keine Änderung erzeugt.
-- Die Geometrie stammt aus `stammdaten4.csv` (Lizenzstatus PRÜFEN, ASSET_INVENTORY A-38). Sie liegt bereits seit
-  dem Bootstrap über die Analyse-JSON im Repo; `map.json` vermerkt das in `source.geometryLicenseStatus`.
-  Vor einer Veröffentlichung ist sie zu klären oder zu ersetzen (E-9).
+- Die Geometrie (Umrisse, Marken, Seewege) ist eigen erzeugt. `tools/map-data/generate-geometry.py` berechnet sie aus
+  den gemeinfreien Küstenlinien von Natural Earth (`ne_50m_land`): Miller-Projektion, gewichtete Voronoi-Zellen um je
+  ein Zentrum pro Gebiet mit leichtem Rauschen, gemeinsame Grenzketten. Die Zentren stehen im Skript (`SEEDS`). Das
+  Ergebnis liegt in `tools/map-data/geometry/classic.json`; `build-map.py` übernimmt es. `map.json` nennt Quelle und
+  SHA-256 der Küstendatei in `source.geometrySource`.
+- Neu erzeugen (Natural Earth vorher herunterladen, nicht im Repo; braucht `numpy`):
+  `python -I tools/map-data/generate-geometry.py <ne_50m_land.geojson> classic [--png vorschau.ppm]`, danach
+  `python -I tools/map-data/build-map.py`. Das Skript meldet Landgrenzen, die nicht in der Logik stehen; dann die
+  Zentren anpassen. Logik-Kanten ohne Landgrenze werden Seewege.
+- Die Legacy-Umrisse aus `stammdaten4.csv` (Lizenzstatus PRÜFEN, ASSET_INVENTORY A-38) liegen nur noch in der
+  Analyse-JSON; `build-map.py` braucht sie für die Transformation (`derivedMapGroupTransform`), übernimmt sie aber nicht.
 
 ## 2. Format `map.json` (Version 1)
 
@@ -54,7 +62,7 @@
 Die Farb-IDs 1–6 entsprechen den Legacy-IDs; Missionen 10–15 verweisen darauf.
 
 Die Engine liest nur `logic` (`Conquer.Engine.Maps.MapLoader.Parse`) und validiert kartenunabhängig (ADR-0003).
-Seeweg-Punkte sind Legacy-Koordinaten ohne `seaRouteOffset`; `from`/`to` sind ordinal sortiert.
+Seeweg-Punkte sind Canvas-Koordinaten ohne `seaRouteOffset`; `from`/`to` sind ordinal sortiert.
 
 Missionen werden **strukturiert** abgelegt (Typ + Parameter), der Legacy-Text bleibt im `i18n`-Teil.
 
@@ -70,7 +78,7 @@ Missionen werden **strukturiert** abgelegt (Typ + Parameter), der Legacy-Text bl
 | MD-6 | 15 Missionen, jede referenziert existierende Kontinente bzw. Farb-IDs 1–6 aus `data/themes/classic/colors.json` (Farben sind Theme, nicht Logik) |
 | MD-7 | Kanten 3↔13 und 19↔17 vorhanden (Regressionstest für die Korrektur) |
 | MD-8 | Jede Länder-ID hat Geometrie und Label-Position |
-| MD-9 | 17 Seewege, jeder entspricht einer Kante |
+| MD-9 | 21 Seewege, jeder entspricht einer Kante |
 
 ## 4. Stabile IDs
 
