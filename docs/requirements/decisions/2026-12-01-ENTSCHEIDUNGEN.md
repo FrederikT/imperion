@@ -1,4 +1,4 @@
-# Antworten des Projektinhabers vom 01.12.2026
+# Antworten des Projektinhabers vom 01.12.2026 (mit Nachtrag vom 04.12.2026)
 
 Antworten des Projektinhabers wörtlich; Fragen und Umsetzung sind Texte des Agenten und als solche gekennzeichnet. Die Fragen stellte der Agent nach PR #62.
 
@@ -94,5 +94,6 @@ Frage (Zusammenfassung des Agenten): Passen die als VORSCHLAG markierten Einzelh
 
 > Ja, alle bestätigt
 
-Einordnung (Agent): Die Antwort gilt für alle sechs Punkte und damit für die gesamte als `VORSCHLAG` markierte Auslegung
-von E-33 und GR-S-14 (auch: offene Einheiten werden wie in GR-S-11 gesetzt, in einer Pause ruht der Timer).
+Einordnung (Agent): Die Antwort gilt für die sechs gefragten Punkte. Dass der Timer in einer Pause ruht und danach neu
+beginnt, folgt bereits aus E-32 und Nachtrag 3 („alle Zeitlimits ruhen“, Fristen beginnen neu). Nicht gefragt und deshalb
+weiter `VORSCHLAG`: Bei Ablauf werden offene Einheiten wie beim Zwangszugende (GR-S-11) gesetzt.

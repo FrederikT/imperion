@@ -1,7 +1,7 @@
 # Spielregeln
 
 > **Status: FREIGEGEBEN** auf Basis der Entscheidungen E-1 … E-16 (vom Projektinhaber entschieden am 14. und
-> 15.11.2026), E-21 (16.11.2026) und E-23 … E-32 (30.11./01.12.2026), `DECISIONS.md`. Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
+> 15.11.2026), E-21 (16.11.2026) und E-23 … E-33 (30.11., 01.12. und 04.12.2026), `DECISIONS.md`. Regelwerte in eckigen Klammern sind `RuleSet`-Optionen, der Standard ist **fett**; für M1 wird
 > nur der Standard implementiert (`GAME_MODES.md`). Änderungen an dieser Datei brauchen eine Freigabe des
 > Projektinhabers (AGENTS.md §4).
 >
@@ -102,7 +102,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-S-11 | Zwangszugende (E-25, E-31): Kommt ein KI-Sitz in seinem Zug nicht weiter, beendet der Server den Zug. Nicht gesetzte Einheiten werden automatisch gesetzt (E-31; Verteilung reihum je 1 auf die eigenen Länder in ID-Reihenfolge, bestätigt), ein offener Kartentausch entfällt, ein offenes Nachrücken bleibt bei der Mindestzahl. In der Startaufstellung gilt jeder Setzschritt als Zug. Eine Karte zieht der Sitz wie bei jedem Zugende (GR-A-07) |
 | GR-S-12 | Aufgabe (E-25, E-30): Endet ein Zug eines KI-Sitzes zum 4. Mal in Folge zwangsweise („mehr als 3 Runden“, E-25), gibt der Sitz auf. Er wird übersprungen, seine Länder und Einheiten bleiben als passive Armee stehen und können erobert werden; seine Mission kann nicht mehr erfüllt werden. Verliert er sein letztes Land, scheidet er normal aus (GR-S-01, Karten nach GR-K-05). Missionen auf seine Farbe bleiben Ziel, bis er ausscheidet; danach gilt GR-S-05 |
 | GR-S-13 | Ist nach einer Aufgabe nur noch ein Sitz aktiv (nicht ausgeschieden, nicht aufgegeben), gewinnt er sofort, auch im Missionsmodus (E-30; „nur noch ein Mensch“ als „ein Sitz aktiv“ ausgelegt, bestätigt) |
-| GR-S-14 | Zug-Timer (Option online, F-60, E-33): Läuft die gewählte Zeit (2, 5 oder 10 Minuten) eines Menschen ab, endet sein Zug automatisch. Auslegung (bestätigt, E-33): wie GR-S-11 (offene Einheiten werden gesetzt, Kartentausch entfällt, Karten bleiben; offenes Nachrücken bleibt bei der Mindestzahl), aber ohne Zählung und ohne Aufgabe; gilt auch je Setzschritt der Startaufstellung; wählt gerade ein Verteidiger (GR-A-08), endet der Zug erst danach; in einer Pause ruht der Timer, danach und nach einem Serverneustart beginnt er von vorn |
+| GR-S-14 | Zug-Timer (Option online, F-60, E-33): Läuft die gewählte Zeit (2, 5 oder 10 Minuten) eines Menschen ab, endet sein Zug automatisch. Auslegung (bestätigt, E-33): Kartentausch entfällt, Karten bleiben; ohne Zählung und ohne Aufgabe; gilt auch je Setzschritt der Startaufstellung; wählt gerade ein Verteidiger (GR-A-08), endet der Zug erst danach; nach einem Serverneustart beginnt er von vorn; nur für Menschen, im Hotseat kein Timer. In einer Pause ruht er und beginnt danach von vorn (alle Zeitlimits, E-32, GR-P-02, GR-P-05). `VORSCHLAG` (noch nicht bestätigt): wie GR-S-11 werden offene Einheiten gesetzt, offenes Nachrücken bleibt bei der Mindestzahl |
 
 ## 8a. Pause (nur online, E-32)
 
