@@ -114,4 +114,5 @@ Engine, Server und Protokoll bleiben unverändert.
 ## Danach
 
 Alle Meilensteine (M1 … M6) und die Schritte 14.1 … 14.6 sind erledigt. Weitere Schritte entstehen nur aus neuen
-Entscheidungen des Projektinhabers (`docs/requirements/DECISIONS.md`) oder aus Issues.
+Entscheidungen des Projektinhabers (`docs/requirements/DECISIONS.md`) oder aus Issues. Außerhalb der Tabellen vor M4
+erledigt: Missbrauchsschutz und Aufbewahrung (Issue #19, [#31](https://github.com/FrederikT/conquer-rework/pull/31)).
