@@ -107,4 +107,14 @@ Frage (Zusammenfassung des Agenten): Sollen bei Ablauf des Zug-Timers offene Ver
 > Ja, automatisch setzen
 
 Einordnung (Agent): Bestätigt ist das Setzen offener Verstärkungen. Nicht gefragt und deshalb weiter `VORSCHLAG`:
-dasselbe in einem Setzschritt der Startaufstellung und offenes Nachrücken nach einer Eroberung (Mindestzahl wie GR-S-11).
+dasselbe in einem Setzschritt der Startaufstellung und offenes Nachrücken nach einer Eroberung (Mindestzahl wie GR-S-11). Beides ist in Nachtrag 6 bestätigt.
+
+## Nachtrag 6 (04.12.2026): Randfälle bei Ablauf des Zug-Timers
+
+Frage (Zusammenfassung des Agenten): Sollen zwei Randfälle wie bei den Verstärkungen gelten (so umgesetzt)?
+(1) Läuft die Zeit in einem Setzschritt der Startaufstellung ab, wird die offene Einheit automatisch gesetzt.
+(2) Läuft die Zeit nach einer Eroberung vor dem Nachrücken ab, rückt nur die Mindestzahl nach.
+
+> Ja, genauso
+
+Einordnung (Agent): Beide Punkte sind bestätigt. Damit enthält E-33 keine offenen `VORSCHLAG`-Punkte mehr.
