@@ -80,7 +80,7 @@ const GRATICULE_Y = Array.from({ length: 9 }, (_, i) => 60 + i * 121.5);
  * eine Tabelle; geprüft mit einem Abstand von etwa 15 px zum Land.
  */
 const CONTINENT_LABELS: Record<string, [number, number]> = {
-  'north-america': [432, 534],
+  'north-america': [440, 534],
   'south-america': [560, 930],
   europe: [940, 260],
   africa: [1005, 944],
@@ -226,12 +226,8 @@ export class WorldMap {
 
   readonly continentLabels = computed(() => {
     const data = this.data();
-    const badge = (id: string) => this.badgePosition(id);
     return data.map.logic.continents.map((c) => {
-      const ids = data.map.logic.territories.filter((t) => t.continent === c.id).map((t) => t.id);
-      const manual = CONTINENT_LABELS[c.id];
-      const x = manual ? manual[0] : ids.reduce((sum, id) => sum + badge(id)[0], 0) / ids.length;
-      const y = manual ? manual[1] : Math.min(...ids.map((id) => badge(id)[1])) - 46;
+      const [x, y] = CONTINENT_LABELS[c.id];
       return { id: c.id, x, y, text: `${data.continentName(c.id)} +${c.bonus}` };
     });
   });

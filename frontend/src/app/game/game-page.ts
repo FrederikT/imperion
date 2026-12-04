@@ -218,6 +218,8 @@ export class GamePage implements OnInit, OnDestroy {
         // Antike Karte: eigener Stil für die ganze Seite (E-34), wird beim Verlassen entfernt
         if (data.map.id === 'antike') {
           document.documentElement.dataset['mapStyle'] = 'antike';
+        } else {
+          delete document.documentElement.dataset['mapStyle'];
         }
       }
     } catch {
