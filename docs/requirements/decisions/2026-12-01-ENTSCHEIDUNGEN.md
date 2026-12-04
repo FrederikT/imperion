@@ -84,3 +84,15 @@ Einordnung (Agent): Die Antwort bezieht sich auf alle als `VORSCHLAG` markierten
 GR-P-06, also zusätzlich zu den oben genannten: Antragsteller zählt als zustimmend, Chat bleibt in der Pause möglich,
 Fristen beginnen nach dem Weiter neu, Hotseat-Erkennung über mehr als einen Menschensitz je Verbindung, Beginn nur mit
 den verbundenen aktiven Menschen.
+
+## Nachtrag 4 (04.12.2026): Auslegung des Zug-Timers
+
+Frage (Zusammenfassung des Agenten): Passen die als VORSCHLAG markierten Einzelheiten von E-33 und GR-S-14?
+(1) Der Timer gilt auch je Setzschritt der Startaufstellung. (2) Wählt gerade ein Verteidiger, endet der Zug erst danach.
+(3) Nach einem Serverneustart beginnt die Zeit von vorn. (4) Wiederholtes Überschreiten hat keine Folgen, keine Aufgabe.
+(5) Der Kartentausch entfällt, die Karten bleiben. (6) Nur für Menschen; im Hotseat kein Timer.
+
+> Ja, alle bestätigt
+
+Einordnung (Agent): Die Antwort gilt für alle sechs Punkte und damit für die gesamte als `VORSCHLAG` markierte Auslegung
+von E-33 und GR-S-14 (auch: offene Einheiten werden wie in GR-S-11 gesetzt, in einer Pause ruht der Timer).
