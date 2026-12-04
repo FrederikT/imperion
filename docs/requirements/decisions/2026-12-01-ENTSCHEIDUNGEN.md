@@ -1,4 +1,4 @@
-# Antworten des Projektinhabers vom 01.12.2026 (mit Nachtrag vom 04.12.2026)
+# Antworten des Projektinhabers vom 01.12.2026 (mit Nachträgen vom 04.12.2026)
 
 Antworten des Projektinhabers wörtlich; Fragen und Umsetzung sind Texte des Agenten und als solche gekennzeichnet. Die Fragen stellte der Agent nach PR #62.
 
@@ -95,8 +95,9 @@ Frage (Zusammenfassung des Agenten): Passen die als VORSCHLAG markierten Einzelh
 > Ja, alle bestätigt
 
 Einordnung (Agent): Die Antwort gilt für die sechs gefragten Punkte. Dass der Timer in einer Pause ruht und danach neu
-beginnt, folgt bereits aus E-32 und Nachtrag 3 („alle Zeitlimits ruhen“, Fristen beginnen neu). Nicht gefragt und deshalb
-weiter `VORSCHLAG`: Bei Ablauf werden offene Einheiten wie beim Zwangszugende (GR-S-11) gesetzt (siehe Nachtrag 5).
+beginnt, folgt bereits aus E-32 und Nachtrag 3 („alle Zeitlimits ruhen“, Fristen beginnen neu). Zum Stand dieses Nachtrags
+nicht gefragt und deshalb `VORSCHLAG`: Bei Ablauf werden offene Einheiten wie beim Zwangszugende (GR-S-11) gesetzt.
+Für Verstärkungen ist das in Nachtrag 5 bestätigt.
 
 ## Nachtrag 5 (04.12.2026): Offene Einheiten bei Ablauf des Zug-Timers
 
@@ -105,5 +106,5 @@ Frage (Zusammenfassung des Agenten): Sollen bei Ablauf des Zug-Timers offene Ver
 
 > Ja, automatisch setzen
 
-Einordnung (Agent): Bestätigt ist das Setzen offener Einheiten. Offenes Nachrücken nach einer Eroberung war nicht
-gefragt und bleibt `VORSCHLAG` (Mindestzahl wie GR-S-11).
+Einordnung (Agent): Bestätigt ist das Setzen offener Verstärkungen. Nicht gefragt und deshalb weiter `VORSCHLAG`:
+dasselbe in einem Setzschritt der Startaufstellung und offenes Nachrücken nach einer Eroberung (Mindestzahl wie GR-S-11).
