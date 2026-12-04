@@ -26,25 +26,25 @@ GEOMETRY = Path(__file__).resolve().parent / "geometry" / "classic.json"
 ANTIKE_GEOMETRY = Path(__file__).resolve().parent / "geometry" / "antike.json"
 ANTIKE_OUT = ROOT / "data" / "maps" / "antike" / "map.json"
 
-# Antike (VORSCHLAG, DECISIONS E-34): eigene Gebiete und Boni, gleiche Kontinent-IDs und Missionen wie classic.
+# Antike (DECISIONS E-34): eigene Gebiete und Boni, gleiche Kontinent-IDs und Missionen wie classic.
 # Reihenfolge = legacyId 1 … 42; Kartensymbole reihum Infanterie, Kavallerie, Artillerie (je 14).
 ANTIKE_BONUS = {"north-america": 5, "south-america": 3, "europe": 5, "africa": 3, "asia": 7, "australia": 2}
 ANTIKE_TERRITORIES = [
     ("beringia", "north-america", "Beringia"), ("thule", "north-america", "Thule"),
     ("groenland", "north-america", "Grænland"), ("vinland", "north-america", "Vinland"),
     ("clovis", "north-america", "Clovis"), ("cahokia", "north-america", "Cahokia"),
-    ("anahuac", "north-america", "Anahuac"), ("mayab", "north-america", "Mayab"),
+    ("azteken", "north-america", "Azteken"), ("maya", "north-america", "Maya"),
     ("muisca", "south-america", "Muisca"), ("marajoara", "south-america", "Marajoara"),
-    ("tawantinsuyu", "south-america", "Tawantinsuyu"), ("tupinamba", "south-america", "Tupinambá"),
+    ("inka", "south-america", "Inka"), ("tupinamba", "south-america", "Tupinambá"),
     ("araukanien", "south-america", "Araukanien"),
     ("britannia", "europe", "Britannia"), ("scandia", "europe", "Scandia"), ("hispania", "europe", "Hispania"),
-    ("gallia", "europe", "Gallia"), ("germania", "europe", "Germania"), ("italia", "europe", "Italia"),
-    ("graecia", "europe", "Graecia"), ("sarmatia", "europe", "Sarmatia"),
+    ("gallia", "europe", "Gallia"), ("germania", "europe", "Germania"), ("roma", "europe", "Roma"),
+    ("byzantion", "europe", "Byzantion"), ("sarmatia", "europe", "Sarmatia"),
     ("mauretania", "africa", "Mauretania"), ("aegyptus", "africa", "Aegyptus"), ("aksum", "africa", "Aksum"),
     ("wagadu", "africa", "Wagadu"), ("kongo", "africa", "Kongo"), ("zimbabwe", "africa", "Zimbabwe"),
-    ("mesopotamia", "asia", "Mesopotamia"), ("arabia", "asia", "Arabia"), ("persis", "asia", "Persis"),
-    ("bactria", "asia", "Bactria"), ("scythia", "asia", "Scythia"), ("hyperborea", "asia", "Hyperborea"),
-    ("xiongnu", "asia", "Xiongnu"), ("serica", "asia", "Serica"), ("maurya", "asia", "Maurya"),
+    ("assyrien", "asia", "Assyrien"), ("sumer", "asia", "Sumer"), ("arabia", "asia", "Arabia"),
+    ("persis", "asia", "Persis"), ("scythia", "asia", "Scythia"), ("hyperborea", "asia", "Hyperborea"),
+    ("mongolen", "asia", "Mongolen"), ("serica", "asia", "Serica"), ("maurya", "asia", "Maurya"),
     ("funan", "asia", "Funan"), ("yamato", "asia", "Yamato"),
     ("srivijaya", "australia", "Srivijaya"), ("maluku", "australia", "Maluku"),
     ("terra-australis", "australia", "Terra Australis"), ("aotearoa", "australia", "Aotearoa"),
@@ -399,7 +399,7 @@ def build_antike(classic: dict) -> dict:
             "generator": "tools/map-data/build-map.py",
             "geometrySource": geo["source"],
             "missionsFrom": "classic",
-            "note": "Generiert, nicht von Hand ändern. Gebiete, Namen und Boni sind ein VORSCHLAG (E-34).",
+            "note": "Generiert, nicht von Hand ändern. Reiche verschiedener Epochen (E-34).",
         },
         "corrections": [],
         "logic": {
