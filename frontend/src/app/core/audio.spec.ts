@@ -25,7 +25,7 @@ describe('parseSettings (F-36)', () => {
   it('falls back to the defaults for missing or broken values', () => {
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings('kaputt')).toEqual(DEFAULT_SETTINGS);
-    expect(parseSettings('{"music":"ja","volume":7,"motion":"wild"}')).toEqual({
+    expect(parseSettings('{"music":"ja","volume":7,"motion":"wild","theme":"lila"}')).toEqual({
       ...DEFAULT_SETTINGS,
       volume: 1,
     });
@@ -34,13 +34,19 @@ describe('parseSettings (F-36)', () => {
       sounds: false,
       volume: 0.2,
       motion: 'reduce',
+      theme: 'system',
     });
+    expect(parseSettings('{"theme":"dark"}').theme).toBe('dark');
+    expect(parseSettings('{"theme":"light"}').theme).toBe('light');
   });
 });
 
 describe('SettingsService', () => {
   beforeEach(() => localStorage.clear());
-  afterEach(() => document.documentElement.removeAttribute('data-motion'));
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-motion');
+    document.documentElement.removeAttribute('data-theme');
+  });
 
   it('stores changes and marks reduced motion on the root element', () => {
     const service = TestBed.inject(SettingsService);
@@ -54,6 +60,36 @@ describe('SettingsService', () => {
       motion: 'reduce',
       volume: 0.7,
     });
+  });
+
+  it('follows the system color scheme unless light or dark is chosen', () => {
+    const listeners: ((e: { matches: boolean }) => void)[] = [];
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('dark'),
+      addEventListener: (_: string, l: (e: { matches: boolean }) => void) =>
+        query.includes('dark') && listeners.push(l),
+    }));
+    try {
+      const service = TestBed.inject(SettingsService);
+      const theme = () => document.documentElement.getAttribute('data-theme');
+      TestBed.tick();
+      expect(theme()).toBe('dark');
+
+      listeners.forEach((l) => l({ matches: false }));
+      TestBed.tick();
+      expect(theme()).toBeNull();
+
+      service.update({ theme: 'dark' });
+      TestBed.tick();
+      expect(theme()).toBe('dark');
+
+      listeners.forEach((l) => l({ matches: true }));
+      service.update({ theme: 'light' });
+      TestBed.tick();
+      expect(theme()).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

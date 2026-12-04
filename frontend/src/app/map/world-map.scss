@@ -157,7 +157,7 @@
   }
 
   .mark-halo {
-    stroke: #fff;
+    stroke: var(--halo);
     stroke-width: 11;
   }
 
@@ -249,7 +249,7 @@
 .float {
   font: 600 26px var(--sans);
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--halo);
   stroke-width: 5px;
   animation: float 1100ms var(--ease-out) forwards;
 }
@@ -280,7 +280,7 @@
 }
 
 .badge-bg {
-  fill: #fff;
+  fill: var(--card);
   stroke: var(--ink);
   stroke-width: 1.5;
 }
@@ -308,7 +308,7 @@
     }
 
     text {
-      fill: #fff;
+      fill: var(--paper);
     }
   }
 
@@ -333,7 +333,7 @@
 
   .target-ring-halo,
   .selected-ring-halo {
-    stroke: #fff;
+    stroke: var(--halo);
     stroke-width: 7;
   }
 
@@ -354,7 +354,7 @@
   }
 
   .focus-ring {
-    stroke: #fff;
+    stroke: var(--halo);
     stroke-width: 3;
   }
 }

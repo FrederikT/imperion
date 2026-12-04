@@ -42,7 +42,7 @@ import { CardSymbol } from '../core/map-data';
       fill: currentColor;
     }
     .hole {
-      fill: #fff;
+      fill: var(--card);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

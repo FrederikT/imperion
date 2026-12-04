@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AudioService } from '../core/audio';
-import { MotionSetting, SettingsService } from '../core/settings';
+import { MotionSetting, SettingsService, ThemeSetting } from '../core/settings';
 
 /** Einstellungen (F-36): Musik, Klänge, Lautstärke, Animationen; gespeichert auf diesem Gerät. */
 @Component({
@@ -48,6 +48,22 @@ import { MotionSetting, SettingsService } from '../core/settings';
             <output>{{ volumePercent() }} %</output>
           </label>
           <p class="hint">Ton startet erst nach der ersten Bedienung der Seite.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Darstellung</legend>
+          @for (o of themeOptions; track o.value) {
+            <label class="check">
+              <input
+                type="radio"
+                name="theme"
+                [value]="o.value"
+                [checked]="s().theme === o.value"
+                (change)="settings.update({ theme: o.value })"
+              />
+              {{ o.label }}
+            </label>
+          }
         </fieldset>
 
         <fieldset>
@@ -113,6 +129,12 @@ export class SettingsPage {
   readonly audio = inject(AudioService);
   readonly s = this.settings.settings;
   readonly volumePercent = computed(() => Math.round(this.s().volume * 100));
+
+  readonly themeOptions: { value: ThemeSetting; label: string }[] = [
+    { value: 'system', label: 'Wie im System eingestellt' },
+    { value: 'light', label: 'Hell' },
+    { value: 'dark', label: 'Dunkel' },
+  ];
 
   readonly motionOptions: { value: MotionSetting; label: string }[] = [
     { value: 'system', label: 'Wie im System eingestellt' },
