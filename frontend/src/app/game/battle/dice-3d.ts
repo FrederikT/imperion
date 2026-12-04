@@ -193,6 +193,11 @@ export class DiceScene {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(32, 1, 0.1, 100);
   private readonly geometry = new RoundedBoxGeometry(1, 1, 1, 4, 0.12);
+  private readonly floor = new Mesh(
+    new PlaneGeometry(60, 60),
+    new ShadowMaterial({ opacity: 0.22 }),
+  );
+  private readonly sun = new DirectionalLight(0xffffff, 2.2);
   private meshes: Mesh[] = [];
   private frame = 0;
   private finish: (() => void) | undefined;
@@ -204,13 +209,13 @@ export class DiceScene {
     this.camera.position.set(0, 16, 7);
     this.camera.lookAt(0, 0, 0);
     this.scene.add(new AmbientLight(0xffffff, 1.6));
-    const sun = new DirectionalLight(0xffffff, 2.2);
+    const sun = this.sun;
     sun.position.set(-4, 12, 6);
     sun.castShadow = true;
     sun.shadow.camera.left = sun.shadow.camera.bottom = -12;
     sun.shadow.camera.right = sun.shadow.camera.top = 12;
     this.scene.add(sun);
-    const floor = new Mesh(new PlaneGeometry(60, 60), new ShadowMaterial({ opacity: 0.22 }));
+    const floor = this.floor;
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     this.scene.add(floor);
@@ -220,6 +225,9 @@ export class DiceScene {
   play(dice: readonly DieSpec[], random: () => number = Math.random): Promise<void> {
     this.stop();
     const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (w === 0 || h === 0) {
+      return Promise.resolve(); // nicht sichtbar: nichts abzuspielen
+    }
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -246,16 +254,12 @@ export class DiceScene {
     return new Promise((resolve) => {
       this.finish = resolve;
       const tick = (now: number) => {
-        // rAF-Zeitstempel kann vor `start` liegen
-        const n = Math.max(0, Math.min(total - 1, Math.floor((now - start) / (STEP * 1000))));
-        this.meshes.forEach((mesh, i) => {
-          const f = frames[i][Math.min(n, frames[i].length - 1)];
-          mesh.position.set(f.p[0], f.p[1], f.p[2]);
-          mesh.quaternion
-            .set(f.q[0], f.q[1], f.q[2], f.q[3])
-            .multiply(mesh.userData['relabel'] as Quaternion);
-        });
-        this.renderer.render(this.scene, this.camera);
+        try {
+          this.draw(now, start, total, frames);
+        } catch {
+          this.stop(); // z. B. WebGL-Kontext verloren: Wurf beenden statt hängen
+          return;
+        }
         if (now - start < total * STEP * 1000 + 500) {
           this.frame = requestAnimationFrame(tick);
         } else {
@@ -264,6 +268,19 @@ export class DiceScene {
       };
       this.frame = requestAnimationFrame(tick);
     });
+  }
+
+  private draw(now: number, start: number, total: number, frames: Frame[][]): void {
+    // rAF-Zeitstempel kann vor `start` liegen
+    const n = Math.max(0, Math.min(total - 1, Math.floor((now - start) / (STEP * 1000))));
+    this.meshes.forEach((mesh, i) => {
+      const f = frames[i][Math.min(n, frames[i].length - 1)];
+      mesh.position.set(f.p[0], f.p[1], f.p[2]);
+      mesh.quaternion
+        .set(f.q[0], f.q[1], f.q[2], f.q[3])
+        .multiply(mesh.userData['relabel'] as Quaternion);
+    });
+    this.renderer.render(this.scene, this.camera);
   }
 
   /** Bricht einen laufenden Wurf ab und räumt die Würfel weg. */
@@ -286,6 +303,10 @@ export class DiceScene {
   dispose(): void {
     this.stop();
     this.geometry.dispose();
+    this.floor.geometry.dispose();
+    this.floor.material.dispose();
+    this.sun.shadow.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // Browser erlauben nur wenige WebGL-Kontexte gleichzeitig
   }
 }

@@ -36,8 +36,13 @@
   pointer-events: none;
 }
 
+.battle-controls {
+  position: relative;
+  z-index: 2; /* „Überspringen“ und sein Fokusring bleiben über den Würfeln sichtbar */
+}
+
 .rolling3d .dice {
-  visibility: hidden;
+  opacity: 0; /* nicht visibility: Die Augen setzen selbst visibility: visible */
 }
 
 .battle-title {

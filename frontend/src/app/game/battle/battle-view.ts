@@ -137,7 +137,11 @@ export class BattleView {
   private readonly canvas3d = viewChild<ElementRef<HTMLCanvasElement>>('dice3d');
   private dice3d: Promise<Dice3d | null> | undefined;
   /** Wurf vor dem Klick auf „Würfeln“: Ein anderer Wurf ist die Antwort des Servers. */
-  private previousRoll: BattleRoll | null = null;
+  private rollAtClick: BattleRoll | null = null;
+  /** Bereits abgespielter Wurf; der Effekt läuft auch bei späteren Änderungen von `busy` erneut. */
+  private rollShown: BattleRoll | null = null;
+  /** Zählt Würfe; ein älterer 3D-Wurf (z. B. nach „Überspringen“ während des Ladens) endet ohne Wirkung. */
+  private rollId = 0;
   private rollStarted = 0;
   private destroyed = false;
   private rollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -192,9 +196,11 @@ export class BattleView {
         if (!this.rolling() || busy) {
           return;
         }
-        if (roll && roll !== this.previousRoll) {
-          this.previousRoll = roll;
-          void this.play3d(roll);
+        if (roll && roll !== this.rollAtClick) {
+          if (roll !== this.rollShown) {
+            this.rollShown = roll;
+            void this.play3d(roll);
+          }
         } else {
           this.endRollingSoon();
         }
@@ -279,14 +285,16 @@ export class BattleView {
       return;
     }
     this.rollStarted = Date.now();
-    this.previousRoll = this.roll();
+    this.rollAtClick = this.roll();
     this.rolling.set(!this.settings.reducedMotion());
     this.attack.emit(this.dice());
   }
 
   skipRoll(): void {
     clearTimeout(this.rollTimer);
+    this.rollId++;
     void this.dice3d?.then((d) => d?.stop());
+    this.rolling3d.set(false);
     this.rolling.set(false);
   }
 
@@ -297,25 +305,42 @@ export class BattleView {
   }
 
   private async play3d(roll: BattleRoll): Promise<void> {
+    clearTimeout(this.rollTimer);
+    const id = ++this.rollId;
     const canvas = this.canvas3d()?.nativeElement;
     this.dice3d ??= canvas ? this.createDice3d(canvas) : Promise.resolve(null);
     const dice3d = await this.dice3d;
-    if (!dice3d || this.destroyed || !this.rolling()) {
+    if (this.destroyed || id !== this.rollId) {
+      return;
+    }
+    if (!dice3d) {
       this.endRollingSoon();
       return;
     }
-    // Farben wie bei den 2D-Würfeln: Angriff Tusche mit Papier-Augen, Verteidigung Karte mit Tusche-Augen
+    // Angriff Tusche mit Papier-Augen wie die 2D-Würfel; Verteidigung Magenta, weil die Kartenfarbe ohne Rand kaum
+    // vom Dialog absticht (1.4.11, Review #86)
     const css = getComputedStyle(this.host.nativeElement);
     const color = (name: string) => css.getPropertyValue(name).trim();
-    const [ink, paper, card] = [color('--ink'), color('--paper'), color('--card')];
+    const [ink, paper] = [color('--ink'), color('--paper')];
+    const [magenta, onMagenta] = [color('--magenta'), color('--on-magenta')];
     this.rolling3d.set(true);
-    await dice3d.play([
-      ...roll.attacker.map((value) => ({ value, from: 'left' as const, face: ink, pip: paper })),
-      ...roll.defender.map((value) => ({ value, from: 'right' as const, face: card, pip: ink })),
-    ]);
-    this.rolling3d.set(false);
-    if (!this.destroyed) {
-      this.rolling.set(false);
+    try {
+      await dice3d.play([
+        ...roll.attacker.map((value) => ({ value, from: 'left' as const, face: ink, pip: paper })),
+        ...roll.defender.map((value) => ({
+          value,
+          from: 'right' as const,
+          face: magenta,
+          pip: onMagenta,
+        })),
+      ]);
+    } catch {
+      // Darstellung fehlgeschlagen: Ergebnis wie ohne 3D zeigen
+    } finally {
+      if (id === this.rollId && !this.destroyed) {
+        this.rolling3d.set(false);
+        this.rolling.set(false);
+      }
     }
   }
 

@@ -136,6 +136,58 @@ describe('BattleView', () => {
     expect(element.textContent).toContain('ist erobert');
   });
 
+  it('falls back to the result when the 3D dice fail and stops them on skip (F-66)', async () => {
+    let stopped = 0;
+    let fail = true;
+    const dice3d = {
+      play: () =>
+        fail ? Promise.reject(new Error('kein Kontext')) : new Promise<void>(() => undefined),
+      stop: () => stopped++,
+      dispose: () => undefined,
+    };
+    const view = makeView({ phase: 'attack' }, { brazil: 5 });
+    const { fixture, element, button } = await render(view, null, [
+      { provide: DICE_3D, useValue: async () => dice3d },
+    ]);
+    const roll = (a: number): BattleRoll => ({
+      attacker: [a],
+      defender: [1],
+      attackerLosses: 0,
+      defenderLosses: 1,
+    });
+    const settle = async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+    };
+
+    button('Würfeln').click();
+    fixture.componentRef.setInput('roll', roll(6));
+    await settle();
+    expect(element.querySelector('.battle')?.classList).not.toContain('rolling3d');
+    expect(element.textContent).toContain('Verluste: Angriff 0, Verteidigung 1');
+
+    fail = false;
+    button('Noch einmal würfeln').click();
+    fixture.componentRef.setInput('busy', true);
+    await settle();
+    fixture.componentRef.setInput('roll', roll(5));
+    await settle();
+    fixture.componentRef.setInput('busy', false); // Antwort kommt nach dem Wurf: kein 2D-Timer
+    vi.useFakeTimers();
+    try {
+      await vi.advanceTimersByTimeAsync(ROLL_MS * 2);
+    } finally {
+      vi.useRealTimers();
+    }
+    await settle();
+    expect(element.querySelector('.battle')?.classList).toContain('rolling3d');
+    button('Überspringen').click();
+    await settle();
+    expect(stopped).toBe(1);
+    expect(element.querySelector('.battle')?.classList).not.toContain('rolling3d');
+    expect(element.querySelector('.attacker .die')?.getAttribute('aria-label')).toBe('5');
+  });
+
   it('retreats with the button and with Escape', async () => {
     const { element, button, out } = await render(makeView({ phase: 'attack' }, { brazil: 5 }));
     button('Rückzug').click();
