@@ -99,7 +99,7 @@ beginnt, folgt bereits aus E-32 und Nachtrag 3 („alle Zeitlimits ruhen“, Fri
 nicht gefragt und deshalb `VORSCHLAG`: Bei Ablauf werden offene Einheiten wie beim Zwangszugende (GR-S-11) gesetzt.
 Für Verstärkungen ist das in Nachtrag 5 bestätigt.
 
-## Nachtrag 5 (04.12.2026): Offene Einheiten bei Ablauf des Zug-Timers
+## Nachtrag 5 (04.12.2026): Offene Verstärkungen bei Ablauf des Zug-Timers
 
 Frage (Zusammenfassung des Agenten): Sollen bei Ablauf des Zug-Timers offene Verstärkungen automatisch gesetzt werden
 (wie beim Zwangszugende einer hängenden KI, so umgesetzt) oder verfallen?
