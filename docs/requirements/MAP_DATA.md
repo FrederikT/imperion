@@ -92,7 +92,7 @@ Lesbare englische Slugs (`alaska`, `north-africa`, …) als Schlüssel. Die nume
 
 ## 5. Antike Karte (`antike`, E-34)
 
-- Große Reiche verschiedener Epochen, kein einzelner Zeitpunkt. Aufteilung und Namen bestätigt (E-34).
+- Große Reiche verschiedener Epochen, kein einzelner Zeitpunkt. Aufteilung und Namen bestätigt (E-34); die Zuordnung einzelner Staaten und Provinzen ist `VORSCHLAG`.
 - Gebiete: `REGIONS["antike"]` in `generate-geometry.py`, Namen, Kontinente und Boni in `build-map.py`
   (`ANTIKE_TERRITORIES`, `ANTIKE_BONUS`). Kontinent-IDs wie `classic`, daher gelten dieselben 15 Missionen.
 - Kanten = Landgrenzen aus der Geometrie plus die Seewege in `ANTIKE_SEA_ROUTES`; der Generator schreibt sie nach
