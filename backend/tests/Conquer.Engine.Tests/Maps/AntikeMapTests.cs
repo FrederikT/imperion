@@ -61,4 +61,12 @@ public class AntikeMapTests
             Assert.True(Map.AreAdjacent(from, to), $"{from}–{to} ist keine Kante");
         });
     }
+
+    [Fact]
+    public void EveryTerritoryHasANeighbor_AndBeringStraitIsAnEdge()
+    {
+        // Zusammenhang prüft MapLoader; hier: kein Gebiet isoliert, Kante über den Kartenrand ohne Linie vorhanden
+        Assert.All(Map.Territories, t => Assert.NotEmpty(Map.NeighborsOf(t.Id)));
+        Assert.True(Map.AreAdjacent("beringia", "hyperborea"));
+    }
 }

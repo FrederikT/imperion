@@ -202,13 +202,22 @@ export class GamePage implements OnInit, OnDestroy {
         );
         return;
       }
-      // Die Partie bestimmt die Karte (ADR-0009)
-      const data = await this.maps.load(attached.view?.mapId);
+    } catch {
+      this.loadError.set('Keine Verbindung zum Server.');
+      return;
+    }
+    // Die Partie bestimmt die Karte (ADR-0009); ohne Sicht keine Annahme über die Karte
+    const mapId = this.client.view()?.mapId;
+    if (!mapId) {
+      return;
+    }
+    try {
+      const data = await this.maps.load(mapId);
       if (!this.destroyed) {
         this.mapData.set(data);
       }
     } catch {
-      this.loadError.set('Keine Verbindung zum Server.');
+      this.loadError.set('Die Karte der Partie konnte nicht geladen werden.');
     }
   }
 

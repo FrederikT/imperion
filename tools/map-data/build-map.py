@@ -43,7 +43,7 @@ ANTIKE_TERRITORIES = [
     ("mauretania", "africa", "Mauretania"), ("aegyptus", "africa", "Aegyptus"), ("aksum", "africa", "Aksum"),
     ("wagadu", "africa", "Wagadu"), ("kongo", "africa", "Kongo"), ("zimbabwe", "africa", "Zimbabwe"),
     ("mesopotamia", "asia", "Mesopotamia"), ("arabia", "asia", "Arabia"), ("persis", "asia", "Persis"),
-    ("bactria", "asia", "Baktrien"), ("scythia", "asia", "Skythien"), ("hyperborea", "asia", "Hyperborea"),
+    ("bactria", "asia", "Bactria"), ("scythia", "asia", "Scythia"), ("hyperborea", "asia", "Hyperborea"),
     ("xiongnu", "asia", "Xiongnu"), ("serica", "asia", "Serica"), ("maurya", "asia", "Maurya"),
     ("funan", "asia", "Funan"), ("yamato", "asia", "Yamato"),
     ("srivijaya", "australia", "Srivijaya"), ("maluku", "australia", "Maluku"),

@@ -22,6 +22,11 @@ var mapPaths = mapIds.ToDictionary(id => id, id => Path.Combine(dataDirectory, "
 var maps = new List<MapDefinition>();
 foreach (var id in mapIds)
 {
+    if (!File.Exists(mapPaths[id]))
+    {
+        throw new InvalidOperationException($"Karte '{id}' fehlt: {mapPaths[id]} (Conquer:DataDirectory prüfen).");
+    }
+
     var loaded = MapLoader.Parse(await File.ReadAllTextAsync(mapPaths[id]).ConfigureAwait(false));
     if (loaded.Id != id)
     {
