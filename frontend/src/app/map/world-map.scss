@@ -71,7 +71,8 @@
   letter-spacing: 0.04em;
   paint-order: stroke;
   stroke: var(--sea);
-  stroke-width: 5px;
+  stroke-width: 6px;
+  stroke-linejoin: round;
 }
 
 .sea-route {
@@ -156,54 +157,56 @@
     stroke-linecap: round;
   }
 
+  /*
+    Feine Doppellinie statt breiter Striche: Die Grenzen sind detailreich (Inselgruppen), breite Konturen würden zu
+    Klecksen. Auswahl und gewähltes Ziel tönen zusätzlich die Fläche; der Ring an der Marke bleibt das Hauptmerkmal.
+  */
   .mark-halo {
     stroke: #fff;
-    stroke-width: 11;
+    stroke-width: 2.5;
+  }
+
+  /* Ziele: nur Tönung und feine Linie; die übrigen Länder treten zurück, die Marke trägt den Zielring */
+  .mark-halo.target {
+    stroke: none;
   }
 
   .mark.selected {
     stroke: var(--ink);
-    stroke-width: 5;
+    stroke-width: 1.8;
+    fill: color-mix(in srgb, var(--ink) 22%, transparent);
   }
 
   .mark.target,
   .mark.chosen-target {
     stroke: var(--magenta);
-    stroke-width: 4;
-    stroke-dasharray: 9 7;
-    animation: march 900ms linear infinite;
+    stroke-width: 1;
+    fill: color-mix(in srgb, var(--magenta) 12%, transparent);
   }
 
   .mark.chosen-target {
-    stroke-dasharray: none;
-    stroke-width: 6;
-    animation: none;
+    stroke-width: 1.8;
+    fill: color-mix(in srgb, var(--magenta) 24%, transparent);
   }
 
   /* Fokus: breiteste Markierung, dunkel–hell–dunkel; bleibt bei Fokus = Auswahl als äußerer Rand sichtbar */
   .mark-outer.focus {
     stroke: var(--ink);
-    stroke-width: 19;
+    stroke-width: 5.5;
   }
 
   .mark-halo.focus {
-    stroke-width: 14;
+    stroke-width: 4;
   }
 
   .mark.focus {
     stroke: var(--ink);
-    stroke-width: 6;
+    stroke-width: 1.8;
   }
 
-  /* Auswahl breiter als Ziel, damit sie auch unter einem Ziel-Halo erkennbar bleibt */
+  /* Auswahl etwas breiter als Ziel, damit sie auch unter einem Ziel-Halo erkennbar bleibt */
   .mark-halo.selected {
-    stroke-width: 12;
-  }
-}
-
-@keyframes march {
-  to {
-    stroke-dashoffset: -16;
+    stroke-width: 3;
   }
 }
 

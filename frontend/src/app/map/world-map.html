@@ -69,20 +69,18 @@
       }
       <text y="-82">N</text>
     </g>
-    <text class="sea-name" x="455" y="560">Pazifik</text>
-    <text class="sea-name" x="806" y="462">Atlantik</text>
-    <text class="sea-name" x="1262" y="800">Indischer Ozean</text>
+    @for (s of seaNames; track $index) {
+      <text class="sea-name" [attr.x]="s.x" [attr.y]="s.y">
+        @for (line of s.lines; track $index; let i = $index) {
+          <tspan [attr.x]="s.x" [attr.dy]="i === 0 ? 0 : '1.1em'">{{ line }}</tspan>
+        }
+      </text>
+    }
   </g>
 
   <g class="routes" aria-hidden="true">
     @for (r of seaRoutes(); track $index) {
       <line class="sea-route" [attr.x1]="r.x1" [attr.y1]="r.y1" [attr.x2]="r.x2" [attr.y2]="r.y2" />
-    }
-  </g>
-
-  <g class="continent-labels" aria-hidden="true">
-    @for (c of continentLabels(); track c.id) {
-      <text class="continent-label" [attr.x]="c.x" [attr.y]="c.y">{{ c.text }}</text>
     }
   </g>
 
@@ -144,6 +142,13 @@
     @if (selectedModel(); as s) {
       <path class="mark-halo selected" [attr.d]="s.path" />
       <path class="mark selected" [attr.d]="s.path" />
+    }
+  </g>
+
+  <!-- Kontinentnamen über den Ländern, damit Küsten und Inseln sie nie verdecken -->
+  <g class="continent-labels" aria-hidden="true">
+    @for (c of continentLabels(); track c.id) {
+      <text class="continent-label" [attr.x]="c.x" [attr.y]="c.y">{{ c.text }}</text>
     }
   </g>
 

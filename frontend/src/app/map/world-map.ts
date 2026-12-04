@@ -75,12 +75,24 @@ export interface FloatText {
 export const SEEKARTE_VIEWBOX = '335 118 1250 838';
 const GRATICULE_X = Array.from({ length: 13 }, (_, i) => 240 + i * 121.5);
 const GRATICULE_Y = Array.from({ length: 9 }, (_, i) => 60 + i * 121.5);
+/**
+ * Kontinentnamen im freien Wasser (Canvas-Koordinaten). Beide Karten haben dieselben Küsten (Natural Earth), daher gilt
+ * eine Tabelle; geprüft mit einem Abstand von etwa 15 px zum Land.
+ */
 const CONTINENT_LABELS: Record<string, [number, number]> = {
-  'south-america': [610, 938],
+  'north-america': [432, 534],
+  'south-america': [560, 930],
+  europe: [940, 260],
   africa: [1005, 944],
   australia: [1415, 938],
-  asia: [1330, 142],
+  asia: [1330, 150],
 };
+/** Meeresnamen im freien Wasser (Dekoration). */
+export const SEA_NAMES: readonly { lines: readonly string[]; x: number; y: number }[] = [
+  { lines: ['Pazifik'], x: 470, y: 650 },
+  { lines: ['Atlantik'], x: 790, y: 592 },
+  { lines: ['Indischer Ozean'], x: 1262, y: 856 },
+];
 type EffectKind = 'bump' | 'hit' | 'conquered';
 /** Dauer der Animationen je Effekt (a-seekarte.css), danach wird die Klasse entfernt. */
 const EFFECT_MS: Record<EffectKind, number> = { bump: 420, hit: 500, conquered: 1400 };
@@ -180,6 +192,7 @@ export class WorldMap {
 
   readonly viewBox = SEEKARTE_VIEWBOX;
   readonly graticuleX = GRATICULE_X;
+  readonly seaNames = SEA_NAMES;
   readonly graticuleY = GRATICULE_Y;
   /** Kompassrose: 16 Strahlen, lang/mittel/kurz. */
   readonly rose = Array.from({ length: 16 }, (_, i) => {
