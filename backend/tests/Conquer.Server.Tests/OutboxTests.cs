@@ -132,6 +132,8 @@ public sealed class OutboxTests
         await UntilAsync(() => hub.Sent.Count == 2);
         // Reihenfolge offen: Ist die Warteschlange nach dem Fehler kurz leer, geht das Resync vor Nachricht 2 hinaus
         Assert.Equal(new HashSet<object?> { 2, "resync" }, hub.Sent.Select(s => s.Message).ToHashSet());
+        await Task.Delay(100);
+        Assert.Equal(2, hub.Sent.Count); // genau ein Resync, nichts doppelt
     }
 
     [Fact]
