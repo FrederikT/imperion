@@ -1,12 +1,12 @@
-"""Erzeugt eigene Kartengeometrie aus gemeinfreien Küstenlinien (Natural Earth) und Gebietszentren.
+"""Erzeugt eigene Kartengeometrie aus gemeinfreien Verwaltungsgrenzen (Natural Earth).
 
 Hintergrund: Die Legacy-Geometrie ist vermutlich vom Spielbrett abgezeichnet (DECISIONS E-23). Diese Geometrie entsteht
-neu: Küsten aus Natural Earth `ne_50m_land` (gemeinfrei), Grenzen als Voronoi-Zerlegung um je ein Zentrum pro Gebiet,
-leicht verrauscht, damit sie natürlich wirken. Pro Karte legt `SEEDS` die Zentren fest.
+neu: Jedes Gebiet ist eine Gruppe echter Staaten und Provinzen aus Natural Earth `ne_10m_admin_1_states_provinces`
+(gemeinfrei). Grenzen folgen damit realen Landes- und Provinzgrenzen. `REGIONS` legt die Zuordnung je Karte fest.
 
 Benötigt numpy (nicht Teil der CI). Ergebnis wird eingecheckt und von build-map.py übernommen.
 
-    python -I tools/map-data/generate-geometry.py <ne_50m_land.geojson> classic [--png vorschau.ppm]
+    python -I tools/map-data/generate-geometry.py <ne_10m_admin_1_states_provinces.geojson> classic [--png vorschau.ppm]
 """
 
 from __future__ import annotations
@@ -31,58 +31,73 @@ LON0, LAT_MAX, LAT_MIN = -169.0, 84.0, -56.0
 BADGE = 40  # Kantenlänge der Einheiten-Marke im Canvas
 SEA_OFFSET = 20  # Frontend verschiebt Seewege um diesen Wert (legacyRenderTransform.seaRouteOffset)
 
-CONTINENTS = ["north-america", "south-america", "europe", "africa", "asia", "australia"]
-
-# Zentren je Karte: id -> (Kontinent, Längengrad, Breitengrad, Gewicht). Gewicht > 1 vergrößert die Fläche.
-# Gebiete, die keine fremden Inseln ohne eigenes Zentrum aufnehmen (Ellesmere gehört nicht zu Grönland)
-OWN_ISLAND_ONLY = ["greenland"]
-
-SEEDS: dict[str, dict[str, tuple[str, float, float, float]]] = {
+# Zuordnung je Karte: Gebiet -> Codes. Ein Code ist ISO 3166-2 (Provinz, z. B. "RU-SA") oder ISO-Alpha-3 des Staats
+# ("DEU"). Die Provinz schlägt den Staat. Nicht genannte Kleinstaaten und Inseln gehen an das Gebiet des nächsten
+# zugeordneten Teils, wenn er höchstens FALLBACK_DEG entfernt ist; sonst entfallen sie.
+REGIONS: dict[str, dict[str, list[str]]] = {
     "classic": {
-        "alaska": ("north-america", -150, 63, 1.1),
-        "northwest-territory": ("north-america", -110, 66, 1.25),
-        "greenland": ("north-america", -42, 74, 1.0),
-        "alberta": ("north-america", -119, 55, 1.0),
-        "ontario": ("north-america", -88, 51, 1.05),
-        "quebec": ("north-america", -70, 51, 0.9),
-        "western-united-states": ("north-america", -112, 40, 1.0),
-        "eastern-united-states": ("north-america", -84, 37, 1.0),
-        "central-america": ("north-america", -99, 20, 1.0),
-        "venezuela": ("south-america", -66, 6, 1.0),
-        "peru": ("south-america", -73, -11, 0.9),
-        "brazil": ("south-america", -49, -10, 1.2),
-        "argentina": ("south-america", -65, -34, 1.0),
-        "iceland": ("europe", -19, 65, 1.0),
-        "great-britain": ("europe", -2, 53, 1.0),
-        "scandinavia": ("europe", 17, 63, 1.0),
-        "northern-europe": ("europe", 13, 51, 0.9),
-        "western-europe": ("europe", 0, 44, 1.0),
-        "southern-europe": ("europe", 18, 43, 0.9),
-        "ukraine": ("europe", 40, 53, 1.3),
-        "north-africa": ("africa", 2, 22, 1.2),
-        "egypt": ("africa", 29, 25, 0.8),
-        "east-africa": ("africa", 37, 4, 1.1),
-        "congo": ("africa", 20, -3, 1.0),
-        "south-africa": ("africa", 25, -25, 1.0),
-        "madagascar": ("africa", 47, -19, 1.0),
-        "middle-east": ("asia", 44, 29, 1.0),
-        "afghanistan": ("asia", 63, 37, 0.95),
-        "ural": ("asia", 66, 54, 1.0),
-        "siberia": ("asia", 88, 62, 1.1),
-        "yakutsk": ("asia", 124, 67, 1.0),
-        "kamchatka": ("asia", 158, 62, 1.1),
-        "irkutsk": ("asia", 112, 58, 1.0),
-        "mongolia": ("asia", 114, 47, 1.05),
-        "china": ("asia", 98, 34, 1.35),
-        "india": ("asia", 79, 22, 1.05),
-        "siam": ("asia", 99, 18, 1.05),
-        "japan": ("asia", 138, 36, 1.0),
-        "indonesia": ("australia", 114, -1, 1.0),
-        "new-guinea": ("australia", 141, -5, 1.0),
-        "western-australia": ("australia", 122, -25, 1.0),
-        "eastern-australia": ("australia", 145, -26, 1.0),
+        "alaska": ["US-AK"],
+        "northwest-territory": ["CA-YT", "CA-NT", "CA-NU"],
+        "greenland": ["GRL"],
+        "alberta": ["CA-BC", "CA-AB", "CA-SK"],
+        "ontario": ["CA-MB", "CA-ON"],
+        "quebec": ["CA-QC", "CA-NL", "CA-NB", "CA-NS", "CA-PE", "SPM"],
+        "western-united-states": ["US-WA", "US-OR", "US-CA", "US-NV", "US-ID", "US-MT", "US-WY", "US-UT", "US-CO",
+                                  "US-AZ", "US-NM", "US-ND", "US-SD", "US-NE", "US-KS"],
+        "eastern-united-states": ["USA"],
+        "central-america": ["MEX", "GTM", "BLZ", "HND", "SLV", "NIC", "CRI", "PAN", "CUB", "JAM", "HTI", "DOM", "PRI",
+                            "BHS", "USG", "FR-GP", "FR-MQ"],
+        "venezuela": ["VEN", "COL", "GUY", "SUR", "FR-GF", "TTO"],
+        "peru": ["PER", "ECU", "BOL"],
+        "brazil": ["BRA"],
+        "argentina": ["ARG", "CHL", "URY", "PRY", "FLK"],
+        "iceland": ["ISL"],
+        "great-britain": ["GBR", "IRL", "IMN", "GGY", "JEY", "FRO"],
+        "scandinavia": ["NOR", "SWE", "FIN", "ALD"],
+        "northern-europe": ["DEU", "DNK", "NLD", "BEL", "LUX", "POL", "CZE", "SVK"],
+        "western-europe": ["FRA", "ESP", "PRT", "AND", "MCO", "GIB"],
+        "southern-europe": ["ITA", "CHE", "LIE", "AUT", "SVN", "HRV", "BIH", "SRB", "MNE", "KOS", "ALB", "MKD", "GRC",
+                            "BGR", "HUN", "ROU", "SMR", "VAT", "MLT"],
+        "ukraine": ["UKR", "BLR", "MDA", "EST", "LVA", "LTU", "RUS"],
+        "north-africa": ["MAR", "SAH", "DZA", "TUN", "MRT", "MLI", "NER", "TCD", "SEN", "GMB", "GNB", "GIN", "SLE",
+                         "LBR", "CIV", "BFA", "GHA", "TGO", "BEN", "NGA", "CPV"],
+        "egypt": ["EGY", "LBY"],
+        "east-africa": ["SDN", "SDS", "ERI", "ETH", "DJI", "SOM", "SOL", "KEN", "UGA", "RWA", "BDI", "TZA"],
+        "congo": ["CMR", "CAF", "GNQ", "GAB", "COG", "COD", "AGO", "STP"],
+        "south-africa": ["ZMB", "MWI", "MOZ", "ZWE", "BWA", "NAM", "ZAF", "LSO", "SWZ"],
+        "madagascar": ["MDG", "COM", "MUS", "FR-RE", "FR-YT"],
+        "middle-east": ["TUR", "CYP", "CYN", "ESB", "WSB", "SYR", "LBN", "ISR", "PSX", "JOR", "IRQ", "SAU", "KWT",
+                        "QAT", "BHR", "ARE", "OMN", "YEM", "IRN", "GEO", "ARM", "AZE"],
+        "afghanistan": ["AFG", "TKM", "UZB", "TJK", "KGZ", "KAZ", "KAB"],
+        "ural": ["RU-PER", "RU-SVE", "RU-CHE", "RU-KGN", "RU-TYU", "RU-KHM", "RU-YAN", "RU-OMS", "RU-NVS", "RU-TOM",
+                 "RU-ALT", "KZ-VOS"],
+        "siberia": ["RU-KYA", "RU-KEM", "RU-KK", "RU-TY", "RU-AL"],
+        "yakutsk": ["RU-SA"],
+        "irkutsk": ["RU-IRK", "RU-BU", "RU-ZAB", "RU-AMU"],
+        "kamchatka": ["RU-KAM", "RU-MAG", "RU-CHU", "RU-KHA", "RU-SAK"],
+        "mongolia": ["MNG", "CN-NM", "CN-HL", "CN-JL", "RU-YEV", "RU-PRI"],
+        "china": ["CHN", "TWN", "HKG", "MAC", "PRK", "KOR"],
+        "india": ["IND", "PAK", "NPL", "BTN", "BGD", "LKA", "KAS"],
+        "siam": ["MMR", "THA", "LAO", "KHM", "VNM", "MYS", "SGP", "BRN"],
+        "japan": ["JPN"],
+        "indonesia": ["IDN", "PHL", "TLS"],
+        "new-guinea": ["PNG", "ID-PA", "ID-PB", "SLB"],
+        "western-australia": ["AU-WA", "AU-NT"],
+        "eastern-australia": ["AUS", "NZL"],
     },
 }
+DROP = {"US-HI", "ATA"}  # Hawaii, Antarktis
+FALLBACK_DEG = 6.0
+# Seewege der Legacy-Karte bleiben gezeichnet, auch wenn die Gebiete jetzt an Land aneinandergrenzen
+LEGACY_SEA_ROUTES = [
+    ("brazil", "north-africa"), ("east-africa", "madagascar"), ("eastern-australia", "new-guinea"),
+    ("egypt", "southern-europe"), ("great-britain", "iceland"), ("great-britain", "scandinavia"),
+    ("great-britain", "western-europe"), ("greenland", "iceland"), ("greenland", "quebec"),
+    ("iceland", "scandinavia"), ("indonesia", "new-guinea"), ("indonesia", "siam"),
+    ("indonesia", "western-australia"), ("japan", "kamchatka"), ("japan", "mongolia"),
+    ("madagascar", "south-africa"), ("new-guinea", "western-australia"),
+]
+MIN_ROUTE = 44  # Mindestlänge einer Seeweg-Linie im Canvas, damit sie neben den Marken sichtbar bleibt
 
 
 # ---------- Projektion (Miller, auf die bisherige Fläche gestreckt) ----------
@@ -156,14 +171,6 @@ def rasterize(geojson: dict) -> np.ndarray:
     return np.cumsum(diff, axis=1)[:, :w] > 0
 
 
-def lonlat_grid(h: int, w: int) -> tuple[np.ndarray, np.ndarray]:
-    xs = (np.arange(w) + 0.5) / RES
-    ys = (np.arange(h) + 0.5) / RES
-    lon, _ = unproject(xs, np.zeros_like(xs))
-    _, lat = unproject(np.zeros_like(ys), ys)
-    return np.broadcast_to(lon, (h, w)), np.broadcast_to(lat[:, None], (h, w))
-
-
 def components(mask: np.ndarray) -> tuple[np.ndarray, int]:
     """4-Nachbarschaft; Rückgabe: Komponentennummer je Zelle (-1 = Wasser)."""
     h, w = mask.shape
@@ -187,106 +194,47 @@ def components(mask: np.ndarray) -> tuple[np.ndarray, int]:
     return comp, n
 
 
-def continent_rule(lon: np.ndarray, lat: np.ndarray, island: bool) -> np.ndarray:
-    """Kontinent nach Lage (Index in CONTINENTS, -1 = weglassen). Festland je Zelle, Inseln nach ihrem Mittelpunkt."""
-    lon, lat = np.asarray(lon, dtype=float), np.asarray(lat, dtype=float)
-    americas = lon < -26
-    na = americas & ((lat > 8.5) | (lon < -78.5) & (lat > 7))  # Panama gehört zu Nordamerika
-    # Afrika: westlich/südlich der Linie Suez – Bab al-Mandab, südlich des Mittelmeers (Spanien bleibt Europa)
-    red_sea = 32.5 + (30.0 - lat) * (43.3 - 32.5) / (30.0 - 12.6)
-    africa = ~americas & (
-        (lat < 30.5) & (lat > 12.4) & (lon < red_sea)
-        | (lat <= 12.4) & (lon < 52)
-        | (lat >= 30.5) & (lat < 37.6) & (lon > -18) & (lon < 11.5) & ((lon > 0) | (lat < 35.95))
-        | (lat >= 30.5) & (lat < 33.5) & (lon >= 11.5) & (lon < 32.4)
-    )
-    # Europa: westlich des Bosporus oder nördlich von Kaukasus/Kasachstan bis zum Ural
-    europe = ~americas & ~africa & (
-        (lon < 26.5) & (lat > 34.5)
-        | (lat > 44.5) & (lon < 58) & ~((lat > 66) & (lon > 48))
-        | (lat > 40.5) & (lat < 42.2) & (lon < 29.5)
-    )
-    oceania = ~americas & (lon > 95) & ((lat < -10.5) | island & (lat < 7.5))
-    out = np.full(lon.shape, CONTINENTS.index("asia"), dtype=np.int8)
-    out[americas & ~na] = CONTINENTS.index("south-america")
-    out[na] = CONTINENTS.index("north-america")
-    out[africa] = CONTINENTS.index("africa")
-    out[europe] = CONTINENTS.index("europe")
-    out[oceania] = CONTINENTS.index("australia")
-    # entlegene Inseln ohne passendes Gebiet: Hawaii, Kerguelen und Ähnliches
-    out[(lon < -150) & (lat < 30) | (lat < -38) & (lon > 20) & (lon < 110)] = -1
-    return out
+def feature_center(feature: dict) -> tuple[float, float]:
+    p = feature["properties"]
+    return float(p["longitude"]), float(p["latitude"])
 
 
-def noise_field(h: int, w: int, seed: int) -> np.ndarray:
-    """Glattes Rauschen aus überlagerten Sinuswellen (deterministisch)."""
-    rng = np.random.default_rng(seed)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) / RES
-    field = np.zeros((h, w), dtype=np.float32)
-    for wavelength, amp in ((90, 1.0), (45, 0.6), (22, 0.35), (11, 0.2)):
-        for _ in range(3):
-            a = rng.uniform(0, math.pi)
-            phase = rng.uniform(0, 2 * math.pi)
-            field += amp * np.sin((xx * math.cos(a) + yy * math.sin(a)) * 2 * math.pi / wavelength + phase)
-    return field / 3.0
-
-
-def assign(land: np.ndarray, seeds: dict, noise_amp: float, seed: int) -> tuple[np.ndarray, list[str]]:
-    h, w = land.shape
-    lon, lat = lonlat_grid(h, w)
-    comp, n = components(land)
-    sizes = np.bincount(comp[comp >= 0], minlength=n)
-    mainland = set(np.argsort(sizes)[-2:].tolist())  # Afro-Eurasien und Amerika
-    cont = np.full((h, w), -1, dtype=np.int8)
-    warp_x, warp_y = noise_field(h, w, seed + 1), noise_field(h, w, seed + 2)  # Kontinentgrenzen nicht schnurgerade
-    for cid in range(n):
-        cells = comp == cid
-        if cid in mainland:
-            cont[cells] = continent_rule(lon[cells] + 2.0 * warp_x[cells], lat[cells] + 1.2 * warp_y[cells],
-                                         island=False)
-        else:
-            cont[cells] = continent_rule([lon[cells].mean()], [lat[cells].mean()], island=True)[0]
-    ids = list(seeds)
-    ids_arr = np.array(ids)
-    sx = np.array([project(s[1], s[2])[0] * RES for s in seeds.values()])
-    sy = np.array([project(s[1], s[2])[1] * RES for s in seeds.values()])
-    sw = np.array([s[3] for s in seeds.values()])
-    scont = np.array([CONTINENTS.index(s[0]) for s in seeds.values()])
-    scomp = np.array([comp[min(int(y), h - 1), min(int(x), w - 1)] for x, y in zip(sx, sy)])
-    for i, c in enumerate(scomp):
-        if c < 0:
-            raise SystemExit(f"Zentrum von {ids[i]} liegt im Wasser")
-    noise = noise_field(h, w, seed) * noise_amp * RES
+def assign(geojson: dict, regions: dict[str, list[str]]) -> tuple[np.ndarray, list[str]]:
+    """Rastert jedes Gebiet aus seinen Staaten/Provinzen; Rückgabe: Gebietsindex je Zelle (-1 = Wasser)."""
+    ids = list(regions)
+    code_to = {code: i for i, tid in enumerate(ids) for code in regions[tid]}
+    unknown = sorted(set(code_to) - {f["properties"][k] for f in geojson["features"]
+                                      for k in ("iso_3166_2", "adm0_a3")})
+    if unknown:
+        raise SystemExit(f"Unbekannte Codes: {unknown}")
+    per: list[list[dict]] = [[] for _ in ids]
+    rest = []
+    for f in geojson["features"]:
+        p = f["properties"]
+        if p["iso_3166_2"] in DROP or p["adm0_a3"] in DROP:
+            continue
+        i = code_to.get(p["iso_3166_2"], code_to.get(p["adm0_a3"]))
+        (rest.append(f) if i is None else per[i].append(f))
+    centers = [(feature_center(f), i) for i, fs in enumerate(per) for f in fs]
+    for f in rest:  # Kleinstaaten und Inseln ohne Eintrag
+        (lon, lat) = feature_center(f)
+        (clon, clat), i = min(centers, key=lambda c: (c[0][0] - lon) ** 2 + (c[0][1] - lat) ** 2)
+        if math.hypot(clon - lon, clat - lat) <= FALLBACK_DEG:
+            per[i].append(f)
+    h, w = int(PATH_H * RES), int(PATH_W * RES)
     label = np.full((h, w), -1, dtype=np.int16)
-    rr, cc = np.nonzero(land)
-    keys = cont[rr, cc].astype(np.int64) * 100000 + comp[rr, cc]
-    for key in np.unique(keys):
-        k, cid = divmod(int(key), 100000)
-        if k < 0:
-            continue
-        sel = keys == key
-        r, c = rr[sel], cc[sel]
-        cand = np.flatnonzero((scont == k) & (scomp == cid))
-        if len(cand) == 0:
-            # Insel ohne eigenes Zentrum: ganz zum nächsten Zentrum des Kontinents (nicht zerschneiden)
-            cand = np.flatnonzero((scont == k) & ~np.isin(ids_arr, OWN_ISLAND_ONLY))
-            if len(cand) == 0:
-                continue  # Land ohne Kontinent-Zentrum bleibt Wasser
-            d = np.hypot(r.mean() - sy[cand], c.mean() - sx[cand]) / sw[cand]
-            label[r, c] = cand[np.argmin(d)]
-            continue
-        d = np.hypot(r[:, None] - sy[cand][None, :], c[:, None] - sx[cand][None, :]) / sw[cand][None, :]
-        d += noise[r, c][:, None]
-        label[r, c] = cand[np.argmin(d, axis=1)]
+    for i, fs in enumerate(per):
+        label[rasterize({"features": fs}) & (label < 0)] = i
     return label, ids
 
 
 def drop_specks(label: np.ndarray, min_cells: int) -> np.ndarray:
-    comp, n = components(label >= 0)
-    sizes = np.bincount(comp[comp >= 0], minlength=n)
-    small = sizes < min_cells
+    """Kleinstteile eines Gebiets werden Wasser (auch Splitter an fremder Küste, z. B. Killiniq)."""
     out = label.copy()
-    out[(comp >= 0) & small[np.maximum(comp, 0)]] = -1
+    for i in range(int(label.max()) + 1):
+        comp, n = components(label == i)
+        sizes = np.bincount(comp[comp >= 0], minlength=n)
+        out[(comp >= 0) & (sizes[np.maximum(comp, 0)] < min_cells)] = -1
     return out
 
 
@@ -465,6 +413,32 @@ def canvas(x: float, y: float) -> tuple[float, float]:
     return TRANSLATE[0] + SCALE * x, TRANSLATE[1] + SCALE * y
 
 
+def main_parts(mask: np.ndarray) -> np.ndarray:
+    """Nur Teilflächen ab 10 % der größten (Seewege nicht an Kleinstinseln ansetzen)."""
+    comp, n = components(mask)
+    sizes = np.bincount(comp[comp >= 0], minlength=n)
+    return (comp >= 0) & (sizes[np.maximum(comp, 0)] >= 0.1 * sizes.max())
+
+
+def across(label: np.ndarray, a: int, b: int, ca: tuple[float, float], cb: tuple[float, float]):
+    """Seeweg-Enden auf der Linie zwischen den Markenpunkten: Küste von a bis Küste von b.
+
+    Kreuzt die Linie ein drittes Gebiet, gelten die nächstgelegenen Küstenpunkte."""
+    n = int(math.hypot(cb[0] - ca[0], cb[1] - ca[1])) + 2
+    rr = np.linspace(ca[0], cb[0], n).astype(int)
+    cc = np.linspace(ca[1], cb[1], n).astype(int)
+    v = label[rr, cc]
+    first_b = int(np.argmax(v == b))
+    on_a = np.flatnonzero(v[:first_b] == a)
+    if first_b > 0 and len(on_a):
+        last_a = int(on_a[-1])  # letzte Küste von a vor b, nicht der erste Austritt (Inselketten)
+        between = v[last_a + 1:first_b]
+        if not (between >= 0).any():
+            pa, pb = np.array([rr[last_a], cc[last_a]]), np.array([rr[first_b], cc[first_b]])
+            return pa, pb, float(np.hypot(*(pb - pa)))
+    return closest(boundary_cells(main_parts(label == a)), boundary_cells(main_parts(label == b)))
+
+
 def boundary_cells(mask: np.ndarray) -> np.ndarray:
     inner = mask.copy()
     inner[1:-1, 1:-1] = mask[1:-1, 1:-1] & mask[:-2, 1:-1] & mask[2:, 1:-1] & mask[1:-1, :-2] & mask[1:-1, 2:]
@@ -485,9 +459,7 @@ def closest(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray, float
 def main(argv: list[str]) -> int:
     src, map_id = Path(argv[1]), argv[2]
     raw = src.read_bytes()
-    seeds = SEEDS[map_id]
-    land = rasterize(json.loads(raw))
-    label, ids = assign(land, seeds, noise_amp=8.0, seed=20261204)
+    label, ids = assign(json.loads(raw), REGIONS[map_id])
     label = drop_specks(label, min_cells=12 * RES * RES)
     edges = {(ids[a], ids[b]) if ids[a] < ids[b] else (ids[b], ids[a]) for a, b in land_edges(label)}
 
@@ -503,11 +475,14 @@ def main(argv: list[str]) -> int:
         print("Logik-Kanten ohne Landgrenze (Seeweg):", sea, file=sys.stderr)
     else:
         sea = []
+    sea = sorted(set(sea) | set(LEGACY_SEA_ROUTES))
     rings = trace(label)
     territories = {}
     outside = []
+    centers = {}
     for i, tid in enumerate(ids):
         lx, ly, radius = label_point(label == i)
+        centers[tid] = (ly * RES, lx * RES)
         cx, cy = canvas(lx, ly)
         territories[tid] = {"svgPath": to_path(rings.get(i, [])),
                             "labelPosition": [round(cx - BADGE / 2), round(cy - BADGE / 2)]}
@@ -515,20 +490,25 @@ def main(argv: list[str]) -> int:
             outside.append(tid)
     routes = []
     for a, b in sea:
-        pa, pb, dist = closest(boundary_cells(label == ids.index(a)), boundary_cells(label == ids.index(b)))
+        pa, pb, dist = across(label, ids.index(a), ids.index(b), centers[a], centers[b])
         if dist / RES * SCALE > 300:
             continue  # über den Kartenrand (Alaska – Kamtschatka): ohne Linie, wie bisher
         (ax, ay), (bx, by) = canvas(pa[1] / RES, pa[0] / RES), canvas(pb[1] / RES, pb[0] / RES)
+        length = math.hypot(bx - ax, by - ay)
+        if length < MIN_ROUTE:  # kurze Linien symmetrisch verlängern
+            ux, uy = ((bx - ax) / length, (by - ay) / length) if length else (1.0, 0.0)
+            grow = (MIN_ROUTE - length) / 2
+            ax, ay, bx, by = ax - ux * grow, ay - uy * grow, bx + ux * grow, by + uy * grow
         routes.append({"from": a, "to": b, "points": [[round(ax - SEA_OFFSET), round(ay - SEA_OFFSET)],
                                                       [round(bx - SEA_OFFSET), round(by - SEA_OFFSET)]]})
     out = {
         "schemaVersion": 1,
         "map": map_id,
         "source": {
-            "coastlines": "Natural Earth ne_50m_land (public domain), https://www.naturalearthdata.com",
-            "coastlinesSha256": hashlib.sha256(raw).hexdigest(),
+            "boundaries": "Natural Earth ne_10m_admin_1_states_provinces (public domain), https://www.naturalearthdata.com",
+            "boundariesSha256": hashlib.sha256(raw).hexdigest(),
             "generator": "tools/map-data/generate-geometry.py",
-            "method": "Miller-Projektion, Voronoi um Gebietszentren mit Rauschen, gemeinsame Grenzketten",
+            "method": "Miller-Projektion, Gebiete aus Staaten und Provinzen, gemeinsame Grenzketten",
         },
         "labelsOutsideTerritory": outside,
         "territories": territories,
@@ -536,7 +516,7 @@ def main(argv: list[str]) -> int:
     }
     dest = Path(__file__).resolve().parent / "geometry" / f"{map_id}.json"
     dest.parent.mkdir(exist_ok=True)
-    dest.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    dest.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"geschrieben: {dest.relative_to(ROOT).as_posix()}; {len(edges)} Landgrenzen, {len(routes)} Seewege, "
           f"Marken außerhalb: {outside}")
     if "--png" in argv:

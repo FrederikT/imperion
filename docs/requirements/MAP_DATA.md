@@ -7,15 +7,16 @@
 - Ziel: `data/maps/classic/map.json` und `data/themes/classic/colors.json`, erzeugt durch
   `python -I tools/map-data/build-map.py` (nur Standardbibliothek). **Nie per Hand ändern.**
 - Das Skript ist idempotent; der Workflow `data` prüft mit `--check`, dass ein erneuter Lauf keine Änderung erzeugt.
-- Die Geometrie (Umrisse, Marken, Seewege) ist eigen erzeugt. `tools/map-data/generate-geometry.py` berechnet sie aus
-  den gemeinfreien Küstenlinien von Natural Earth (`ne_50m_land`): Miller-Projektion, gewichtete Voronoi-Zellen um je
-  ein Zentrum pro Gebiet mit leichtem Rauschen, gemeinsame Grenzketten. Die Zentren stehen im Skript (`SEEDS`). Das
-  Ergebnis liegt in `tools/map-data/geometry/classic.json`; `build-map.py` übernimmt es. `map.json` nennt Quelle und
-  SHA-256 der Küstendatei in `source.geometrySource`.
-- Neu erzeugen (Natural Earth vorher herunterladen, nicht im Repo; braucht `numpy`):
-  `python -I tools/map-data/generate-geometry.py <ne_50m_land.geojson> classic [--png vorschau.ppm]`, danach
-  `python -I tools/map-data/build-map.py`. Das Skript meldet Landgrenzen, die nicht in der Logik stehen; dann die
-  Zentren anpassen. Logik-Kanten ohne Landgrenze werden Seewege.
+- Die Geometrie (Umrisse, Marken, Seewege) ist eigen erzeugt. `tools/map-data/generate-geometry.py` setzt jedes
+  Gebiet aus echten Staaten und Provinzen von Natural Earth zusammen (`ne_10m_admin_1_states_provinces`, gemeinfrei).
+  Die Zuordnung steht im Skript (`REGIONS`, ISO-3166-2- oder ISO-Alpha-3-Codes). Grenzen folgen damit realen Landes-
+  und Provinzgrenzen. Gezeichnete Seewege: alle 17 der Legacy-Karte plus jede Kante ohne Landgrenze (außer
+  Alaska – Kamtschatka über den Kartenrand). Das Ergebnis liegt in `tools/map-data/geometry/classic.json`;
+  `build-map.py` übernimmt es. `map.json` nennt Quelle und SHA-256 der Natural-Earth-Datei in `source.geometrySource`.
+- Neu erzeugen (Natural-Earth-Datei vorher herunterladen, nicht im Repo; braucht `numpy`):
+  `python -I tools/map-data/generate-geometry.py <ne_10m_admin_1_states_provinces.geojson> classic [--png vorschau.ppm]`,
+  danach `python -I tools/map-data/build-map.py`. Das Skript meldet Landgrenzen, die nicht in der Logik stehen; dann
+  die Zuordnung anpassen.
 - Die Legacy-Umrisse aus `stammdaten4.csv` (Lizenzstatus PRÜFEN, ASSET_INVENTORY A-38) liegen nur noch in der
   Analyse-JSON; `build-map.py` braucht sie für die Transformation (`derivedMapGroupTransform`), übernimmt sie aber nicht.
 
@@ -78,7 +79,7 @@ Missionen werden **strukturiert** abgelegt (Typ + Parameter), der Legacy-Text bl
 | MD-6 | 15 Missionen, jede referenziert existierende Kontinente bzw. Farb-IDs 1–6 aus `data/themes/classic/colors.json` (Farben sind Theme, nicht Logik) |
 | MD-7 | Kanten 3↔13 und 19↔17 vorhanden (Regressionstest für die Korrektur) |
 | MD-8 | Jede Länder-ID hat Geometrie und Label-Position |
-| MD-9 | 21 Seewege, jeder entspricht einer Kante |
+| MD-9 | 24 Seewege (die 17 der Legacy-Karte und 7 neue), jeder entspricht einer Kante |
 
 ## 4. Stabile IDs
 
