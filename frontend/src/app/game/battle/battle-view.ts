@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  InjectionToken,
   afterNextRender,
   computed,
   effect,
@@ -11,7 +12,9 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
+import type { DieSpec } from './dice-3d';
 import { DEFENSE_SECONDS } from '../defense-dialog';
 import { MapData } from '../../core/map-data';
 import { PlayerSummary, PlayerView } from '../../core/protocol';
@@ -32,6 +35,34 @@ export type DieState = 'idle' | 'rolling' | 'win' | 'lose';
 
 /** Dauer der Rollphase (Entwurf A: 900 ms); läuft mindestens so lange, auch wenn der Server schneller antwortet. */
 export const ROLL_MS = 900;
+
+/** Bühne der 3D-Würfel (F-66); `play` endet, wenn alle Würfel liegen oder `stop` gerufen wurde. */
+export interface Dice3d {
+  play(dice: readonly DieSpec[]): Promise<void>;
+  stop(): void;
+  dispose(): void;
+}
+
+/**
+ * Erzeugt die 3D-Würfel erst beim ersten Wurf; three.js und cannon-es liegen in einem eigenen Chunk. Ohne WebGL2 oder
+ * bei einem Fehler `null`: Dann bleibt die 2D-Rollphase.
+ */
+export const DICE_3D = new InjectionToken<(canvas: HTMLCanvasElement) => Promise<Dice3d | null>>(
+  'DICE_3D',
+  {
+    factory: () => async (canvas) => {
+      if (typeof WebGL2RenderingContext === 'undefined') {
+        return null;
+      }
+      try {
+        const { DiceScene } = await import('./dice-3d');
+        return new DiceScene(canvas);
+      } catch {
+        return null;
+      }
+    },
+  },
+);
 
 /**
  * Ausgang je Würfelpaar: Der Angreifer gewinnt ein Paar nur mit der höheren Zahl, bei Gleichstand der Verteidiger
@@ -97,9 +128,16 @@ export class BattleView {
   readonly count = signal(1);
   /** Rollphase sichtbar (der Knopf „Überspringen“ beendet sie). */
   readonly rolling = signal(false);
+  /** Die 3D-Würfel rollen über den Dialog; die 2D-Würfel sind so lange ausgeblendet. */
+  readonly rolling3d = signal(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly settings = inject(SettingsService);
+  private readonly createDice3d = inject(DICE_3D);
+  private readonly canvas3d = viewChild<ElementRef<HTMLCanvasElement>>('dice3d');
+  private dice3d: Promise<Dice3d | null> | undefined;
+  /** Wurf vor dem Klick auf „Würfeln“: Ein anderer Wurf ist die Antwort des Servers. */
+  private previousRoll: BattleRoll | null = null;
   private rollStarted = 0;
   private destroyed = false;
   private rollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -108,6 +146,7 @@ export class BattleView {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       clearTimeout(this.rollTimer);
+      void this.dice3d?.then((d) => d?.dispose());
     });
     afterNextRender(() => this.focusFirst());
     // Der Knopfsatz wechselt (Würfeln → Überspringen → Noch einmal würfeln, Nachrücken): Fokus im Dialog halten
@@ -145,17 +184,20 @@ export class BattleView {
         this.count.set(o.maxArmies);
       }
     });
-    // Neuer Wurf oder Antwort ohne Wurf: Rollphase nach der Mindestdauer beenden
+    // Neuer Wurf: 3D-Würfel abspielen; ohne 3D oder bei einer Antwort ohne Wurf Rollphase nach der Mindestdauer beenden
     effect(() => {
-      this.roll();
+      const roll = this.roll();
       const busy = this.busy();
       untracked(() => {
         if (!this.rolling() || busy) {
           return;
         }
-        clearTimeout(this.rollTimer);
-        const rest = Math.max(0, ROLL_MS - (Date.now() - this.rollStarted));
-        this.rollTimer = setTimeout(() => this.rolling.set(false), rest);
+        if (roll && roll !== this.previousRoll) {
+          this.previousRoll = roll;
+          void this.play3d(roll);
+        } else {
+          this.endRollingSoon();
+        }
       });
     });
     // Verteidiger merken, solange das Ziel noch nicht erobert ist (danach gehört es dem Angreifer)
@@ -237,13 +279,44 @@ export class BattleView {
       return;
     }
     this.rollStarted = Date.now();
+    this.previousRoll = this.roll();
     this.rolling.set(!this.settings.reducedMotion());
     this.attack.emit(this.dice());
   }
 
   skipRoll(): void {
     clearTimeout(this.rollTimer);
+    void this.dice3d?.then((d) => d?.stop());
     this.rolling.set(false);
+  }
+
+  private endRollingSoon(): void {
+    clearTimeout(this.rollTimer);
+    const rest = Math.max(0, ROLL_MS - (Date.now() - this.rollStarted));
+    this.rollTimer = setTimeout(() => this.rolling.set(false), rest);
+  }
+
+  private async play3d(roll: BattleRoll): Promise<void> {
+    const canvas = this.canvas3d()?.nativeElement;
+    this.dice3d ??= canvas ? this.createDice3d(canvas) : Promise.resolve(null);
+    const dice3d = await this.dice3d;
+    if (!dice3d || this.destroyed || !this.rolling()) {
+      this.endRollingSoon();
+      return;
+    }
+    // Farben wie bei den 2D-Würfeln: Angriff Tusche mit Papier-Augen, Verteidigung Karte mit Tusche-Augen
+    const css = getComputedStyle(this.host.nativeElement);
+    const color = (name: string) => css.getPropertyValue(name).trim();
+    const [ink, paper, card] = [color('--ink'), color('--paper'), color('--card')];
+    this.rolling3d.set(true);
+    await dice3d.play([
+      ...roll.attacker.map((value) => ({ value, from: 'left' as const, face: ink, pip: paper })),
+      ...roll.defender.map((value) => ({ value, from: 'right' as const, face: card, pip: ink })),
+    ]);
+    this.rolling3d.set(false);
+    if (!this.destroyed) {
+      this.rolling.set(false);
+    }
   }
 
   onCount(event: Event): void {
