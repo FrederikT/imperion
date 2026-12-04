@@ -1,4 +1,4 @@
-# Antworten des Projektinhabers vom 01.12.2026
+# Antworten des Projektinhabers vom 01.12.2026 (mit Nachtrag vom 04.12.2026)
 
 Antworten des Projektinhabers wörtlich; Fragen und Umsetzung sind Texte des Agenten und als solche gekennzeichnet. Die Fragen stellte der Agent nach PR #62.
 
@@ -84,3 +84,16 @@ Einordnung (Agent): Die Antwort bezieht sich auf alle als `VORSCHLAG` markierten
 GR-P-06, also zusätzlich zu den oben genannten: Antragsteller zählt als zustimmend, Chat bleibt in der Pause möglich,
 Fristen beginnen nach dem Weiter neu, Hotseat-Erkennung über mehr als einen Menschensitz je Verbindung, Beginn nur mit
 den verbundenen aktiven Menschen.
+
+## Nachtrag 4 (04.12.2026): Auslegung des Zug-Timers
+
+Frage (Zusammenfassung des Agenten): Passen die als VORSCHLAG markierten Einzelheiten von E-33 und GR-S-14?
+(1) Der Timer gilt auch je Setzschritt der Startaufstellung. (2) Wählt gerade ein Verteidiger, endet der Zug erst danach.
+(3) Nach einem Serverneustart beginnt die Zeit von vorn. (4) Wiederholtes Überschreiten hat keine Folgen, keine Aufgabe.
+(5) Der Kartentausch entfällt, die Karten bleiben. (6) Nur für Menschen; im Hotseat kein Timer.
+
+> Ja, alle bestätigt
+
+Einordnung (Agent): Die Antwort gilt für die sechs gefragten Punkte. Dass der Timer in einer Pause ruht und danach neu
+beginnt, folgt bereits aus E-32 und Nachtrag 3 („alle Zeitlimits ruhen“, Fristen beginnen neu). Nicht gefragt und deshalb
+weiter `VORSCHLAG`: Bei Ablauf werden offene Einheiten wie beim Zwangszugende (GR-S-11) gesetzt.
