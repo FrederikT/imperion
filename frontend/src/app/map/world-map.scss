@@ -30,7 +30,7 @@
 }
 
 .lands.antique {
-  filter: saturate(0.85) sepia(0.12);
+  filter: url(#map-coast) saturate(0.85) sepia(0.12); /* Saum bleibt, Farben gedämpft */
 }
 
 .windrose {
@@ -112,6 +112,11 @@
   stroke: var(--sea);
   stroke-width: 6px;
   stroke-linejoin: round;
+}
+
+:host-context([data-map-style='antike']) .continent-label {
+  font-weight: 400; /* Unziale nur in 400 geladen, kein Pseudo-Fett */
+  font-size: 22px;
 }
 
 .sea-route {
@@ -219,28 +224,28 @@
   .mark.target,
   .mark.chosen-target {
     stroke: var(--magenta);
-    stroke-width: 1;
+    stroke-width: 1.4;
     fill: color-mix(in srgb, var(--magenta) 12%, transparent);
   }
 
   .mark.chosen-target {
-    stroke-width: 1.8;
+    stroke-width: 2;
     fill: color-mix(in srgb, var(--magenta) 24%, transparent);
   }
 
   /* Fokus: breiteste Markierung, dunkel–hell–dunkel; bleibt bei Fokus = Auswahl als äußerer Rand sichtbar */
   .mark-outer.focus {
     stroke: var(--ink);
-    stroke-width: 5.5;
+    stroke-width: 7;
   }
 
   .mark-halo.focus {
-    stroke-width: 4;
+    stroke-width: 5;
   }
 
   .mark.focus {
-    stroke: var(--ink);
-    stroke-width: 1.8;
+    stroke: var(--magenta); /* hebt sich von der Tusche-Grenze ab */
+    stroke-width: 2.2;
   }
 
   /* Auswahl etwas breiter als Ziel, damit sie auch unter einem Ziel-Halo erkennbar bleibt */
