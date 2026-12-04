@@ -13,6 +13,7 @@
 @import '@fontsource/barlow-semi-condensed/latin-600.css';
 
 :root {
+  color-scheme: light;
   /* Farben */
   --paper: #f3f6f5; /* Kartenpapier, Flächen */
   --paper-2: #e6ecec; /* abgesetzte Flächen */
@@ -29,7 +30,7 @@
   --magenta-soft: #f3dbe6;
   --on-magenta: #fff; /* Schrift auf Magenta */
   --card: #fff; /* Karten, Abzeichen, Eingaben */
-  --halo: #fff; /* heller Saum um Markierungen und Zahlen */
+  --halo: #fff; /* Saum in Papierfarbe um Markierungen und Zahlen (dunkel: fast schwarz) */
   /* Schrift */
   --serif: 'Spectral', 'Iowan Old Style', Georgia, serif;
   --sans: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
@@ -44,7 +45,7 @@
  * Dunkles Design (Einstellung „Darstellung“, Standard: wie im System). Nur Variablen; Kontraste ≥ 4,5:1 für Text
  * (Tusche auf Papier 14:1, Nebentext 8:1, Magenta 6:1, Papier auf Magenta 6:1). Spielerfarben bleiben unverändert.
  */
-:root[data-theme='dark'] {
+@mixin dark-theme {
   color-scheme: dark;
   --paper: #131d25;
   --paper-2: #1c2a34;
@@ -62,6 +63,17 @@
   --on-magenta: #131d25;
   --card: #1a2630;
   --halo: #0f181f;
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+}
+
+/* Vor dem Start der App (kein Lichtblitz): Systemeinstellung, solange nicht ausdrücklich „Hell“ gewählt ist */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+  }
 }
 
 *,

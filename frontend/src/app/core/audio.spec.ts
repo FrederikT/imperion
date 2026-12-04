@@ -36,6 +36,7 @@ describe('parseSettings (F-36)', () => {
       motion: 'reduce',
       theme: 'system',
     });
+    expect(parseSettings('{"music":false}').theme).toBe('system'); // Speicherstand vor F-65
     expect(parseSettings('{"theme":"dark"}').theme).toBe('dark');
     expect(parseSettings('{"theme":"light"}').theme).toBe('light');
   });
@@ -77,16 +78,20 @@ describe('SettingsService', () => {
 
       listeners.forEach((l) => l({ matches: false }));
       TestBed.tick();
-      expect(theme()).toBeNull();
+      expect(theme()).toBe('light');
 
       service.update({ theme: 'dark' });
       TestBed.tick();
       expect(theme()).toBe('dark');
 
+      service.update({ theme: 'system' });
       listeners.forEach((l) => l({ matches: true }));
+      TestBed.tick();
+      expect(theme()).toBe('dark');
+
       service.update({ theme: 'light' });
       TestBed.tick();
-      expect(theme()).toBeNull();
+      expect(theme()).toBe('light');
     } finally {
       vi.unstubAllGlobals();
     }

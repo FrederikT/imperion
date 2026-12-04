@@ -52,7 +52,7 @@ export function parseSettings(raw: string | null): Settings {
 /**
  * Hält die Einstellungen als Signal und speichert sie im `localStorage`. Setzt `data-motion="reduce"` am
  * Wurzelelement, damit die globalen Stile Animationen auch ohne Systemeinstellung abschalten, und
- * `data-theme="dark"` für das dunkle Design.
+ * `data-theme="dark"` bzw. `"light"` für das Design.
  */
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
@@ -88,11 +88,8 @@ export class SettingsService {
       );
     }
     effect(() => {
-      if (this.dark()) {
-        this.document.documentElement.setAttribute('data-theme', 'dark');
-      } else {
-        this.document.documentElement.removeAttribute('data-theme');
-      }
+      // immer gesetzt: „light“ schaltet auch den CSS-Rückfall auf die Systemeinstellung ab
+      this.document.documentElement.setAttribute('data-theme', this.dark() ? 'dark' : 'light');
     });
     effect(() => {
       const s = this.settings();
