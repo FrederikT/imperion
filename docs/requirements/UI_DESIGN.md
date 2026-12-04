@@ -45,6 +45,10 @@ Abweichungen in `docs/design/UI_ALTERNATIVEN.md`.
 - **Kampfansicht** (Dialog): beide Länder mit Besitzer und Einheiten, Würfelwahl des Angreifers, Würfel mit
   Rollphase und Wertung je Paar, danach Nachrück-Regler (GR-A-06). Öffnet über „Kampf beginnen“, „Rückzug“ hebt die
   Auswahl auf.
+  Die Rollphase zeigt 3D-Würfel (E-36, F-66, ADR-0010), die über den Dialog rollen und auf den Serverwerten liegen
+  bleiben; Angriff Tusche mit Papier-Augen wie der 2D-Würfel, Verteidigung Magenta (ohne Rand hebt sich die
+  Kartenfarbe nicht vom Dialog ab). Die Eroberung
+  erscheint erst nach dem Wurf. Ohne WebGL2 oder bei reduzierter Bewegung bleibt die 2D-Rollphase.
 - **Ansage:** Kartusche am oberen Kartenrand bei Phasen- und Zugwechsel, rein dekorativ (angesagt wird über die
   Live-Region).
 - **Übergabe:** deckender Schleier mit Spielermarke und „Ich bin …“; **Ergebnis:** Dialog mit Sieger und

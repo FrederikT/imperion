@@ -1,5 +1,12 @@
 <div class="scrim">
-  <div class="battle" role="dialog" aria-modal="true" aria-labelledby="battle-title">
+  <div
+    class="battle"
+    [class.rolling3d]="rolling3d()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="battle-title"
+  >
+    <canvas #dice3d class="dice3d" aria-hidden="true"></canvas>
     <h2 id="battle-title" class="battle-title">
       {{ sides()[0].land }} gegen {{ sides()[1].land }}
     </h2>
@@ -48,7 +55,7 @@
       @if (error(); as message) {
         <p class="alert warn" role="alert">{{ message }}</p>
       }
-      @if (conquered()) {
+      @if (conquered() && !rolling()) {
         @if (view().occupation; as o) {
           <p class="result conquered-text">
             <strong>{{ sides()[1].land }}</strong> ist erobert.

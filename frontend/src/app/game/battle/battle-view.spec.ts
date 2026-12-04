@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { PlayerView } from '../../core/protocol';
 import { data, makeView } from '../../../testing/map-fixture';
-import { BattleRoll, BattleView, ROLL_MS, pairOutcomes } from './battle-view';
+import { BattleRoll, BattleView, DICE_3D, ROLL_MS, pairOutcomes } from './battle-view';
+import type { DieSpec } from './dice-3d';
 
 describe('pairOutcomes', () => {
   it('lets the defender win ties and leaves unpaired dice unrated (GR-A-04)', () => {
@@ -12,8 +13,15 @@ describe('pairOutcomes', () => {
 });
 
 describe('BattleView', () => {
-  async function render(view: PlayerView, roll: BattleRoll | null = null) {
-    await TestBed.configureTestingModule({ imports: [BattleView] }).compileComponents();
+  async function render(
+    view: PlayerView,
+    roll: BattleRoll | null = null,
+    providers: unknown[] = [],
+  ) {
+    await TestBed.configureTestingModule({
+      imports: [BattleView],
+      providers: providers as never[],
+    }).compileComponents();
     const fixture = TestBed.createComponent(BattleView);
     fixture.componentRef.setInput('view', view);
     fixture.componentRef.setInput('data', data);
@@ -79,6 +87,105 @@ describe('BattleView', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('rolls the server values as 3D dice and reveals the conquest only afterwards (F-66)', async () => {
+    let played: readonly DieSpec[] = [];
+    let land: () => void = () => undefined;
+    const dice3d = {
+      play: (dice: readonly DieSpec[]) => {
+        played = dice;
+        return new Promise<void>((resolve) => (land = resolve));
+      },
+      stop: () => land(),
+      dispose: () => undefined,
+    };
+    const { fixture, element, button } = await render(
+      makeView({ phase: 'attack' }, { brazil: 5 }),
+      null,
+      [{ provide: DICE_3D, useValue: async () => dice3d }],
+    );
+    button('Würfeln').click();
+    fixture.componentRef.setInput('view', {
+      ...makeView({ phase: 'attack' }, { brazil: 5 }),
+      phase: 'occupy',
+      occupation: { from: 'brazil', to: 'north-africa', minArmies: 3, maxArmies: 4 },
+    });
+    fixture.componentRef.setInput('roll', {
+      attacker: [6, 3, 1],
+      defender: [2],
+      attackerLosses: 0,
+      defenderLosses: 1,
+    });
+    await fixture.whenStable();
+
+    expect(played.map((d) => [d.value, d.from])).toEqual([
+      [6, 'left'],
+      [3, 'left'],
+      [1, 'left'],
+      [2, 'right'],
+    ]);
+    expect(element.querySelector('.battle')?.classList).toContain('rolling3d');
+    expect(element.textContent).toContain('Die Würfel rollen');
+    expect(element.textContent).not.toContain('ist erobert');
+
+    land();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(element.querySelector('.battle')?.classList).not.toContain('rolling3d');
+    expect(element.textContent).toContain('ist erobert');
+  });
+
+  it('falls back to the result when the 3D dice fail and stops them on skip (F-66)', async () => {
+    let stopped = 0;
+    let fail = true;
+    const dice3d = {
+      play: () =>
+        fail ? Promise.reject(new Error('kein Kontext')) : new Promise<void>(() => undefined),
+      stop: () => stopped++,
+      dispose: () => undefined,
+    };
+    const view = makeView({ phase: 'attack' }, { brazil: 5 });
+    const { fixture, element, button } = await render(view, null, [
+      { provide: DICE_3D, useValue: async () => dice3d },
+    ]);
+    const roll = (a: number): BattleRoll => ({
+      attacker: [a],
+      defender: [1],
+      attackerLosses: 0,
+      defenderLosses: 1,
+    });
+    const settle = async () => {
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+    };
+
+    button('Würfeln').click();
+    fixture.componentRef.setInput('roll', roll(6));
+    await settle();
+    expect(element.querySelector('.battle')?.classList).not.toContain('rolling3d');
+    expect(element.textContent).toContain('Verluste: Angriff 0, Verteidigung 1');
+
+    fail = false;
+    button('Noch einmal würfeln').click();
+    fixture.componentRef.setInput('busy', true);
+    await settle();
+    fixture.componentRef.setInput('roll', roll(5));
+    await settle();
+    fixture.componentRef.setInput('busy', false); // Antwort kommt nach dem Wurf: kein 2D-Timer
+    vi.useFakeTimers();
+    try {
+      await vi.advanceTimersByTimeAsync(ROLL_MS * 2);
+    } finally {
+      vi.useRealTimers();
+    }
+    await settle();
+    expect(element.querySelector('.battle')?.classList).toContain('rolling3d');
+    button('Überspringen').click();
+    await settle();
+    expect(stopped).toBe(1);
+    expect(element.querySelector('.battle')?.classList).not.toContain('rolling3d');
+    expect(element.querySelector('.attacker .die')?.getAttribute('aria-label')).toBe('5');
   });
 
   it('retreats with the button and with Escape', async () => {
