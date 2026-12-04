@@ -334,3 +334,12 @@
     color: var(--magenta);
   }
 }
+
+/* Antike Karte (E-34): Kartenrahmen als doppelte Tuschelinie statt Gradteilung */
+:host-context([data-map-style='antike']) .neatline {
+  background: var(--paper);
+  border: 4px double var(--ink);
+  outline: 1px solid var(--ink-soft);
+  outline-offset: 3px;
+  box-shadow: inset 0 0 2rem rgb(107 82 53 / 25%);
+}

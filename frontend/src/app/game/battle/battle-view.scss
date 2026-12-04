@@ -95,7 +95,7 @@
   aspect-ratio: 1;
   padding: calc(var(--die-size) * 0.14);
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1.5px solid var(--ink);
   border-radius: 6px;
   transition:

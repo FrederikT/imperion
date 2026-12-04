@@ -73,3 +73,6 @@ Legacy-Grafiken aus `assets/legacy/` als visuelle Grundlage (E-9; Lizenzstatus l
 Web-Varianten per Skript erzeugt. Die Engine kennt keine Grafiken (ADR-0003).
 Schrift (E-22, Schritt 10.1): Spectral für Überschriften und Barlow Semi Condensed für Text, beide SIL Open Font
 License, lokal über die `@fontsource`-Pakete eingebunden (kein fremder Server), nicht aus der Legacy-Historie.
+Antike Karte (E-34): Uncial Antiqua für Überschriften und Namen, EB Garamond für Text (ebenfalls SIL OFL,
+`@fontsource`), dazu Pergamentfarben, Windrose, Kartusche und lateinische Meeresnamen; die Partie-Seite setzt dafür
+`data-map-style="antike"` am Wurzelelement.

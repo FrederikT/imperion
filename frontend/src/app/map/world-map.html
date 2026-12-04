@@ -46,6 +46,22 @@
   </defs>
 
   <rect class="sea" x="-1000" y="-1000" width="3920" height="3080" />
+  @if (antique()) {
+    <!-- Pergament: feine Papierstruktur über dem Wasser (nur Dekoration) -->
+    <filter id="map-parchment" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="4" seed="7" />
+      <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.33  0 0 0 0 0.16  0 0 0 0.55 -0.12" />
+    </filter>
+    <rect
+      class="parchment"
+      x="-1000"
+      y="-1000"
+      width="3920"
+      height="3080"
+      filter="url(#map-parchment)"
+      aria-hidden="true"
+    />
+  }
 
   <!-- Kartennetz, Kompassrose und Meeresnamen: reine Dekoration unter den Ländern -->
   <g class="sea-decor" aria-hidden="true">
@@ -55,21 +71,43 @@
     @for (y of graticuleY; track $index) {
       <line class="graticule" x1="0" [attr.y1]="y" x2="1920" [attr.y2]="y" />
     }
-    <g class="rose" transform="translate(468 838)">
-      <circle r="74" />
-      <circle r="66" />
-      @for (p of rose; track $index) {
+    @if (antique()) {
+      <g class="rose windrose" transform="translate(468 838)">
+        <circle r="78" />
+        <circle r="72" class="ticks" />
+        <circle r="20" />
+        @for (p of windrose; track $index) {
+          <path class="rose-point" [attr.transform]="p.rotate" [attr.d]="p.dark" />
+          <path class="rose-point light" [attr.transform]="p.rotate" [attr.d]="p.light" />
+        }
+        <!-- Lilie als Nordzeichen -->
         <path
-          class="rose-point"
-          [class.long]="p.long"
-          [attr.transform]="p.rotate"
-          [attr.d]="p.dark"
+          class="lily"
+          d="M0 -100C-4 -92 -4 -86 0 -80C4 -86 4 -92 0 -100ZM-2 -84C-10 -94 -18 -88 -12 -80C-9 -77 -5 -79 -3 -81ZM2 -84C10 -94 18 -88 12 -80C9 -77 5 -79 3 -81ZM-9 -79H9V-76H-9Z"
         />
-        <path class="rose-point light" [attr.transform]="p.rotate" [attr.d]="p.light" />
-      }
-      <text y="-82">N</text>
-    </g>
-    @for (s of seaNames; track $index) {
+      </g>
+      <g class="cartouche" transform="translate(884 862)">
+        <rect x="-138" y="-34" width="276" height="56" rx="6" />
+        <rect x="-131" y="-28" width="262" height="44" rx="4" class="inner" />
+        <text y="4">Orbis Terrarum</text>
+      </g>
+    } @else {
+      <g class="rose" transform="translate(468 838)">
+        <circle r="74" />
+        <circle r="66" />
+        @for (p of rose; track $index) {
+          <path
+            class="rose-point"
+            [class.long]="p.long"
+            [attr.transform]="p.rotate"
+            [attr.d]="p.dark"
+          />
+          <path class="rose-point light" [attr.transform]="p.rotate" [attr.d]="p.light" />
+        }
+        <text y="-82">N</text>
+      </g>
+    }
+    @for (s of seaNames(); track $index) {
       <text class="sea-name" [attr.x]="s.x" [attr.y]="s.y">
         @for (line of s.lines; track $index; let i = $index) {
           <tspan [attr.x]="s.x" [attr.dy]="i === 0 ? 0 : '1.1em'">{{ line }}</tspan>
@@ -84,7 +122,7 @@
     }
   </g>
 
-  <g class="lands" [attr.transform]="transform()">
+  <g class="lands" [class.antique]="antique()" [attr.transform]="transform()">
     @for (t of models(); track t.id) {
       <g
         #territory

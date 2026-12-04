@@ -215,6 +215,10 @@ export class GamePage implements OnInit, OnDestroy {
       const data = await this.maps.load(mapId);
       if (!this.destroyed) {
         this.mapData.set(data);
+        // Antike Karte: eigener Stil für die ganze Seite (E-34), wird beim Verlassen entfernt
+        if (data.map.id === 'antike') {
+          document.documentElement.dataset['mapStyle'] = 'antike';
+        }
       }
     } catch {
       this.loadError.set('Die Karte der Partie konnte nicht geladen werden.');
@@ -223,6 +227,7 @@ export class GamePage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    delete document.documentElement.dataset['mapStyle'];
     void this.client.disconnect();
   }
 

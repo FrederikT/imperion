@@ -87,11 +87,16 @@ const CONTINENT_LABELS: Record<string, [number, number]> = {
   australia: [1415, 938],
   asia: [1330, 150],
 };
-/** Meeresnamen im freien Wasser (Dekoration). */
+/** Meeresnamen im freien Wasser (Dekoration); die antike Karte trägt lateinische Namen. */
 export const SEA_NAMES: readonly { lines: readonly string[]; x: number; y: number }[] = [
   { lines: ['Pazifik'], x: 470, y: 650 },
   { lines: ['Atlantik'], x: 790, y: 592 },
   { lines: ['Indischer Ozean'], x: 1262, y: 856 },
+];
+export const SEA_NAMES_LATIN: readonly { lines: readonly string[]; x: number; y: number }[] = [
+  { lines: ['Mare', 'Pacificum'], x: 470, y: 630 },
+  { lines: ['Oceanus', 'Atlanticus'], x: 790, y: 575 },
+  { lines: ['Oceanus Indicus'], x: 1262, y: 856 },
 ];
 type EffectKind = 'bump' | 'hit' | 'conquered';
 /** Dauer der Animationen je Effekt (a-seekarte.css), danach wird die Klasse entfernt. */
@@ -192,7 +197,19 @@ export class WorldMap {
 
   readonly viewBox = SEEKARTE_VIEWBOX;
   readonly graticuleX = GRATICULE_X;
-  readonly seaNames = SEA_NAMES;
+  /** Antike Karte (E-34): Pergament, Windrose, Kartusche und lateinische Meeresnamen. */
+  readonly antique = computed(() => this.data().map.id === 'antike');
+  readonly seaNames = computed(() => (this.antique() ? SEA_NAMES_LATIN : SEA_NAMES));
+  /** Windrose der antiken Karte: 8 Spitzen, Haupt- und Nebenrichtungen. */
+  readonly windrose = Array.from({ length: 8 }, (_, i) => {
+    const r = i % 2 === 0 ? 64 : 40;
+    const w = i % 2 === 0 ? 10 : 8;
+    return {
+      rotate: `rotate(${i * 45})`,
+      dark: `M0 ${-r}L${w} 0L0 0Z`,
+      light: `M0 ${-r}L${-w} 0L0 0Z`,
+    };
+  });
   readonly graticuleY = GRATICULE_Y;
   /** Kompassrose: 16 Strahlen, lang/mittel/kurz. */
   readonly rose = Array.from({ length: 16 }, (_, i) => {

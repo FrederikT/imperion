@@ -53,5 +53,17 @@ export class CreditsPage {
       license: 'SIL Open Font License 1.1',
       licenseUrl: 'https://openfontlicense.org',
     },
+    {
+      work: 'Uncial Antiqua',
+      author: 'Brian J. Bonislawsky (Astigmatic)',
+      license: 'SIL Open Font License 1.1',
+      licenseUrl: 'https://openfontlicense.org',
+    },
+    {
+      work: 'EB Garamond',
+      author: 'The EB Garamond Project Authors',
+      license: 'SIL Open Font License 1.1',
+      licenseUrl: 'https://openfontlicense.org',
+    },
   ];
 }

@@ -25,7 +25,7 @@
   padding: 0.35rem 0.5rem;
   text-align: left;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--ink);
   border-left-width: 4px;
   border-radius: 0;
@@ -35,7 +35,7 @@
 
   &:hover:not(:disabled) {
     transform: translateX(3px);
-    background: #fff;
+    background: var(--card);
   }
 
   &.chosen {
