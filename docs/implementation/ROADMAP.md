@@ -105,16 +105,13 @@ Engine, Server und Protokoll bleiben unverändert.
 | # | Branch | Inhalt | Stand |
 |---|---|---|---|
 | 14.1 | `feat/fortify-options` | Bewegungsregeln „Nachbarland“ und „beliebig viele Einzelschritte“ (Legacy) im Setup und in der Lobby, KI und Hervorhebung je Regel (F-58, E-3) | ☑ [#57](https://github.com/FrederikT/conquer-rework/pull/57) |
-| 14.2 | `feat/system-actions`, `feat/ai-stall` | Systemaktionen (ADR-0007); festhängender KI-Sitz: Zwangszugende, beim 4. Zwangszugende in Folge Aufgabe (E-25, E-30, E-31, GR-S-11 … GR-S-13) | ☑ [#64](https://github.com/FrederikT/conquer-rework/pull/64), dieser PR |
-| 14.3 | `test/axe-core` | `@axe-core/playwright` in den E2E-Prüfungen zur Barrierefreiheit (F-57, E-27); Fund: Chat-Log nahm der Liste die Semantik | ☑ (dieser PR) |
-| 14.4 | `feat/manual-defense` | Manuelle Verteidigerwahl online mit 30 s Zeitlimit (F-58, E-28, ADR-0005, GR-A-08); aufgeteilt in Engine, Server, Oberfläche | ☑ [#67](https://github.com/FrederikT/conquer-rework/pull/67), dieser PR |
-| 14.5 | `feat/pause` | Pause in Online-Partien: Anfrage mit Dauer, Zustimmung, vorzeitiges Weiter nur mit allen, danach jeder; Zeitlimits ruhen (F-63, E-32) | ☑ [#70](https://github.com/FrederikT/conquer-rework/pull/70), [#71](https://github.com/FrederikT/conquer-rework/pull/71), [#72](https://github.com/FrederikT/conquer-rework/pull/72), dieser PR |
-| 14.6 | `feat/turn-timer` | Zug-Timer als Lobby-Option (aus, 2, 5, 10 Minuten), Zugende bei Ablauf (F-60, E-33, GR-S-14) | ☑ [#77](https://github.com/FrederikT/conquer-rework/pull/77), dieser PR |
+| 14.2 | `feat/system-actions`, `feat/ai-stall` | Systemaktionen (ADR-0007); festhängender KI-Sitz: Zwangszugende, beim 4. Zwangszugende in Folge Aufgabe (E-25, E-30, E-31, GR-S-11 … GR-S-13) | ☑ [#64](https://github.com/FrederikT/conquer-rework/pull/64), [#65](https://github.com/FrederikT/conquer-rework/pull/65) |
+| 14.3 | `test/axe-core` | `@axe-core/playwright` in den E2E-Prüfungen zur Barrierefreiheit (F-57, E-27); Fund: Chat-Log nahm der Liste die Semantik | ☑ [#62](https://github.com/FrederikT/conquer-rework/pull/62) |
+| 14.4 | `feat/manual-defense` | Manuelle Verteidigerwahl online mit 30 s Zeitlimit (F-58, E-28, ADR-0005, GR-A-08); aufgeteilt in Engine, Server, Oberfläche | ☑ [#67](https://github.com/FrederikT/conquer-rework/pull/67), [#68](https://github.com/FrederikT/conquer-rework/pull/68) |
+| 14.5 | `feat/pause` | Pause in Online-Partien: Anfrage mit Dauer, Zustimmung, vorzeitiges Weiter nur mit allen, danach jeder; Zeitlimits ruhen (F-63, E-32) | ☑ [#70](https://github.com/FrederikT/conquer-rework/pull/70), [#71](https://github.com/FrederikT/conquer-rework/pull/71), [#72](https://github.com/FrederikT/conquer-rework/pull/72), [#73](https://github.com/FrederikT/conquer-rework/pull/73) |
+| 14.6 | `feat/turn-timer` | Zug-Timer als Lobby-Option (aus, 2, 5, 10 Minuten), Zugende bei Ablauf (F-60, E-33, GR-S-14) | ☑ [#77](https://github.com/FrederikT/conquer-rework/pull/77), [#78](https://github.com/FrederikT/conquer-rework/pull/78) |
 
 ## Danach
 
-| MS | Inhalt |
-|---|---|
-| M4 | Online-Lobby, Chat, getrennte Geräte; danach manuelle Verteidigerwahl (E-10). Vorab erledigt: Missbrauchsschutz und Aufbewahrung (Issue #19, [#31](https://github.com/FrederikT/conquer-rework/pull/31)); Limit für den Verbindungsaufbau je Adresse (11.4) und Aufräumen verwaister Lobbys (11.1) ebenfalls erledigt |
-| M5 | Reconnect, Wiederaufnahme, KI-Übernahme |
-| M6 | Politur: Audio, Einstellungen, Übergänge, Regelseite, Credits, Barrierefreiheit vervollständigen |
+Alle Meilensteine (M1 … M6) und die Schritte 14.1 … 14.6 sind erledigt. Weitere Schritte entstehen nur aus neuen
+Entscheidungen des Projektinhabers (`docs/requirements/DECISIONS.md`) oder aus Issues.
