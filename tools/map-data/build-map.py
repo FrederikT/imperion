@@ -1,4 +1,4 @@
-"""Erzeugt data/maps/classic/map.json und data/themes/classic/colors.json aus der Legacy-Analyse.
+"""Erzeugt data/maps/classic/map.json, data/maps/antike/map.json und data/themes/classic/colors.json.
 
 Quelle: docs/analysis/data/classic-map.legacy.json (Legacy-Commit 05d1969f) für Logik, Namen und Farben.
 Die Geometrie (Gebietsumrisse, Marken, Seewege) kommt aus tools/map-data/geometry/classic.json; die Datei erzeugt
@@ -23,6 +23,33 @@ SOURCE = ROOT / "docs" / "analysis" / "data" / "classic-map.legacy.json"
 MAP_OUT = ROOT / "data" / "maps" / "classic" / "map.json"
 COLORS_OUT = ROOT / "data" / "themes" / "classic" / "colors.json"
 GEOMETRY = Path(__file__).resolve().parent / "geometry" / "classic.json"
+ANTIKE_GEOMETRY = Path(__file__).resolve().parent / "geometry" / "antike.json"
+ANTIKE_OUT = ROOT / "data" / "maps" / "antike" / "map.json"
+
+# Antike (VORSCHLAG, DECISIONS E-34): eigene Gebiete und Boni, gleiche Kontinent-IDs und Missionen wie classic.
+# Reihenfolge = legacyId 1 … 42; Kartensymbole reihum Infanterie, Kavallerie, Artillerie (je 14).
+ANTIKE_BONUS = {"north-america": 5, "south-america": 3, "europe": 5, "africa": 3, "asia": 7, "australia": 2}
+ANTIKE_TERRITORIES = [
+    ("beringia", "north-america", "Beringia"), ("thule", "north-america", "Thule"),
+    ("groenland", "north-america", "Grænland"), ("vinland", "north-america", "Vinland"),
+    ("clovis", "north-america", "Clovis"), ("cahokia", "north-america", "Cahokia"),
+    ("anahuac", "north-america", "Anahuac"), ("mayab", "north-america", "Mayab"),
+    ("muisca", "south-america", "Muisca"), ("marajoara", "south-america", "Marajoara"),
+    ("tawantinsuyu", "south-america", "Tawantinsuyu"), ("tupinamba", "south-america", "Tupinambá"),
+    ("araukanien", "south-america", "Araukanien"),
+    ("britannia", "europe", "Britannia"), ("scandia", "europe", "Scandia"), ("hispania", "europe", "Hispania"),
+    ("gallia", "europe", "Gallia"), ("germania", "europe", "Germania"), ("italia", "europe", "Italia"),
+    ("graecia", "europe", "Graecia"), ("sarmatia", "europe", "Sarmatia"),
+    ("mauretania", "africa", "Mauretania"), ("aegyptus", "africa", "Aegyptus"), ("aksum", "africa", "Aksum"),
+    ("wagadu", "africa", "Wagadu"), ("kongo", "africa", "Kongo"), ("zimbabwe", "africa", "Zimbabwe"),
+    ("mesopotamia", "asia", "Mesopotamia"), ("arabia", "asia", "Arabia"), ("persis", "asia", "Persis"),
+    ("bactria", "asia", "Baktrien"), ("scythia", "asia", "Skythien"), ("hyperborea", "asia", "Hyperborea"),
+    ("xiongnu", "asia", "Xiongnu"), ("serica", "asia", "Serica"), ("maurya", "asia", "Maurya"),
+    ("funan", "asia", "Funan"), ("yamato", "asia", "Yamato"),
+    ("srivijaya", "australia", "Srivijaya"), ("maluku", "australia", "Maluku"),
+    ("terra-australis", "australia", "Terra Australis"), ("aotearoa", "australia", "Aotearoa"),
+]
+CARD_CYCLE = ("infantry", "cavalry", "artillery")
 
 CONTINENT_IDS = {
     1: "north-america",
@@ -350,6 +377,54 @@ def build(src: dict) -> tuple[dict, dict]:
     return map_json, colors_json
 
 
+def build_antike(classic: dict) -> dict:
+    """Antike Karte: Logik aus der eigenen Geometrie (Landgrenzen + festgelegte Seewege), Missionen wie classic."""
+    geo = json.loads(ANTIKE_GEOMETRY.read_text(encoding="utf-8"))
+    ids = [t[0] for t in ANTIKE_TERRITORIES]
+    if set(geo["territories"]) != set(ids) or len(ids) != len(set(ids)):
+        raise ValueError("Antike: Geometrie passt nicht zu den Gebieten")
+    edges = sorted(sorted(e) for e in geo["edges"])
+    edge_set = {tuple(e) for e in edges}
+    for r in geo["seaRoutes"]:
+        if (r["from"], r["to"]) not in edge_set:
+            raise ValueError(f"Antike: Seeweg {r['from']}–{r['to']} ist keine Kante")
+    continents = [dict(c, bonus=ANTIKE_BONUS[c["id"]]) for c in classic["logic"]["continents"]]
+    territories = [{"id": tid, "legacyId": i + 1, "continent": cont, "card": CARD_CYCLE[i % 3]}
+                   for i, (tid, cont, _) in enumerate(ANTIKE_TERRITORIES)]
+    de = classic["i18n"]["de"]
+    return {
+        "schemaVersion": 1,
+        "id": "antike",
+        "source": {
+            "generator": "tools/map-data/build-map.py",
+            "geometrySource": geo["source"],
+            "missionsFrom": "classic",
+            "note": "Generiert, nicht von Hand ändern. Gebiete, Namen und Boni sind ein VORSCHLAG (E-34).",
+        },
+        "corrections": [],
+        "logic": {
+            "continents": continents,
+            "territories": territories,
+            "edges": edges,
+            "missions": classic["logic"]["missions"],
+        },
+        "geometry": {
+            "legacyRenderTransform": classic["geometry"]["legacyRenderTransform"],
+            "derivedMapGroupTransform": classic["geometry"]["derivedMapGroupTransform"],
+            "labelsOutsideTerritory": geo["labelsOutsideTerritory"],
+            "territories": {tid: geo["territories"][tid] for tid in ids},
+            "seaRoutes": geo["seaRoutes"],
+        },
+        "i18n": {
+            "de": {
+                "continents": de["continents"],
+                "territories": {tid: name for tid, _, name in ANTIKE_TERRITORIES},
+                "missions": de["missions"],
+            }
+        },
+    }
+
+
 def dump(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
 
@@ -359,7 +434,8 @@ def main(argv: list[str]) -> int:
     src = json.loads(SOURCE.read_text(encoding="utf-8"))
     map_json, colors_json = build(src)
     rc = 0
-    for path, obj in ((MAP_OUT, map_json), (COLORS_OUT, colors_json)):
+    antike_json = build_antike(map_json)
+    for path, obj in ((MAP_OUT, map_json), (COLORS_OUT, colors_json), (ANTIKE_OUT, antike_json)):
         text = dump(obj)
         rel = path.relative_to(ROOT).as_posix()
         if check:
@@ -370,9 +446,10 @@ def main(argv: list[str]) -> int:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(text.encode("utf-8"))
             print(f"geschrieben: {rel}")
-    lg = map_json["logic"]
-    print(f"{len(lg['territories'])} Länder, {len(lg['edges'])} Kanten, {len(map_json['geometry']['seaRoutes'])} "
-          f"Seewege, Labels außerhalb: {map_json['geometry']['labelsOutsideTerritory']}")
+    for m in (map_json, antike_json):
+        lg = m["logic"]
+        print(f"{m['id']}: {len(lg['territories'])} Länder, {len(lg['edges'])} Kanten, "
+              f"{len(m['geometry']['seaRoutes'])} Seewege, Labels außerhalb: {m['geometry']['labelsOutsideTerritory']}")
     return rc
 
 

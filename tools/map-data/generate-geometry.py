@@ -6,7 +6,7 @@ neu: Jedes Gebiet ist eine Gruppe echter Staaten und Provinzen aus Natural Earth
 
 Benötigt numpy (nicht Teil der CI). Ergebnis wird eingecheckt und von build-map.py übernommen.
 
-    python -I tools/map-data/generate-geometry.py <ne_10m_admin_1_states_provinces.geojson> classic [--png vorschau.ppm]
+    python -I tools/map-data/generate-geometry.py <ne_10m_admin_1_states_provinces.geojson> classic|antike [--png vorschau.ppm]
 """
 
 from __future__ import annotations
@@ -85,6 +85,59 @@ REGIONS: dict[str, dict[str, list[str]]] = {
         "western-australia": ["AU-WA", "AU-NT"],
         "eastern-australia": ["AUS", "NZL"],
     },
+    # Antike (VORSCHLAG): 8/5/8/6/11/4 Gebiete, gleiche Kontinent-IDs wie classic
+    "antike": {
+        "beringia": ["US-AK", "CA-YT", "CA-BC"],
+        "thule": ["CA-NT", "CA-NU"],
+        "groenland": ["GRL"],
+        "vinland": ["CA-ON", "CA-QC", "CA-NL", "CA-NB", "CA-NS", "CA-PE", "SPM"],
+        "clovis": ["CA-AB", "CA-SK", "CA-MB", "US-WA", "US-OR", "US-CA", "US-NV", "US-ID", "US-MT", "US-WY", "US-UT",
+                   "US-CO", "US-AZ", "US-NM", "US-ND", "US-SD", "US-NE", "US-KS"],
+        "cahokia": ["USA"],
+        "anahuac": ["MEX"],
+        "mayab": ["MX-YUC", "MX-CAM", "MX-ROO", "MX-CHP", "MX-TAB", "GTM", "BLZ", "HND", "SLV", "NIC", "CRI", "PAN",
+                  "CUB", "JAM", "HTI", "DOM", "PRI", "BHS", "USG", "FR-GP", "FR-MQ"],
+        "muisca": ["COL", "VEN", "TTO"],
+        "marajoara": ["GUY", "SUR", "FR-GF", "BR-AM", "BR-PA", "BR-AP", "BR-RR", "BR-AC", "BR-RO", "BR-MA", "BR-TO"],
+        "tawantinsuyu": ["PER", "ECU", "BOL", "CL-AP", "CL-TA", "CL-AN", "CL-AT"],
+        "tupinamba": ["BRA", "PRY", "URY"],
+        "araukanien": ["ARG", "CHL", "FLK"],
+        "britannia": ["GBR", "IRL", "IMN", "GGY", "JEY", "FRO"],
+        "scandia": ["NOR", "SWE", "FIN", "ALD", "ISL", "DNK"],
+        "hispania": ["ESP", "PRT", "AND", "GIB"],
+        "gallia": ["FRA", "BEL", "LUX", "NLD", "CHE", "LIE", "MCO"],
+        "germania": ["DEU", "POL", "CZE", "AUT", "SVK", "HUN"],
+        "italia": ["ITA", "SMR", "VAT", "MLT", "SVN", "HRV"],
+        "graecia": ["GRC", "ALB", "MKD", "BGR", "SRB", "MNE", "KOS", "BIH", "ROU"],
+        "sarmatia": ["UKR", "BLR", "MDA", "EST", "LVA", "LTU", "RUS"],
+        "mauretania": ["MAR", "SAH", "DZA", "TUN", "MRT"],
+        "aegyptus": ["EGY", "LBY"],
+        "aksum": ["SDN", "SDS", "ERI", "ETH", "DJI", "SOM", "SOL", "KEN", "UGA"],
+        "wagadu": ["MLI", "NER", "TCD", "SEN", "GMB", "GNB", "GIN", "SLE", "LBR", "CIV", "BFA", "GHA", "TGO", "BEN",
+                   "NGA", "CPV"],
+        "kongo": ["CMR", "CAF", "GNQ", "GAB", "COG", "COD", "AGO", "STP", "RWA", "BDI"],
+        "zimbabwe": ["TZA", "ZMB", "MWI", "MOZ", "ZWE", "BWA", "NAM", "ZAF", "LSO", "SWZ", "MDG", "COM", "MUS", "FR-RE",
+                     "FR-YT"],
+        "mesopotamia": ["TUR", "CYP", "CYN", "ESB", "WSB", "SYR", "LBN", "ISR", "PSX", "JOR", "IRQ", "GEO", "ARM",
+                        "AZE"],
+        "arabia": ["SAU", "KWT", "QAT", "BHR", "ARE", "OMN", "YEM"],
+        "persis": ["IRN"],
+        "bactria": ["AFG", "TKM", "UZB", "TJK", "KGZ"],
+        "scythia": ["KAZ", "RU-PER", "RU-SVE", "RU-CHE", "RU-KGN", "RU-TYU", "RU-KHM", "RU-YAN", "RU-OMS", "RU-NVS",
+                    "RU-TOM", "RU-ALT", "RU-KEM"],
+        "hyperborea": ["RU-KYA", "RU-SA", "RU-MAG", "RU-CHU", "RU-KAM", "RU-KHA", "RU-SAK", "RU-AMU"],
+        "xiongnu": ["MNG", "CN-NM", "CN-HL", "CN-JL", "RU-IRK", "RU-BU", "RU-ZAB", "RU-TY", "RU-KK", "RU-AL", "RU-YEV",
+                    "RU-PRI"],
+        "serica": ["CHN", "TWN", "HKG", "MAC", "PRK", "KOR"],
+        "maurya": ["IND", "PAK", "NPL", "BTN", "BGD", "LKA", "KAS"],
+        "funan": ["MMR", "THA", "LAO", "KHM", "VNM", "MYS", "SGP", "BRN"],
+        "yamato": ["JPN"],
+        "srivijaya": ["IDN"],
+        "maluku": ["ID-MA", "ID-MU", "ID-PA", "ID-PB", "ID-SA", "ID-ST", "ID-SN", "ID-SG", "ID-GO", "ID-SR", "PNG",
+                   "SLB", "TLS", "PHL"],
+        "terra-australis": ["AUS"],
+        "aotearoa": ["NZL"],
+    },
 }
 DROP = {"US-HI", "ATA"}  # Hawaii, Antarktis
 FALLBACK_DEG = 6.0
@@ -97,6 +150,16 @@ LEGACY_SEA_ROUTES = [
     ("indonesia", "western-australia"), ("japan", "kamchatka"), ("japan", "mongolia"),
     ("madagascar", "south-africa"), ("new-guinea", "western-australia"),
 ]
+# Antike: Seewege werden hier festgelegt (Logik-Kanten = Landgrenzen + diese Paare)
+ANTIKE_SEA_ROUTES = [
+    ("beringia", "hyperborea"), ("groenland", "thule"), ("groenland", "vinland"), ("groenland", "scandia"),
+    ("britannia", "gallia"), ("britannia", "germania"), ("britannia", "scandia"), ("hispania", "mauretania"),
+    ("italia", "mauretania"), ("aegyptus", "graecia"), ("cahokia", "mayab"), ("tupinamba", "wagadu"),
+    ("aksum", "arabia"), ("serica", "yamato"), ("xiongnu", "yamato"), ("hyperborea", "yamato"),
+    ("srivijaya", "terra-australis"), ("maluku", "terra-australis"),
+    ("aotearoa", "terra-australis"),
+]
+SEA_ROUTES = {"classic": LEGACY_SEA_ROUTES, "antike": ANTIKE_SEA_ROUTES}
 MIN_ROUTE = 44  # Mindestlänge einer Seeweg-Linie im Canvas, damit sie neben den Marken sichtbar bleibt
 
 
@@ -463,9 +526,8 @@ def main(argv: list[str]) -> int:
     label = drop_specks(label, min_cells=12 * RES * RES)
     edges = {(ids[a], ids[b]) if ids[a] < ids[b] else (ids[b], ids[a]) for a, b in land_edges(label)}
 
-    logic_edges = None
     map_file = ROOT / "data" / "maps" / map_id / "map.json"
-    if map_file.exists():
+    if map_id == "classic":  # Logik steht fest (Legacy); Geometrie darf keine Landgrenze hinzufügen
         logic = json.loads(map_file.read_text(encoding="utf-8"))["logic"]
         logic_edges = {tuple(sorted(e)) for e in logic["edges"]}
         extra = sorted(edges - logic_edges)
@@ -475,7 +537,10 @@ def main(argv: list[str]) -> int:
         print("Logik-Kanten ohne Landgrenze (Seeweg):", sea, file=sys.stderr)
     else:
         sea = []
-    sea = sorted(set(sea) | set(LEGACY_SEA_ROUTES))
+    sea = sorted({tuple(sorted(p)) for p in sea} | {tuple(sorted(p)) for p in SEA_ROUTES[map_id]})
+    shared = sorted(set(sea) & edges)
+    if map_id != "classic" and shared:
+        print("Seewege mit Landgrenze (überflüssig):", shared, file=sys.stderr)
     rings = trace(label)
     territories = {}
     outside = []
@@ -511,6 +576,7 @@ def main(argv: list[str]) -> int:
             "method": "Miller-Projektion, Gebiete aus Staaten und Provinzen, gemeinsame Grenzketten",
         },
         "labelsOutsideTerritory": outside,
+        "edges": [list(e) for e in sorted(edges | set(sea))],
         "territories": territories,
         "seaRoutes": routes,
     }
