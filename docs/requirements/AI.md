@@ -8,7 +8,7 @@
 - Sie sieht nur, was ein menschlicher Spieler an diesem Sitz sieht (keine fremden Karten/Missionen).
 - Deterministisch: eigene seedbare Zufallsquelle, getrennt vom Spielzufall.
 - Zeitbudget je Entscheidung ≤ 50 ms auf dem Server. Für die Lesbarkeit pausiert der Server vor jeder KI-Aktion kurz
-  (E-18, `Conquer:AiActionDelayMs`, Standard 400 ms); so sehen alle Bildschirme dasselbe Tempo.
+  (E-18, `Conquer:AiActionDelayMs`, Standard 400 ms; im Angriff und beim Nachrücken zusätzlich `Conquer:AiBattleDelayMs`, Standard 2600 ms, E-53); so sehen alle Bildschirme dasselbe Tempo.
 
 ## Stufe „Einfach“ (M3)
 1. **Verstärken:** Länder mit fremden Nachbarn priorisieren, besonders in Kontinenten, die zu ≥ 50 % besessen sind.

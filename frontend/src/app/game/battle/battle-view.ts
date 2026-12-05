@@ -274,6 +274,19 @@ export class BattleView {
     ];
   });
 
+  /** Ansage für Screenreader; im Zuschaumodus auch das Ergebnis, weil der Dialog den Fokus nicht nimmt. */
+  readonly status = computed(() => {
+    const r = this.roll();
+    if (this.waiting()) {
+      return 'Der Verteidiger wählt seine Würfel.';
+    }
+    if (!this.watch() || this.rolling() || !r) {
+      return '';
+    }
+    const [a, d] = this.sides();
+    return `${a.land} gegen ${d.land}: Verluste Angriff ${r.attackerLosses}, Verteidigung ${r.defenderLosses}`;
+  });
+
   readonly attackerDice = computed(() => this.diceOf('attacker'));
   readonly defenderDice = computed(() => this.diceOf('defender'));
 
@@ -366,7 +379,8 @@ export class BattleView {
     if (event.key === 'Escape' && (this.watch() || (!this.conquered() && !this.waiting()))) {
       event.preventDefault();
       this.retreat.emit();
-    } else if (event.key === 'Tab') {
+    } else if (event.key === 'Tab' && !this.watch()) {
+      // Zuschaumodus ist nicht modal: Tab verlässt den Dialog (Review #105)
       const items = [
         ...this.host.nativeElement.querySelectorAll<HTMLElement>('button:not(:disabled), input'),
       ];

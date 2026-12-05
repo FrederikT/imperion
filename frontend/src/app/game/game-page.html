@@ -398,7 +398,8 @@
       }
     }
 
-    @if (watchedBattle(); as w) {
+    @if (watchedBattle() && !pause() && !pauseQuestion()) {
+      @let w = watchedBattle()!;
       @if (mapData(); as data) {
         <app-battle-view
           [watch]="true"

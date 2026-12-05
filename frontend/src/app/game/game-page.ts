@@ -475,8 +475,13 @@ export class GamePage implements OnInit, OnDestroy {
   private showWatchedRoll(events: readonly GameEvent[]): void {
     const roll = [...events].reverse().find((e) => e.type === 'diceRolled');
     const b = this.battle();
-    if (!roll || (b && roll['from'] === b.from && roll['to'] === b.to)) {
-      return; // die eigene Kampfansicht zeigt ihn
+    // Eigene Angriffe zeigt die eigene Kampfansicht, auch wenn sie vor der Antwort geschlossen wurde (Review #105)
+    if (
+      !roll ||
+      (b && roll['from'] === b.from && roll['to'] === b.to) ||
+      this.client.seats().includes(roll['attackerId'] as number)
+    ) {
+      return;
     }
     this.watchedRoll.set({
       from: String(roll['from']),

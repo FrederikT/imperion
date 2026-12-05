@@ -54,6 +54,7 @@ describe('GamePage hotseat handover', () => {
       state,
       lastEvents: signal<GameEvent[]>([]),
       log: signal<GameEvent[]>([]),
+      chat: signal([]), // online-Ansicht (nur ein Sitz auf diesem Gerät)
       error: signal<string | null>(null),
       currentPlayer: computed(() => view()?.players.find((p) => p.id === view()?.currentPlayer)),
       canAct: computed(() => {
@@ -583,6 +584,8 @@ describe('GamePage hotseat handover', () => {
       const events = TestBed.inject(GameClient).lastEvents as ReturnType<
         typeof signal<GameEvent[]>
       >;
+      // Dieses Gerät hält nur Sitz 0; Sitz 1 ist die KI
+      (TestBed.inject(GameClient).seats as ReturnType<typeof signal<number[]>>).set([0]);
       events.set([
         {
           type: 'diceRolled',
@@ -649,6 +652,8 @@ describe('GamePage hotseat handover', () => {
       const events = TestBed.inject(GameClient).lastEvents as ReturnType<
         typeof signal<GameEvent[]>
       >;
+      // Dieses Gerät hält nur Sitz 0; Sitz 1 ist die KI
+      (TestBed.inject(GameClient).seats as ReturnType<typeof signal<number[]>>).set([0]);
       events.set([
         {
           type: 'diceRolled',
