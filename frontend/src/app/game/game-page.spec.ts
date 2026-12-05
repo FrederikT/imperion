@@ -56,7 +56,14 @@ describe('GamePage hotseat handover', () => {
       log: signal<GameEvent[]>([]),
       error: signal<string | null>(null),
       currentPlayer: computed(() => view()?.players.find((p) => p.id === view()?.currentPlayer)),
-      canAct: computed(() => !!view() && seats().includes(view()!.currentPlayer)),
+      canAct: computed(() => {
+        const v = view();
+        return (
+          !!v &&
+          seats().includes(v.currentPlayer) &&
+          v.players.find((p) => p.id === v.currentPlayer)?.kind !== 'ai'
+        );
+      }),
       aiToMove: signal(false),
       retrying: signal(false),
       lost: signal<string | null>(null),
@@ -565,15 +572,17 @@ describe('GamePage hotseat handover', () => {
     expect(element.querySelector('app-defense-dialog')).toBeNull();
   });
 
-  it('shows dice of battles outside the own battle view for a while (E-50)', async () => {
-    const { fixture, element } = await render(makeView({ turn: 1, phase: 'attack' }));
+  it('shows battles of others in the battle view while watching (E-50, E-53)', async () => {
+    const robo = { ...player(1, 'Robo'), kind: 'ai' as const };
+    const { fixture, element, view } = await render(
+      makeView({ turn: 1, phase: 'attack', currentPlayer: 1, players: [player(0, 'Anna'), robo] }),
+    );
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       const page = fixture.componentInstance;
       const events = TestBed.inject(GameClient).lastEvents as ReturnType<
         typeof signal<GameEvent[]>
       >;
-      page.confirmHandover();
       events.set([
         {
           type: 'diceRolled',
@@ -588,13 +597,24 @@ describe('GamePage hotseat handover', () => {
         },
       ]);
       await fixture.whenStable();
-      const shown = element.querySelector('.watched-roll')!;
-      expect(shown.getAttribute('aria-hidden')).toBe('true');
-      expect(shown.textContent).toContain('⚅');
+      const shown = element.querySelector('app-battle-view')!;
+      expect(shown.querySelector('.scrim.watching')).not.toBeNull();
+      expect(shown.querySelector('[role="dialog"]')!.hasAttribute('aria-modal')).toBe(false);
       expect(shown.textContent).toContain('Brasilien');
+      expect(shown.textContent).not.toContain('Würfeln');
+      expect(document.activeElement?.closest('app-battle-view')).toBeNull();
 
-      // Würfe des eigenen offenen Kampfes zeigt die Kampfansicht, nicht die Wurfanzeige
-      page.watchedRoll.set(null);
+      // „Schließen“ blendet den Kampf aus
+      [...shown.querySelectorAll('button')]
+        .find((b) => b.textContent?.includes('Schließen'))!
+        .click();
+      await fixture.whenStable();
+      expect(element.querySelector('app-battle-view')).toBeNull();
+
+      // Würfe des eigenen offenen Kampfes zeigt die eigene Kampfansicht, nicht der Zuschaumodus
+      view.set(makeView({ turn: 1, phase: 'attack' }));
+      await fixture.whenStable();
+      page.confirmHandover();
       page.selection.set({ source: 'brazil', target: 'north-africa' });
       page.openBattle();
       await fixture.whenStable();
@@ -613,10 +633,40 @@ describe('GamePage hotseat handover', () => {
       ]);
       await fixture.whenStable();
       expect(page.watchedRoll()).toBeNull();
+      expect(element.querySelector('.scrim.watching')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
+  it('closes a watched battle a while after the last roll (E-53)', async () => {
+    const robo = { ...player(1, 'Robo'), kind: 'ai' as const };
+    const { fixture, element } = await render(
+      makeView({ turn: 1, phase: 'attack', currentPlayer: 1, players: [player(0, 'Anna'), robo] }),
+    );
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const events = TestBed.inject(GameClient).lastEvents as ReturnType<
+        typeof signal<GameEvent[]>
+      >;
+      events.set([
+        {
+          type: 'diceRolled',
+          attackerId: 1,
+          defenderId: 0,
+          from: 'north-africa',
+          to: 'brazil',
+          attackerDice: [6],
+          defenderDice: [5],
+          attackerLosses: 0,
+          defenderLosses: 1,
+        },
+      ]);
+      await fixture.whenStable();
+      expect(element.querySelector('.scrim.watching')).not.toBeNull();
       vi.advanceTimersByTime(WATCHED_ROLL_MS);
       await fixture.whenStable();
-      expect(element.querySelector('.watched-roll')).toBeNull();
+      expect(element.querySelector('.scrim.watching')).toBeNull();
     } finally {
       vi.useRealTimers();
     }

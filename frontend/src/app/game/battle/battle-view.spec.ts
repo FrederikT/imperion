@@ -136,6 +136,61 @@ describe('BattleView', () => {
     expect(element.textContent).toContain('ist erobert');
   });
 
+  it('rolls every new roll as 3D dice without controls while watching (E-53)', async () => {
+    const played: number[][] = [];
+    let land: () => void = () => undefined;
+    const dice3d = {
+      play: (dice: readonly DieSpec[]) => {
+        played.push(dice.map((d) => d.value));
+        return new Promise<void>((resolve) => (land = resolve));
+      },
+      stop: () => land(),
+      dispose: () => undefined,
+    };
+    const roll = (a: number): BattleRoll => ({
+      attacker: [a],
+      defender: [1],
+      attackerLosses: 0,
+      defenderLosses: 1,
+    });
+    await TestBed.configureTestingModule({
+      imports: [BattleView],
+      providers: [{ provide: DICE_3D, useValue: async () => dice3d }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(BattleView);
+    fixture.componentRef.setInput('view', makeView({ phase: 'attack', currentPlayer: 1 }));
+    fixture.componentRef.setInput('data', data);
+    fixture.componentRef.setInput('from', 'north-africa');
+    fixture.componentRef.setInput('to', 'brazil');
+    fixture.componentRef.setInput('watch', true);
+    fixture.componentRef.setInput('defenderId', 0);
+    fixture.componentRef.setInput('roll', roll(6));
+    const closed: unknown[] = [];
+    fixture.componentInstance.retreat.subscribe(() => closed.push(true));
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(played).toEqual([[6, 1]]);
+    expect(element.textContent).toContain('Die Würfel rollen');
+    expect(element.querySelector('.stepper')).toBeNull();
+    land();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Verluste: Angriff 0, Verteidigung 1');
+
+    fixture.componentRef.setInput('roll', roll(4));
+    await fixture.whenStable();
+    expect(played).toEqual([
+      [6, 1],
+      [4, 1],
+    ]);
+
+    element
+      .querySelector('.battle')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(closed).toEqual([true]);
+  });
+
   it('falls back to the result when the 3D dice fail and stops them on skip (F-66)', async () => {
     let stopped = 0;
     let fail = true;

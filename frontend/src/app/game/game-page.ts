@@ -128,8 +128,8 @@ export const ERROR_TEXTS: Record<string, string> = {
   'pause.notVoter': 'Du kannst über die Pause nicht abstimmen.',
 };
 
-/** So lange bleibt ein beobachteter Wurf stehen; KI-Würfe kommen etwa alle 0,4 s und ersetzen ihn. */
-export const WATCHED_ROLL_MS = 4000;
+/** So lange bleibt ein beobachteter Kampf nach dem letzten Wurf offen (Rollen etwa 2 s, KI-Pause im Kampf 3 s). */
+export const WATCHED_ROLL_MS = 6000;
 
 /** Partie-Seite (UI_DESIGN §2): Status, Karte, Aktionen, Kampf, Protokoll, Übergabebildschirm, Spielende. */
 @Component({
@@ -448,20 +448,29 @@ export class GamePage implements OnInit, OnDestroy {
   });
 
   /**
-   * Letzter Wurf eines Kampfes, den dieses Gerät nicht in der eigenen Kampfansicht sieht (KI, andere Menschen,
-   * Verteidigung online; E-50). Rein visuell, das Protokoll sagt ihn an; verschwindet nach {@link WATCHED_ROLL_MS}.
+   * Kampf, den dieses Gerät nicht in der eigenen Kampfansicht führt (KI, andere Menschen, eigene Verteidigung; E-50,
+   * E-53): Die Kampfansicht zeigt ihn im Zuschaumodus mit 3D-Würfeln und schließt {@link WATCHED_ROLL_MS} nach dem
+   * letzten Wurf.
    */
   readonly watchedRoll = signal<{
     from: string;
     to: string;
-    attacker: PlayerSummary | undefined;
-    defender: PlayerSummary | undefined;
-    attackerDice: number[];
-    defenderDice: number[];
-    attackerLosses: number;
-    defenderLosses: number;
+    defenderId: number;
+    roll: BattleRoll;
   } | null>(null);
   private watchedRollTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Zuschaumodus nur, wenn hier gerade kein eigener Zug, Kampf, Verteidigerdialog oder Übergabeschirm offen ist. */
+  readonly watchedBattle = computed(() =>
+    this.client.canAct() || this.battle() || this.defense() || this.handoverTo()
+      ? null
+      : this.watchedRoll(),
+  );
+
+  closeWatchedRoll(): void {
+    clearTimeout(this.watchedRollTimer);
+    this.watchedRoll.set(null);
+  }
 
   private showWatchedRoll(events: readonly GameEvent[]): void {
     const roll = [...events].reverse().find((e) => e.type === 'diceRolled');
@@ -469,24 +478,19 @@ export class GamePage implements OnInit, OnDestroy {
     if (!roll || (b && roll['from'] === b.from && roll['to'] === b.to)) {
       return; // die eigene Kampfansicht zeigt ihn
     }
-    const players = this.view()?.players ?? [];
     this.watchedRoll.set({
       from: String(roll['from']),
       to: String(roll['to']),
-      attacker: players.find((p) => p.id === roll['attackerId']),
-      defender: players.find((p) => p.id === roll['defenderId']),
-      attackerDice: roll['attackerDice'] as number[],
-      defenderDice: roll['defenderDice'] as number[],
-      attackerLosses: roll['attackerLosses'] as number,
-      defenderLosses: roll['defenderLosses'] as number,
+      defenderId: roll['defenderId'] as number,
+      roll: {
+        attacker: roll['attackerDice'] as number[],
+        defender: roll['defenderDice'] as number[],
+        attackerLosses: roll['attackerLosses'] as number,
+        defenderLosses: roll['defenderLosses'] as number,
+      },
     });
     clearTimeout(this.watchedRollTimer);
     this.watchedRollTimer = setTimeout(() => this.watchedRoll.set(null), WATCHED_ROLL_MS);
-  }
-
-  /** Würfelaugen als Zeichen ⚀–⚅. */
-  dieFace(value: number): string {
-    return String.fromCodePoint(0x267f + value);
   }
 
   /** GR-S-14: Restzeit des laufenden Zugs in Sekunden, nur für den Zug, für den der Server sie gemeldet hat. */

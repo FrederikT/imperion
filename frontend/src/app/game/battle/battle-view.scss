@@ -8,6 +8,16 @@
   padding: 1rem;
   background: rgb(23 43 58 / 45%);
   animation: fade var(--t-mid) var(--ease-out);
+
+  /* Zuschaumodus (E-53): nicht abdunkeln, Klicks neben dem Dialog gehen an Karte und Chat */
+  &.watching {
+    pointer-events: none;
+    background: none;
+
+    .battle {
+      pointer-events: auto;
+    }
+  }
 }
 
 @keyframes fade {
