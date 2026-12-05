@@ -383,6 +383,22 @@ describe('WorldMap', () => {
     expect(lines.map((t) => t.textContent?.trim()).join(' ')).toBe('Mare Pacificum');
   });
 
+  it('links a badge placed beside its land with a leader line', async () => {
+    const fixture = await render();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelectorAll('.leaders line').length).toBe(0);
+
+    const territories = { ...mapJson.geometry.territories };
+    territories['alaska'] = { ...territories['alaska'], labelAnchor: [10, 20] };
+    const moved = { ...mapJson, geometry: { ...mapJson.geometry, territories } };
+    fixture.componentRef.setInput('data', new MapData(moved, data.colors));
+    await fixture.whenStable();
+    const line = element.querySelector('.leaders line')!;
+    const [x, y] = fixture.componentInstance.badgePosition('alaska');
+    expect([line.getAttribute('x1'), line.getAttribute('y1')]).toEqual(['10', '20']);
+    expect([line.getAttribute('x2'), line.getAttribute('y2')]).toEqual([String(x), String(y)]);
+  });
+
   it('labels the continents with name and bonus', async () => {
     const fixture = await render();
     const labels = [

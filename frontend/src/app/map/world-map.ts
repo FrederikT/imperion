@@ -381,6 +381,17 @@ export class WorldMap {
     return result;
   });
 
+  /** Hinweislinien von verschobenen Marken zu ihrem Land (dichte Gebiete, z. B. Antike-Mittelmeer). */
+  readonly leaders = computed(() =>
+    Object.entries(this.data().map.geometry.territories)
+      .filter(([, g]) => g.labelAnchor)
+      .map(([id, g]) => {
+        const [x2, y2] = this.badgePosition(id);
+        const [x1, y1] = g.labelAnchor!;
+        return { id, x1, y1, x2, y2 };
+      }),
+  );
+
   readonly models = computed<TerritoryModel[]>(() => {
     const data = this.data();
     const players = this.players();
