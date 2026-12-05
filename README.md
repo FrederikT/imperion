@@ -80,7 +80,7 @@ dotnet run --project backend/src/Conquer.Server --launch-profile http --Conquer:
 
 Ohne `Conquer:WebRoot` ist der Server reine API. Weitere Einstellungen (Abschnitt `Conquer`, auch als
 Umgebungsvariable `Conquer__…`): `CreateGamesPerMinute` (10), `CallsPerSecond` (20), `SessionIdleMinutes` (30),
-`FinishedGameRetentionDays` (30), `MaintenanceIntervalMinutes` (60), `AiActionDelayMs` (400), `AiBattleDelayMs` (2600),
+`FinishedGameRetentionDays` (30), `MaintenanceIntervalMinutes` (60), `AiActionDelayMs` (400), `AiBattleDelayMs` (2600), `AiPlaceDelayMs` (600),
 `AiMaxActionsPerRun` (20000). Die SQLite-Datei steht unter `ConnectionStrings:Conquer`
 (Standard `conquer.db` im Arbeitsverzeichnis).
 Das Schema legt der Server beim Start per EF-Core-Migrationen an oder aktualisiert es. Neue Migration nach einer

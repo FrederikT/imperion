@@ -48,6 +48,22 @@ describe('PlayPanel', () => {
     expect(element.querySelectorAll('button').length).toBe(0);
   });
 
+  it('splits a larger initial placement step across lands (GR-G-05)', async () => {
+    const view = makeView({ turn: 0, phase: 'initialPlacement', placementQuota: 3 });
+    const { actions, click, element } = await render(view, { source: 'brazil', target: null });
+
+    expect(element.querySelector('output')?.textContent).toBe('3');
+    await click('Eine weniger');
+    await click('Hier setzen');
+    expect(actions).toEqual([{ type: 'placeArmies', territoryId: 'brazil', count: 2 }]);
+  });
+
+  it('shows no stepper for a single unit in the initial placement', async () => {
+    const view = makeView({ turn: 0, phase: 'initialPlacement', placementQuota: 1 });
+    const { element } = await render(view, { source: 'brazil', target: null });
+    expect(element.querySelector('.stepper')).toBeNull();
+  });
+
   it('places the chosen count, bounded by the quota', async () => {
     const view = makeView({ phase: 'reinforce', placementQuota: 3 });
     const { actions, click, element } = await render(view, { source: 'brazil', target: null });
