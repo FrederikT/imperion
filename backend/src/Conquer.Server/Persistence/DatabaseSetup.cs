@@ -32,6 +32,12 @@ internal static class DatabaseSetup
 
     private static async Task AdoptEnsureCreatedAsync(ConquerDbContext db)
     {
+        const string tables = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('Games', 'Seats', 'GameEvents', 'ProcessedActions')";
+        if (await CountAsync(db, tables).ConfigureAwait(false) != 4)
+        {
+            throw new InvalidOperationException("Datenbank unvollständig: nicht alle Tabellen aus InitialCreate vorhanden, Übernahme abgebrochen.");
+        }
+
         // Stand vor F-67: Spalte fehlt; alles andere entspricht InitialCreate
         if (await CountAsync(db, "SELECT COUNT(*) FROM pragma_table_info('Seats') WHERE name = 'DiceStyle'").ConfigureAwait(false) == 0)
         {
