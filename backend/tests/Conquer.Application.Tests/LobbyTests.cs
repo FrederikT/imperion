@@ -85,6 +85,7 @@ public sealed class LobbyTests
         var ben = _lobbies.Join(code, "Ben").Value.Token!;
 
         Assert.Equal(DiceStyle.Invalid, _lobbies.SetDice(id, ben, "glitter #ffffff").Error!.Code);
+        Assert.Equal(DiceStyle.Invalid, _lobbies.SetDice(id, ben, "solid #abcdef\n").Error!.Code); // $ ließe ein \n am Ende durch (Review #88)
         Assert.Equal("dots #c2463b", _lobbies.SetDice(id, ben, "dots #c2463b").Value.Lobby.Seats[1].Dice);
         _lobbies.SetReady(id, ben, true);
 

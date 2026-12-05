@@ -12,6 +12,6 @@ public static partial class DiceStyle
 
     public static bool IsValid(string? style) => style is null || Pattern().IsMatch(style);
 
-    [GeneratedRegex("^(solid|stripes|dots|cross|grid|wave|marble|metal) #[0-9a-f]{6}$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^(solid|stripes|dots|cross|grid|wave|marble|metal) #[0-9a-f]{6}\\z", RegexOptions.CultureInvariant)]
     private static partial Regex Pattern();
 }
