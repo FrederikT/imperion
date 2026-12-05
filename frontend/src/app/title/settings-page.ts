@@ -51,7 +51,7 @@ import { MAP_NAMES, MapId } from '../core/protocol';
           <p class="hint">Ton startet erst nach der ersten Bedienung der Seite.</p>
         </fieldset>
 
-        <fieldset>
+        <fieldset aria-describedby="map-hint">
           <legend>Karte</legend>
           @for (o of mapOptions; track o[0]) {
             <label class="check">
@@ -65,7 +65,7 @@ import { MAP_NAMES, MapId } from '../core/protocol';
               {{ o[1] }}
             </label>
           }
-          <p class="hint">
+          <p id="map-hint" class="hint">
             Bestimmt den Stil der Menüs und die Vorauswahl für neue Partien. Eine laufende Partie
             zeigt immer den Stil ihrer Karte.
           </p>
