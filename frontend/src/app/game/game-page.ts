@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
-import { MapData, MapDataService } from '../core/map-data';
+import { CardSymbol, MapData, MapDataService } from '../core/map-data';
 import {
   GameAction,
   GameEvent,
@@ -31,7 +31,8 @@ import { PatternDefs } from '../map/pattern-defs';
 import { MapEffects, WorldMap, isNeutral, patternOf, symbolOf } from '../map/world-map';
 import { PendingConquest, effectsFromEvents } from '../map/map-effects';
 import { onColor, playerColor } from '../core/theme';
-import { describeEvent } from './event-text';
+import { CARD_NAMES, describeEvent } from './event-text';
+import { CardIcon } from './card-icon';
 import { goalText, missionText } from './missions';
 import { Selection, highlightTargets, select } from './interaction';
 import { PlayPanel } from './play-panel';
@@ -145,6 +146,7 @@ export const ERROR_TEXTS: Record<string, string> = {
     PauseView,
     ChatPanel,
     AudioControl,
+    CardIcon,
   ],
   templateUrl: './game-page.html',
   styleUrl: './game-page.scss',
@@ -155,6 +157,13 @@ export class GamePage implements OnInit, OnDestroy {
   private readonly tokens = inject(TokenStore);
   private readonly maps = inject(MapDataService);
   private readonly settingsService = inject(SettingsService);
+
+  /** Dunkles Design aktiv; der Schalter in der Kopfzeile setzt die Einstellung „Darstellung“. */
+  readonly dark = this.settingsService.dark;
+
+  toggleTheme(): void {
+    this.settingsService.update({ theme: this.dark() ? 'light' : 'dark' });
+  }
 
   /** Routenparameter `:id` (withComponentInputBinding). */
   readonly id = input.required<string>();
@@ -326,6 +335,7 @@ export class GamePage implements OnInit, OnDestroy {
         this.pendingConquest = null;
         return;
       }
+      this.showDrawnCard(events);
       const result = effectsFromEvents(events, this.pendingConquest);
       this.pendingConquest = result.pending;
       if (result.effects.length > 0) {
@@ -334,6 +344,40 @@ export class GamePage implements OnInit, OnDestroy {
     });
   });
   private lastPhaseKey = '';
+
+  /**
+   * Eben gezogene eigene Karte (Feedback 05.12.2026). Nur ungeschwärzte `cardDrawn` kommen an, also nur die eigenen;
+   * am gemeinsamen Gerät mit mehreren Menschen sieht der nächste Sitz sie geschwärzt, dann bleibt der Dialog aus.
+   */
+  readonly drawnCard = signal<{
+    land: string;
+    type: string;
+    symbol: CardSymbol | undefined;
+    player: PlayerSummary | undefined;
+  } | null>(null);
+  private readonly drawnCardButton = viewChild<ElementRef<HTMLButtonElement>>('drawnCardButton');
+  private readonly focusDrawnCard = effect(() => this.drawnCardButton()?.nativeElement.focus());
+
+  closeDrawnCard(): void {
+    this.drawnCard.set(null);
+    setTimeout(() => document.getElementById('panel-title')?.focus());
+  }
+
+  private showDrawnCard(events: readonly GameEvent[]): void {
+    const drawn = events.find((e) => e.type === 'cardDrawn');
+    const data = this.mapData();
+    if (!drawn || !data) {
+      return;
+    }
+    const id = String(drawn['cardId']);
+    const symbol = data.card(id);
+    this.drawnCard.set({
+      land: symbol === 'joker' ? 'Joker' : data.territoryName(id),
+      type: symbol && symbol !== 'joker' ? CARD_NAMES[symbol] : '',
+      symbol,
+      player: this.view()?.players.find((p) => p.id === drawn['playerId']),
+    });
+  }
 
   // ------------------------------------------------------------------ Kampfansicht und Ansage (10.4)
 
@@ -474,6 +518,7 @@ export class GamePage implements OnInit, OnDestroy {
       !!this.defense() ||
       !!this.pause() ||
       !!this.pauseQuestion() ||
+      !!this.drawnCard() ||
       (!!this.winner() && !this.resultHidden()),
   );
 

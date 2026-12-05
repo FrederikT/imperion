@@ -291,6 +291,9 @@ function faceTexture(value: number, die: DieSpec, anisotropy: number): CanvasTex
   return texture;
 }
 
+/** Kamerahöhe über dem Tisch: 16 ließ die Würfel nur ~45 px groß und damit unscharf wirken (Feedback 05.12.2026). */
+const CAMERA_HEIGHT = 11;
+
 /** Eine Bühne je Kampfansicht; `play` kann mehrfach laufen, `dispose` gibt alle GPU-Ressourcen frei. */
 export class DiceScene {
   private readonly renderer: WebGLRenderer;
@@ -310,9 +313,9 @@ export class DiceScene {
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 3));
-    this.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     this.renderer.shadowMap.enabled = true;
-    this.camera.position.set(0, 16, 7);
+    this.camera.position.set(0, CAMERA_HEIGHT, CAMERA_HEIGHT * 0.45);
     this.camera.lookAt(0, 0, 0);
     this.scene.add(new AmbientLight(0xffffff, 1.6));
     const sun = this.sun;
@@ -338,7 +341,7 @@ export class DiceScene {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     // Sichtbare Bodenfläche: Höhe der Kamera mal halber Öffnungswinkel, etwas Rand für die Würfel
-    const halfD = Math.tan(((this.camera.fov / 2) * Math.PI) / 180) * 16 * 0.75;
+    const halfD = Math.tan(((this.camera.fov / 2) * Math.PI) / 180) * CAMERA_HEIGHT * 0.75;
     const halfW = halfD * this.camera.aspect;
     const frames = simulate(dice, halfW, halfD, random);
 

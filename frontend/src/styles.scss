@@ -48,7 +48,8 @@
 
 /*
  * Dunkles Design (Einstellung „Darstellung“, Standard: wie im System). Nur Variablen; Kontraste ≥ 4,5:1 für Text
- * (Tusche auf Papier 14:1, Nebentext 8:1, Magenta 6:1, Papier auf Magenta 6:1). Spielerfarben bleiben unverändert.
+ * (Tusche auf Papier 14:1, Nebentext 8:1, Akzent Hellblau 8:1, Papier auf Hellblau 8:1; E-49). Spielerfarben bleiben
+ * unverändert.
  */
 @mixin dark-theme {
   color-scheme: dark;
@@ -62,9 +63,9 @@
   --sea-label: #86aabd;
   --coast-far: #163646;
   --coast-near: #1d4558;
-  --magenta: #ec74aa;
-  --magenta-dark: #f293bd;
-  --magenta-soft: #3d1f2e;
+  --magenta: #7db8f0; /* Hellblau (E-49); Name bleibt, Rolle „Auszeichnung“ */
+  --magenta-dark: #a3cdf5;
+  --magenta-soft: #1d3346;
   --on-magenta: #131d25;
   --card: #1a2630;
   --halo: #0f181f;
@@ -448,6 +449,11 @@ input[type='range'] {
   .big-token {
     font-size: 2rem;
   }
+}
+
+.drawn-card .drawn-icon {
+  width: 3.5rem;
+  height: 3.5rem;
 }
 
 .handover p {

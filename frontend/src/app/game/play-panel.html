@@ -153,7 +153,13 @@
               </button></span
             >
             <button type="button" class="primary" (click)="fortify()" [disabled]="busy()">
-              {{ unlimitedMoves() ? 'Bewegen' : 'Bewegen und Zug beenden' }}
+              {{
+                unlimitedMoves()
+                  ? 'Bewegen'
+                  : view().conqueredThisTurn
+                    ? 'Bewegen, Zug beenden und Karte ziehen'
+                    : 'Bewegen und Zug beenden'
+              }}
             </button>
             <button type="button" (click)="cancelSelection.emit()">Auswahl aufheben</button>
           </div>
@@ -176,7 +182,7 @@
             </button>
           }
           <button type="button" (click)="act.emit({ type: 'endTurn' })" [disabled]="busy()">
-            Zug beenden
+            {{ view().conqueredThisTurn ? 'Zug beenden und Karte ziehen' : 'Zug beenden' }}
           </button>
         </div>
       }
