@@ -222,6 +222,10 @@
    "mauretania"
   ],
   [
+   "hispania",
+   "roma"
+  ],
+  [
    "hyperborea",
    "mongolen"
   ],
@@ -332,6 +336,10 @@
   [
    "srivijaya",
    "terra-australis"
+  ],
+  [
+   "thule",
+   "vinland"
   ],
   [
    "tupinamba",
@@ -790,6 +798,20 @@
    ]
   },
   {
+   "from": "hispania",
+   "to": "roma",
+   "points": [
+    [
+     903,
+     443
+    ],
+    [
+     941,
+     421
+    ]
+   ]
+  },
+  {
    "from": "hyperborea",
    "to": "yamato",
    "points": [
@@ -870,6 +892,20 @@
     [
      1319,
      704
+    ]
+   ]
+  },
+  {
+   "from": "thule",
+   "to": "vinland",
+   "points": [
+    [
+     681,
+     298
+    ],
+    [
+     655,
+     334
     ]
    ]
   },

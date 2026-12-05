@@ -29,6 +29,8 @@ TRANSLATE, SCALE = (369.61, 151.19), 0.9
 RES = 2  # Rasterzellen je Pfadeinheit
 LON0, LAT_MAX, LAT_MIN = -169.0, 84.0, -56.0
 BADGE = 40  # Kantenlänge der Einheiten-Marke im Canvas
+# Marken, die eine kleine Insel ganz verdecken, ins Meer daneben schieben (Canvas-Einheiten, dx/dy)
+LABEL_SHIFT = {"iceland": (0, -36)}
 SEA_OFFSET = 20  # Frontend verschiebt Seewege um diesen Wert (legacyRenderTransform.seaRouteOffset)
 
 # Zuordnung je Karte: Gebiet -> Codes. Ein Code ist ISO 3166-2 (Provinz, z. B. "RU-SA") oder ISO-Alpha-3 des Staats
@@ -153,8 +155,8 @@ LEGACY_SEA_ROUTES = [
 ]
 # Antike: Seewege werden hier festgelegt (Logik-Kanten = Landgrenzen + diese Paare)
 ANTIKE_SEA_ROUTES = [
-    ("beringia", "hyperborea"), ("groenland", "thule"), ("groenland", "vinland"), ("groenland", "scandia"),
-    ("britannia", "gallia"), ("britannia", "germania"), ("britannia", "scandia"), ("hispania", "mauretania"),
+    ("beringia", "hyperborea"), ("groenland", "thule"), ("groenland", "vinland"), ("groenland", "scandia"), ("thule", "vinland"),
+    ("britannia", "gallia"), ("britannia", "germania"), ("britannia", "scandia"), ("hispania", "mauretania"), ("hispania", "roma"),
     ("mauretania", "roma"), ("aegyptus", "byzantion"), ("cahokia", "maya"), ("tupinamba", "wagadu"),
     ("aksum", "arabia"), ("serica", "yamato"), ("mongolen", "yamato"), ("hyperborea", "yamato"),
     ("srivijaya", "terra-australis"), ("maluku", "terra-australis"),
@@ -551,7 +553,8 @@ def main(argv: list[str]) -> int:
         centers[tid] = (ly * RES, lx * RES)
         cx, cy = canvas(lx, ly)
         territories[tid] = {"svgPath": to_path(rings.get(i, [])),
-                            "labelPosition": [round(cx - BADGE / 2), round(cy - BADGE / 2)]}
+                            "labelPosition": [round(cx - BADGE / 2 + LABEL_SHIFT.get(tid, (0, 0))[0]),
+                                              round(cy - BADGE / 2 + LABEL_SHIFT.get(tid, (0, 0))[1])]}
         if radius / RES * SCALE < BADGE / 2:
             outside.append(tid)
     routes = []
