@@ -545,6 +545,24 @@ describe('GamePage hotseat handover', () => {
     expect(page.defense()?.defenderId).toBe(1);
     expect(page.battle()).toBeNull();
     expect(element.querySelector('app-defense-dialog')).not.toBeNull();
+
+    // gewählt wird für den Sitz des Verteidigers, nicht für den Sitz am Zug
+    const client = TestBed.inject(GameClient);
+    const submit = vi.spyOn(client, 'submit');
+    await page.chooseDefense(2);
+    expect(submit).toHaveBeenCalledWith({ type: 'chooseDefense', dice: 2 }, 1);
+  });
+
+  it('keeps the defense dialog behind a pending handover (Review E-50)', async () => {
+    const { fixture, element } = await render(
+      makeView({
+        turn: 1,
+        phase: 'awaitDefense',
+        pendingAttack: { from: 'brazil', to: 'north-africa', attackerDice: 3, defenderId: 1 },
+      }),
+    );
+    expect(fixture.componentInstance.handoverTo()).not.toBeNull();
+    expect(element.querySelector('app-defense-dialog')).toBeNull();
   });
 
   it('shows dice of battles outside the own battle view for a while (E-50)', async () => {
@@ -574,6 +592,27 @@ describe('GamePage hotseat handover', () => {
       expect(shown.getAttribute('aria-hidden')).toBe('true');
       expect(shown.textContent).toContain('⚅');
       expect(shown.textContent).toContain('Brasilien');
+
+      // Würfe des eigenen offenen Kampfes zeigt die Kampfansicht, nicht die Wurfanzeige
+      page.watchedRoll.set(null);
+      page.selection.set({ source: 'brazil', target: 'north-africa' });
+      page.openBattle();
+      await fixture.whenStable();
+      events.set([
+        {
+          type: 'diceRolled',
+          attackerId: 0,
+          defenderId: 1,
+          from: 'brazil',
+          to: 'north-africa',
+          attackerDice: [4],
+          defenderDice: [2],
+          attackerLosses: 0,
+          defenderLosses: 1,
+        },
+      ]);
+      await fixture.whenStable();
+      expect(page.watchedRoll()).toBeNull();
 
       vi.advanceTimersByTime(WATCHED_ROLL_MS);
       await fixture.whenStable();

@@ -389,7 +389,7 @@
       </app-pause-view>
     }
 
-    @if (defense() && !pause() && !pauseQuestion()) {
+    @if (defense() && !pause() && !pauseQuestion() && !handoverTo()) {
       @let a = defense()!;
       @if (mapData(); as data) {
         <app-defense-dialog
