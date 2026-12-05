@@ -103,6 +103,9 @@ public sealed class LobbyTests
         Assert.Equal(MapPattern.Invalid, _lobbies.SetPattern(id, ben, "zebra").Error!.Code);
         Assert.True(_lobbies.SetPattern(id, anna, "dots").IsSuccess);
         Assert.Equal("dots", _lobbies.SetPattern(id, ben, "dots").Value.Lobby.Seats[1].Pattern);
+        Assert.Equal(LobbyErrors.ColorTaken, _lobbies.SetColor(id, ben, 1).Error!.Code);
+        Assert.Null(_lobbies.SetPattern(id, ben, null).Value.Lobby.Seats[1].Pattern);
+        Assert.True(_lobbies.SetPattern(id, ben, "dots").IsSuccess);
         _lobbies.SetReady(id, ben, true);
 
         var gameId = (await _lobbies.StartAsync(id, anna, seed: 3)).Value.GameId!.Value;
