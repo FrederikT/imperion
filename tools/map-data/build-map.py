@@ -13,6 +13,7 @@ Nur Standardbibliothek. Idempotent: zweiter Lauf erzeugt byte-identische Dateien
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -256,6 +257,14 @@ def main(argv: list[str]) -> int:
             path.write_bytes(text.encode("utf-8"))
             print(f"geschrieben: {rel}")
     for m in (map_json, antike_json):
+        # Marken (40×40) dürfen sich nicht überdecken (E-52); 50 = MIN_GAP in generate-geometry.py.
+        pos = {k: v["labelPosition"] for k, v in m["geometry"]["territories"].items()}
+        keys = sorted(pos)
+        for i, a in enumerate(keys):
+            for b in keys[i + 1:]:
+                if math.dist(pos[a], pos[b]) < 49.5:
+                    print(f"{m['id']}: Marken {a} und {b} zu nah ({math.dist(pos[a], pos[b]):.1f})", file=sys.stderr)
+                    rc = 1
         lg = m["logic"]
         print(f"{m['id']}: {len(lg['territories'])} Länder, {len(lg['edges'])} Kanten, "
               f"{len(m['geometry']['seaRoutes'])} Seewege, Labels außerhalb: {m['geometry']['labelsOutsideTerritory']}")

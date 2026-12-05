@@ -52,7 +52,9 @@
     // Prüfwert: Labels, deren Mittelpunkt nicht im eigenen Land liegt (erwartet: peru, great-britain,
     // western-europe, indonesia; Küstenlinie, vgl. tools/legacy-analysis/README.md)
     "labelsOutsideTerritory": ["peru", …],
-    "territories": { "alaska": { "svgPath": "M…", "labelPosition": [x, y] } },
+    "territories": { "alaska": { "svgPath": "M…", "labelPosition": [x, y], "labelAnchor": [x, y] } },
+    // labelAnchor (optional, E-52): Landmitte, wenn die Marke verschoben wurde; dorthin zeigt eine Hinweislinie.
+    // build-map.py --check bricht ab, wenn zwei Marken näher als 50 beieinander liegen.
     // from/to leitet das Skript über die nächstgelegenen Länder je Linienende ab und prüft sie gegen die
     // Kantenliste (jede Route muss eine Kante sein). Alaska–Kamtschatka hat keine Linie (Kartenrand).
     "seaRoutes": [ { "from": "brazil", "to": "north-africa", "points": [[x1, y1], [x2, y2]] } ]
