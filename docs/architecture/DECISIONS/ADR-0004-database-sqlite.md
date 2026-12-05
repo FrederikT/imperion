@@ -40,3 +40,14 @@ Stammdaten kommen aus `map.json`.
   lokale Datei zu löschen, ergänzt `SchemaUpgrade` beim Start fehlende Spalten per `ALTER TABLE … ADD COLUMN`.
   Das gilt nur für additive, nullable Spalten. Vor einer Veröffentlichung bleibt die Umstellung auf EF-Core-Migrationen
   offen (eigener PR).
+
+## Nachtrag 2 (05.12.2026, Freigabe Projektinhaber)
+- Das Schema entsteht jetzt aus **EF-Core-Migrationen** (`backend/src/Conquer.Server/Persistence/Migrations`,
+  erste Migration `InitialCreate`). `DatabaseSetup.MigrateAsync` ersetzt `EnsureCreated` und `SchemaUpgrade`.
+- Bestandsdateien aus der Zeit vor den Migrationen (Tabelle `Games` vorhanden, `__EFMigrationsHistory` fehlt) werden
+  einmalig übernommen: fehlende Spalte `Seats.DiceStyle` ergänzen, `InitialCreate` als angewendet eintragen. Danach
+  laufen nur noch Migrationen.
+- Werkzeug: `dotnet-ef` 10.0.15 als lokales Tool (`dotnet-tools.json`), `Microsoft.EntityFrameworkCore.Design` 10.0.15
+  nur zur Entwurfszeit (`PrivateAssets=all`). Neue Migration:
+  `dotnet tool restore`, dann `dotnet ef migrations add <Name> --project backend/src/Conquer.Server -o Persistence/Migrations`.
+- Test `MigrationTests` schlägt fehl, wenn das Modell ohne passende Migration geändert wird.

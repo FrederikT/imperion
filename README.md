@@ -83,6 +83,9 @@ Umgebungsvariable `Conquer__…`): `CreateGamesPerMinute` (10), `CallsPerSecond`
 `FinishedGameRetentionDays` (30), `MaintenanceIntervalMinutes` (60), `AiActionDelayMs` (400),
 `AiMaxActionsPerRun` (20000). Die SQLite-Datei steht unter `ConnectionStrings:Conquer`
 (Standard `conquer.db` im Arbeitsverzeichnis).
+Das Schema legt der Server beim Start per EF-Core-Migrationen an oder aktualisiert es. Neue Migration nach einer
+Modelländerung: `dotnet tool restore`, dann
+`dotnet ef migrations add <Name> --project backend/src/Conquer.Server -o Persistence/Migrations`.
 
 ## Tests
 
