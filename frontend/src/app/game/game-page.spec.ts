@@ -151,6 +151,18 @@ describe('GamePage hotseat handover', () => {
     element.remove();
   });
 
+  it('explains where missions and cards come from when there are none (F-68)', async () => {
+    const { fixture, element } = await render(makeView({ turn: 1, hand: [] }));
+    (element.querySelector('[role="dialog"] button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('.mission')).toBeNull();
+    expect(element.querySelector('.mission-off')?.textContent).toContain('Ohne geheime Missionen');
+    expect(element.querySelector('.hand-empty')?.textContent).toContain(
+      'mindestens ein Land eroberst',
+    );
+  });
+
   it('shows the own mission only after the handover and reveals all missions at the end', async () => {
     const rules = {
       victory: 'missions' as const,
@@ -160,7 +172,15 @@ describe('GamePage hotseat handover', () => {
       fortify: 'connectedOnce' as const,
     };
     const { fixture, element, view } = await render(
-      makeView({ turn: 1, rules, mission: { missionId: 4, fallback: false } }),
+      makeView({
+        turn: 1,
+        rules,
+        mission: { missionId: 4, fallback: false },
+        missionProgress: [
+          { kind: 'continent', continentId: 'asia', have: 3, need: 12 },
+          { kind: 'continent', continentId: 'africa', have: 6, need: 6 },
+        ],
+      }),
     );
 
     // Erstes Laden: Übergabe offen, keine Mission sichtbar
@@ -170,6 +190,12 @@ describe('GamePage hotseat handover', () => {
     (element.querySelector('[role="dialog"] button') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(element.querySelector('.mission')?.textContent).toContain('Erobere Asien und Afrika.');
+    // F-68: Fortschritt je Teilziel, erfülltes Ziel mit Haken
+    const goals = [...element.querySelectorAll('.mission-goals li')].map((li) =>
+      li.textContent?.trim(),
+    );
+    expect(goals).toEqual(['Asien: 3 von 12 Ländern', '✓ Afrika: 6 von 6 Ländern']);
+    expect(element.querySelector('.mission-off')).toBeNull();
 
     // Zugwechsel: die Sicht enthält schon Bens Mission, sie bleibt bis zur Bestätigung verdeckt
     view.set(

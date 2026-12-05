@@ -94,6 +94,52 @@ public static class MissionRules
     }
 
     /// <summary>
+    /// Fortschritt der Mission (F-68) als Teilziele, abgeleitet aus denselben Regeln wie <see cref="IsFulfilled"/>.
+    /// Leer ohne Missionsmodus. Kontinente: besetzte Länder je Kontinent; „Kontinent nach Wahl“: der am weitesten
+    /// besetzte übrige Kontinent; Länder: Länder mit genug Einheiten; Farbe besiegen: verbleibende Länder des Gegners.
+    /// </summary>
+    public static ImmutableArray<MissionGoal> Progress(MapDefinition map, GameState state, int player)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(state);
+        if (state.Missions.IsDefaultOrEmpty)
+        {
+            return [];
+        }
+
+        var assignment = state.Missions[player];
+        MissionGoal Continent(MissionGoalKind kind, string id) => new(kind, id,
+            map.TerritoriesOf(id).Count(t => state.Territories[t.Id].Owner == player), map.TerritoriesOf(id).Count);
+        MissionGoal Territories(TerritoriesMission t) => new(MissionGoalKind.Territories, null,
+            state.Territories.Values.Count(x => x.Owner == player && x.Armies >= t.MinArmiesEach), t.Count);
+
+        switch (Find(map, assignment.MissionId))
+        {
+            case ContinentsMission c:
+                var goals = c.ContinentIds.Select(id => Continent(MissionGoalKind.Continent, id)).ToList();
+                if (c.PlusAnyContinent)
+                {
+                    // Bestes übriges Gebiet nach Anteil; bei Gleichstand das mit weniger Ländern (schneller erreichbar)
+                    goals.Add(map.Continents.Where(x => !c.ContinentIds.Contains(x.Id))
+                        .Select(x => Continent(MissionGoalKind.AnyContinent, x.Id))
+                        .OrderByDescending(g => (double)g.Have / g.Need).ThenBy(g => g.Need).ThenBy(g => g.ContinentId, StringComparer.Ordinal)
+                        .First());
+                }
+
+                return [.. goals];
+            case TerritoriesMission t:
+                return [Territories(t)];
+            case EliminateColorMission e when assignment.Fallback:
+                return [Territories(e.Fallback)];
+            case EliminateColorMission e:
+                var target = state.Players.First(p => p.ColorId == e.ColorId).Id;
+                return [new MissionGoal(MissionGoalKind.Eliminate, null, state.TerritoryCount(target), 0)];
+            case var other:
+                throw new InvalidOperationException($"Unbekannte Mission {other.GetType().Name}.");
+        }
+    }
+
+    /// <summary>
     /// GR-S-08: Sieger nach einer angenommenen Aktion oder <c>null</c>. Die Weltherrschaft (GR-S-02) gewinnt zusätzlich
     /// (E-11). Missionen zählen erst ab Zug 1: geprüft wird die Mission des Handelnden, wenn er in einem Zug gehandelt hat
     /// (<paramref name="actor"/>; <c>null</c> für eine Aktion der Setzrunde), danach die des aktiven Spielers (Zugbeginn).

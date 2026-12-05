@@ -112,6 +112,16 @@ export interface PlayerView {
   mission: MissionAssignment | null;
   /** Alle Missionen (Index = Spieler-ID), erst bei Spielende (GR-S-10). */
   revealedMissions: MissionAssignment[];
+  /** F-68: Teilziele der eigenen Mission (vom Server berechnet); leer ohne Mission. */
+  missionProgress?: MissionGoal[];
+}
+
+/** Teilziel einer Mission (F-68). Bei `eliminate` ist `have` die Zahl der Länder, die der Gegner noch hält. */
+export interface MissionGoal {
+  kind: 'continent' | 'anyContinent' | 'territories' | 'eliminate';
+  continentId: string | null;
+  have: number;
+  need: number;
 }
 
 export type VictoryRule = 'worldDomination' | 'missions';

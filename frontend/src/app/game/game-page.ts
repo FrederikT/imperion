@@ -24,7 +24,7 @@ import { MapEffects, WorldMap, isNeutral, patternOf, symbolOf } from '../map/wor
 import { PendingConquest, effectsFromEvents } from '../map/map-effects';
 import { onColor, playerColor } from '../core/theme';
 import { describeEvent } from './event-text';
-import { missionText } from './missions';
+import { goalText, missionText } from './missions';
 import { Selection, highlightTargets, select } from './interaction';
 import { PlayPanel } from './play-panel';
 import { HandPanel } from './hand-panel';
@@ -676,6 +676,32 @@ export class GamePage implements OnInit, OnDestroy {
    * Übergabedialog offen ist, und die Sicht enthält nur die Mission des aktiven Sitzes. In der Startaufstellung (Zug 0)
    * wechselt der Sitz bei jeder Setzaktion ohne Übergabe; dort bleibt die Mission verdeckt (sie zählt erst ab Zug 1).
    */
+  /** F-68: Fortschritt der eigenen Mission, nur solange die Mission angezeigt wird. */
+  readonly missionGoals = computed(() => {
+    const data = this.mapData();
+    return this.ownMission() && data
+      ? (this.view()?.missionProgress ?? []).map((g) => ({
+          text: goalText(data, g),
+          have: g.have,
+          need: g.need,
+          bar: g.kind !== 'eliminate',
+          done: g.kind === 'eliminate' ? g.have === 0 : g.have >= g.need,
+        }))
+      : [];
+  });
+
+  /** Hinweis, wenn die Partie ohne Missionen läuft (Spieler suchen sonst vergeblich danach). */
+  readonly noMissions = computed(() => {
+    const v = this.view();
+    return (
+      !!v &&
+      v.viewer !== null &&
+      v.turn >= 1 &&
+      v.phase !== 'gameOver' &&
+      v.rules.victory !== 'missions'
+    );
+  });
+
   readonly ownMission = computed(() => {
     const v = this.view();
     const data = this.mapData();

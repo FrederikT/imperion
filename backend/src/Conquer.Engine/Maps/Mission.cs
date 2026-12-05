@@ -14,3 +14,18 @@ public sealed record TerritoriesMission(int Id, int Count, int MinArmiesEach) : 
 /// Die Farb-ID verweist auf das Theme (<c>data/themes/*/colors.json</c>), nicht auf die Logik.
 /// </summary>
 public sealed record EliminateColorMission(int Id, int ColorId, TerritoriesMission Fallback) : Mission(Id);
+
+/// <summary>Art eines Teilziels im Missionsfortschritt (F-68).</summary>
+public enum MissionGoalKind
+{
+    Continent,
+    AnyContinent,
+    Territories,
+    Eliminate,
+}
+
+/// <summary>
+/// Teilziel einer Mission: <see cref="Have"/> von <see cref="Need"/>. Bei <see cref="MissionGoalKind.Eliminate"/> ist
+/// <see cref="Have"/> die Zahl der Länder, die der Gegner noch hält (Ziel 0).
+/// </summary>
+public sealed record MissionGoal(MissionGoalKind Kind, string? ContinentId, int Have, int Need);

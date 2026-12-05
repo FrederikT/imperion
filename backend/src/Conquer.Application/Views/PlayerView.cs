@@ -83,6 +83,9 @@ public sealed record PlayerView
     /// <summary>GR-S-09: nur die eigene Mission des Betrachters; <c>null</c> für Zuschauer und ohne Missionsmodus.</summary>
     public required MissionAssignment? Mission { get; init; }
 
+    /// <summary>F-68: Fortschritt der eigenen Mission (Teilziele); leer für Zuschauer und ohne Missionsmodus.</summary>
+    public ImmutableArray<MissionGoal> MissionProgress { get; init; } = [];
+
     /// <summary>GR-S-10: alle Missionen (Index = Spieler-ID), erst bei Spielende; sonst leer.</summary>
     public required ImmutableArray<MissionAssignment> RevealedMissions { get; init; }
 }
@@ -136,6 +139,7 @@ public static class ViewFactory
             Hand = viewer is { } v ? state.Hands[v] : [],
             Rules = state.Rules,
             Mission = viewer is { } own && !state.Missions.IsDefaultOrEmpty ? state.Missions[own] : null,
+            MissionProgress = viewer is { } me ? MissionRules.Progress(map, state, me) : [],
             RevealedMissions = state.Phase == GamePhase.GameOver && !state.Missions.IsDefaultOrEmpty ? state.Missions : [],
         };
     }
