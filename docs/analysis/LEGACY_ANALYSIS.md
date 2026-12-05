@@ -154,7 +154,7 @@ Folgende Werte stehen **nirgends** im Legacy-Code oder in den Daten: Formel für
 
 ## 5. Stammdaten
 
-Quelle: `src/resources/stammdaten4.csv` (UTF-8, `;`-getrennt, Blöcke `#START <NAME>` … `#END`, Kommentare `//`). Vollständig extrahiert nach `docs/analysis/data/classic-map.legacy.json`.
+Quelle: `src/resources/stammdaten4.csv` (UTF-8, `;`-getrennt, Blöcke `#START <NAME>` … `#END`, Kommentare `//`). Vollständig extrahiert nach `docs/analysis/data/classic-map.legacy.json` (seit E-39 ohne Geometrie und Missionstexte).
 
 ### 5.1 Kontinente
 
@@ -212,7 +212,7 @@ In `MatchFX` hart kodiert und **in die JSON übernommen**:
 - 17 Seewege als Linien (`seaRoutesCoordinates`, `MatchFX.java:105–135`, Versatz +20)
 - Transformation der Kartengruppe: Skalierung 0,9 um den Mittelpunkt, `relocate(960−656, 540−432)` auf einer Bühne von 1920×1080
 
-**Gegenprobe:** Die Karte wurde aus der JSON neu gerendert (`data/legacy-map-check.png`, Skript `tools/legacy-analysis/render.js`). Die Bounding Box der Länder beträgt 1312,9 × 863,9, entspricht also exakt den Offsets 656/432. 38 von 42 Label-Mittelpunkten liegen innerhalb ihres Landes. Die übrigen 4 (Peru 12, Großbritannien 14, Westeuropa 20, Indonesien 40) liegen auf der Küstenlinie direkt am Land. Das ist ein Darstellungsdetail, kein Datenfehler.
+**Gegenprobe** (historisch; Bild und Skript seit E-39 entfernt)**:** Die Karte wurde aus der JSON neu gerendert (`data/legacy-map-check.png`, Skript `tools/legacy-analysis/render.js`). Die Bounding Box der Länder beträgt 1312,9 × 863,9, entspricht also exakt den Offsets 656/432. 38 von 42 Label-Mittelpunkten liegen innerhalb ihres Landes. Die übrigen 4 (Peru 12, Großbritannien 14, Westeuropa 20, Indonesien 40) liegen auf der Küstenlinie direkt am Land. Das ist ein Darstellungsdetail, kein Datenfehler.
 
 Die Seewege Alaska↔Kamtschatka (Kartenrand) sind nicht als Linie dargestellt, existieren aber als Nachbarschaft.
 
@@ -379,7 +379,7 @@ Es gibt keine einzige Testdatei. Die Regeln sind wegen A-1, A-2 und T-1 ohne Jav
 
 ### 11.1 Übernehmen
 
-- **Kartenmodell** (Länder, Kontinente, Boni, SVG-Pfade, Label-Positionen, Seewege) aus `classic-map.legacy.json`, mit Korrektur der zwei einseitigen Kanten
+- **Kartenmodell** (Länder, Kontinente, Boni, SVG-Pfade, Label-Positionen, Seewege) aus `classic-map.legacy.json` (Geometrie seit E-39 entfernt), mit Korrektur der zwei einseitigen Kanten
 - **Missionen, Kartenwerte und Farben** als Daten
 - **Kampfmechanik** R-07/R-08 (Standard, belegt)
 - **UI-Grundaufbau** (Screens, Inventar, Phasen-Buttons, Kampf-Overlay) und die gelisteten Grafiken und Sounds (Lizenzstatus siehe `ASSET_INVENTORY.md`)

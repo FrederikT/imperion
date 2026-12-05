@@ -34,6 +34,7 @@ LEGACY_REPO_URL = "https://github.com/pbDS2h17a/VPR"
 EXCLUDED = {
     "A-01": "Drittanbieter-Bibliothek (JDBC-Treiber), im neuen Stack ohne Nutzen",
     "A-02": "Notiz des Teams, Inhalt wörtlich in ASSET_INVENTORY.md §1 übernommen",
+    "A-38": "alte Kartengeometrie und Missionstexte, entfernt (E-39); Logik steht in docs/analysis/data",
     "A-40": "JavaFX-CSS ist Code (kein Legacy-Code, AGENTS.md §1.2); nur Referenz für UI_DESIGN.md",
 }
 
@@ -49,10 +50,6 @@ _TARGET = re.compile(r"`(assets/legacy/[a-z]+/)`")
 
 # Inventar §4: nur in der Historie vorhandene Dateien. Volle SHA-256 beim ersten Import (14.11.2026) aus den Git-Objekten ermittelt.
 HISTORIC = [
-    {"id": "H-01", "legacyPath": "src/resources/risiko_karte.ai", "legacyCommit": "8f84e8379e5cdbce277bfebf185e9e2906c47990",
-     "sha256": "cedb1ba6f04078afc87773fd67a17c3d63923465ef3c3c79286cc1f2dc529c46", "path": "assets/legacy/source/risiko_karte.ai",
-     "purpose": "Vektorquelle der Weltkarte (Illustrator)", "origin": "Team; Herkunft der Kartengeometrie unbekannt",
-     "licenseStatus": "PRÜFEN"},
     {"id": "H-02", "legacyPath": "src/resources/conquer_layout_1080p.ai", "legacyCommit": "8f84e8379e5cdbce277bfebf185e9e2906c47990",
      "sha256": "bb62e6f744ad274c2799cfd9f3c267d5d82c73b20f6f67a4dc9092a68d67cda9", "path": "assets/legacy/source/conquer_layout_1080p.ai",
      "purpose": "Gesamtlayout aller Screens (Illustrator)", "origin": "Team (Vermutung)", "licenseStatus": "PRÜFEN"},
@@ -104,6 +101,8 @@ HISTORIC = [
 
 # Bewusst nicht aus der Historie übernommen (Inventar §4)
 HISTORIC_EXCLUDED = [
+    {"id": "H-01", "legacyPath": "src/resources/risiko_karte.ai", "legacyCommit": "8f84e8379e5cdbce277bfebf185e9e2906c47990",
+     "reason": "alte Kartengeometrie, entfernt (E-39); die Karten entstehen aus Natural Earth"},
     {"id": "H-X1", "legacyPath": "src/resources/lobby_player_name_full.png", "legacyCommit": "8f84e8379e5cdbce277bfebf185e9e2906c47990",
      "reason": "byte-identisch mit A-30 (lobby_player_name.png)"},
     {"id": "H-X2", "legacyPath": "src/resources/Roboto-Regular.ttf", "legacyCommit": "7726837b9f97b11bbfa4d8d8a71f8b689fa63cf5",

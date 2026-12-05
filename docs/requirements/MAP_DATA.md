@@ -3,7 +3,9 @@
 ## 1. Quelle und Ableitung
 
 - Quelle: `docs/analysis/data/classic-map.legacy.json` (extrahiert aus `stammdaten4.csv` und `MatchFX.java`,
-  Legacy-Commit `05d1969f`, CSV-SHA-256 `a925c8c0…`).
+  Legacy-Commit `05d1969f`, CSV-SHA-256 `a925c8c0…`). Enthält nur noch Logik, Namen und Farben; Umrisse,
+  Label-Koordinaten, Seewege und Missionstexte sind entfernt (E-39). Die Missionen stehen strukturiert in
+  `build-map.py` (`MISSIONS`).
 - Ziel: `data/maps/classic/map.json` und `data/themes/classic/colors.json`, erzeugt durch
   `python -I tools/map-data/build-map.py` (nur Standardbibliothek). **Nie per Hand ändern.**
 - Das Skript ist idempotent; der Workflow `data` prüft mit `--check`, dass ein erneuter Lauf keine Änderung erzeugt.
@@ -18,8 +20,8 @@
   danach `python -I tools/map-data/build-map.py`. Das Skript meldet Landgrenzen, die nicht in der Logik stehen; dann
   die Zuordnung anpassen.
 - Die antike Karte (`data/maps/antike/map.json`) entsteht aus denselben Skripten, siehe §5.
-- Die Legacy-Umrisse aus `stammdaten4.csv` (Lizenzstatus PRÜFEN, ASSET_INVENTORY A-38) liegen nur noch in der
-  Analyse-JSON; `build-map.py` braucht sie für die Transformation (`derivedMapGroupTransform`), übernimmt sie aber nicht.
+- Die Legacy-Umrisse sind entfernt (E-39). Die Transformation `derivedMapGroupTransform` wurde einmal aus ihnen
+  abgeleitet und steht eingefroren in `build-map.py` (`PATH_BOUNDS`, `MAP_TRANSLATE`).
 
 ## 2. Format `map.json` (Version 1)
 
@@ -55,8 +57,7 @@
     // Kantenliste (jede Route muss eine Kante sein). Alaska–Kamtschatka hat keine Linie (Kartenrand).
     "seaRoutes": [ { "from": "brazil", "to": "north-africa", "points": [[x1, y1], [x2, y2]] } ]
   },
-  "i18n": { "de": { "continents": { "north-america": "Nordamerika" }, "territories": { "alaska": "Alaska" },
-                    "missions": { "1": "<Legacy-Text>" } } }
+  "i18n": { "de": { "continents": { "north-america": "Nordamerika" }, "territories": { "alaska": "Alaska" } } }
 }
 ```
 
@@ -66,7 +67,7 @@ Die Farb-IDs 1–6 entsprechen den Legacy-IDs; Missionen 10–15 verweisen darau
 Die Engine liest nur `logic` (`Conquer.Engine.Maps.MapLoader.Parse`) und validiert kartenunabhängig (ADR-0003).
 Seeweg-Punkte sind Canvas-Koordinaten ohne `seaRouteOffset`; `from`/`to` sind ordinal sortiert.
 
-Missionen werden **strukturiert** abgelegt (Typ + Parameter), der Legacy-Text bleibt im `i18n`-Teil.
+Missionen werden **strukturiert** abgelegt (Typ + Parameter). Die Texte erzeugt das Frontend (`frontend/src/app/game/missions.ts`); Legacy-Texte sind entfernt (E-39).
 
 ## 3. Invarianten (Engine-Tests)
 

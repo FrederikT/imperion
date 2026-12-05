@@ -60,7 +60,7 @@
 | A-35 | `menuHover2.wav` | Alternativer Hover-Sound | WAV 24 bit 48000 Hz | 141 KB | `811afe81261f3144` | — (ungenutzt) | unbekannt | PRÜFEN; ungenutzt | `assets/legacy/audio/` |
 | A-36 | `pause_button.png` | Pause (Mediaplayer) | 181×168 px | 31 KB | `e2cf569b7b24c656` | — (ungenutzt) | Team, erstellt 09.01.2019 | PRÜFEN; ungenutzt | `assets/legacy/ui/` |
 | A-37 | `play_button.png` | Play (Mediaplayer) | 170×177 px | 34 KB | `5cf5867d750647d4` | MediaPlayerFX | Team, erstellt 09.01.2019 | PRÜFEN | `assets/legacy/ui/` |
-| A-38 | `stammdaten4.csv` | Stammdaten Karte, Karten, Missionen, Farben | CSV | 181 KB | `a925c8c0b47d8f17` | SqlReader | Team; SVG-Geometrie, Herkunft unbekannt | PRÜFEN (Geometrie) | `data/maps/classic/` als JSON, Original unverändert unter `assets/legacy/source/` |
+| A-38 | `stammdaten4.csv` | Stammdaten Karte, Karten, Missionen, Farben | CSV | 181 KB | `a925c8c0b47d8f17` | SqlReader | Team; SVG-Geometrie, Herkunft unbekannt | PRÜFEN (Geometrie) | `data/maps/classic/` als JSON; Original entfernt (E-39) |
 | A-39 | `stop_button.png` | Stop (Mediaplayer) | 175×177 px | 28 KB | `3a1de5fd894050be` | MediaPlayerFX | Team, erstellt 09.01.2019 | PRÜFEN | `assets/legacy/ui/` |
 | A-40 | `style.css` | JavaFX-CSS für den Chat | CSS | 1 KB | `6e9887c5dbd9e2a6` | MainApp | Team | frei (Teamarbeit) | nur als Referenz für `UI_DESIGN.md`, nicht übernehmen |
 **Ungenutzt im Code (7):** `benachrichtigung_bg.png`, `btn_close.png`, `btn_einstellungen.png`, `btn_lobby_host.ico`, `color_check.png`, `menuHover2.wav`, `pause_button.png`. Sie sind trotzdem zu erhalten, denn sie zeigen geplante Funktionen (Benachrichtigungen, Einstellungen, Pause).
@@ -80,11 +80,11 @@ Das Kenney UI Pack steht unter CC0 (gemeinfrei). Ob und welche der Button-Grafik
 
 | Datei | Inhalt | Abgeleitete Datei | Verknüpfung |
 |---|---|---|---|
-| `src/resources/stammdaten4.csv` | Kontinente, Karten, Länder inkl. SVG-Pfade, Missionen, Farben | `docs/analysis/data/classic-map.legacy.json` | Feld `_source.sha256` = `a925c8c0b47d…` (voller Hash in der JSON) |
-| `src/gui/MatchFX.java` (Z. 105–135, 217–260) | Label-Positionen, Seewege, Transformation | ebenfalls in der JSON (`legacyUnitLabelPosition`, `legacySeaRoutes`, `legacyRenderTransform`) | Erzeugt mit `tools/legacy-analysis/extract.py` |
-| — | Gegenprobe des Renderings | `docs/analysis/data/legacy-map-check.png` | Erzeugt mit `tools/legacy-analysis/render.js` |
+| `src/resources/stammdaten4.csv` | Kontinente, Karten, Länder, Farben (SVG-Pfade und Missionstexte entfernt, E-39) | `docs/analysis/data/classic-map.legacy.json` | Feld `_source.sha256` = `a925c8c0b47d…` (voller Hash in der JSON) |
+| `src/gui/MatchFX.java` (Z. 105–135, 217–260) | Label-Positionen, Seewege, Transformation | nur noch `legacyRenderTransform` in der JSON (Label-Positionen und Seewege entfernt, E-39) | Erzeugt mit `tools/legacy-analysis/extract.py` |
+| — | Gegenprobe des Renderings | entfernt (E-39) | früher `tools/legacy-analysis/render.js` |
 
-**Herkunft der SVG-Ländergeometrie: ungeklärt.** In der Historie gibt es eine Illustrator-Datei `risiko_karte.ai` (§4). Das spricht dafür, dass die Pfade im Team aus einer Vorlage nachgezeichnet oder exportiert wurden. Welche Vorlage das war, ist nicht dokumentiert (Vermutung). Für den ersten spielbaren Stand im **privaten** Repo ist die Nutzung vertretbar. Die Ersteller erlauben die Nutzung (E-23); offen ist, ob die Vorlage Rechte von Hasbro berührt. Vor einer Veröffentlichung ist das zu klären oder die Karte neu zu zeichnen.
+**Herkunft der SVG-Ländergeometrie: ungeklärt.** Seit E-39 (05.12.2026) sind Umrisse, Seewege, Label-Koordinaten und Missionstexte aus der JSON entfernt, ebenso A-38 und H-01 aus `assets/legacy/source`. In der Historie gibt es eine Illustrator-Datei `risiko_karte.ai` (§4). Das spricht dafür, dass die Pfade im Team aus einer Vorlage nachgezeichnet oder exportiert wurden. Welche Vorlage das war, ist nicht dokumentiert (Vermutung). Für den ersten spielbaren Stand im **privaten** Repo ist die Nutzung vertretbar. Die Ersteller erlauben die Nutzung (E-23); offen ist, ob die Vorlage Rechte von Hasbro berührt. Vor einer Veröffentlichung ist das zu klären oder die Karte neu zu zeichnen.
 
 ## 3. Quellcode und Projektdateien
 
