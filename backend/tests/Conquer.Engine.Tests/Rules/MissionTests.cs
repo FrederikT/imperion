@@ -218,6 +218,8 @@ public sealed class MissionTests
         var fallback = WithTerritories(InFirstTurn(M(12, fallback: true), M(1), M(5)), 0, 20, 1, 1);
         Assert.Equal([new MissionGoal(MissionGoalKind.Territories, null, 20, 24)], MissionRules.Progress(Map, fallback, 0).ToArray());
         Assert.Empty(MissionRules.Progress(Map, NewGame(3, 42, RuleSet.Classic), 0));
+        var resigned = fallback with { Players = fallback.Players.SetItem(0, fallback.Players[0] with { Resigned = true }) };
+        Assert.Empty(MissionRules.Progress(Map, resigned, 0)); // GR-S-12
     }
 
     // ---------------------------------------------------------------- Sieg im Spielablauf (GR-S-03, GR-S-08 … GR-S-10)

@@ -102,7 +102,8 @@ public static class MissionRules
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
-        if (state.Missions.IsDefaultOrEmpty)
+        // GR-S-12: Ausgeschiedene und Aufgebende können die Mission nicht mehr erfüllen (wie IsFulfilled)
+        if (state.Missions.IsDefaultOrEmpty || state.Players[player].Eliminated || state.Players[player].Resigned)
         {
             return [];
         }

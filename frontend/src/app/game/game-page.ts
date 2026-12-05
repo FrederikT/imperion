@@ -671,11 +671,6 @@ export class GamePage implements OnInit, OnDestroy {
     return onColor(this.colorOf(p));
   }
 
-  /**
-   * Eigene Mission (GR-S-09). Im Hotseat erst nach der Übergabe sichtbar: Die Vorlage zeigt sie nur, solange kein
-   * Übergabedialog offen ist, und die Sicht enthält nur die Mission des aktiven Sitzes. In der Startaufstellung (Zug 0)
-   * wechselt der Sitz bei jeder Setzaktion ohne Übergabe; dort bleibt die Mission verdeckt (sie zählt erst ab Zug 1).
-   */
   /** F-68: Fortschritt der eigenen Mission, nur solange die Mission angezeigt wird. */
   readonly missionGoals = computed(() => {
     const data = this.mapData();
@@ -702,6 +697,11 @@ export class GamePage implements OnInit, OnDestroy {
     );
   });
 
+  /**
+   * Eigene Mission (GR-S-09). Im Hotseat erst nach der Übergabe sichtbar: Die Vorlage zeigt sie nur, solange kein
+   * Übergabedialog offen ist, und die Sicht enthält nur die Mission des aktiven Sitzes. In der Startaufstellung (Zug 0)
+   * wechselt der Sitz bei jeder Setzaktion ohne Übergabe; dort bleibt die Mission verdeckt (sie zählt erst ab Zug 1).
+   */
   readonly ownMission = computed(() => {
     const v = this.view();
     const data = this.mapData();
