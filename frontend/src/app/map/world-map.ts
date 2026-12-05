@@ -75,12 +75,29 @@ export interface FloatText {
 export const SEEKARTE_VIEWBOX = '335 118 1250 838';
 const GRATICULE_X = Array.from({ length: 13 }, (_, i) => 240 + i * 121.5);
 const GRATICULE_Y = Array.from({ length: 9 }, (_, i) => 60 + i * 121.5);
+/**
+ * Kontinentnamen im freien Wasser (Canvas-Koordinaten). Beide Karten haben dieselben Küsten (Natural Earth), daher gilt
+ * eine Tabelle; geprüft mit einem Abstand von etwa 15 px zum Land.
+ */
 const CONTINENT_LABELS: Record<string, [number, number]> = {
-  'south-america': [610, 938],
+  'north-america': [440, 534],
+  'south-america': [560, 930],
+  europe: [940, 260],
   africa: [1005, 944],
   australia: [1415, 938],
-  asia: [1330, 142],
+  asia: [1330, 150],
 };
+/** Meeresnamen im freien Wasser (Dekoration); die antike Karte trägt lateinische Namen. */
+export const SEA_NAMES: readonly { lines: readonly string[]; x: number; y: number }[] = [
+  { lines: ['Pazifik'], x: 470, y: 650 },
+  { lines: ['Atlantik'], x: 790, y: 592 },
+  { lines: ['Indischer Ozean'], x: 1262, y: 856 },
+];
+export const SEA_NAMES_LATIN: readonly { lines: readonly string[]; x: number; y: number }[] = [
+  { lines: ['Mare', 'Pacificum'], x: 470, y: 630 },
+  { lines: ['Oceanus', 'Atlanticus'], x: 790, y: 575 },
+  { lines: ['Oceanus Indicus'], x: 1262, y: 856 },
+];
 type EffectKind = 'bump' | 'hit' | 'conquered';
 /** Dauer der Animationen je Effekt (a-seekarte.css), danach wird die Klasse entfernt. */
 const EFFECT_MS: Record<EffectKind, number> = { bump: 420, hit: 500, conquered: 1400 };
@@ -180,6 +197,19 @@ export class WorldMap {
 
   readonly viewBox = SEEKARTE_VIEWBOX;
   readonly graticuleX = GRATICULE_X;
+  /** Antike Karte (E-34): Pergament, Windrose, Kartusche und lateinische Meeresnamen. */
+  readonly antique = computed(() => this.data().map.id === 'antike');
+  readonly seaNames = computed(() => (this.antique() ? SEA_NAMES_LATIN : SEA_NAMES));
+  /** Windrose der antiken Karte: 8 Spitzen, Haupt- und Nebenrichtungen. */
+  readonly windrose = Array.from({ length: 8 }, (_, i) => {
+    const r = i % 2 === 0 ? 64 : 40;
+    const w = i % 2 === 0 ? 10 : 8;
+    return {
+      rotate: `rotate(${i * 45})`,
+      dark: `M0 ${-r}L${w} 0L0 0Z`,
+      light: `M0 ${-r}L${-w} 0L0 0Z`,
+    };
+  });
   readonly graticuleY = GRATICULE_Y;
   /** Kompassrose: 16 Strahlen, lang/mittel/kurz. */
   readonly rose = Array.from({ length: 16 }, (_, i) => {
@@ -196,12 +226,8 @@ export class WorldMap {
 
   readonly continentLabels = computed(() => {
     const data = this.data();
-    const badge = (id: string) => this.badgePosition(id);
     return data.map.logic.continents.map((c) => {
-      const ids = data.map.logic.territories.filter((t) => t.continent === c.id).map((t) => t.id);
-      const manual = CONTINENT_LABELS[c.id];
-      const x = manual ? manual[0] : ids.reduce((sum, id) => sum + badge(id)[0], 0) / ids.length;
-      const y = manual ? manual[1] : Math.min(...ids.map((id) => badge(id)[1])) - 46;
+      const [x, y] = CONTINENT_LABELS[c.id];
       return { id: c.id, x, y, text: `${data.continentName(c.id)} +${c.bonus}` };
     });
   });

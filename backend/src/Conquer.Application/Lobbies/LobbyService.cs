@@ -14,7 +14,8 @@ public sealed record LobbyOptions(
     JokerRule Jokers = JokerRule.None,
     TwoPlayerRule TwoPlayer = TwoPlayerRule.NoNeutral,
     FortifyRule Fortify = FortifyRule.ConnectedOnce,
-    int TurnTimeLimitMinutes = 0)
+    int TurnTimeLimitMinutes = 0,
+    string Map = "classic")
 {
     public RuleSet ToRuleSet() => RuleSet.Classic with
     {
@@ -328,6 +329,7 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
         ImmutableArray<SeatRequest> requests;
         ImmutableArray<string> hashes;
         RuleSet rules;
+        string mapId;
         lock (_gate)
         {
             if (!_lobbies.TryGetValue(lobbyId, out var lobby))
@@ -365,12 +367,13 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
             requests = [.. lobby.Seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId))];
             hashes = [.. lobby.Seats.Select(s => s.TokenHash)];
             rules = lobby.Options.ToRuleSet();
+            mapId = lobby.Options.Map;
         }
 
         EngineResult<CreatedGame>? created = null;
         try
         {
-            created = await games.CreateGameAsync(requests, rules, seed, hashes, CancellationToken.None).ConfigureAwait(false);
+            created = await games.CreateGameAsync(requests, rules, seed, hashes, mapId, CancellationToken.None).ConfigureAwait(false);
         }
         finally
         {
@@ -487,8 +490,8 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
 
     private static int FreeColor(Lobby lobby) => Colors.First(c => lobby.Seats.All(s => s.ColorId != c));
 
-    private static bool ValidOptions(LobbyOptions o) =>
-        Enum.IsDefined(o.Victory) && Enum.IsDefined(o.CardValues) && Enum.IsDefined(o.Jokers) && Enum.IsDefined(o.TwoPlayer) &&
+    private bool ValidOptions(LobbyOptions o) =>
+        games.HasMap(o.Map) && Enum.IsDefined(o.Victory) && Enum.IsDefined(o.CardValues) && Enum.IsDefined(o.Jokers) && Enum.IsDefined(o.TwoPlayer) &&
         Enum.IsDefined(o.Fortify) && RuleSet.TurnTimeLimits.Contains(o.TurnTimeLimitMinutes);
 
     private static bool ValidName(string name) =>

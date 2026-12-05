@@ -1,6 +1,9 @@
-"""Erzeugt data/maps/classic/map.json und data/themes/classic/colors.json aus der Legacy-Analyse.
+"""Erzeugt data/maps/classic/map.json, data/maps/antike/map.json und data/themes/classic/colors.json.
 
-Quelle: docs/analysis/data/classic-map.legacy.json (Legacy-Commit 05d1969f).
+Quelle: docs/analysis/data/classic-map.legacy.json (Legacy-Commit 05d1969f) für Logik, Namen und Farben.
+Die Geometrie (Gebietsumrisse, Marken, Seewege) kommt aus tools/map-data/geometry/classic.json; die Datei erzeugt
+tools/map-data/generate-geometry.py aus Natural-Earth-Küsten. Die Legacy-Umrisse werden nur noch geprüft, nicht
+übernommen.
 Nur Standardbibliothek. Idempotent: zweiter Lauf erzeugt byte-identische Dateien.
 
     python -I tools/map-data/build-map.py            # schreibt die Dateien
@@ -19,6 +22,34 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "docs" / "analysis" / "data" / "classic-map.legacy.json"
 MAP_OUT = ROOT / "data" / "maps" / "classic" / "map.json"
 COLORS_OUT = ROOT / "data" / "themes" / "classic" / "colors.json"
+GEOMETRY = Path(__file__).resolve().parent / "geometry" / "classic.json"
+ANTIKE_GEOMETRY = Path(__file__).resolve().parent / "geometry" / "antike.json"
+ANTIKE_OUT = ROOT / "data" / "maps" / "antike" / "map.json"
+
+# Antike (DECISIONS E-34): eigene Gebiete und Boni, gleiche Kontinent-IDs und Missionen wie classic.
+# Reihenfolge = legacyId 1 … 42; Kartensymbole reihum Infanterie, Kavallerie, Artillerie (je 14).
+ANTIKE_BONUS = {"north-america": 5, "south-america": 3, "europe": 5, "africa": 3, "asia": 7, "australia": 2}
+ANTIKE_TERRITORIES = [
+    ("beringia", "north-america", "Beringia"), ("thule", "north-america", "Thule"),
+    ("groenland", "north-america", "Grænland"), ("vinland", "north-america", "Vinland"),
+    ("clovis", "north-america", "Clovis"), ("cahokia", "north-america", "Cahokia"),
+    ("azteken", "north-america", "Aztekenreich"), ("maya", "north-america", "Maya-Staaten"),
+    ("muisca", "south-america", "Muisca"), ("marajoara", "south-america", "Marajoara"),
+    ("inka", "south-america", "Inkareich"), ("tupinamba", "south-america", "Tupinambá"),
+    ("araukanien", "south-america", "Araukanien"),
+    ("britannia", "europe", "Britannia"), ("scandia", "europe", "Scandia"), ("hispania", "europe", "Hispania"),
+    ("gallia", "europe", "Gallia"), ("germania", "europe", "Germania"), ("roma", "europe", "Roma"),
+    ("byzantion", "europe", "Byzantion"), ("sarmatia", "europe", "Sarmatia"),
+    ("mauretania", "africa", "Mauretania"), ("aegyptus", "africa", "Aegyptus"), ("aksum", "africa", "Aksum"),
+    ("wagadu", "africa", "Wagadu"), ("kongo", "africa", "Kongo"), ("zimbabwe", "africa", "Zimbabwe"),
+    ("assyrien", "asia", "Assyrien"), ("sumer", "asia", "Sumer"), ("arabia", "asia", "Arabia"),
+    ("persis", "asia", "Persis"), ("scythia", "asia", "Scythia"), ("hyperborea", "asia", "Hyperborea"),
+    ("mongolen", "asia", "Mongolisches Reich"), ("serica", "asia", "Serica"), ("maurya", "asia", "Maurya"),
+    ("funan", "asia", "Funan"), ("yamato", "asia", "Yamato"),
+    ("srivijaya", "australia", "Srivijaya"), ("maluku", "australia", "Maluku"),
+    ("terra-australis", "australia", "Terra Australis"), ("aotearoa", "australia", "Aotearoa"),
+]
+CARD_CYCLE = ("infantry", "cavalry", "artillery")
 
 CONTINENT_IDS = {
     1: "north-america",
@@ -218,36 +249,6 @@ def _arc(x1, y1, rx, ry, phi_deg, large, sweep, x2, y2, steps):
     return pts
 
 
-def point_in_polys(px: float, py: float, polys) -> bool:
-    """Nonzero-Regel wie die JavaFX/SVG-Standardfüllung."""
-    wn = 0
-    for poly in polys:
-        n = len(poly)
-        for k in range(n):
-            (ax, ay), (bx, by) = poly[k], poly[(k + 1) % n]
-            cross = (bx - ax) * (py - ay) - (px - ax) * (by - ay)
-            if ay <= py < by and cross > 0:
-                wn += 1
-            elif by <= py < ay and cross < 0:
-                wn -= 1
-    return wn != 0
-
-
-def dist_to_polys(px: float, py: float, polys) -> float:
-    best = math.inf
-    for poly in polys:
-        n = len(poly)
-        for k in range(n):
-            (ax, ay), (bx, by) = poly[k], poly[(k + 1) % n]
-            vx, vy = bx - ax, by - ay
-            ll = vx * vx + vy * vy
-            t = 0.0 if ll == 0 else max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / ll))
-            best = min(best, math.hypot(px - (ax + t * vx), py - (ay + t * vy)))
-    return best
-
-
-# ---------------------------------------------------------------- Aufbau
-
 def build_missions(missions, continent_slugs):
     out = []
     for m in missions:
@@ -303,42 +304,18 @@ def build(src: dict) -> tuple[dict, dict]:
     cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
     tx, ty = rx + cx - bb[0] - s * cx, ry + cy - bb[1] - s * cy
     off = tr["seaRouteOffset"]
-    half = tr["unitLabelSize"][0] / 2
-
-    def to_map(px, py):
-        return ((px - tx) / s, (py - ty) / s)
-
-    # Seewege: Linienende -> Land mit kleinstem Abstand (Fläche oder Rand), dann gegen Kanten prüfen
-    sea_routes = []
-    for r in src["legacySeaRoutes"]:
-        ends = []
-        for (px, py) in ((r["x1"] + off, r["y1"] + off), (r["x2"] + off, r["y2"] + off)):
-            mx, my = to_map(px, py)
-            best = min(countries, key=lambda c: 0.0 if point_in_polys(mx, my, polys[c["id"]])
-                       else dist_to_polys(mx, my, polys[c["id"]]))
-            ends.append(TERRITORY_IDS[best["id"]])
-        if ends[0] == ends[1] or tuple(sorted(ends)) not in pairs:
-            raise ValueError(f"Seeweg {r} ergibt keine Kante: {ends}")
-        a, b = sorted(ends)
-        flip = ends[0] != a
-        p1, p2 = [r["x1"], r["y1"]], [r["x2"], r["y2"]]
-        sea_routes.append({"from": a, "to": b, "points": [p2, p1] if flip else [p1, p2]})
-    sea_routes.sort(key=lambda r: (r["from"], r["to"]))
-    if len({(r["from"], r["to"]) for r in sea_routes}) != len(sea_routes):
-        raise ValueError("Doppelter Seeweg")
-
-    # Prüfung der Label-Positionen (Erwartung aus tools/legacy-analysis/README.md: 12, 14, 20, 40 außerhalb)
-    outside = []
-    for c in countries:
-        lx = c["legacyUnitLabelPosition"]["x"] + half
-        ly = c["legacyUnitLabelPosition"]["y"] + half
-        if not point_in_polys(*to_map(lx, ly), polys[c["id"]]):
-            outside.append(c["id"])
 
     continents = [{"id": CONTINENT_IDS[k["id"]], "legacyId": k["id"], "bonus": k["bonus"]}
                   for k in sorted(src["continents"], key=lambda k: k["id"])]
     territories = [{"id": TERRITORY_IDS[c["id"]], "legacyId": c["id"], "continent": CONTINENT_IDS[c["continentId"]],
                     "card": c["cardUnitType"]} for c in countries]
+
+    geo = json.loads(GEOMETRY.read_text(encoding="utf-8"))
+    if set(geo["territories"]) != set(TERRITORY_IDS.values()):
+        raise ValueError("Geometrie passt nicht zu den Gebieten")
+    for r in geo["seaRoutes"]:
+        if r["from"] >= r["to"] or (r["from"], r["to"]) not in {tuple(sorted(e)) for e in edges}:
+            raise ValueError(f"Seeweg {r['from']}–{r['to']} ist keine Kante")
 
     sha = src["_source"]["sha256"]
     map_json = {
@@ -351,9 +328,9 @@ def build(src: dict) -> tuple[dict, dict]:
             "legacyCsvSha256": sha,
             "derivedFrom": "docs/analysis/data/classic-map.legacy.json",
             "generator": "tools/map-data/build-map.py",
-            "geometryLicenseStatus": "PRÜFEN",
-            "note": "Generiert, nicht von Hand ändern. Geometrie (SVG-Pfade) hat Lizenzstatus PRÜFEN "
-                    "(ASSET_INVENTORY A-38, E-9).",
+            "geometrySource": geo["source"],
+            "note": "Generiert, nicht von Hand ändern. Die Geometrie ist eigen erzeugt "
+                    "(tools/map-data/generate-geometry.py, Küsten: Natural Earth, gemeinfrei).",
         },
         "corrections": corrections,
         "logic": {
@@ -376,12 +353,9 @@ def build(src: dict) -> tuple[dict, dict]:
                 "translate": [round(tx, 2), round(ty, 2)],
                 "scale": s,
             },
-            "labelsOutsideTerritory": [TERRITORY_IDS[i] for i in outside],
-            "territories": {TERRITORY_IDS[c["id"]]: {
-                "svgPath": c["svgPath"],
-                "labelPosition": [c["legacyUnitLabelPosition"]["x"], c["legacyUnitLabelPosition"]["y"]],
-            } for c in countries},
-            "seaRoutes": sea_routes,
+            "labelsOutsideTerritory": geo["labelsOutsideTerritory"],
+            "territories": {t["id"]: geo["territories"][t["id"]] for t in territories},
+            "seaRoutes": geo["seaRoutes"],
         },
         "i18n": {
             "de": {
@@ -403,6 +377,54 @@ def build(src: dict) -> tuple[dict, dict]:
     return map_json, colors_json
 
 
+def build_antike(classic: dict) -> dict:
+    """Antike Karte: Logik aus der eigenen Geometrie (Landgrenzen + festgelegte Seewege), Missionen wie classic."""
+    geo = json.loads(ANTIKE_GEOMETRY.read_text(encoding="utf-8"))
+    ids = [t[0] for t in ANTIKE_TERRITORIES]
+    if set(geo["territories"]) != set(ids) or len(ids) != len(set(ids)):
+        raise ValueError("Antike: Geometrie passt nicht zu den Gebieten")
+    edges = sorted(sorted(e) for e in geo["edges"])
+    edge_set = {tuple(e) for e in edges}
+    for r in geo["seaRoutes"]:
+        if (r["from"], r["to"]) not in edge_set:
+            raise ValueError(f"Antike: Seeweg {r['from']}–{r['to']} ist keine Kante")
+    continents = [dict(c, bonus=ANTIKE_BONUS[c["id"]]) for c in classic["logic"]["continents"]]
+    territories = [{"id": tid, "legacyId": i + 1, "continent": cont, "card": CARD_CYCLE[i % 3]}
+                   for i, (tid, cont, _) in enumerate(ANTIKE_TERRITORIES)]
+    de = classic["i18n"]["de"]
+    return {
+        "schemaVersion": 1,
+        "id": "antike",
+        "source": {
+            "generator": "tools/map-data/build-map.py",
+            "geometrySource": geo["source"],
+            "missionsFrom": "classic",
+            "note": "Generiert, nicht von Hand ändern. Reiche verschiedener Epochen (E-34).",
+        },
+        "corrections": [],
+        "logic": {
+            "continents": continents,
+            "territories": territories,
+            "edges": edges,
+            "missions": classic["logic"]["missions"],
+        },
+        "geometry": {
+            "legacyRenderTransform": classic["geometry"]["legacyRenderTransform"],
+            "derivedMapGroupTransform": classic["geometry"]["derivedMapGroupTransform"],
+            "labelsOutsideTerritory": geo["labelsOutsideTerritory"],
+            "territories": {tid: geo["territories"][tid] for tid in ids},
+            "seaRoutes": geo["seaRoutes"],
+        },
+        "i18n": {
+            "de": {
+                "continents": de["continents"],
+                "territories": {tid: name for tid, _, name in ANTIKE_TERRITORIES},
+                "missions": de["missions"],
+            }
+        },
+    }
+
+
 def dump(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
 
@@ -412,7 +434,8 @@ def main(argv: list[str]) -> int:
     src = json.loads(SOURCE.read_text(encoding="utf-8"))
     map_json, colors_json = build(src)
     rc = 0
-    for path, obj in ((MAP_OUT, map_json), (COLORS_OUT, colors_json)):
+    antike_json = build_antike(map_json)
+    for path, obj in ((MAP_OUT, map_json), (COLORS_OUT, colors_json), (ANTIKE_OUT, antike_json)):
         text = dump(obj)
         rel = path.relative_to(ROOT).as_posix()
         if check:
@@ -423,9 +446,10 @@ def main(argv: list[str]) -> int:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(text.encode("utf-8"))
             print(f"geschrieben: {rel}")
-    lg = map_json["logic"]
-    print(f"{len(lg['territories'])} Länder, {len(lg['edges'])} Kanten, {len(map_json['geometry']['seaRoutes'])} "
-          f"Seewege, Labels außerhalb: {map_json['geometry']['labelsOutsideTerritory']}")
+    for m in (map_json, antike_json):
+        lg = m["logic"]
+        print(f"{m['id']}: {len(lg['territories'])} Länder, {len(lg['edges'])} Kanten, "
+              f"{len(m['geometry']['seaRoutes'])} Seewege, Labels außerhalb: {m['geometry']['labelsOutsideTerritory']}")
     return rc
 
 

@@ -1,9 +1,9 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { cardsWith, data, makeView, player } from '../../testing/map-fixture';
+import { cardsWith, colorsJson, data, makeView, mapJson, player } from '../../testing/map-fixture';
 import { GameClient } from '../core/game-client';
-import { MapDataService } from '../core/map-data';
+import { MapData, MapDataService } from '../core/map-data';
 import { GameEvent, PlayerView } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { GamePage, needsHandover } from './game-page';
@@ -31,7 +31,7 @@ describe('needsHandover', () => {
 });
 
 describe('GamePage hotseat handover', () => {
-  async function render(initial: PlayerView) {
+  async function render(initial: PlayerView, mapData: MapData = data) {
     const view = signal<PlayerView | null>(initial);
     const seats = signal([0, 1]);
     const state = signal<'connected'>('connected');
@@ -67,7 +67,7 @@ describe('GamePage hotseat handover', () => {
       providers: [
         provideRouter([]),
         { provide: GameClient, useValue: client },
-        { provide: MapDataService, useValue: { load: async () => data } },
+        { provide: MapDataService, useValue: { load: async () => mapData } },
         { provide: TokenStore, useValue: { load: () => ['t0', 't1'] } },
       ],
     }).compileComponents();
@@ -77,6 +77,20 @@ describe('GamePage hotseat handover', () => {
     const element = fixture.nativeElement as HTMLElement;
     return { fixture, element, view };
   }
+
+  it('sets the antique page style only for the antike map and removes it on leaving (E-34)', async () => {
+    const root = document.documentElement;
+    root.dataset['mapStyle'] = 'antike'; // Rest einer vorigen Partie
+    const classic = await render(makeView());
+    expect(root.dataset['mapStyle']).toBeUndefined();
+    classic.fixture.destroy();
+    TestBed.resetTestingModule();
+
+    const antike = await render(makeView(), new MapData({ ...mapJson, id: 'antike' }, colorsJson));
+    expect(root.dataset['mapStyle']).toBe('antike');
+    antike.fixture.destroy();
+    expect(root.dataset['mapStyle']).toBeUndefined();
+  });
 
   it('shows the remaining turn time only for the turn the server reported (F-60)', async () => {
     const { fixture, element, view } = await render(makeView({ turn: 3, currentPlayer: 0 }));

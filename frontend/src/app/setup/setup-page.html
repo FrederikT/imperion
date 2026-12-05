@@ -66,6 +66,14 @@
     <fieldset class="rules">
       <legend>Regeln</legend>
       <label class="rule">
+        <span class="rule-name">Karte</span>
+        <select [value]="options().map" (change)="setOption('map', $any($event.target).value)">
+          @for (m of mapChoices; track m[0]) {
+            <option [value]="m[0]" [selected]="options().map === m[0]">{{ m[1] }}</option>
+          }
+        </select>
+      </label>
+      <label class="rule">
         <span class="rule-name">Siegbedingung</span>
         <select
           [value]="options().victory"

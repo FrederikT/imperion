@@ -16,16 +16,33 @@ builder.Services.AddOptions<ConquerOptions>().Bind(builder.Configuration.GetSect
 
 // Kartendaten aus data/ (ins Ausgabeverzeichnis kopiert, ADR-0003); die Engine liest nur den logic-Teil.
 var dataDirectory = Path.GetFullPath(builder.Configuration["Conquer:DataDirectory"] ?? Path.Combine(AppContext.BaseDirectory, "data"));
-var mapPath = Path.Combine(dataDirectory, "maps", "classic", "map.json");
-var map = MapLoader.Parse(await File.ReadAllTextAsync(mapPath).ConfigureAwait(false));
-builder.Services.AddSingleton(map);
+// ADR-0009: wählbare Karten; die erste ist der Standard. Feste Liste, die ID stammt nie aus einer Anfrage als Pfad.
+string[] mapIds = ["classic", "antike"];
+var mapPaths = mapIds.ToDictionary(id => id, id => Path.Combine(dataDirectory, "maps", id, "map.json"), StringComparer.Ordinal);
+var maps = new List<MapDefinition>();
+foreach (var id in mapIds)
+{
+    if (!File.Exists(mapPaths[id]))
+    {
+        throw new InvalidOperationException($"Karte '{id}' fehlt: {mapPaths[id]} (Conquer:DataDirectory prüfen).");
+    }
+
+    var loaded = MapLoader.Parse(await File.ReadAllTextAsync(mapPaths[id]).ConfigureAwait(false));
+    if (loaded.Id != id)
+    {
+        throw new InvalidOperationException($"Karte '{mapPaths[id]}' hat die ID '{loaded.Id}' statt '{id}'.");
+    }
+
+    maps.Add(loaded);
+}
+
 
 // ADR-0004: SQLite über EF Core; Verbindungszeichenfolge per Konfiguration/Umgebungsvariable, ohne Secrets im Repo.
 builder.Services.AddDbContextFactory<ConquerDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Conquer") ?? "Data Source=conquer.db"));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IGameRepository, EfGameRepository>();
-builder.Services.AddSingleton<GameService>();
+builder.Services.AddSingleton(sp => new GameService(maps, sp.GetRequiredService<IGameRepository>(), sp.GetRequiredService<TimeProvider>()));
 builder.Services.AddSingleton<Conquer.Application.Lobbies.LobbyService>();
 builder.Services.AddSingleton<ConnectionRegistry>();
 builder.Services.AddSingleton<LobbyConnections>();
@@ -65,10 +82,10 @@ await using (var scope = app.Services.CreateAsyncScope())
 app.MapGet("/health", () => Results.Ok(new HealthResponse("ok", ApplicationInfo.RulesModelVersion)));
 
 // Stammdaten für das Frontend: Karte (inkl. Geometrie) und Farbtheme, unverändert aus data/.
-// Nur die bekannte ID wird ausgeliefert (kein Pfad aus der Anfrage); absolute Pfade über PhysicalFile.
+// Nur bekannte IDs werden ausgeliefert (kein Pfad aus der Anfrage); absolute Pfade über PhysicalFile.
 var colorsPath = Path.Combine(dataDirectory, "themes", "classic", "colors.json");
-app.MapGet("/api/maps/{id}", (string id) => id == "classic"
-    ? Results.File(mapPath, "application/json")
+app.MapGet("/api/maps/{id}", (string id) => mapPaths.TryGetValue(id, out var path)
+    ? Results.File(path, "application/json")
     : Results.NotFound());
 app.MapGet("/api/themes/{id}/colors", (string id) => id == "classic"
     ? Results.File(colorsPath, "application/json")

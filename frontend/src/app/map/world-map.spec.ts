@@ -127,7 +127,7 @@ describe('WorldMap', () => {
     expect(element.querySelector('[data-territory="alaska"]')?.getAttribute('aria-label')).toBe(
       'Alaska, Anna (gelb), 1 Einheit',
     );
-    expect(element.querySelectorAll('.sea-route').length).toBe(17);
+    expect(element.querySelectorAll('.sea-route').length).toBe(24);
   });
 
   it('distinguishes players not only by color but by symbol and pattern', async () => {
@@ -357,6 +357,20 @@ describe('WorldMap', () => {
     fixture.componentRef.setInput('chosenTarget', 'kamchatka');
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('.attack-arrow')).toBeNull();
+  });
+
+  it('shows the antique decoration with Latin sea names only on the antike map (E-34)', async () => {
+    const modern = await render();
+    const element = modern.nativeElement as HTMLElement;
+    expect(element.querySelector('.windrose')).toBeNull();
+    expect(element.querySelector('.sea-name')?.textContent).toContain('Pazifik');
+
+    modern.componentRef.setInput('data', new MapData({ ...mapJson, id: 'antike' }, data.colors));
+    await modern.whenStable();
+    expect(element.querySelector('.windrose')).not.toBeNull();
+    expect(element.querySelector('.cartouche')?.textContent).toContain('Orbis Terrarum');
+    const lines = [...element.querySelectorAll('.sea-name')[0].querySelectorAll('tspan')];
+    expect(lines.map((t) => t.textContent?.trim()).join(' ')).toBe('Mare Pacificum');
   });
 
   it('labels the continents with name and bonus', async () => {

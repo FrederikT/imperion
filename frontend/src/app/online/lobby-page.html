@@ -95,6 +95,19 @@
         <h2 id="rules-title" class="panel-title">Regeln</h2>
         @if (isLeader()) {
           <label>
+            Karte
+            <select
+              [value]="l.options.map ?? 'classic'"
+              (change)="setOption('map', $any($event.target).value)"
+            >
+              @for (m of mapChoices; track m[0]) {
+                <option [value]="m[0]" [selected]="(l.options.map ?? 'classic') === m[0]">
+                  {{ m[1] }}
+                </option>
+              }
+            </select>
+          </label>
+          <label>
             Siegbedingung
             <select
               [value]="l.options.victory"
@@ -183,6 +196,7 @@
           <p class="hint">Ändern der Regeln nimmt die Bereitschaft der anderen zurück.</p>
         } @else {
           <ul class="rules-summary">
+            <li>Karte: {{ mapName(l.options.map) }}</li>
             <li>
               Siegbedingung:
               {{ l.options.victory === 'missions' ? 'Geheime Missionen' : 'Weltherrschaft' }}

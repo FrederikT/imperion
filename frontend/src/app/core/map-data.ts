@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-/** Ausschnitt aus `data/maps/classic/map.json` (MAP_DATA.md §2), soweit das Frontend ihn braucht. */
+/** Ausschnitt aus `data/maps/<id>/map.json` (MAP_DATA.md §2), soweit das Frontend ihn braucht. */
 export interface MapJson {
   id: string;
   logic: {
@@ -105,19 +105,24 @@ export class MapData {
 /** Lädt Karte und Farbtheme vom Server (`/api/maps`, `/api/themes`). */
 @Injectable({ providedIn: 'root' })
 export class MapDataService {
-  private cache: Promise<MapData> | null = null;
+  private readonly cache = new Map<string, Promise<MapData>>();
 
-  load(): Promise<MapData> {
-    this.cache ??= Promise.all([
-      fetch('/api/maps/classic').then((r) => this.json<MapJson>(r)),
-      fetch('/api/themes/classic/colors').then((r) => this.json<ColorsJson>(r)),
-    ]).then(([map, colors]) => new MapData(map, colors));
-    return this.cache;
+  /** Lädt eine Karte (ADR-0009); Fehlschläge bleiben nicht im Cache. */
+  load(mapId = 'classic'): Promise<MapData> {
+    let entry = this.cache.get(mapId);
+    if (!entry) {
+      entry = Promise.all([
+        fetch(`/api/maps/${encodeURIComponent(mapId)}`).then((r) => this.json<MapJson>(r)),
+        fetch('/api/themes/classic/colors').then((r) => this.json<ColorsJson>(r)),
+      ]).then(([map, colors]) => new MapData(map, colors));
+      entry.catch(() => this.cache.delete(mapId));
+      this.cache.set(mapId, entry);
+    }
+    return entry;
   }
 
   private async json<T>(response: Response): Promise<T> {
     if (!response.ok) {
-      this.cache = null;
       throw new Error(`Kartendaten nicht verfügbar (${response.status})`);
     }
     return (await response.json()) as T;

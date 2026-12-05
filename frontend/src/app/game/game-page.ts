@@ -188,10 +188,6 @@ export class GamePage implements OnInit, OnDestroy {
       return;
     }
     try {
-      this.mapData.set(await this.maps.load());
-      if (this.destroyed) {
-        return;
-      }
       const tokens = this.tokens.load(this.id());
       if (tokens.length === 0) {
         this.loadError.set('Für diese Partie liegen auf diesem Gerät keine Zugangsdaten vor.');
@@ -204,14 +200,36 @@ export class GamePage implements OnInit, OnDestroy {
             ? 'Partie nicht gefunden.'
             : 'Kein Zugriff auf diese Partie.',
         );
+        return;
       }
     } catch {
       this.loadError.set('Keine Verbindung zum Server.');
+      return;
+    }
+    // Die Partie bestimmt die Karte (ADR-0009); ohne Sicht keine Annahme über die Karte
+    const mapId = this.client.view()?.mapId;
+    if (!mapId) {
+      return;
+    }
+    try {
+      const data = await this.maps.load(mapId);
+      if (!this.destroyed) {
+        this.mapData.set(data);
+        // Antike Karte: eigener Stil für die ganze Seite (E-34), wird beim Verlassen entfernt
+        if (data.map.id === 'antike') {
+          document.documentElement.dataset['mapStyle'] = 'antike';
+        } else {
+          delete document.documentElement.dataset['mapStyle'];
+        }
+      }
+    } catch {
+      this.loadError.set('Die Karte der Partie konnte nicht geladen werden.');
     }
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    delete document.documentElement.dataset['mapStyle'];
     void this.client.disconnect();
   }
 

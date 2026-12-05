@@ -11,6 +11,11 @@
 @import '@fontsource/barlow-semi-condensed/latin-400.css';
 @import '@fontsource/barlow-semi-condensed/latin-500.css';
 @import '@fontsource/barlow-semi-condensed/latin-600.css';
+/* Antike Karte (E-34): Unziale für Überschriften, Buchschrift für Text */
+@import '@fontsource/uncial-antiqua/latin-400.css';
+@import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/eb-garamond/latin-400-italic.css';
+@import '@fontsource/eb-garamond/latin-600.css';
 
 :root {
   color-scheme: light;
@@ -93,8 +98,74 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
+  font-family: var(--display, var(--serif));
   font-weight: 600;
+}
+
+/*
+ * Antike Karte (E-34): Pergament, Sepia-Tusche, Siegellackrot. Gesetzt von der Partie-Seite, solange eine Partie auf
+ * der antiken Karte läuft; alle Komponenten nutzen die Variablen, daher genügt das Umschalten hier.
+ */
+:root[data-map-style='antike'] {
+  color-scheme: light; /* überschreibt das dunkle Design: Pergament bleibt hell */
+  --paper: #f1e6c8;
+  --paper-2: #e6d5ab;
+  --ink: #3b2814;
+  --ink-soft: #6b5235;
+  --rule: #b39a6c;
+  --sea: #eadcb5;
+  --sea-line: #d3bf91;
+  --sea-label: #6e5030;
+  --coast-far: #e1cfa2;
+  --coast-near: #d5bf8b;
+  --magenta: #8c1d18;
+  --magenta-dark: #6b1410;
+  --magenta-soft: #f0d5c6;
+  --on-magenta: #fff;
+  --card: #f8f0db;
+  --halo: #fbf4e2;
+  --serif: 'EB Garamond', Garamond, Georgia, serif;
+  --sans: 'EB Garamond', Garamond, Georgia, serif;
+  --display: 'Uncial Antiqua', 'EB Garamond', Georgia, serif;
+
+  body {
+    /* Papierstruktur und dunklere Ränder wie bei altem Pergament */
+    background:
+      radial-gradient(ellipse at center, transparent 55%, rgb(107 82 53 / 22%) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.15 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      var(--paper);
+    background-attachment: fixed;
+  }
+
+  .panel {
+    border: 3px double var(--ink-soft);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    box-shadow: inset 0 0 1.2rem rgb(107 82 53 / 18%);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 400; /* Unziale nur in 400 geladen */
+  }
+
+  .panel-title {
+    font-family: var(--display);
+    font-weight: 400;
+    text-align: center;
+    border-bottom: 0;
+    background: linear-gradient(90deg, transparent, var(--rule), transparent) bottom / 100% 1px
+      no-repeat;
+  }
+
+  /* Hauptknopf als Siegel: rund, siegellackrot, geprägter Rand */
+  button.primary {
+    border-radius: 999px;
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 25%),
+      0 1px 2px rgb(59 40 20 / 35%);
+  }
 }
 
 :focus-visible {

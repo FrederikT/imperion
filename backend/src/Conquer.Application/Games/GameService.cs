@@ -38,15 +38,42 @@ public sealed record CreatedGame(Guid GameId, ImmutableArray<string> Tokens);
 /// Verwaltung der Partien eines Servers (ARCHITECTURE §2.2): Anlegen (lokale Hotseat-Partie = gleicher Code-Pfad wie
 /// online), Sitzungstokens, Autorisierung, Laden nach Neustart.
 /// </summary>
-public sealed class GameService(MapDefinition map, IGameRepository repository, TimeProvider? clock = null)
+public sealed class GameService
 {
     public const int MaxNameLength = 15;
+
+    /// <summary>Fehlercode für eine unbekannte Karten-ID (ADR-0009).</summary>
+    public const string UnknownMap = "game.unknownMap";
+
+    private readonly IGameRepository repository;
+    private readonly Dictionary<string, MapDefinition> _maps;
+
+    /// <summary>Dienst mit einer einzigen Karte (Tests).</summary>
+    public GameService(MapDefinition map, IGameRepository repository, TimeProvider? clock = null)
+        : this([map ?? throw new ArgumentNullException(nameof(map))], repository, clock)
+    {
+    }
+
+    /// <summary>Dienst mit allen wählbaren Karten (ADR-0009); die erste ist der Standard.</summary>
+    public GameService(IReadOnlyList<MapDefinition> maps, IGameRepository repository, TimeProvider? clock = null)
+    {
+        ArgumentNullException.ThrowIfNull(maps);
+        if (maps.Count == 0)
+        {
+            throw new ArgumentException("Mindestens eine Karte ist nötig.", nameof(maps));
+        }
+
+        this.repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        _maps = maps.ToDictionary(m => m.Id, StringComparer.Ordinal);
+        Map = maps[0];
+        _clock = clock ?? TimeProvider.System;
+    }
 
     /// <summary>Anzeigename des neutralen Sitzes (GR-G-07).</summary>
     public const string NeutralName = "Neutral";
 
     private readonly ConcurrentDictionary<Guid, GameSession> _sessions = new();
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
+    private readonly TimeProvider _clock;
 
     /// <summary>Anzahl der Sitzungen im Speicher (Diagnose, Tests).</summary>
     public int CachedSessions => _sessions.Count;
@@ -76,7 +103,11 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
     /// <summary>Entfernt eine (gelöschte) Partie aus dem Speicher.</summary>
     public void Forget(Guid gameId) => _sessions.TryRemove(gameId, out _);
 
-    public MapDefinition Map { get; } = map ?? throw new ArgumentNullException(nameof(map));
+    /// <summary>Standardkarte (ohne Kartenwahl).</summary>
+    public MapDefinition Map { get; }
+
+    /// <summary>Ob eine Karte mit dieser ID wählbar ist.</summary>
+    public bool HasMap(string? mapId) => mapId is not null && _maps.ContainsKey(mapId);
 
     /// <summary>
     /// Legt eine Partie an. Ohne <paramref name="seed"/> wird ein kryptografisch zufälliger Seed gewählt. Mit
@@ -85,9 +116,15 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
     /// </summary>
     public async Task<Conquer.Engine.EngineResult<CreatedGame>> CreateGameAsync(
         IReadOnlyList<SeatRequest> seats, RuleSet? rules = null, ulong? seed = null, IReadOnlyList<string>? tokenHashes = null,
-        CancellationToken cancellationToken = default)
+        string? mapId = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(seats);
+
+        var map = Map;
+        if (mapId is not null && !_maps.TryGetValue(mapId, out map))
+        {
+            return Conquer.Engine.EngineResult<CreatedGame>.Failure(UnknownMap, $"Unbekannte Karte '{mapId}'.");
+        }
 
         if (seats.Any(s => s is null || string.IsNullOrWhiteSpace(s.Name) || s.Name.Trim().Length > MaxNameLength))
         {
@@ -106,7 +143,7 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
             return Conquer.Engine.EngineResult<CreatedGame>.Failure("game.noHuman", "Mindestens ein Sitz muss ein Mensch sein.");
         }
 
-        var setup = GameSetup.Create(Map, [.. seats.Select(s => new SeatDefinition(s.Kind, s.ColorId))], rules ?? RuleSet.Classic,
+        var setup = GameSetup.Create(map, [.. seats.Select(s => new SeatDefinition(s.Kind, s.ColorId))], rules ?? RuleSet.Classic,
             seed ?? BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(8)));
         if (!setup.IsSuccess)
         {
@@ -124,7 +161,7 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
             .Select(p => new SeatInfo(p.Id, NeutralName, p.Kind, p.ColorId, HashToken(NewToken()))));
         var gameId = Guid.NewGuid();
         await repository.CreateAsync(gameId, setup.Value.State, seatInfos, cancellationToken).ConfigureAwait(false);
-        _sessions[gameId] = new GameSession(gameId, Map, setup.Value.State, seatInfos, repository) { LastUsed = _clock.GetUtcNow() };
+        _sessions[gameId] = new GameSession(gameId, map, setup.Value.State, seatInfos, repository) { LastUsed = _clock.GetUtcNow() };
         return Conquer.Engine.EngineResult<CreatedGame>.Success(new CreatedGame(gameId, tokens));
     }
 
@@ -161,7 +198,13 @@ public sealed class GameService(MapDefinition map, IGameRepository repository, T
             return null;
         }
 
-        var restored = new GameSession(gameId, Map, l.State, l.Seats, repository) { LastUsed = _clock.GetUtcNow() };
+        // Die Partie behält ihre Karte (GameState.MapId); fehlt sie im Server, lässt sie sich nicht fortsetzen.
+        if (!_maps.TryGetValue(l.State.MapId, out var map))
+        {
+            throw new InvalidOperationException($"Partie {gameId} nutzt die unbekannte Karte '{l.State.MapId}'.");
+        }
+
+        var restored = new GameSession(gameId, map, l.State, l.Seats, repository) { LastUsed = _clock.GetUtcNow() };
         var winner = _sessions.GetOrAdd(gameId, restored);
         if (winner.Evicted || winner.Faulted)
         {
