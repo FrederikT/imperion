@@ -4,6 +4,10 @@
 
 **Bilanz:** 68 Dateien = 40 Ressourcen + 24 Java-Quellen + 4 Projekt-/Build-Dateien. Davon sind 7 Ressourcen im Code **ungenutzt**. Hinzu kommen 13 relevante Dateien, die nur in der Historie liegen (§4).
 
+> **Stand E-40 (05.12.2026):** Übernommen sind nur noch A-22 und A-32 (Musik, CC BY 4.0). Alle anderen Dateien sind
+> nach den Redesigns ungenutzt und aus `assets/legacy/` entfernt; das Inventar bleibt als Herkunftsnachweis.
+> §1–§4 zeigen den Stand **vor** E-40: Spalten „Ziel“ und „Empfehlung“ sowie „zu erhalten“ sind überholt.
+
 ## Lizenzstatus: Lesart
 
 > **Stand 30.11.2026 (E-23):** Die Ersteller des Legacy-Projekts erlauben die Nutzung ihrer Arbeit. `PRÜFEN` bedeutet

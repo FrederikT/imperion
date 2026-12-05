@@ -11,6 +11,5 @@ Web-Client für „Imperion“ (E-37). Enthält **keine Spielregeln**; alle Rege
 | `npm run test:ci`      | Unit-Tests (Vitest) einmalig          |
 | `npm run build`        | Produktions-Build nach `dist/`        |
 
-Das Favicon ist noch die Angular-Vorgabe. Der Legacy-Kandidat `assets/legacy/icons/btn_lobby_host.ico` (A-11) liegt
-seit E-9 im Repo, hat aber Lizenzstatus PRÜFEN; er wird mit der UI (Schritt 7.8) eingebunden und nicht ungeprüft
-veröffentlicht.
+Das Favicon ist noch die Angular-Vorgabe. Ein eigenes Favicon wird neu erstellt; das Legacy-Icon
+`btn_lobby_host.ico` (A-11) ist seit E-40 entfernt.

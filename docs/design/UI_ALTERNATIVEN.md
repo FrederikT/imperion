@@ -114,7 +114,7 @@ Die Karte hat links (x < 370), rechts (x > 1550) und unten (y > 930) freies Meer
    wurden aber nicht gemessen: bei der Umsetzung messen und im PR angeben.
 9. **Kein Legacy-Code, keine neuen Assets ohne Manifest.** Die Symbole für Infanterie, Kavallerie, Artillerie und
    Joker in `core.js` sind einfache Platzhalter-Pfade. Für die Umsetzung eigene SVG-Symbole zeichnen (als Code im
-   Template, kein Asset) oder die vorhandenen `assets/legacy/ui/game_icon_*.png` benutzen (Lizenzstatus `PRÜFEN`).
+   Template, kein Asset) oder die damaligen `assets/legacy/ui/game_icon_*.png` benutzen (seit E-40 entfernt).
 
 ## 4. Markup- und Klassenvertrag
 
@@ -245,7 +245,7 @@ Mit E-22 (20.11.2026) entschieden: **Entwurf A**. Daraus abgeleitet (Auslegung, 
 3. Die Kontinent-Übersicht gehört dazu (F-62).
 4. Neutrale Armee (E-21, nach den Mockups entstanden, in keinem Mockup gezeigt): neuer Grauwert `#A3ABB0` statt
    `#999999`, auf das Kartenpapier abgestimmt; wie bisher ohne Muster, mit „?“ und außerhalb der Spielerpalette; in Spielerliste und Kampfansicht als „Neutral“ ohne Bestand und Hand.
-5. Kein Ton in diesen Schritten (E-22). Für später: `assets/legacy/audio/menuClick.wav` und `menuHover.wav` liegen vor (Lizenzstatus prüfen). In den Entwürfen
+5. Kein Ton in diesen Schritten (E-22). Für später: `menuClick.wav` und `menuHover.wav` lagen vor, sind seit E-40 entfernt; Klänge neu beschaffen. In den Entwürfen
    nicht vorgesehen; bei Bedarf eigener Schritt mit Stummschalter.
 
 ## 9. Auftrag für die Umsetzung (zum Kopieren)

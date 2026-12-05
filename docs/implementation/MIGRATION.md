@@ -9,7 +9,7 @@
 | `stammdaten4.csv` + `MatchFX.java` (Koordinaten) | `docs/analysis/data/classic-map.legacy.json` | erledigt in Phase 1 (`tools/legacy-analysis/extract.py`) |
 | `classic-map.legacy.json` | `data/maps/classic/map.json` | Skript `tools/map-data/` (Schritt 6), Kanten symmetrisiert |
 | `src/resources/*` (Grafiken, Audio) | `assets/legacy/<kategorie>/` | Skript `tools/assets/import-legacy` liest per `git show`, prüft SHA-256 gegen `ASSET_INVENTORY.md`, schreibt `MANIFEST.json` |
-| Historie-Dateien (`*.ai`, Hover-PNGs) | `assets/legacy/source/`, `assets/legacy/ui/` | wie oben, Commit laut ASSET_INVENTORY §4; `*.ai` > 5 MB nur nach Entscheidung über Git LFS |
+| Historie-Dateien (`*.ai`, Hover-PNGs) | `assets/legacy/source/`, `assets/legacy/ui/` | seit E-40 entfallen (nicht mehr übernommen) |
 | Musik (CC BY 4.0) | `assets/legacy/audio/` | wie oben, Credits-Eintrag Pflicht |
 
 ## 2. Was nicht migriert wird
