@@ -38,6 +38,7 @@ public static class ActionErrors
     public const string NoTurnTimer = "action.noTurnTimer";
     public const string NotHumanSeat = "action.notHumanSeat";
     public const string AwaitingDefense = "action.awaitingDefense";
+    public const string AlreadyMoved = "action.alreadyMoved";
     public const string Paused = "action.paused";
     public const string NotPaused = "action.notPaused";
     public const string AlreadyPaused = "action.alreadyPaused";
@@ -112,6 +113,7 @@ public static class GameRules
             ChooseDefense defense => AttackRules.ChooseDefense(map, state, playerId, defense, random),
             Occupy occupy => AttackRules.Occupy(state, playerId, occupy),
             EndAttack => AttackRules.EndAttack(state, playerId),
+            ResumeAttack => AttackRules.ResumeAttack(state, playerId),
             Fortify fortify => FortifyRules.Fortify(map, state, playerId, fortify, random),
             EndTurn => FortifyRules.EndTurn(map, state, playerId, random),
             TradeCards trade => CardRules.Trade(map, state, playerId, trade),

@@ -101,6 +101,8 @@ export interface PlayerView {
   /** GR-P (ADR-0008): laufende Pause */
   pause?: PauseState | null;
   conqueredThisTurn: boolean;
+  /** GR-B-05: in diesem Zug schon bewegt */
+  fortifiedThisTurn?: boolean;
   winner: number | null;
   drawPileCount: number;
   discardPileCount: number;
@@ -137,6 +139,14 @@ export type FortifyRule = 'connectedOnce' | 'adjacentOnce' | 'unlimited';
 export type MapId = 'classic' | 'antike';
 export const MAP_NAMES: Record<MapId, string> = { classic: 'Modern', antike: 'Antike' };
 
+/** Schrittgrößen der Startaufstellung (E-46, wie `RuleSet.InitialPlacementSteps`); 1 ist die Regel (GR-G-05). */
+export const PLACEMENT_STEPS = [
+  [1, '1 Einheit je Schritt (Regel)'],
+  [3, '3 Einheiten je Schritt (Hausregel)'],
+  [5, '5 Einheiten je Schritt (Hausregel)'],
+  [40, 'Alle auf einmal (Hausregel)'],
+] as const;
+
 /** Im Setup wählbare Regeloptionen (E-12). */
 export interface GameOptions {
   /** Karte (ADR-0009); fehlend = `classic`. */
@@ -147,6 +157,8 @@ export interface GameOptions {
   /** Nur bei 2 Spielern wählbar (GR-G-07, E-21). */
   twoPlayer: TwoPlayerRule;
   fortify: FortifyRule;
+  /** Einheiten je Schritt der Startaufstellung (GR-G-05, E-46); 1 = Regel, 40 = alle; fehlend = 1. */
+  initialPlacementPerTurn?: number;
   /** Zug-Timer in Minuten (F-60, nur Lobby); 0 oder fehlend = aus. */
   turnTimeLimitMinutes?: number;
 }
@@ -204,6 +216,7 @@ export type GameAction =
   | { type: 'chooseDefense'; dice: number }
   | { type: 'voteResume' }
   | { type: 'endAttack' }
+  | { type: 'resumeAttack' }
   | { type: 'fortify'; from: string; to: string; armies: number }
   | { type: 'endTurn' }
   | { type: 'tradeCards'; card1: string; card2: string; card3: string; bonusTerritory?: string };

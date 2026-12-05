@@ -121,6 +121,7 @@ internal static class PlacementRules
             PlacementQuota = reinforcement.Total,
             Occupation = null,
             ConqueredThisTurn = false,
+            FortifiedThisTurn = false,
             TradeBonusUsedThisTurn = false,
             Players = state.Players.SetItem(playerId, player with { ArmiesToPlace = reinforcement.Total }),
         };

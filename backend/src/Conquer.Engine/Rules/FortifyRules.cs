@@ -135,7 +135,7 @@ internal static class FortifyRules
         // Unlimited (Legacy, E-3): weitere Schritte möglich, der Zug endet erst mit „Zug beenden“
         if (state.Rules.Fortify == FortifyRule.Unlimited)
         {
-            return EngineResult<ActionOutcome>.Success(new ActionOutcome(moved, events.ToImmutable()));
+            return EngineResult<ActionOutcome>.Success(new ActionOutcome(moved with { FortifiedThisTurn = true }, events.ToImmutable()));
         }
 
         // GR-B-03

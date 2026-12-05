@@ -174,11 +174,6 @@ internal static class AttackRules
             conquered = conquered with { Players = conquered.Players.SetItem(defenderId, defender with { Eliminated = true, ArmiesToPlace = 0 }) };
             events.Add(new PlayerEliminated(defenderId, playerId));
 
-            // GR-S-05: Missionen auf diese Farbe wechseln für alle anderen zum Ersatzauftrag
-            var missionChange = MissionRules.OnEliminated(map, conquered, defenderId, playerId);
-            conquered = missionChange.State;
-            events.AddRange(missionChange.Events);
-
             // GR-K-05: Handkarten gehen an den Eliminierer (auch beim Sieg, damit der Endzustand vollständig ist).
             var transfer = CardRules.TransferHand(conquered, defenderId, playerId);
             conquered = transfer.State;
@@ -253,6 +248,24 @@ internal static class AttackRules
         var events = ImmutableArray.CreateBuilder<GameEvent>();
         events.Add(new PhaseChanged(playerId, GamePhase.Attack, GamePhase.Fortify));
         return Success(state with { Phase = GamePhase.Fortify }, events);
+    }
+
+    /// <summary>GR-B-05 (E-47): zurück zum Angriff, solange in diesem Zug noch nicht bewegt wurde.</summary>
+    public static EngineResult<ActionOutcome> ResumeAttack(GameState state, int playerId)
+    {
+        if (TurnRules.RequireTurnAndPhase(state, playerId, GamePhase.Fortify) is { } error)
+        {
+            return error;
+        }
+
+        if (state.FortifiedThisTurn)
+        {
+            return GameRules.Fail(ActionErrors.AlreadyMoved, "Nach einer Bewegung geht es nicht zurück zum Angriff.");
+        }
+
+        var events = ImmutableArray.CreateBuilder<GameEvent>();
+        events.Add(new PhaseChanged(playerId, GamePhase.Fortify, GamePhase.Attack));
+        return Success(state with { Phase = GamePhase.Attack }, events);
     }
 
     private static EngineResult<ActionOutcome> Success(GameState state, ImmutableArray<GameEvent>.Builder events) =>

@@ -17,6 +17,8 @@
 > denen sich die Ausgaben unterscheiden (Tauschwerte, Bewegung, Zwei-Spieler-Regel, Standard-Siegbedingung),
 > nennt §10 beide Varianten und die vom Projektinhaber gewählte (E-1 … E-9). Das Legacy-Spiel verlinkt auf die
 > deutsche Ausgabe (R-24). Der Wortlaut einer Anleitung liegt dem Repo nicht vor; die Regeln sind eigenständig formuliert.
+> Am 05.12.2026 gegen die deutsche Hasbro-Anleitung B7404 (Druck 2016) geprüft: Startaufstellung, Missionsvergabe,
+> Angriff, Verteidigerwürfel, Missionssieg und Tauschwerte (E-45 … E-47, KL-06).
 
 ## 1. Material
 
@@ -34,7 +36,7 @@
 | GR-G-02 | Die Reihenfolge der Spieler wird zufällig (seedbar) bestimmt; der erste Spieler der Reihenfolge beginnt |
 | GR-G-03 | Die 42 Länder werden zufällig und gleichmäßig reihum verteilt (Abweichung höchstens 1). Jedes Land erhält 1 Einheit |
 | GR-G-04 | Startkontingent je Spieler inklusive der bereits verteilten Einheiten: 2→40, 3→35, 4→30, 5→25, 6→20 |
-| GR-G-05 | Initiale Setzrunde: reihum setzt jeder Spieler [**1**] Einheit auf ein eigenes Land, bis alle Kontingente verbraucht sind. Spieler ohne Restkontingent werden übersprungen |
+| GR-G-05 | Initiale Setzrunde: reihum setzt jeder Spieler [**1** / 3 / 5 / alle] Einheit(en) auf eigene Länder, bis alle Kontingente verbraucht sind. Spieler ohne Restkontingent werden übersprungen. 1 ist die Regel der Anleitung; 3, 5 und „alle“ sind Hausregeln (Option, E-46) |
 | GR-G-06 | 2 Spieler: standardmäßig keine neutrale Armee (E-5) |
 | GR-G-07 | Option neutrale Armee (2 Spieler, E-21): Die Länder werden reihum auf die beiden Spieler und die Neutralen verteilt (je 14). Die Neutralen erhalten sofort 40 Einheiten, gleichmäßig auf ihre Länder (zwölf mit 3, zwei mit 2), stehen nicht in der Zugreihenfolge, setzen, ziehen und bewegen nie und verteidigen nach GR-A-03. Für die Weltherrschaft müssen auch ihre Länder erobert werden; eine Eroberung zählt wie sonst (Karte am Zugende, GR-A-07). Ihre Farbe ist grau und keine Spielerfarbe, deshalb gilt eine Mission „Farbe vernichten“ nie ihnen |
 
@@ -84,6 +86,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-B-01 | Freiwillig, höchstens einmal je Zug: [**eine Bewegung zwischen zwei eigenen Ländern, die über eine durchgehende Kette eigener, benachbarter Länder verbunden sind** / eine Bewegung in ein angrenzendes eigenes Land] (E-3, KL-08). Ausnahme mit der Hausregel des Legacy-Projekts (Option, E-29): beliebig viele Einzelschritte in angrenzende eigene Länder |
 | GR-B-02 | Im Quellland bleibt mindestens 1 Einheit |
 | GR-B-03 | Mit der Bewegung (oder dem Verzicht) endet der Zug; bei der Hausregel endet er erst mit „Zug beenden“ |
+| GR-B-05 | Solange in der Bewegungsphase noch nichts bewegt wurde, darf der Spieler in die Angriffsphase zurück (E-47; Schutz vor Fehlklicks, nicht in der Anleitung). Nach einer Bewegung (Hausregel mehrfach) nicht mehr |
 
 ## 8. Spielende
 
@@ -93,11 +96,11 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | GR-S-02 | **Modus Weltherrschaft** (Option; bis 05.12.2026 Standard, E-1, E-42): Sieger ist, wer alle 42 Länder besitzt |
 | GR-S-03 | **Modus Missionen** (Standard seit 05.12.2026, E-42): Jeder Spieler erhält verdeckt eine Mission. Sieger ist, wer seine Mission erfüllt; geprüft wird nach jeder angenommenen Aktion des aktiven Spielers (Einzelheiten GR-S-08). Die Weltherrschaft (GR-S-02) gewinnt auch in diesem Modus (E-11) |
 | GR-S-04 | Missionen 1–3: Der „Kontinent nach Wahl“ ist erfüllt, sobald irgendein dritter Kontinent vollständig besessen wird |
-| GR-S-05 | Missionen 10–15 („Farbe X vernichten“): Ist die Farbe nicht im Spiel, ist es die eigene Farbe oder wird sie von einem anderen Spieler eliminiert, gilt der Ersatzauftrag „24 Länder“ |
+| GR-S-05 | Missionen 10–15 („Farbe X vernichten“): Ist die Farbe nicht im Spiel oder die eigene, gilt der Ersatzauftrag „24 Länder“. Eliminiert ein anderer Spieler die Farbe, ist die Mission trotzdem erfüllt und ihr Inhaber gewinnt sofort, auch außerhalb seines Zugs (E-45, Anleitung 2016; bis 05.12.2026: Ersatzauftrag) |
 | GR-S-06 | Mission 9: mindestens 18 Länder mit jeweils mindestens 2 Einheiten |
 | GR-S-07 | Ein Mensch, der die Partie verlässt, kann zurückkehren (Reconnect); bleibt er weg, kann der Sitz an eine KI übergeben werden (`MULTIPLAYER.md`) |
-| GR-S-08 | Missionsvergabe (E-15, E-16): Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen; bei 2 Spielern wird Mission 9 nicht vergeben (umgesetzt als: keine Ländermission mit mindestens 2 Einheiten je Land). Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag „24 Länder“ nach fremder Eliminierung, GR-S-05); ist sie erfüllt, gewinnt er sofort. Missionen zählen erst ab dem ersten Zug, nicht in der Setzrunde |
-| GR-S-09 | Die eigene Mission ist bis Spielende nur dem eigenen Sitz sichtbar; im Hotseat erst nach der Übergabe (E-11) |
+| GR-S-08 | Missionsvergabe (E-15, E-16): Beim Aufbau erhält jeder Spieler zufällig (Seed) eine andere der 15 Missionen; bei 2 Spielern wird Mission 9 nicht vergeben (umgesetzt als: keine Ländermission mit mindestens 2 Einheiten je Land). Geprüft wird nach jeder angenommenen Aktion die Mission des aktiven Spielers und zu Beginn jedes Zuges die Mission des neuen aktiven Spielers (z. B. Ersatzauftrag „24 Länder“ nach fremder Eliminierung, GR-S-05); ist sie erfüllt, gewinnt er sofort. Danach werden die übrigen Sitze geprüft (fremde Eliminierung, GR-S-05). Missionen zählen erst ab dem ersten Zug, nicht in der Setzrunde |
+| GR-S-09 | Die eigene Mission ist bis Spielende nur dem eigenen Sitz sichtbar, schon ab der Startaufstellung (E-45: in der Anleitung wird sie vor dem Setzen verteilt). Im Hotseat mit mehreren Menschen erst nach der Übergabe; in der Startaufstellung gibt es dafür je Sitz eine Übergabe, danach bleibt sie dort verdeckt (E-11, E-45) |
 | GR-S-10 | Bei Spielende werden alle Missionen aufgedeckt (E-11) |
 | GR-S-11 | Zwangszugende (E-25, E-31): Kommt ein KI-Sitz in seinem Zug nicht weiter, beendet der Server den Zug. Nicht gesetzte Einheiten werden automatisch gesetzt (E-31; Verteilung reihum je 1 auf die eigenen Länder in ID-Reihenfolge, bestätigt), ein offener Kartentausch entfällt, ein offenes Nachrücken bleibt bei der Mindestzahl. In der Startaufstellung gilt jeder Setzschritt als Zug. Eine Karte zieht der Sitz wie bei jedem Zugende (GR-A-07) |
 | GR-S-12 | Aufgabe (E-25, E-30): Endet ein Zug eines KI-Sitzes zum 4. Mal in Folge zwangsweise („mehr als 3 Runden“, E-25), gibt der Sitz auf. Er wird übersprungen, seine Länder und Einheiten bleiben als passive Armee stehen und können erobert werden; seine Mission kann nicht mehr erfüllt werden. Verliert er sein letztes Land, scheidet er normal aus (GR-S-01, Karten nach GR-K-05). Missionen auf seine Farbe bleiben Ziel, bis er ausscheidet; danach gilt GR-S-05 |
@@ -144,6 +147,6 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | KL-03 | 2 Spieler je nach Ausgabe mit neutraler Armee | 2 Spieler à 40 ohne Neutrale (GR-G-06) | Bewusste Abweichung (E-5), Legacy-Tabelle R-03. Option `TwoPlayer = NeutralArmy` ab M3 wählbar (GR-G-07, E-21) |
 | KL-04 | Missionskarten der jeweiligen Auflage | Die 15 Missionen der Legacy-Daten (R-22) | Daten sind maßgeblich (E-1); Texte vor Veröffentlichung neu formulieren (E-9) |
 | KL-05 | Startaufstellung teils durch Länderwahl reihum | Zufällige Verteilung (GR-G-03) | Legacy-Verhalten L-12, zügiger Start |
-| KL-06 | Ausgabenabhängig: feste Werte je Kombination (deutsche Ausgabe, auf die R-24 verweist) oder partieweit steigende Werte (internationale Classic-Ausgaben) | Steigend 4, 6, 8, 10, 12, 15, +5 (GR-K-02), fest als Option | Entscheidung des Projektinhabers (E-4) |
+| KL-06 | Ausgabenabhängig: partieweit steigende Werte 4, 6, 8, 10, 12, 15, dann +5 (aktuelle deutsche Ausgabe B7404, 2016, und internationale Classic-Ausgaben) oder feste Werte je Kombination (ältere deutsche Ausgaben, nicht gegen Originaltext geprüft) | Steigend (GR-K-02), fest als Option | Entscheidung des Projektinhabers (E-4); Bezeichnung korrigiert 05.12.2026 |
 | KL-07 | Missionsmodus ist in der deutschen Ausgabe Standard | seit E-42 gleich: Missionen sind Standard, Weltherrschaft wählbar | E-1, E-42 |
 | KL-08 | Ausgabenabhängig: Bewegung nur in ein Nachbarland (ältere Ausgaben) oder über verbundene eigene Länder (neuere Ausgaben); jeweils eine (Einschätzung, nicht gegen Originaltext geprüft) | Verbundene Kette eigener Länder (GR-B-01); beide Ausgaben und die Legacy-Hausregel (mehrfach) wählbar | E-3, E-29 |

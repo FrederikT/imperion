@@ -30,6 +30,12 @@ public sealed record Occupy(int Armies) : GameAction;
 public sealed record EndAttack : GameAction;
 
 /// <summary>
+/// GR-B-05 (E-47): zurück in die Angriffsphase, solange in der Bewegungsphase dieses Zugs noch nichts bewegt wurde
+/// (Schutz vor einem versehentlichen „Angriff beenden“).
+/// </summary>
+public sealed record ResumeAttack : GameAction;
+
+/// <summary>
 /// GR-B-01/GR-B-02: eine Bewegung von <paramref name="Armies"/> Einheiten zwischen zwei eigenen, über eigene Länder
 /// verbundenen Ländern; im Quellland bleibt mindestens 1 Einheit. Beendet den Zug (GR-B-03).
 /// </summary>

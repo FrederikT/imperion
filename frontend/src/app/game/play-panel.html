@@ -169,9 +169,16 @@
             }}
           </p>
         }
-        <button type="button" (click)="act.emit({ type: 'endTurn' })" [disabled]="busy()">
-          Zug beenden
-        </button>
+        <div class="row">
+          @if (!view().fortifiedThisTurn) {
+            <button type="button" (click)="act.emit({ type: 'resumeAttack' })" [disabled]="busy()">
+              Zurück zum Angriff
+            </button>
+          }
+          <button type="button" (click)="act.emit({ type: 'endTurn' })" [disabled]="busy()">
+            Zug beenden
+          </button>
+        </div>
       }
     }
   }

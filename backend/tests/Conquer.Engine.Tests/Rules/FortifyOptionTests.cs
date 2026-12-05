@@ -62,6 +62,32 @@ public class FortifyOptionTests
         Assert.NotEqual(p, ended.State.CurrentPlayer);
     }
 
+    [Theory]
+    [InlineData(FortifyRule.ConnectedOnce)]
+    [InlineData(FortifyRule.Unlimited)]
+    public void GR_B05_ResumeAttackReturnsToAttackBeforeAnyMove(FortifyRule rule)
+    {
+        var (s, p) = Chain(rule);
+
+        var outcome = Apply(s, p, new ResumeAttack());
+
+        Assert.Equal((p, GamePhase.Attack), (outcome.State.CurrentPlayer, outcome.State.Phase));
+        Assert.Equal([new PhaseChanged(p, GamePhase.Fortify, GamePhase.Attack)], outcome.Events.ToArray());
+        Assert.Equal(ActionErrors.WrongPhase, Rejected(outcome.State, p, new ResumeAttack()));
+    }
+
+    [Fact]
+    public void GR_B05_ResumeAttackIsRejectedAfterAMoveAndResetsNextTurn()
+    {
+        var (s, p) = Chain(FortifyRule.Unlimited);
+        var moved = Apply(s, p, new Fortify("alaska", "alberta", 1)).State;
+
+        Assert.True(moved.FortifiedThisTurn);
+        Assert.Equal(ActionErrors.AlreadyMoved, Rejected(moved, p, new ResumeAttack()));
+        Assert.Contains("fortified=True", moved.ToCanonicalString(), StringComparison.Ordinal);
+        Assert.False(Apply(moved, p, new EndTurn()).State.FortifiedThisTurn);
+    }
+
     [Fact]
     public void AdjacentRuleIsExposedForReuse()
     {

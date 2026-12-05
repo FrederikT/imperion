@@ -16,7 +16,7 @@ public class StateInvariantTests
     public static TheoryData<int, ulong, int> Games() => new()
     {
         { 2, 1, 1 }, { 3, 2, 1 }, { 4, 3, 1 }, { 5, 4, 1 }, { 6, 5, 1 },
-        { 3, 6, 2 }, { 4, 7, 3 }, { 5, 8, 5 }, { 6, 9, 4 },
+        { 3, 6, 2 }, { 4, 7, 3 }, { 5, 8, 5 }, { 6, 9, 4 }, { 2, 10, 40 }, { 4, 11, 40 },
     };
 
     [Theory]

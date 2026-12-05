@@ -147,10 +147,10 @@
               (change)="setOption('cardValues', $any($event.target).value)"
             >
               <option value="escalating" [selected]="l.options.cardValues === 'escalating'">
-                Steigend (4, 6, 8, 10, 12, 15, dann +5)
+                Steigend: 4, 6, 8, 10, 12, 15, dann +5 (aktuelle Ausgabe)
               </option>
               <option value="fixed" [selected]="l.options.cardValues === 'fixed'">
-                Fest (4, 6, 8 oder 10 je Kombination)
+                Fest: 4, 6, 8 oder 10 je Kombination (ältere deutsche Ausgabe)
               </option>
             </select>
           </label>
@@ -181,6 +181,19 @@
               <option value="unlimited" [selected]="l.options.fortify === 'unlimited'">
                 Beliebig oft je ein Nachbarland (Hausregel aus VPR)
               </option>
+            </select>
+          </label>
+          <label>
+            Startaufstellung
+            <select (change)="setOption('initialPlacementPerTurn', +$any($event.target).value)">
+              @for (s of placementSteps; track s[0]) {
+                <option
+                  [value]="s[0]"
+                  [selected]="(l.options.initialPlacementPerTurn ?? 1) === s[0]"
+                >
+                  {{ s[1] }}
+                </option>
+              }
             </select>
           </label>
           <label>
@@ -221,6 +234,7 @@
               {{ l.options.victory === 'missions' ? 'Geheime Missionen' : 'Weltherrschaft' }}
             </li>
             <li>Kartenwerte: {{ l.options.cardValues === 'fixed' ? 'fest' : 'steigend' }}</li>
+            <li>Startaufstellung: {{ placementName(l.options.initialPlacementPerTurn) }}</li>
             <li>Joker: {{ l.options.jokers === 'classic' ? 'mit 2 Jokern' : 'ohne' }}</li>
             <li>
               Bewegung:

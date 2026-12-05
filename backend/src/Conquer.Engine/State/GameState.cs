@@ -136,6 +136,9 @@ public sealed record GameState
     /// <summary>Ob der aktive Spieler in diesem Zug mindestens ein Land erobert hat (GR-A-07).</summary>
     public bool ConqueredThisTurn { get; init; }
 
+    /// <summary>GR-B-05: In der Bewegungsphase dieses Zugs wurde schon bewegt (nur bei <c>Unlimited</c> möglich).</summary>
+    public bool FortifiedThisTurn { get; init; }
+
     /// <summary>Handkarten je Spieler-ID (Karten-ID = Land-ID). Verdeckt: nur der eigene Sitz sieht die eigene Hand.</summary>
     public required ImmutableArray<ImmutableArray<string>> Hands { get; init; }
 

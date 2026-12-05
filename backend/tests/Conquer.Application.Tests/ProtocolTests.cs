@@ -57,7 +57,7 @@ public class ProtocolTests
     [Fact]
     public void Actions_AllEngineActionTypesAreKnown()
     {
-        Assert.Equal(["attack", "chooseDefense", "endAttack", "endTurn", "fortify", "occupy", "placeArmies", "tradeCards", "voteResume"], GameJson.ActionTypes.ToArray());
+        Assert.Equal(["attack", "chooseDefense", "endAttack", "endTurn", "fortify", "occupy", "placeArmies", "resumeAttack", "tradeCards", "voteResume"], GameJson.ActionTypes.ToArray());
     }
 
     [Fact]

@@ -60,6 +60,12 @@ public static class GameStateCanonical
         var winner = state.Winner is { } w ? w.ToString(inv) : "-";
         sb.Append(inv, $"winner={winner}\n");
         sb.Append(inv, $"conquered={state.ConqueredThisTurn}\n");
+        if (state.FortifiedThisTurn)
+        {
+            // Nur nach einer Bewegung (GR-B-05), damit bestehende Golden-Werte gleich bleiben
+            sb.Append("fortified=True\n");
+        }
+
         foreach (var (id, t) in state.Territories)
         {
             sb.Append(inv, $"territory={id},{t.Owner},{t.Armies}\n");
