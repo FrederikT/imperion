@@ -145,5 +145,5 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | KL-04 | Missionskarten der jeweiligen Auflage | Die 15 Missionen der Legacy-Daten (R-22) | Daten sind maßgeblich (E-1); Texte vor Veröffentlichung neu formulieren (E-9) |
 | KL-05 | Startaufstellung teils durch Länderwahl reihum | Zufällige Verteilung (GR-G-03) | Legacy-Verhalten L-12, zügiger Start |
 | KL-06 | Ausgabenabhängig: feste Werte je Kombination (deutsche Ausgabe, auf die R-24 verweist) oder partieweit steigende Werte (internationale Classic-Ausgaben) | Steigend 4, 6, 8, 10, 12, 15, +5 (GR-K-02), fest als Option | Entscheidung des Projektinhabers (E-4) |
-| KL-07 | Missionsmodus ist in der deutschen Ausgabe Standard | Weltherrschaft ist Standard, Missionen folgen als Option (M2) | E-1 |
+| KL-07 | Missionsmodus ist in der deutschen Ausgabe Standard | seit E-42 gleich: Missionen sind Standard, Weltherrschaft wählbar | E-1, E-42 |
 | KL-08 | Ausgabenabhängig: Bewegung nur in ein Nachbarland (ältere Ausgaben) oder über verbundene eigene Länder (neuere Ausgaben); jeweils eine (Einschätzung, nicht gegen Originaltext geprüft) | Verbundene Kette eigener Länder (GR-B-01); beide Ausgaben und die Legacy-Hausregel (mehrfach) wählbar | E-3, E-29 |

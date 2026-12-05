@@ -10,8 +10,8 @@
 
 | Variante | Beschreibung | Meilenstein |
 |---|---|---|
-| **Weltherrschaft** (Standard, E-1) | Alle 42 Länder besitzen (GR-S-02) | M1 |
-| Missionen (Option) | Geheime Mission erfüllen (GR-S-03 … GR-S-10); Weltherrschaft gewinnt zusätzlich (E-11); Daten liegen strukturiert in `map.json` | M2 |
+| Weltherrschaft (Option; bis E-42 Standard) | Alle 42 Länder besitzen (GR-S-02) | M1 |
+| **Missionen** (Standard seit E-42) | Geheime Mission erfüllen (GR-S-03 … GR-S-10); Weltherrschaft gewinnt zusätzlich (E-11); Daten liegen strukturiert in `map.json` | M2 |
 
 ## Regeloptionen (`RuleSet`)
 
@@ -20,7 +20,7 @@ Eine Option ist ein Wert im `RuleSet`; hinter jeder Option steht in der Engine e
 
 | Option | Werte (implementiert / vorgesehen) | Standard | Entscheidung |
 |---|---|---|---|
-| `Victory` | `WorldDomination` / `Missions` (M2) | `WorldDomination` | E-1, E-11; im Setup wählbar (E-12) |
+| `Victory` | `WorldDomination` / `Missions` | `Missions` (Setup, Lobby, Server; Engine-`RuleSet` weiter `WorldDomination`) | E-1, E-11, E-42; im Setup wählbar (E-12) |
 | `Fortify` | `ConnectedOnce`, `AdjacentOnce` (eine Bewegung in ein Nachbarland), `Unlimited` (Legacy: beliebig viele Einzelschritte zu Nachbarländern, der Zug endet erst mit „Zug beenden“; Schritt 14.1) | `ConnectedOnce` | E-3; im Setup und in der Lobby wählbar |
 | `CardValues` | `Escalating` (4, 6, 8, 10, 12, 15, +5) / `Fixed` (M2) | `Escalating` | E-4, E-10; im Setup wählbar (E-12) |
 | `Jokers` | `None` / `Classic` (2 Joker, ersetzen jedes Symbol, M2) | `None` | E-4, E-14; im Setup wählbar (E-12) |
