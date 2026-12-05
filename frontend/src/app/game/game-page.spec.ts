@@ -78,17 +78,19 @@ describe('GamePage hotseat handover', () => {
     return { fixture, element, view };
   }
 
-  it('sets the antique page style only for the antike map and removes it on leaving (E-34)', async () => {
+  it('shows the style of the game map and returns to the setting on leaving (E-34, E-43)', async () => {
     const root = document.documentElement;
-    root.dataset['mapStyle'] = 'antike'; // Rest einer vorigen Partie
     const classic = await render(makeView());
+    TestBed.tick();
     expect(root.dataset['mapStyle']).toBeUndefined();
     classic.fixture.destroy();
     TestBed.resetTestingModule();
 
     const antike = await render(makeView(), new MapData({ ...mapJson, id: 'antike' }, colorsJson));
+    TestBed.tick();
     expect(root.dataset['mapStyle']).toBe('antike');
     antike.fixture.destroy();
+    TestBed.tick();
     expect(root.dataset['mapStyle']).toBeUndefined();
   });
 

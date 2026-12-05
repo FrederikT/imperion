@@ -1,4 +1,5 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { MapId } from './protocol';
 
 /** Animationen: wie im Betriebssystem eingestellt (`prefers-reduced-motion`) oder immer reduziert. */
 export type MotionSetting = 'system' | 'reduce';
@@ -14,6 +15,8 @@ export interface Settings {
   volume: number;
   motion: MotionSetting;
   theme: ThemeSetting;
+  /** Karte (E-43): Stil der Menüs und Vorauswahl für neue Partien. */
+  map: MapId;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -22,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.4,
   motion: 'system',
   theme: 'system',
+  map: 'classic',
 };
 
 const KEY = 'conquer.settings';
@@ -46,6 +50,7 @@ export function parseSettings(raw: string | null): Settings {
         : DEFAULT_SETTINGS.volume,
     motion: s.motion === 'reduce' ? 'reduce' : 'system',
     theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : 'system',
+    map: s.map === 'antike' ? 'antike' : 'classic',
   };
 }
 
@@ -66,6 +71,9 @@ export class SettingsService {
   );
 
   readonly settings = signal<Settings>(parseSettings(this.read()));
+
+  /** Karte, deren Stil gerade gilt, weil eine Seite sie zeigt (Partie, Setup, Lobby); sonst die Einstellung. */
+  readonly mapInView = signal<MapId | null>(null);
 
   /** Dunkles Design aktiv: eigene Einstellung oder, bei „wie im System“, die Systemeinstellung. */
   readonly dark = computed(() => {
@@ -90,6 +98,15 @@ export class SettingsService {
     effect(() => {
       // immer gesetzt: „light“ schaltet auch den CSS-Rückfall auf die Systemeinstellung ab
       this.document.documentElement.setAttribute('data-theme', this.dark() ? 'dark' : 'light');
+    });
+    effect(() => {
+      // Antike: eigener Stil für alle Seiten (E-34, E-43)
+      const root = this.document.documentElement;
+      if ((this.mapInView() ?? this.settings().map) === 'antike') {
+        root.dataset['mapStyle'] = 'antike';
+      } else {
+        delete root.dataset['mapStyle'];
+      }
     });
     effect(() => {
       const s = this.settings();

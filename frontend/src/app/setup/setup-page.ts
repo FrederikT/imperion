@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -13,6 +15,7 @@ import { MapData, MapDataService } from '../core/map-data';
 import { DicePicker } from '../shared/dice-picker';
 import { GameOptions, MAP_NAMES, MapId, SeatKind, SeatRequest } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
+import { SettingsService } from '../core/settings';
 import { APP_NAME } from '../core/app-name';
 import { onColor, playerColor } from '../core/theme';
 import { playerSymbol } from '../map/world-map';
@@ -84,9 +87,10 @@ export class SetupPage {
     { name: 'Spieler 2', kind: 'human', colorId: 2 },
     { name: 'Spieler 3', kind: 'human', colorId: 3 },
   ]);
-  /** Regeloptionen (E-12); Standard wie M1. */
+  private readonly settingsService = inject(SettingsService);
+  /** Regeloptionen (E-12); Karte vorbelegt aus den Einstellungen (E-43). */
   readonly options = signal<GameOptions>({
-    map: 'classic',
+    map: this.settingsService.settings().map,
     victory: 'missions',
     cardValues: 'escalating',
     jokers: 'none',
@@ -153,6 +157,14 @@ export class SetupPage {
   setOption<K extends keyof GameOptions>(key: K, value: GameOptions[K]): void {
     this.options.update((o) => ({ ...o, [key]: value }));
   }
+
+  // Stil folgt der gewählten Karte, solange das Setup offen ist (E-43)
+  private readonly showMapStyle = effect(() =>
+    this.settingsService.mapInView.set(this.options().map ?? null),
+  );
+  private readonly resetMapStyle = inject(DestroyRef).onDestroy(() =>
+    this.settingsService.mapInView.set(null),
+  );
 
   async start(): Promise<void> {
     if (this.busy()) {

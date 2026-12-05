@@ -2,6 +2,7 @@ import { DicePicker } from '../shared/dice-picker';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   effect,
@@ -16,6 +17,7 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GameOptions, MAP_NAMES, MapId } from '../core/protocol';
 import { onColor, playerColor } from '../core/theme';
 import { TokenStore } from '../core/token-store';
+import { SettingsService } from '../core/settings';
 import { playerSymbol } from '../map/world-map';
 import { ChatPanel } from '../chat/chat-panel';
 
@@ -39,6 +41,7 @@ export class LobbyPage implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly maps = inject(MapDataService);
+  private readonly settingsService = inject(SettingsService);
 
   readonly colorIds = [1, 2, 3, 4, 5, 6];
   readonly mapData = signal<MapData | null>(null);
@@ -65,6 +68,9 @@ export class LobbyPage implements OnInit {
   });
 
   constructor() {
+    // Stil folgt der Karte der Lobby (E-43); beim Verlassen gilt wieder die Einstellung
+    effect(() => this.settingsService.mapInView.set(this.lobby()?.options.map ?? null));
+    inject(DestroyRef).onDestroy(() => this.settingsService.mapInView.set(null));
     // Partie gestartet: Mitgliedstoken wird Sitzungstoken (ADR-0006), dann in die Partie wechseln
     effect(() => {
       const gameId = this.lobby()?.gameId;
