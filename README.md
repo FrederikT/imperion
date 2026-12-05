@@ -23,14 +23,13 @@ Neuauflage wurde beides bewusst ersetzt.
 - **Eigene Identität.** „Imperion“ passt zu dem, worum es geht: Reiche aufbauen und verteidigen. Der Name trägt
   auch die neue Antike-Karte, auf der wirklich Imperien gegeneinander antreten.
 - **Keine fremden Marken.** Spielregeln als solche sind frei, Namen und gezeichnete Spielbretter nicht unbedingt. Darum
-  enthält Imperion keine fremden Marken, Logos, Anleitungstexte oder Verweise darauf. Eine markenrechtliche Prüfung
-  des neuen Namens steht noch aus.
+  enthält Imperion keine fremden Marken, Logos, Anleitungstexte oder Verweise darauf.
 - **Echte Geografie statt abgezeichneter Umrisse.** Beide Karten entstehen per Skript aus den gemeinfreien Daten von
   [Natural Earth](https://www.naturalearthdata.com): Die Grenzen folgen echten Staats- und Provinzgrenzen
   (Miller-Projektion). Die Karte „Modern“ bleibt dem Original in Gebieten je Kontinent, Nachbarschaften und Seewegen
   treu, sieht aber wie eine echte Weltkarte aus.
 - **Eigene Texte.** Die Regelseite ist neu geschrieben, Missionstexte erzeugt das Spiel aus den Missionsdaten. Die
-  Kartendaten enthalten die alten Missionstexte noch als Referenz; sie werden vor einer Veröffentlichung entfernt.
+  alten Missionstexte und die alte Kartengeometrie sind aus dem Repository entfernt.
 
 ## Funktionen
 

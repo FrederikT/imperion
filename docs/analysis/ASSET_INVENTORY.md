@@ -82,9 +82,9 @@ Das Kenney UI Pack steht unter CC0 (gemeinfrei). Ob und welche der Button-Grafik
 |---|---|---|---|
 | `src/resources/stammdaten4.csv` | Kontinente, Karten, Länder inkl. SVG-Pfade, Missionen, Farben | `docs/analysis/data/classic-map.legacy.json` | Feld `_source.sha256` = `a925c8c0b47d…` (voller Hash in der JSON) |
 | `src/gui/MatchFX.java` (Z. 105–135, 217–260) | Label-Positionen, Seewege, Transformation | ebenfalls in der JSON (`legacyUnitLabelPosition`, `legacySeaRoutes`, `legacyRenderTransform`) | Erzeugt mit `tools/legacy-analysis/extract.py` |
-| — | Gegenprobe des Renderings | `docs/analysis/data/legacy-map-check.png` | Erzeugt mit `tools/legacy-analysis/render.js` |
+| — | Gegenprobe des Renderings | entfernt (E-39) | früher `tools/legacy-analysis/render.js` |
 
-**Herkunft der SVG-Ländergeometrie: ungeklärt.** In der Historie gibt es eine Illustrator-Datei `risiko_karte.ai` (§4). Das spricht dafür, dass die Pfade im Team aus einer Vorlage nachgezeichnet oder exportiert wurden. Welche Vorlage das war, ist nicht dokumentiert (Vermutung). Für den ersten spielbaren Stand im **privaten** Repo ist die Nutzung vertretbar. Die Ersteller erlauben die Nutzung (E-23); offen ist, ob die Vorlage Rechte von Hasbro berührt. Vor einer Veröffentlichung ist das zu klären oder die Karte neu zu zeichnen.
+**Herkunft der SVG-Ländergeometrie: ungeklärt.** Seit E-39 (05.12.2026) sind Umrisse, Seewege, Label-Koordinaten und Missionstexte aus der JSON entfernt, ebenso A-38 und H-01 aus `assets/legacy/source`. In der Historie gibt es eine Illustrator-Datei `risiko_karte.ai` (§4). Das spricht dafür, dass die Pfade im Team aus einer Vorlage nachgezeichnet oder exportiert wurden. Welche Vorlage das war, ist nicht dokumentiert (Vermutung). Für den ersten spielbaren Stand im **privaten** Repo ist die Nutzung vertretbar. Die Ersteller erlauben die Nutzung (E-23); offen ist, ob die Vorlage Rechte von Hasbro berührt. Vor einer Veröffentlichung ist das zu klären oder die Karte neu zu zeichnen.
 
 ## 3. Quellcode und Projektdateien
 

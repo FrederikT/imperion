@@ -576,12 +576,8 @@
       "usedInLegacy": "SqlReader",
       "origin": "Team; SVG-Geometrie, Herkunft unbekannt",
       "licenseStatus": "PRÜFEN (Geometrie)",
-      "included": true,
-      "path": "assets/legacy/source/stammdaten4.csv",
-      "sha256Prefix": "a925c8c0b47d8f17",
-      "sha256": "a925c8c0b47d8f17eb6fc476db38efb0570214138cad5df22bbfbb4fee88b939",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "alte Kartengeometrie und Missionstexte, entfernt (E-39); Logik steht in docs/analysis/data"
     },
     {
       "id": "A-39",
@@ -608,19 +604,6 @@
       "licenseStatus": "frei (Teamarbeit)",
       "included": false,
       "reason": "JavaFX-CSS ist Code (kein Legacy-Code, AGENTS.md §1.2); nur Referenz für UI_DESIGN.md"
-    },
-    {
-      "id": "H-01",
-      "legacyPath": "src/resources/risiko_karte.ai",
-      "legacyCommit": "8f84e8379e5cdbce277bfebf185e9e2906c47990",
-      "purpose": "Vektorquelle der Weltkarte (Illustrator)",
-      "origin": "Team; Herkunft der Kartengeometrie unbekannt",
-      "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/source/risiko_karte.ai",
-      "sha256": "cedb1ba6f04078afc87773fd67a17c3d63923465ef3c3c79286cc1f2dc529c46",
-      "conversion": "unverändert",
-      "publishable": false
     },
     {
       "id": "H-02",
@@ -803,6 +786,13 @@
       "sha256": "0d0c8f3754309171cb31c32b9fc41054fea81b224357f6875d3fb47eb69bc165",
       "conversion": "unverändert",
       "publishable": false
+    },
+    {
+      "id": "H-01",
+      "legacyPath": "src/resources/risiko_karte.ai",
+      "legacyCommit": "8f84e8379e5cdbce277bfebf185e9e2906c47990",
+      "reason": "alte Kartengeometrie, entfernt (E-39); die Karten entstehen aus Natural Earth",
+      "included": false
     },
     {
       "id": "H-X1",

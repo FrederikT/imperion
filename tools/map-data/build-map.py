@@ -2,8 +2,8 @@
 
 Quelle: docs/analysis/data/classic-map.legacy.json (Legacy-Commit 05d1969f) für Logik, Namen und Farben.
 Die Geometrie (Gebietsumrisse, Marken, Seewege) kommt aus tools/map-data/geometry/classic.json; die Datei erzeugt
-tools/map-data/generate-geometry.py aus Natural-Earth-Küsten. Die Legacy-Umrisse werden nur noch geprüft, nicht
-übernommen.
+tools/map-data/generate-geometry.py aus Natural-Earth-Küsten. Legacy-Umrisse und
+-Missionstexte sind entfernt (E-39).
 Nur Standardbibliothek. Idempotent: zweiter Lauf erzeugt byte-identische Dateien.
 
     python -I tools/map-data/build-map.py            # schreibt die Dateien
@@ -13,8 +13,6 @@ Nur Standardbibliothek. Idempotent: zweiter Lauf erzeugt byte-identische Dateien
 from __future__ import annotations
 
 import json
-import math
-import re
 import sys
 from pathlib import Path
 
@@ -74,205 +72,26 @@ TERRITORY_IDS = {
 
 COLOR_KEYS = {"gelb": "yellow", "rot": "red", "grün": "green", "blau": "blue", "schwarz": "black", "rosa": "pink"}
 
-# Missionsfarben im Legacy-Text -> Farb-ID aus playerColors
-MISSION_COLOR_WORDS = {"roten": 2, "gelben": 1, "blauen": 4, "rosafarbenen": 6, "schwarzen": 5, "grünen": 3}
+# Missionen (Inhalt wie im Original, eigene Struktur; die Legacy-Texte sind entfernt, E-39).
+# Farb-IDs wie playerColors: 1 gelb, 2 rot, 3 grün, 4 blau, 5 schwarz, 6 rosa.
+_EUROPE_PLUS = [("europe", "australia"), ("europe", "south-america"), ("europe", "africa")]
+_TWO = [("asia", "africa"), ("asia", "south-america"), ("north-america", "australia"), ("north-america", "africa")]
+_ELIMINATE_COLORS = [2, 1, 4, 6, 5, 3]
+MISSIONS = (
+    [{"type": "continents", "continents": list(c), "plusAnyContinent": True} for c in _EUROPE_PLUS]
+    + [{"type": "continents", "continents": list(c), "plusAnyContinent": False} for c in _TWO]
+    + [{"type": "territories", "count": 24, "minArmiesEach": 1},
+       {"type": "territories", "count": 18, "minArmiesEach": 2}]
+    + [{"type": "eliminateColor", "colorId": c, "fallback": {"type": "territories", "count": 24, "minArmiesEach": 1}}
+       for c in _ELIMINATE_COLORS]
+)
+MISSIONS = [{"id": i + 1, **m} for i, m in enumerate(MISSIONS)]
 
-CONTINENT_WORDS = {
-    "Nordamerika": "north-america", "Südamerika": "south-america", "Europa": "europe",
-    "Afrika": "africa", "Asien": "asia", "Australien": "australia",
-}
+# Kartenausschnitt aus den früheren Legacy-Umrissen, eingefroren (E-39); die Natural-Earth-Geometrie ist darauf
+# abgestimmt (generate-geometry.py). Canvas = translate + scale * Pfadkoordinate.
+PATH_BOUNDS = [0.04, 0.0, 1312.98, 863.91]
+MAP_TRANSLATE = [369.61, 151.19]
 
-
-# ---------------------------------------------------------------- SVG-Geometrie
-
-_TOKEN = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
-_ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
-
-
-def path_points(d: str, steps: int = 24) -> list[list[tuple[float, float]]]:
-    """Zerlegt einen SVG-Pfad in Polygone (je Teilpfad) mit abgetasteten Kurven und Bögen."""
-    raw = _TOKEN.findall(d)
-    tokens: list[str] = []
-    # Flags in Bögen können ohne Trenner geschrieben sein ("a1,1,0,011,1" -> 0,0,1,1). Wir expandieren
-    # sie, indem wir bei A/a die Ziffernfolgen an den Flag-Positionen einzeln aufspalten.
-    j = 0
-    cmd = None
-    argpos = 0
-    while j < len(raw):
-        t = raw[j]
-        if t.isalpha():
-            cmd = t
-            argpos = 0
-            tokens.append(t)
-            j += 1
-            continue
-        if cmd in ("A", "a") and argpos % 7 in (3, 4) and len(t) > 1 and t.isdigit():
-            tokens.append(t[0])
-            raw[j] = t[1:]
-            argpos += 1
-            continue
-        tokens.append(t)
-        argpos += 1
-        j += 1
-
-    polys: list[list[tuple[float, float]]] = []
-    cur: list[tuple[float, float]] = []
-    x = y = sx = sy = 0.0
-    last_ctrl: tuple[float, float] | None = None
-    last_cmd = ""
-    i = 0
-    cmd = ""
-    while i < len(tokens):
-        if tokens[i].isalpha():
-            cmd = tokens[i]
-            i += 1
-            if cmd in "Zz":
-                if cur:
-                    polys.append(cur)
-                cur = []
-                x, y = sx, sy
-                last_cmd = "Z"
-                continue
-        up = cmd.upper()
-        rel = cmd.islower()
-        n = _ARGS[up]
-        a = [float(v) for v in tokens[i:i + n]]
-        if len(a) < n:
-            raise ValueError(f"Unvollständige Argumente für {cmd} in Pfad")
-        i += n
-        ox, oy = (x, y) if rel else (0.0, 0.0)
-        if up == "M":
-            if cur:
-                polys.append(cur)
-            x, y = a[0] + ox, a[1] + oy
-            sx, sy = x, y
-            cur = [(x, y)]
-            cmd = "l" if rel else "L"  # Folgepaare nach M sind implizite Linien
-            last_ctrl = None
-        elif up == "L":
-            x, y = a[0] + ox, a[1] + oy
-            cur.append((x, y))
-            last_ctrl = None
-        elif up == "H":
-            x = a[0] + (x if rel else 0.0)
-            cur.append((x, y))
-            last_ctrl = None
-        elif up == "V":
-            y = a[0] + (y if rel else 0.0)
-            cur.append((x, y))
-            last_ctrl = None
-        elif up in ("C", "S"):
-            if up == "C":
-                c1 = (a[0] + ox, a[1] + oy)
-                c2 = (a[2] + ox, a[3] + oy)
-                end = (a[4] + ox, a[5] + oy)
-            else:
-                c1 = (2 * x - last_ctrl[0], 2 * y - last_ctrl[1]) if last_cmd in "CS" and last_ctrl else (x, y)
-                c2 = (a[0] + ox, a[1] + oy)
-                end = (a[2] + ox, a[3] + oy)
-            p0 = (x, y)
-            for k in range(1, steps + 1):
-                t = k / steps
-                mt = 1 - t
-                cur.append((
-                    mt ** 3 * p0[0] + 3 * mt * mt * t * c1[0] + 3 * mt * t * t * c2[0] + t ** 3 * end[0],
-                    mt ** 3 * p0[1] + 3 * mt * mt * t * c1[1] + 3 * mt * t * t * c2[1] + t ** 3 * end[1],
-                ))
-            last_ctrl = c2
-            x, y = end
-        elif up in ("Q", "T"):
-            if up == "Q":
-                c = (a[0] + ox, a[1] + oy)
-                end = (a[2] + ox, a[3] + oy)
-            else:
-                c = (2 * x - last_ctrl[0], 2 * y - last_ctrl[1]) if last_cmd in "QT" and last_ctrl else (x, y)
-                end = (a[0] + ox, a[1] + oy)
-            p0 = (x, y)
-            for k in range(1, steps + 1):
-                t = k / steps
-                mt = 1 - t
-                cur.append((mt * mt * p0[0] + 2 * mt * t * c[0] + t * t * end[0],
-                            mt * mt * p0[1] + 2 * mt * t * c[1] + t * t * end[1]))
-            last_ctrl = c
-            x, y = end
-        elif up == "A":
-            end = (a[5] + ox, a[6] + oy)
-            cur.extend(_arc(x, y, a[0], a[1], a[2], int(a[3]), int(a[4]), end[0], end[1], steps))
-            x, y = end
-            last_ctrl = None
-        last_cmd = up
-    if cur:
-        polys.append(cur)
-    return polys
-
-
-def _arc(x1, y1, rx, ry, phi_deg, large, sweep, x2, y2, steps):
-    """Endpunkt- in Mittelpunktparametrisierung umrechnen (SVG 1.1, Anhang F.6.5) und abtasten."""
-    if rx == 0 or ry == 0 or (x1 == x2 and y1 == y2):
-        return [(x2, y2)]
-    rx, ry = abs(rx), abs(ry)
-    phi = math.radians(phi_deg % 360)
-    cp, sp = math.cos(phi), math.sin(phi)
-    dx, dy = (x1 - x2) / 2, (y1 - y2) / 2
-    x1p = cp * dx + sp * dy
-    y1p = -sp * dx + cp * dy
-    lam = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry)
-    if lam > 1:
-        s = math.sqrt(lam)
-        rx, ry = rx * s, ry * s
-    num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p
-    den = rx * rx * y1p * y1p + ry * ry * x1p * x1p
-    coef = math.sqrt(max(0.0, num / den)) if den else 0.0
-    if large == sweep:
-        coef = -coef
-    cxp = coef * rx * y1p / ry
-    cyp = -coef * ry * x1p / rx
-    cx = cp * cxp - sp * cyp + (x1 + x2) / 2
-    cy = sp * cxp + cp * cyp + (y1 + y2) / 2
-
-    def ang(ux, uy, vx, vy):
-        a = math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
-        return a
-
-    t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry)
-    dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry)
-    if not sweep and dt > 0:
-        dt -= 2 * math.pi
-    elif sweep and dt < 0:
-        dt += 2 * math.pi
-    pts = []
-    for k in range(1, steps + 1):
-        t = t1 + dt * k / steps
-        ex, ey = rx * math.cos(t), ry * math.sin(t)
-        pts.append((cp * ex - sp * ey + cx, sp * ex + cp * ey + cy))
-    pts[-1] = (x2, y2)
-    return pts
-
-
-def build_missions(missions, continent_slugs):
-    out = []
-    for m in missions:
-        text = m["legacyText"]
-        color = next((cid for word, cid in MISSION_COLOR_WORDS.items() if f"den {word} Armeen" in text), None)
-        if color is not None:
-            fallback = int(re.search(r"Befreien Sie (\d+) Länder ihrer Wahl\.$", text).group(1))
-            out.append({"id": m["id"], "type": "eliminateColor", "colorId": color,
-                        "fallback": {"type": "territories", "count": fallback, "minArmiesEach": 1}})
-            continue
-        count = re.match(r"Befreien Sie (\d+) Länder Ihrer Wahl", text)
-        if count:
-            min_armies = re.search(r"mind\. (\d+) Armeen", text)
-            out.append({"id": m["id"], "type": "territories", "count": int(count.group(1)),
-                        "minArmiesEach": int(min_armies.group(1)) if min_armies else 1})
-            continue
-        found = sorted(((text.index(w), slug) for w, slug in CONTINENT_WORDS.items() if w in text))
-        if not found:
-            raise ValueError(f"Mission {m['id']} nicht erkannt: {text}")
-        conts = [slug for _, slug in found]
-        assert all(c in continent_slugs for c in conts)
-        out.append({"id": m["id"], "type": "continents", "continents": conts,
-                    "plusAnyContinent": "3. Kontinent Ihrer Wahl" in text})
-    return out
 
 
 def build(src: dict) -> tuple[dict, dict]:
@@ -293,16 +112,9 @@ def build(src: dict) -> tuple[dict, dict]:
                    for a in src["legacyAsymmetricNeighbors"]]
     edges = sorted([list(p) for p in pairs])
 
-    # Geometrie: Transformation wie JavaFX (Gruppe um Mittelpunkt skaliert, Layout-Bounds nach relocate)
-    polys = {c["id"]: path_points(c["svgPath"]) for c in countries}
-    xs = [p[0] for ps in polys.values() for poly in ps for p in poly]
-    ys = [p[1] for ps in polys.values() for poly in ps for p in poly]
-    bb = (min(xs), min(ys), max(xs), max(ys))
     tr = src["legacyRenderTransform"]
     s = tr["mapGroupScale"]
     rx, ry = tr["mapGroupRelocate"]
-    cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
-    tx, ty = rx + cx - bb[0] - s * cx, ry + cy - bb[1] - s * cy
     off = tr["seaRouteOffset"]
 
     continents = [{"id": CONTINENT_IDS[k["id"]], "legacyId": k["id"], "bonus": k["bonus"]}
@@ -337,7 +149,7 @@ def build(src: dict) -> tuple[dict, dict]:
             "continents": continents,
             "territories": territories,
             "edges": edges,
-            "missions": build_missions(src["missions"], {k["id"] for k in continents}),
+            "missions": MISSIONS,
         },
         "geometry": {
             "legacyRenderTransform": {
@@ -349,8 +161,8 @@ def build(src: dict) -> tuple[dict, dict]:
             },
             "derivedMapGroupTransform": {
                 "note": "Abgeleitet: Canvas = translate + scale * Pfadkoordinate",
-                "pathBounds": [round(v, 2) for v in bb],
-                "translate": [round(tx, 2), round(ty, 2)],
+                "pathBounds": PATH_BOUNDS,
+                "translate": MAP_TRANSLATE,
                 "scale": s,
             },
             "labelsOutsideTerritory": geo["labelsOutsideTerritory"],
@@ -361,7 +173,6 @@ def build(src: dict) -> tuple[dict, dict]:
             "de": {
                 "continents": {CONTINENT_IDS[k["id"]]: k["legacyName"] for k in src["continents"]},
                 "territories": {TERRITORY_IDS[c["id"]]: c["legacyName"] for c in countries},
-                "missions": {str(m["id"]): m["legacyText"] for m in src["missions"]},
             }
         },
     }
@@ -419,7 +230,6 @@ def build_antike(classic: dict) -> dict:
             "de": {
                 "continents": de["continents"],
                 "territories": {tid: name for tid, _, name in ANTIKE_TERRITORIES},
-                "missions": de["missions"],
             }
         },
     }
