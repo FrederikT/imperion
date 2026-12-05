@@ -16,7 +16,15 @@ export interface MapJson {
       unitLabelSize: [number, number];
       seaRouteOffset: number;
     };
-    territories: Record<string, { svgPath: string; labelPosition: [number, number] }>;
+    territories: Record<
+      string,
+      {
+        svgPath: string;
+        labelPosition: [number, number];
+        /** Ort im Land, falls die Marke wegen Platzmangel daneben steht (Hinweislinie). */
+        labelAnchor?: [number, number];
+      }
+    >;
     seaRoutes: { from: string; to: string; points: [[number, number], [number, number]] }[];
   };
   i18n: { de: { continents: Record<string, string>; territories: Record<string, string> } };

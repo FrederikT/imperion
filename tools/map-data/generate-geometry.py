@@ -31,6 +31,21 @@ LON0, LAT_MAX, LAT_MIN = -169.0, 84.0, -56.0
 BADGE = 40  # Kantenlänge der Einheiten-Marke im Canvas
 # Marken, die eine kleine Insel ganz verdecken, ins Meer daneben schieben (Canvas-Einheiten, dx/dy)
 LABEL_SHIFT = {"iceland": (0, -36)}
+# Marken dürfen sich nicht verdecken (Feedback 05.12.2026, Antike-Mittelmeer): Mittelpunkte mindestens MIN_GAP
+# auseinander; weiter als ANCHOR_AFTER verschobene Marken bekommen eine Hinweislinie zum Land (labelAnchor).
+MIN_GAP = 50
+# Dichte Gebiete: Marke fest ins Meer oder in ein größeres Stück des Landes setzen (Mittelpunkt im Canvas), Hinweislinie
+# zum Land. Gilt vor dem Auseinanderschieben.
+LABEL_AT: dict[str, dict[str, tuple[int, int]]] = {
+    "classic": {},
+    "antike": {
+        "britannia": (872, 392), "gallia": (874, 445), "hispania": (915, 478), "mauretania": (918, 545),
+        "roma": (960, 505), "byzantion": (1005, 482), "aegyptus": (1005, 545), "assyrien": (1055, 460),
+        "sumer": (1090, 512),
+    },
+}
+MAX_PUSH = 70
+ANCHOR_AFTER = 12
 SEA_OFFSET = 20  # Frontend verschiebt Seewege um diesen Wert (legacyRenderTransform.seaRouteOffset)
 
 # Zuordnung je Karte: Gebiet -> Codes. Ein Code ist ISO 3166-2 (Provinz, z. B. "RU-SA") oder ISO-Alpha-3 des Staats
@@ -522,6 +537,40 @@ def closest(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray, float
     return best[0], best[1], math.sqrt(best[2])
 
 
+def spread_labels(territories: dict, fixed: dict[str, tuple[int, int]]) -> None:
+    """Setzt feste Marken, schiebt zu nahe Marken deterministisch auseinander (höchstens MAX_PUSH vom Start) und merkt
+    den Ursprung im Land als labelAnchor."""
+    half = BADGE / 2
+    home = {t: (v["labelPosition"][0] + half, v["labelPosition"][1] + half) for t, v in territories.items()}
+    start = {t: fixed.get(t, p) for t, p in home.items()}
+    pos = dict(start)
+    ids = sorted(pos)
+    for _ in range(300):
+        moved = False
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                (ax, ay), (bx, by) = pos[a], pos[b]
+                d = math.hypot(bx - ax, by - ay)
+                if d >= MIN_GAP:
+                    continue
+                ux, uy = ((bx - ax) / d, (by - ay) / d) if d else (1.0, 0.0)
+                push = (MIN_GAP - d) / 2 + 0.5
+                pos[a], pos[b] = (ax - ux * push, ay - uy * push), (bx + ux * push, by + uy * push)
+                moved = True
+        for t in ids:  # nicht beliebig weit vom Land weg
+            (hx, hy), (x, y) = start[t], pos[t]
+            d = math.hypot(x - hx, y - hy)
+            if d > MAX_PUSH:
+                pos[t] = (hx + (x - hx) * MAX_PUSH / d, hy + (y - hy) * MAX_PUSH / d)
+        if not moved:
+            break
+    for t in ids:
+        (hx, hy), (x, y) = home[t], pos[t]
+        territories[t]["labelPosition"] = [round(x - half), round(y - half)]
+        if math.hypot(x - hx, y - hy) > ANCHOR_AFTER:
+            territories[t]["labelAnchor"] = [round(hx), round(hy)]
+
+
 def main(argv: list[str]) -> int:
     src, map_id = Path(argv[1]), argv[2]
     raw = src.read_bytes()
@@ -557,6 +606,7 @@ def main(argv: list[str]) -> int:
                                               round(cy - BADGE / 2 + LABEL_SHIFT.get(tid, (0, 0))[1])]}
         if radius / RES * SCALE < BADGE / 2:
             outside.append(tid)
+    spread_labels(territories, LABEL_AT[map_id])
     routes = []
     for a, b in sea:
         pa, pb, dist = across(label, ids.index(a), ids.index(b), centers[a], centers[b])

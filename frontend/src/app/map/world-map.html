@@ -216,6 +216,13 @@
     }
   </g>
 
+  <g class="leaders" aria-hidden="true">
+    @for (l of leaders(); track l.id) {
+      <line [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" />
+      <circle [attr.cx]="l.x1" [attr.cy]="l.y1" r="3" />
+    }
+  </g>
+
   <g class="badges" aria-hidden="true">
     @for (t of models(); track t.id) {
       <g

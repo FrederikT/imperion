@@ -118,6 +118,19 @@
   font-weight: 400; /* Unziale nur in 400 geladen, kein Pseudo-Fett */
 }
 
+.leaders {
+  pointer-events: none;
+
+  line {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+
+  circle {
+    fill: var(--ink);
+  }
+}
+
 .sea-route {
   stroke: var(--ink);
   stroke-width: 2;
