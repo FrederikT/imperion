@@ -37,42 +37,13 @@ public static class MissionRules
         return !(playerCount == 2 && mission is TerritoriesMission { MinArmiesEach: > 1 });
     }
 
-    /// <summary>
-    /// GR-S-05: Wird ein Spieler von einem anderen als dem Missionsinhaber eliminiert, gilt für alle, deren Mission
-    /// diese Farbe war, ab sofort der Ersatzauftrag. Liefert die privaten Änderungsereignisse.
-    /// </summary>
-    internal static (GameState State, ImmutableArray<GameEvent> Events) OnEliminated(MapDefinition map, GameState state, int eliminated, int eliminatedBy)
-    {
-        if (state.Missions.IsDefaultOrEmpty)
-        {
-            return (state, []);
-        }
-
-        var color = state.Players[eliminated].ColorId;
-        var missions = state.Missions;
-        var events = ImmutableArray.CreateBuilder<GameEvent>();
-        for (var seat = 0; seat < missions.Length; seat++)
-        {
-            var assignment = missions[seat];
-            // Ausgeschiedene Inhaber (auch der gerade Eliminierte) brauchen keinen Ersatzauftrag mehr
-            if (seat != eliminatedBy && !state.Players[seat].Eliminated && !assignment.Fallback
-                && Find(map, assignment.MissionId) is EliminateColorMission e && e.ColorId == color)
-            {
-                missions = missions.SetItem(seat, assignment with { Fallback = true });
-                events.Add(new MissionChanged(seat, assignment.MissionId, Fallback: true));
-            }
-        }
-
-        return (state with { Missions = missions }, events.ToImmutable());
-    }
-
     /// <summary>Ob die Mission des Spielers erfüllt ist (GR-S-04 … GR-S-06).</summary>
     public static bool IsFulfilled(MapDefinition map, GameState state, int player)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
-        // GR-S-12: Wer aufgegeben hat, kann seine Mission nicht mehr erfüllen.
-        if (state.Missions.IsDefaultOrEmpty || state.Players[player].Eliminated || state.Players[player].Resigned)
+        // GR-S-12: Wer aufgegeben hat, kann seine Mission nicht mehr erfüllen. Der neutrale Sitz (GR-G-07) hat keine.
+        if (state.Missions.IsDefaultOrEmpty || player >= state.Missions.Length || state.Players[player].Eliminated || state.Players[player].Resigned)
         {
             return false;
         }
@@ -83,10 +54,7 @@ public static class MissionRules
             ContinentsMission c => OwnsContinents(map, state, player, c),
             TerritoriesMission t => HoldsTerritories(state, player, t),
             EliminateColorMission e when assignment.Fallback => HoldsTerritories(state, player, e.Fallback),
-            // Ohne Ersatzauftrag ist die Zielfarbe im Spiel und noch nicht von einem anderen eliminiert worden
-            // (OnEliminated); ist sie ausgeschieden, hat der Missionsinhaber sie selbst eliminiert.
-            // Invariante: Jede Eliminierung muss über OnEliminated laufen (heute nur AttackRules); ein künftiger Weg
-            // (z. B. Sitz verlassen) muss das ebenfalls tun, sonst gilt die Mission hier fälschlich als erfüllt. Eine Aufgabe
+            // GR-S-05 (E-45): erfüllt, sobald die Zielfarbe ausgeschieden ist, egal wer sie eliminiert hat. Eine Aufgabe
             // (GR-S-12) ist keine Eliminierung; der Sitz scheidet erst mit seinem letzten Land aus.
             EliminateColorMission e => state.Players.Any(p => p.ColorId == e.ColorId && p.Eliminated),
             var other => throw new InvalidOperationException($"Unbekannte Mission {other.GetType().Name}."),
@@ -103,7 +71,7 @@ public static class MissionRules
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
         // GR-S-12: Ausgeschiedene und Aufgebende können die Mission nicht mehr erfüllen (wie IsFulfilled)
-        if (state.Missions.IsDefaultOrEmpty || state.Players[player].Eliminated || state.Players[player].Resigned)
+        if (state.Missions.IsDefaultOrEmpty || player >= state.Missions.Length || state.Players[player].Eliminated || state.Players[player].Resigned)
         {
             return [];
         }
@@ -143,7 +111,8 @@ public static class MissionRules
     /// <summary>
     /// GR-S-08: Sieger nach einer angenommenen Aktion oder <c>null</c>. Die Weltherrschaft (GR-S-02) gewinnt zusätzlich
     /// (E-11). Missionen zählen erst ab Zug 1: geprüft wird die Mission des Handelnden, wenn er in einem Zug gehandelt hat
-    /// (<paramref name="actor"/>; <c>null</c> für eine Aktion der Setzrunde), danach die des aktiven Spielers (Zugbeginn).
+    /// (<paramref name="actor"/>; <c>null</c> für eine Aktion der Setzrunde), danach die des aktiven Spielers (Zugbeginn),
+    /// danach die übrigen Sitze in Sitzreihenfolge (fremde Eliminierung, E-45).
     /// Der letzte Setzer der Setzrunde gewinnt damit nie vor dem ersten Zug (Review #27).
     /// </summary>
     internal static int? WinnerAfterAction(MapDefinition map, GameState state, int? actor)
@@ -163,7 +132,15 @@ public static class MissionRules
             return a;
         }
 
-        return IsFulfilled(map, state, state.CurrentPlayer) ? state.CurrentPlayer : null;
+        if (IsFulfilled(map, state, state.CurrentPlayer))
+        {
+            return state.CurrentPlayer;
+        }
+
+        // GR-S-05 (E-45): Eliminiert ein anderer die Zielfarbe, gewinnt der Missionsinhaber sofort, auch außerhalb seines Zugs.
+        // Nur „Farbe vernichten“ kann durch fremde Aktionen erfüllt werden; Länder und Kontinente nicht.
+        var others = Enumerable.Range(0, state.Players.Length).Where(p => p != actor && p != state.CurrentPlayer);
+        return others.Cast<int?>().FirstOrDefault(p => IsFulfilled(map, state, p!.Value));
     }
 
     /// <summary>Beendet die Partie mit Sieger (Nachprüfung nach einer Aktion, GR-S-08) und deckt die Missionen auf.</summary>

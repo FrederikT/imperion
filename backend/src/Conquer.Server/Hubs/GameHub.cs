@@ -88,6 +88,7 @@ public sealed record GameOptionsDto(
     JokerRule Jokers = JokerRule.None,
     TwoPlayerRule TwoPlayer = TwoPlayerRule.NoNeutral,
     FortifyRule Fortify = FortifyRule.ConnectedOnce,
+    int InitialPlacementPerTurn = 1,
     string Map = "classic")
 {
     public RuleSet ToRuleSet() => RuleSet.Classic with
@@ -97,6 +98,7 @@ public sealed record GameOptionsDto(
         Jokers = Jokers,
         TwoPlayer = TwoPlayer,
         Fortify = Fortify,
+        InitialPlacementPerTurn = InitialPlacementPerTurn, // E-46
     };
 }
 

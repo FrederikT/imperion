@@ -60,17 +60,27 @@ export const PHASE_LABELS: Record<GamePhase, string> = {
 /**
  * Hotseat-Übergabe (UI_DESIGN §3, MULTIPLAYER §5): nach der Startaufstellung, wenn ein menschlicher Sitz dieses Geräts
  * an den Zug kommt und an diesem Gerät mehrere Menschen spielen. Wird bei jedem Wechsel des aktiven Sitzes und beim
- * ersten Laden geprüft, damit nach einem Neuladen keine fremde Hand sichtbar wird.
+ * ersten Laden geprüft, damit nach einem Neuladen keine fremde Hand sichtbar wird. In der Startaufstellung nur einmal je
+ * Sitz und nur mit Missionen (`missionSeen`): Die Mission wird vor dem Setzen ausgeteilt (Anleitung 2016, E-45).
  */
-export function needsHandover(view: PlayerView, seats: readonly number[]): boolean {
-  if (view.turn === 0 || view.phase === 'gameOver' || !seats.includes(view.currentPlayer)) {
+export function needsHandover(
+  view: PlayerView,
+  seats: readonly number[],
+  missionSeen: ReadonlySet<number> = new Set(),
+): boolean {
+  if (view.phase === 'gameOver' || !seats.includes(view.currentPlayer)) {
     return false;
   }
-  const humans = view.players.filter(
-    (p) => p.kind === 'human' && !p.eliminated && seats.includes(p.id),
-  );
-  return humans.length > 1 && humans.some((p) => p.id === view.currentPlayer);
+  if (view.turn === 0 && (!view.mission || missionSeen.has(view.currentPlayer))) {
+    return false;
+  }
+  const current = view.players.find((p) => p.id === view.currentPlayer);
+  return humansHere(view, seats) > 1 && current?.kind === 'human' && !current.eliminated;
 }
+
+/** Menschliche, nicht ausgeschiedene Sitze an diesem Gerät. */
+const humansHere = (view: PlayerView, seats: readonly number[]) =>
+  view.players.filter((p) => p.kind === 'human' && !p.eliminated && seats.includes(p.id)).length;
 
 /** Deutsche Texte für abgelehnte Aktionen; unbekannte Codes werden roh angezeigt. */
 export const ERROR_TEXTS: Record<string, string> = {
@@ -83,6 +93,7 @@ export const ERROR_TEXTS: Record<string, string> = {
   'action.tooFewArmies': 'Zu wenige Einheiten.',
   'action.invalidDice': 'Ungültige Würfelzahl.',
   'action.notConnected': 'Die Länder sind nicht über eigene Länder verbunden.',
+  'action.alreadyMoved': 'Nach einer Bewegung geht es nicht zurück zum Angriff.',
   'action.invalidSet': 'Diese Karten bilden keinen gültigen Satz.',
   'action.tradeRequired': 'Du musst zuerst Karten tauschen.',
   'action.sameTerritory': 'Quelle und Ziel sind dasselbe Land.',
@@ -704,16 +715,26 @@ export class GamePage implements OnInit, OnDestroy {
 
   /**
    * Eigene Mission (GR-S-09). Im Hotseat erst nach der Übergabe sichtbar: Die Vorlage zeigt sie nur, solange kein
-   * Übergabedialog offen ist, und die Sicht enthält nur die Mission des aktiven Sitzes. In der Startaufstellung (Zug 0)
-   * wechselt der Sitz bei jeder Setzaktion ohne Übergabe; dort bleibt die Mission verdeckt (sie zählt erst ab Zug 1).
+   * Übergabedialog offen ist, und die Sicht enthält nur die Mission des aktiven Sitzes. Schon in der Startaufstellung
+   * sichtbar (E-45); spielen mehrere Menschen an diesem Gerät, dort nur im Setzschritt direkt nach der Übergabe.
    */
   readonly ownMission = computed(() => {
     const v = this.view();
     const data = this.mapData();
-    return v?.mission && data && v.turn >= 1 && v.phase !== 'gameOver'
-      ? missionText(data, v.mission)
-      : null;
+    if (!v?.mission || !data || v.phase === 'gameOver') {
+      return null;
+    }
+    const hidden =
+      v.turn === 0 &&
+      humansHere(v, this.client.seats()) > 1 &&
+      this.setupReveal() !== v.currentPlayer;
+    return hidden ? null : missionText(data, v.mission);
   });
+
+  /** Sitze, die ihre Mission in der Startaufstellung an diesem Gerät gesehen haben (je einmal, E-45). */
+  private readonly missionSeen = new Set<number>();
+  /** Sitz, dessen Mission im laufenden Setzschritt nach der Übergabe gezeigt wird. */
+  private readonly setupReveal = signal<number | null>(null);
 
   /** GR-S-10: alle Missionen bei Spielende. */
   readonly revealedMissions = computed(() => {
@@ -778,7 +799,8 @@ export class GamePage implements OnInit, OnDestroy {
       // Bei Spielende gibt es nichts mehr zu verdecken
       this.handoverTo.set(null);
     } else if (turnKey !== this.lastTurnKey) {
-      if (needsHandover(v, this.client.seats())) {
+      this.setupReveal.set(null);
+      if (needsHandover(v, this.client.seats(), this.missionSeen)) {
         this.handoverTo.set(v.players.find((p) => p.id === v.currentPlayer)?.name ?? null);
       }
       this.lastTurnKey = turnKey;
@@ -825,6 +847,11 @@ export class GamePage implements OnInit, OnDestroy {
   /** Übergabe bestätigen; danach Fokus auf die Aktionen statt auf <body>. */
   confirmHandover(): void {
     this.handoverTo.set(null);
+    const v = this.view();
+    if (v?.turn === 0) {
+      this.missionSeen.add(v.currentPlayer);
+      this.setupReveal.set(v.currentPlayer);
+    }
     this.client.error.set(null); // Meldung des vorigen Spielers nicht weiterzeigen
     // Ist ein Kampf offen (Nachrücken nach dem Neuladen), geht der Fokus in den Dialog statt ins gesperrte Aktionsfeld
     setTimeout(() =>

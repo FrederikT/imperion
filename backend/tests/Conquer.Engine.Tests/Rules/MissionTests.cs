@@ -245,10 +245,10 @@ public sealed class MissionTests
     }
 
     [Fact]
-    public void GR_S05_TargetEliminatedByAnotherSwitchesToFallback()
+    public void GR_S05_TargetEliminatedByAnotherWinsForTheMissionHolderAtOnce()
     {
-        // Spieler 2 hat Mission 10 (rot = Spieler 1); Spieler 0 eliminiert Rot. Spieler 2 besitzt nur Australien (4 Länder),
-        // Spieler 0 den Rest; Mission 6 (Nordamerika + Australien) von Spieler 0 ist damit nicht erfüllt.
+        // E-45 (Anleitung 2016): Spieler 2 hat Mission 10 (rot = Spieler 1); Spieler 0 eliminiert Rot im eigenen Zug.
+        // Spieler 2 gewinnt sofort. Mission 6 (Nordamerika + Australien) von Spieler 0 ist nicht erfüllt.
         var state = InFirstTurn(M(6), M(1), M(10)) with { Phase = GamePhase.Attack, PlacementQuota = 0 };
         state = state with { Players = [.. state.Players.Select(p => p with { ArmiesToPlace = 0 })] };
         state = WithOwner(state, 0, state.Territories.Keys);
@@ -257,11 +257,11 @@ public sealed class MissionTests
 
         var outcome = ApplyWithDice(state, 0, new Attack("kamchatka", "alaska", 3), 6, 6, 6, 1);
 
-        Assert.NotEqual(GamePhase.GameOver, outcome.State.Phase);
-        Assert.Equal(M(10, fallback: true), outcome.State.Missions[2]);
-        var changed = Assert.Single(outcome.Events.OfType<MissionChanged>());
-        Assert.Equal(2, changed.Recipient);
-        Assert.False(MissionRules.IsFulfilled(Map, outcome.State, 2)); // Ersatzauftrag: 24 Länder, nicht die Eliminierung
+        Assert.Equal(GamePhase.GameOver, outcome.State.Phase);
+        Assert.Equal(2, outcome.State.Winner);
+        Assert.Equal(M(10), outcome.State.Missions[2]);
+        Assert.Empty(outcome.Events.OfType<MissionChanged>());
+        Assert.Single(outcome.Events.OfType<GameWon>());
     }
 
     [Fact]

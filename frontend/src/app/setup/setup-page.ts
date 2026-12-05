@@ -14,7 +14,14 @@ import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { DicePicker } from '../shared/dice-picker';
 import { MAP_PATTERNS, defaultPatternName } from '../map/world-map';
-import { GameOptions, MAP_NAMES, MapId, SeatKind, SeatRequest } from '../core/protocol';
+import {
+  GameOptions,
+  MAP_NAMES,
+  MapId,
+  PLACEMENT_STEPS,
+  SeatKind,
+  SeatRequest,
+} from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { SettingsService } from '../core/settings';
 import { APP_NAME } from '../core/app-name';
@@ -137,6 +144,8 @@ export class SetupPage {
   }
 
   readonly colorIds = [1, 2, 3, 4, 5, 6];
+  /** E-46: Schrittgrößen der Startaufstellung. */
+  readonly placementSteps = PLACEMENT_STEPS;
   /** Wählbare Karten (ADR-0009). */
   readonly mapChoices = Object.entries(MAP_NAMES) as [MapId, string][];
 

@@ -62,6 +62,9 @@ public sealed record PlayerView
 
     public required bool ConqueredThisTurn { get; init; }
 
+    /// <summary>GR-B-05: in diesem Zug schon bewegt (dann kein „Zurück zum Angriff“).</summary>
+    public bool FortifiedThisTurn { get; init; }
+
     public required int? Winner { get; init; }
 
     public required int DrawPileCount { get; init; }
@@ -131,6 +134,7 @@ public static class ViewFactory
             PendingAttack = state.PendingAttack,
             Pause = state.Pause,
             ConqueredThisTurn = state.ConqueredThisTurn,
+            FortifiedThisTurn = state.FortifiedThisTurn,
             Winner = state.Winner,
             DrawPileCount = state.DrawPile.Length,
             DiscardPileCount = state.DiscardPile.Length,

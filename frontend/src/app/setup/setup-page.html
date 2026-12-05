@@ -117,10 +117,10 @@
           (change)="setOption('cardValues', $any($event.target).value)"
         >
           <option value="escalating" [selected]="options().cardValues === 'escalating'">
-            Steigend (4, 6, 8, 10, 12, 15, dann +5)
+            Steigend: 4, 6, 8, 10, 12, 15, dann +5 (aktuelle Ausgabe)
           </option>
           <option value="fixed" [selected]="options().cardValues === 'fixed'">
-            Fest (4, 6, 8 oder 10 je Kombination)
+            Fest: 4, 6, 8 oder 10 je Kombination (ältere deutsche Ausgabe)
           </option>
         </select>
       </label>
@@ -149,6 +149,16 @@
           <option value="unlimited" [selected]="options().fortify === 'unlimited'">
             Beliebig oft je ein Nachbarland (Hausregel aus VPR)
           </option>
+        </select>
+      </label>
+      <label class="rule">
+        <span class="rule-name">Startaufstellung</span>
+        <select (change)="setOption('initialPlacementPerTurn', +$any($event.target).value)">
+          @for (s of placementSteps; track s[0]) {
+            <option [value]="s[0]" [selected]="(options().initialPlacementPerTurn ?? 1) === s[0]">
+              {{ s[1] }}
+            </option>
+          }
         </select>
       </label>
       @if (seats().length === 2) {

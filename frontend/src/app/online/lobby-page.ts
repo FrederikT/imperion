@@ -14,7 +14,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LobbyClient, LobbySeat, lobbyErrorText } from '../core/lobby-client';
 import { MapData, MapDataService } from '../core/map-data';
-import { GameOptions, MAP_NAMES, MapId } from '../core/protocol';
+import { GameOptions, MAP_NAMES, MapId, PLACEMENT_STEPS } from '../core/protocol';
 import { onColor, playerColor } from '../core/theme';
 import { TokenStore } from '../core/token-store';
 import { SettingsService } from '../core/settings';
@@ -135,6 +135,10 @@ export class LobbyPage implements OnInit {
   readonly sendChat = (text: string) => this.client.sendChat(text);
   /** F-60: wählbare Zeit je Zug in Minuten (0 = aus), wie RuleSet.TurnTimeLimits. */
   readonly turnLimits = [0, 2, 5, 10] as const;
+  /** E-46: Schrittgrößen der Startaufstellung. */
+  readonly placementSteps = PLACEMENT_STEPS;
+  placementName = (n: number | undefined) =>
+    PLACEMENT_STEPS.find((s) => s[0] === (n ?? 1))?.[1] ?? `${n} je Schritt`;
   /** Wählbare Karten (ADR-0009). */
   readonly mapChoices = Object.entries(MAP_NAMES) as [MapId, string][];
   readonly mapName = (id: MapId | undefined): string => MAP_NAMES[id ?? 'classic'] ?? id ?? '';

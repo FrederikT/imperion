@@ -13,7 +13,7 @@ public static class GameStateCanonical
     /// <summary>
     /// Schemaversion der Textform; erhöhen, wenn sich das Format ändert. Format 5 enthält die Zeile <c>missions=</c> nur im
     /// Missionsmodus, die Felder <c>stalled,resigned</c> einer <c>player=</c>-Zeile nur, wenn eines gesetzt ist
-    /// (GR-S-11/GR-S-12), die Zeile <c>pendingAttack=</c> nur bei offener Verteidigung (GR-A-08) und <c>pause=</c> nur während einer Pause, das Zeitlimit je Zug in <c>rules=</c> nur, wenn gesetzt
+    /// (GR-S-11/GR-S-12), die Zeile <c>pendingAttack=</c> nur bei offener Verteidigung (GR-A-08) und <c>pause=</c> nur während einer Pause, das Zeitlimit je Zug in <c>rules=</c> nur, wenn gesetzt, und <c>fortified=</c> nur nach einer Bewegung (GR-B-05)
     /// (ADR-0008), sodass bestehende
     /// Zustände (und ihre Golden-Werte) unverändert bleiben.
     /// </summary>
@@ -60,6 +60,12 @@ public static class GameStateCanonical
         var winner = state.Winner is { } w ? w.ToString(inv) : "-";
         sb.Append(inv, $"winner={winner}\n");
         sb.Append(inv, $"conquered={state.ConqueredThisTurn}\n");
+        if (state.FortifiedThisTurn)
+        {
+            // Nur nach einer Bewegung (GR-B-05), damit bestehende Golden-Werte gleich bleiben
+            sb.Append("fortified=True\n");
+        }
+
         foreach (var (id, t) in state.Territories)
         {
             sb.Append(inv, $"territory={id},{t.Owner},{t.Armies}\n");

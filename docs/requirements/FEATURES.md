@@ -74,3 +74,6 @@
 | F-68 | Fortschritt der eigenen Mission, Hinweise zu Missionen und Karten | FERTIG | nach M6 | Engine `MissionRules.Progress` (Teilziele wie `IsFulfilled`), Sicht `missionProgress` nur für den eigenen Sitz; Spielseite mit Balken je Teilziel; Hinweis bei Partien ohne Missionen und bei leerer Hand (Karten gibt es am Zugende nach einer Eroberung, GR-A-07) |
 | F-69 | Kartenstil der Menüs (Modern/Antike) | FERTIG | nach M6 | E-43; Einstellung „Karte“, Titelbild und Menüs im Stil der gewählten Karte, Setup und Lobby zeigen live die dort gewählte Karte |
 | F-70 | Kartenmuster je Spieler | FERTIG | nach M6 | E-44; Auswahl im Setup und in der Lobby, Muster mehrfach erlaubt, Farben eindeutig; Legende, Karte und Standardwürfel folgen dem gewählten Muster |
+| F-71 | Mission ab der Startaufstellung, Sieg bei fremder Eliminierung | FERTIG | nach M6 | E-45; Hotseat mit einmaliger Übergabe je Sitz in der Startaufstellung |
+| F-72 | Startaufstellung in größeren Schritten | FERTIG | nach M6 | E-46; Option 1 (Regel), 3, 5 oder alle Einheiten je Schritt |
+| F-73 | Zurück zum Angriff | FERTIG | nach M6 | E-47; Knopf in der Bewegungsphase, solange nichts bewegt wurde |

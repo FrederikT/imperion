@@ -57,8 +57,11 @@ public enum TwoPlayerRule
 /// </summary>
 public sealed record RuleSet
 {
-    public const int MinInitialPlacementPerTurn = 1;
-    public const int MaxInitialPlacementPerTurn = 5;
+    /// <summary>Größer als jedes Startkontingent (höchstens 40, GR-G-04): „alle auf einmal“ (E-46).</summary>
+    public const int MaxInitialPlacementPerTurn = 40;
+
+    /// <summary>In Setup und Lobby wählbare Schrittgrößen der Startaufstellung (E-46); 1 ist die Regel (GR-G-05).</summary>
+    public static readonly System.Collections.Immutable.ImmutableArray<int> InitialPlacementSteps = [1, 3, 5, MaxInitialPlacementPerTurn];
 
     /// <summary>Classic-Standard laut Entscheidungen E-1 … E-6.</summary>
     public static RuleSet Classic { get; } = new();

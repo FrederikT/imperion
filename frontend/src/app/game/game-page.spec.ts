@@ -28,6 +28,18 @@ describe('needsHandover', () => {
     expect(needsHandover(view({ players: out }), [0, 1])).toBe(false);
     expect(needsHandover(view({ currentPlayer: 1 }), [0])).toBe(false);
   });
+
+  it('hands over once per seat in the initial placement to show the mission (E-45)', () => {
+    const setup = view({
+      turn: 0,
+      phase: 'initialPlacement',
+      currentPlayer: 1,
+      mission: { missionId: 3, fallback: false },
+    });
+    expect(needsHandover(setup, [0, 1])).toBe(true);
+    expect(needsHandover(setup, [0, 1], new Set([1]))).toBe(false);
+    expect(needsHandover({ ...setup, mission: null }, [0, 1])).toBe(false);
+  });
 });
 
 describe('GamePage hotseat handover', () => {
@@ -237,7 +249,7 @@ describe('GamePage hotseat handover', () => {
     expect(element.querySelector('.mission')).toBeNull();
   });
 
-  it('keeps missions hidden during the initial placement where seats change without handover', async () => {
+  it('shows each seat its mission once after a handover in the initial placement (E-45)', async () => {
     const rules = {
       victory: 'missions' as const,
       cardValues: 'escalating' as const,
@@ -245,17 +257,55 @@ describe('GamePage hotseat handover', () => {
       twoPlayer: 'noNeutral' as const,
       fortify: 'connectedOnce' as const,
     };
-    const { element } = await render(
+    const setup = (version: number, currentPlayer: number) =>
+      makeView({
+        version,
+        turn: 0,
+        phase: 'initialPlacement',
+        currentPlayer,
+        rules,
+        mission: { missionId: 4, fallback: false },
+      });
+    const { fixture, element, view } = await render(setup(1, 0));
+    // Vor der Bestätigung verdeckt
+    expect(element.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(element.querySelector('.mission')).toBeNull();
+
+    fixture.componentInstance.confirmHandover();
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Asien und Afrika');
+
+    // Nächster Sitz: eigene Übergabe; danach kommt Sitz 0 ohne Übergabe wieder dran, die Mission bleibt verdeckt
+    view.set(setup(2, 1));
+    await fixture.whenStable();
+    expect(element.querySelector('[role="dialog"]')).not.toBeNull();
+    fixture.componentInstance.confirmHandover();
+    view.set(setup(3, 0));
+    await fixture.whenStable();
+    expect(element.querySelector('[role="dialog"]')).toBeNull();
+    expect(element.querySelector('.mission')).toBeNull();
+  });
+
+  it('shows the mission during the initial placement against the AI without handover (E-45)', async () => {
+    const players = [player(0, 'Anna'), { ...player(1, 'Robo'), kind: 'ai' as const }];
+    const { fixture, element } = await render(
       makeView({
         turn: 0,
         phase: 'initialPlacement',
-        rules,
+        players,
+        rules: {
+          victory: 'missions',
+          cardValues: 'escalating',
+          jokers: 'none',
+          twoPlayer: 'noNeutral',
+          fortify: 'connectedOnce',
+        },
         mission: { missionId: 4, fallback: false },
       }),
     );
+    await fixture.whenStable();
     expect(element.querySelector('[role="dialog"]')).toBeNull();
-    expect(element.querySelector('.mission')).toBeNull();
-    expect(element.textContent).not.toContain('Asien und Afrika');
+    expect(element.textContent).toContain('Asien und Afrika');
   });
 
   it('clears the selection after every placement, even when versions are skipped', async () => {

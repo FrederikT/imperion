@@ -266,6 +266,9 @@ public sealed class LobbyTests
         var (id, _, leader) = Create();
         Assert.Equal(LobbyErrors.InvalidOptions, _lobbies.SetOptions(id, leader, bad).Error!.Code);
         Assert.Equal(LobbyErrors.InvalidOptions, _lobbies.SetOptions(id, leader, new LobbyOptions(Fortify: (FortifyRule)9)).Error!.Code);
+        // E-46: nur die angebotenen Schrittgrößen der Startaufstellung
+        Assert.Equal(LobbyErrors.InvalidOptions, _lobbies.SetOptions(id, leader, new LobbyOptions(InitialPlacementPerTurn: 2)).Error!.Code);
+        Assert.Equal(40, _lobbies.SetOptions(id, leader, new LobbyOptions(InitialPlacementPerTurn: 40)).Value.Lobby.Options.ToRuleSet().InitialPlacementPerTurn);
         Assert.True(_lobbies.SetOptions(id, leader, new LobbyOptions(Fortify: FortifyRule.Unlimited)).IsSuccess); // 14.1
 
         for (var i = 0; i < LobbyService.MaxOpenLobbiesPerOwner; i++)
