@@ -69,4 +69,13 @@ public class AntikeMapTests
         Assert.All(Map.Territories, t => Assert.NotEmpty(Map.NeighborsOf(t.Id)));
         Assert.True(Map.AreAdjacent("beringia", "hyperborea"));
     }
+
+    [Theory]
+    [InlineData("hispania", "roma")]
+    [InlineData("thule", "vinland")]
+    public void SeaRoutesRequestedByTheOwnerExist(string a, string b)
+    {
+        // E-48: Seewege über das westliche Mittelmeer und die Labradorsee
+        Assert.True(Map.AreAdjacent(a, b));
+    }
 }
