@@ -203,9 +203,15 @@ public sealed class GameHubTests : IAsyncDisposable
             });
             Assert.Equal(DiceStyle.Invalid, bad.GetProperty("errorCode").GetString());
 
+            var badPattern = await c.InvokeAsync<JsonElement>("CreateGame", new
+            {
+                seats = new object[] { new { name = "Anna", kind = "human", colorId = 1, pattern = "zebra" }, new { name = "Ben", kind = "human", colorId = 2 } },
+            });
+            Assert.Equal(MapPattern.Invalid, badPattern.GetProperty("errorCode").GetString());
+
             var created = await c.InvokeAsync<JsonElement>("CreateGame", new
             {
-                seats = new object[] { new { name = "Anna", kind = "human", colorId = 1, dice = "marble #2e6fb0" }, new { name = "Ben", kind = "human", colorId = 2 } },
+                seats = new object[] { new { name = "Anna", kind = "human", colorId = 1, dice = "marble #2e6fb0", pattern = "wave" }, new { name = "Ben", kind = "human", colorId = 2 } },
             });
             gameId = created.GetProperty("gameId").GetGuid();
             tokens = [.. created.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!)];
@@ -216,6 +222,8 @@ public sealed class GameHubTests : IAsyncDisposable
         var players = (await Hub.AttachAsync(c2, gameId, tokens)).GetProperty("view").GetProperty("players");
         Assert.Equal("marble #2e6fb0", players[0].GetProperty("dice").GetString());
         Assert.Equal(JsonValueKind.Null, players[1].GetProperty("dice").ValueKind);
+        Assert.Equal("wave", players[0].GetProperty("pattern").GetString()); // F-70: Muster überlebt den Neustart
+        Assert.Equal(JsonValueKind.Null, players[1].GetProperty("pattern").ValueKind);
 
         // Datei aus der Zeit vor F-67 und vor den Migrationen (EnsureCreated): Spalte und Historie fehlen, der Start
         // ergänzt die Spalte, trägt InitialCreate ein, und die Partie bleibt ladbar
@@ -223,7 +231,7 @@ public sealed class GameHubTests : IAsyncDisposable
         {
             await db.OpenAsync();
             await using var drop = db.CreateCommand();
-            drop.CommandText = "ALTER TABLE Seats DROP COLUMN DiceStyle; DROP TABLE __EFMigrationsHistory;";
+            drop.CommandText = "ALTER TABLE Seats DROP COLUMN DiceStyle; ALTER TABLE Seats DROP COLUMN Pattern; DROP TABLE __EFMigrationsHistory;";
             await drop.ExecuteNonQueryAsync();
         }
 
@@ -234,8 +242,10 @@ public sealed class GameHubTests : IAsyncDisposable
         {
             await db.OpenAsync();
             await using var history = db.CreateCommand();
-            history.CommandText = "SELECT MigrationId FROM __EFMigrationsHistory";
-            Assert.EndsWith("_InitialCreate", (string)(await history.ExecuteScalarAsync())!);
+            history.CommandText = "SELECT group_concat(MigrationId, ' ') FROM (SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId)";
+            var applied = (string)(await history.ExecuteScalarAsync())!;
+            Assert.Contains("_InitialCreate", applied, StringComparison.Ordinal); // übernommen
+            Assert.Contains("_AddSeatPattern", applied, StringComparison.Ordinal); // danach per Migration ergänzt
         }
     }
 

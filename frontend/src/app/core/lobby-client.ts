@@ -15,6 +15,8 @@ export interface LobbySeat {
   leader: boolean;
   /** Würfelstil (F-67), `null` = Standard */
   dice?: string | null;
+  /** Kartenmuster (E-44), `null`/fehlend = Standard des Sitzes */
+  pattern?: string | null;
 }
 
 export interface LobbyView {
@@ -171,6 +173,7 @@ export class LobbyClient {
   setReady = (ready: boolean) => this.act('SetReady', ready);
   setColor = (colorId: number) => this.act('SetColor', colorId);
   setDice = (dice: string | null) => this.act('SetDice', dice);
+  setPattern = (pattern: string | null) => this.act('SetPattern', pattern);
   setOptions = (options: GameOptions) => this.act('SetOptions', options);
   addAi = () => this.act('AddAi');
   removeSeat = (seatId: string) => this.act('RemoveSeat', seatId);

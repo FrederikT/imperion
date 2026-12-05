@@ -244,7 +244,7 @@ export class BattleView {
         armies: this.territory(id)?.armies ?? 0,
         dice:
           p && !isNeutral(p)
-            ? diceLook(p.dice, p.id, p.colorId)
+            ? diceLook(p.dice, p.id, p.colorId, p.pattern)
             : { pattern: 'solid', face: color, pip: onColor(color) },
       };
     };

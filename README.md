@@ -39,8 +39,8 @@ Neuauflage wurde beides bewusst ersetzt.
 - Kartenwahl Modern oder Antike, Antike-Karte im Pergament-Stil
 - Kampfansicht mit 3D-Würfeln (three.js, cannon-es); die Augenzahlen bestimmt immer der Server
 - Pause, Zug-Timer, Chat, Wiederaufnahme gespeicherter Partien
-- Hell, Dunkel oder wie im System; per Tastatur bedienbar, Spieler zusätzlich zur Farbe an Symbol und Muster
-  erkennbar, reduzierte Bewegung wird respektiert
+- Hell, Dunkel oder wie im System; per Tastatur bedienbar, Spieler zusätzlich zur Farbe an einem Symbol erkennbar,
+  Kartenmuster je Spieler wählbar, reduzierte Bewegung wird respektiert
 
 ## Technik
 

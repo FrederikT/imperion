@@ -25,6 +25,15 @@ describe('validateSeats', () => {
       'Jede Farbe darf nur einmal vergeben werden.',
     ]);
   });
+
+  it('allows equal patterns but no equal colors with different patterns (E-44)', () => {
+    const p = (name: string, colorId: number, pattern: string) => ({
+      ...seat(name, colorId),
+      pattern,
+    });
+    expect(validateSeats([p('A', 1, 'wave'), p('B', 2, 'wave')])).toEqual([]);
+    expect(validateSeats([p('A', 3, 'dots'), p('B', 3, 'grid')])).toHaveLength(1);
+  });
 });
 
 describe('parseSeed', () => {

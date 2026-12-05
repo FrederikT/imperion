@@ -52,10 +52,26 @@
               <option value="ai" [selected]="seat.kind === 'ai'">KI (einfach)</option>
             </select>
           </label>
+          <label>
+            <select
+              (change)="update(i, { pattern: $any($event.target).value || null })"
+              [attr.aria-label]="'Kartenmuster von Spieler ' + (i + 1)"
+            >
+              <option value="" [selected]="!seat.pattern">
+                Muster: Standard ({{ defaultPatternName(i) }})
+              </option>
+              @for (p of mapPatterns; track p[0]) {
+                <option [value]="p[0]" [selected]="seat.pattern === p[0]">
+                  Muster: {{ p[1] }}
+                </option>
+              }
+            </select>
+          </label>
           <app-dice-picker
             [value]="seat.dice"
             [seat]="i"
             [colorId]="seat.colorId"
+            [mapPattern]="seat.pattern"
             [label]="'Spieler ' + (i + 1)"
             (changed)="update(i, { dice: $event })"
           />

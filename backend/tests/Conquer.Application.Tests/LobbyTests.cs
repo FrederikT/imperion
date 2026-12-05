@@ -94,6 +94,22 @@ public sealed class LobbyTests
     }
 
     [Fact]
+    public async Task EachSeatChoosesItsMapPatternAndDuplicatesAreAllowed()
+    {
+        // F-70: Muster frei wählbar, auch doppelt; Unterscheidung tragen Farbe und Symbol (E-44)
+        var (id, code, anna) = Create();
+        var ben = _lobbies.Join(code, "Ben").Value.Token!;
+
+        Assert.Equal(MapPattern.Invalid, _lobbies.SetPattern(id, ben, "zebra").Error!.Code);
+        Assert.True(_lobbies.SetPattern(id, anna, "dots").IsSuccess);
+        Assert.Equal("dots", _lobbies.SetPattern(id, ben, "dots").Value.Lobby.Seats[1].Pattern);
+        _lobbies.SetReady(id, ben, true);
+
+        var gameId = (await _lobbies.StartAsync(id, anna, seed: 3)).Value.GameId!.Value;
+        Assert.Equal(["dots", "dots"], (await _games.GetAsync(gameId))!.Patterns);
+    }
+
+    [Fact]
     public void OnlyTheLeaderChangesOptionsAddsAisAndRemovesSeats()
     {
         var (id, code, leader) = Create();

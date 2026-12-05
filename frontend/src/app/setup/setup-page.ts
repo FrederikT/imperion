@@ -13,6 +13,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { DicePicker } from '../shared/dice-picker';
+import { MAP_PATTERNS, defaultPatternName } from '../map/world-map';
 import { GameOptions, MAP_NAMES, MapId, SeatKind, SeatRequest } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { SettingsService } from '../core/settings';
@@ -30,6 +31,8 @@ interface SeatForm {
   kind: SeatKind;
   colorId: number;
   dice?: string | null;
+  /** Kartenmuster (E-44), `null`/fehlend = Standard des Sitzes */
+  pattern?: string | null;
 }
 
 /**
@@ -117,6 +120,9 @@ export class SetupPage {
         this.serverError.set('Kartendaten konnten nicht geladen werden. Läuft der Server?'),
       );
   }
+
+  readonly mapPatterns = MAP_PATTERNS;
+  readonly defaultPatternName = defaultPatternName;
 
   colorName(colorId: number): string {
     return this.mapData()?.colorName(colorId) ?? `Farbe ${colorId}`;
