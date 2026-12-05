@@ -22,6 +22,13 @@ public sealed class ConquerOptions
     [System.ComponentModel.DataAnnotations.Range(0, 5000)]
     public int AiActionDelayMs { get; set; } = 400;
 
+    /// <summary>
+    /// E-53: zusätzliche Pause vor KI-Aktionen im Angriff und beim Nachrücken, damit Mitspielende jeden Wurf als 3D-Würfel
+    /// sehen (Tests: 0).
+    /// </summary>
+    [System.ComponentModel.DataAnnotations.Range(0, 10000)]
+    public int AiBattleDelayMs { get; set; } = 2600;
+
     /// <summary>Schutzgrenze: höchstens so viele KI-Aktionen je Durchlauf (verhindert Endlosschleifen, Review #32).</summary>
     [System.ComponentModel.DataAnnotations.Range(1, 1_000_000)]
     public int AiMaxActionsPerRun { get; set; } = 20_000;

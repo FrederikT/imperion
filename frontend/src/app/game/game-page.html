@@ -149,30 +149,6 @@
           />
         }
         <app-phase-banner [announce]="banner()" />
-        @if (watchedRoll(); as r) {
-          <!-- dekorativ: das Protokoll sagt jeden Wurf an -->
-          <div class="watched-roll" aria-hidden="true">
-            <span class="side" [style.--c]="colorOf(r.attacker)">
-              <span class="who">{{ mapData()?.territoryName(r.from) }}</span>
-              <span class="faces">
-                @for (d of r.attackerDice; track $index) {
-                  {{ dieFace(d) }}
-                }
-              </span>
-              <span class="loss">−{{ r.attackerLosses }}</span>
-            </span>
-            <span class="vs">gegen</span>
-            <span class="side" [style.--c]="colorOf(r.defender)">
-              <span class="faces">
-                @for (d of r.defenderDice; track $index) {
-                  {{ dieFace(d) }}
-                }
-              </span>
-              <span class="who">{{ mapData()?.territoryName(r.to) }}</span>
-              <span class="loss">−{{ r.defenderLosses }}</span>
-            </span>
-          </div>
-        }
       </div>
       <div class="below" [attr.inert]="blocked() ? '' : null">
         <div class="below-main">
@@ -418,6 +394,22 @@
           (attack)="attack($event)"
           (retreat)="retreat()"
           (occupy)="submit({ type: 'occupy', armies: $event })"
+        />
+      }
+    }
+
+    @if (watchedBattle() && !pause() && !pauseQuestion()) {
+      @let w = watchedBattle()!;
+      @if (mapData(); as data) {
+        <app-battle-view
+          [watch]="true"
+          [view]="v"
+          [data]="data"
+          [from]="w.from"
+          [to]="w.to"
+          [roll]="w.roll"
+          [defenderId]="w.defenderId"
+          (retreat)="closeWatchedRoll()"
         />
       }
     }

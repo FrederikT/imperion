@@ -121,6 +121,11 @@ export class BattleView {
   readonly error = input<string | null>(null);
   /** Verteidiger nach der Eroberung (das Land gehört dann schon dem Angreifer); `null` = unbekannt. */
   readonly defenderId = input<number | null>(null);
+  /**
+   * Zuschaumodus (E-53): fremder Kampf oder eigene Verteidigung. Jeder neue Wurf rollt als 3D-Würfel; statt der
+   * Bedienelemente nur „Schließen“. Kein Fokuswechsel und kein Abdunkeln, damit Chat und Karte bedienbar bleiben.
+   */
+  readonly watch = input(false);
 
   readonly attack = output<number>();
   readonly retreat = output<void>();
@@ -154,7 +159,11 @@ export class BattleView {
       clearTimeout(this.rollTimer);
       void this.dice3d?.then((d) => d?.dispose());
     });
-    afterNextRender(() => this.focusFirst());
+    afterNextRender(() => {
+      if (!this.watch()) {
+        this.focusFirst();
+      }
+    });
     // Der Knopfsatz wechselt (Würfeln → Überspringen → Noch einmal würfeln, Nachrücken): Fokus im Dialog halten
     effect(() => {
       this.rolling();
@@ -164,7 +173,7 @@ export class BattleView {
       this.waiting(); // Hinweis statt Knöpfen: Fokus auf den Hinweis
       untracked(() =>
         setTimeout(() => {
-          if (this.destroyed) {
+          if (this.destroyed || this.watch()) {
             return;
           }
           const active = document.activeElement;
@@ -195,6 +204,11 @@ export class BattleView {
       const roll = this.roll();
       const busy = this.busy();
       untracked(() => {
+        // Zuschaumodus: Jeder neue Wurf startet die Rollphase selbst (kein Klick auf „Würfeln“)
+        if (this.watch() && roll && roll !== this.rollShown && !this.rolling()) {
+          this.rollStarted = Date.now();
+          this.rolling.set(!this.settings.reducedMotion());
+        }
         if (!this.rolling() || busy) {
           return;
         }
@@ -250,13 +264,27 @@ export class BattleView {
     };
     // Nach der Eroberung gehört das Ziel schon dem Angreifer: Verteidiger aus dem Protokoll bzw. vom Kampfbeginn,
     // nach dem Neuladen ohne beides unbekannt („–“)
-    const defender = this.conquered()
-      ? (this.view().players.find((p) => p.id === this.defenderId()) ?? this.lastDefender())
-      : this.owner(this.to());
+    const defender =
+      this.conquered() || this.watch()
+        ? (this.view().players.find((p) => p.id === this.defenderId()) ?? this.lastDefender())
+        : this.owner(this.to());
     return [
       side('attacker', this.from(), this.owner(this.from())),
       side('defender', this.to(), defender),
     ];
+  });
+
+  /** Ansage für Screenreader; im Zuschaumodus auch das Ergebnis, weil der Dialog den Fokus nicht nimmt. */
+  readonly status = computed(() => {
+    const r = this.roll();
+    if (this.waiting()) {
+      return 'Der Verteidiger wählt seine Würfel.';
+    }
+    if (!this.watch() || this.rolling() || !r) {
+      return '';
+    }
+    const [a, d] = this.sides();
+    return `${a.land} gegen ${d.land}: Verluste Angriff ${r.attackerLosses}, Verteidigung ${r.defenderLosses}`;
   });
 
   readonly attackerDice = computed(() => this.diceOf('attacker'));
@@ -348,10 +376,11 @@ export class BattleView {
   /** Escape = Rückzug (nicht beim Nachrücken, das ist Pflicht); Tab bleibt im Dialog. */
   onKeydown(event: KeyboardEvent): void {
     // Kein Rückzug, solange der Verteidiger wählt (GR-A-08): der Angriff ist schon gesendet
-    if (event.key === 'Escape' && !this.conquered() && !this.waiting()) {
+    if (event.key === 'Escape' && (this.watch() || (!this.conquered() && !this.waiting()))) {
       event.preventDefault();
       this.retreat.emit();
-    } else if (event.key === 'Tab') {
+    } else if (event.key === 'Tab' && !this.watch()) {
+      // Zuschaumodus ist nicht modal: Tab verlässt den Dialog (Review #105)
       const items = [
         ...this.host.nativeElement.querySelectorAll<HTMLElement>('button:not(:disabled), input'),
       ];

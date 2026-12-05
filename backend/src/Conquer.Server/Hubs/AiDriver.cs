@@ -290,9 +290,11 @@ internal sealed partial class AiDriver(
                     return RunEnd.Normal;
                 }
 
-                if (o.AiActionDelayMs > 0)
+                // E-53: im Kampf länger, damit der letzte Wurf zu Ende rollt, bevor der nächste kommt
+                var delay = o.AiActionDelayMs + (session.State.Phase is GamePhase.Attack or GamePhase.Occupy ? o.AiBattleDelayMs : 0);
+                if (delay > 0)
                 {
-                    await Task.Delay(TimeSpan.FromMilliseconds(o.AiActionDelayMs), clock, stopping).ConfigureAwait(false);
+                    await Task.Delay(TimeSpan.FromMilliseconds(delay), clock, stopping).ConfigureAwait(false);
 
                     // Während der Pause kann ein vertretener Mensch zurückgekehrt sein (Review #51)
                     if (!IsDriven(gameId, session.State))

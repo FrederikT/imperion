@@ -25,6 +25,7 @@ public sealed class ConquerFactory(string databasePath, bool allowFixedSeed = tr
             ["Conquer:CreateGamesPerMinute"] = "100000",
             ["Conquer:ConnectionsPerMinute"] = "100000",
             ["Conquer:AiActionDelayMs"] = "0",
+            ["Conquer:AiBattleDelayMs"] = "0",
         };
         foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
         {

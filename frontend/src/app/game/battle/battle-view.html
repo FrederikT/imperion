@@ -1,9 +1,9 @@
-<div class="scrim">
+<div class="scrim" [class.watching]="watch()">
   <div
     class="battle"
     [class.rolling3d]="rolling3d()"
     role="dialog"
-    aria-modal="true"
+    [attr.aria-modal]="watch() ? null : 'true'"
     aria-labelledby="battle-title"
   >
     <canvas #dice3d class="dice3d" aria-hidden="true"></canvas>
@@ -50,12 +50,24 @@
     <div class="battle-controls">
       <!-- dauerhaft im DOM, damit Screenreader den Wechsel ansagen (GR-A-08, Review #68) -->
       <p class="visually-hidden" role="status">
-        {{ waiting() ? 'Der Verteidiger wählt seine Würfel.' : '' }}
+        {{ status() }}
       </p>
       @if (error(); as message) {
         <p class="alert warn" role="alert">{{ message }}</p>
       }
-      @if (conquered() && !rolling()) {
+      @if (watch()) {
+        @if (rolling()) {
+          <p class="result">Die Würfel rollen …</p>
+        } @else if (roll(); as r) {
+          <p class="result">
+            Verluste: Angriff <strong>{{ r.attackerLosses }}</strong>, Verteidigung
+            <strong>{{ r.defenderLosses }}</strong>
+          </p>
+        }
+        <div class="row">
+          <button type="button" (click)="retreat.emit()">Schließen</button>
+        </div>
+      } @else if (conquered() && !rolling()) {
         @if (view().occupation; as o) {
           <p class="result conquered-text">
             <strong>{{ sides()[1].land }}</strong> ist erobert.
