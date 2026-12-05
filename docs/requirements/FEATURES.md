@@ -70,3 +70,4 @@
 | F-64 | Eigene Karte, wählbar „Modern“ oder „Antike“ (Setup und Lobby) | FERTIG | nach M6 | E-34, ADR-0009, `MAP_DATA.md` §5; vom Projektinhaber freigegeben und gemergt (#84, 05.12.2026) |
 | F-65 | Dunkles Design (Hell/Dunkel/wie im System) | FERTIG | nach M6 | E-35; Einstellung „Darstellung“ auf `/settings`, `data-theme="dark"` am Wurzelelement, nur Variablen in `styles.scss` |
 | F-66 | 3D-Würfel in der Kampfansicht (W6, nur per Knopf) | FERTIG | nach M6 | E-36, ADR-0010; three.js + cannon-es im eigenen Chunk, Wurf vorab simuliert, Augenzahl vom Server; Fallback 2D bei reduzierter Bewegung oder ohne WebGL2 |
+| F-67 | Würfelfarbe und -muster je Spieler | FERTIG | nach M6 | E-38; Auswahl im Setup und in der Lobby (13 Farben, Muster Einfarbig/Streifen/Punkte/Kreuze/Gitter/Wellen/Marmor/Metall), Standard Spielerfarbe mit Kartenmuster; Server prüft und speichert je Sitz, alle sehen dieselben Würfel; 3D-Texturen 512 px (schärfer) |
