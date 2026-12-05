@@ -83,7 +83,7 @@ public sealed record SeatRequestDto(string Name, SeatKind Kind, int ColorId, str
 /// Alle übrigen Optionen bleiben beim Classic-Standard, bis sie implementiert sind.
 /// </summary>
 public sealed record GameOptionsDto(
-    VictoryRule Victory = VictoryRule.WorldDomination,
+    VictoryRule Victory = VictoryRule.Missions,
     CardValueRule CardValues = CardValueRule.Escalating,
     JokerRule Jokers = JokerRule.None,
     TwoPlayerRule TwoPlayer = TwoPlayerRule.NoNeutral,

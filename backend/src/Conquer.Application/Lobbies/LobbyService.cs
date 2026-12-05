@@ -9,7 +9,7 @@ namespace Conquer.Application.Lobbies;
 
 /// <summary>Regeloptionen einer Lobby (wie im Setup, E-12, E-21).</summary>
 public sealed record LobbyOptions(
-    VictoryRule Victory = VictoryRule.WorldDomination,
+    VictoryRule Victory = VictoryRule.Missions,
     CardValueRule CardValues = CardValueRule.Escalating,
     JokerRule Jokers = JokerRule.None,
     TwoPlayerRule TwoPlayer = TwoPlayerRule.NoNeutral,

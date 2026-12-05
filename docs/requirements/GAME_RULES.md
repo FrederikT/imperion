@@ -23,7 +23,7 @@
 - Karte `classic`: 42 Länder, 6 Kontinente mit Bonus Nordamerika 5, Südamerika 2, Europa 5, Afrika 3, Asien 7, Australien 2.
   Nachbarschaft ungerichtet (`MAP_DATA.md`).
 - 42 Länderkarten, je Land eine, Symbol Infanterie/Kavallerie/Artillerie (14/14/14). Standard ohne Joker; mit der Option `Jokers = Classic` zusätzlich 2 Joker ohne Land (E-4, E-10, E-14).
-- 15 Missionen für den späteren Missionsmodus (§8); im Standardmodus ungenutzt.
+- 15 Missionen für den Missionsmodus (§8, Standard seit E-42); im Modus Weltherrschaft ungenutzt.
 - 6 Spielerfarben: gelb, rot, grün, blau, schwarz, rosa. Jede Farbe höchstens einmal je Partie.
 
 ## 2. Spieler und Aufbau
@@ -90,8 +90,8 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | Regel | Inhalt |
 |---|---|
 | GR-S-01 | Ein Spieler ohne Länder scheidet aus und wird aus der Zugreihenfolge entfernt |
-| GR-S-02 | **Modus Weltherrschaft** (Standard, E-1): Sieger ist, wer alle 42 Länder besitzt |
-| GR-S-03 | **Modus Missionen** (Option, M2): Jeder Spieler erhält verdeckt eine Mission. Sieger ist, wer seine Mission erfüllt; geprüft wird nach jeder angenommenen Aktion des aktiven Spielers (Einzelheiten GR-S-08). Die Weltherrschaft (GR-S-02) gewinnt auch in diesem Modus (E-11) |
+| GR-S-02 | **Modus Weltherrschaft** (Option; bis 05.12.2026 Standard, E-1, E-42): Sieger ist, wer alle 42 Länder besitzt |
+| GR-S-03 | **Modus Missionen** (Standard seit 05.12.2026, E-42): Jeder Spieler erhält verdeckt eine Mission. Sieger ist, wer seine Mission erfüllt; geprüft wird nach jeder angenommenen Aktion des aktiven Spielers (Einzelheiten GR-S-08). Die Weltherrschaft (GR-S-02) gewinnt auch in diesem Modus (E-11) |
 | GR-S-04 | Missionen 1–3: Der „Kontinent nach Wahl“ ist erfüllt, sobald irgendein dritter Kontinent vollständig besessen wird |
 | GR-S-05 | Missionen 10–15 („Farbe X vernichten“): Ist die Farbe nicht im Spiel, ist es die eigene Farbe oder wird sie von einem anderen Spieler eliminiert, gilt der Ersatzauftrag „24 Länder“ |
 | GR-S-06 | Mission 9: mindestens 18 Länder mit jeweils mindestens 2 Einheiten |

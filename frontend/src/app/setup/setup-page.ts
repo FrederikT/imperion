@@ -87,7 +87,7 @@ export class SetupPage {
   /** Regeloptionen (E-12); Standard wie M1. */
   readonly options = signal<GameOptions>({
     map: 'classic',
-    victory: 'worldDomination',
+    victory: 'missions',
     cardValues: 'escalating',
     jokers: 'none',
     twoPlayer: 'noNeutral',
