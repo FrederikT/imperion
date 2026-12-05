@@ -190,6 +190,48 @@ public sealed class GameHubTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task DiceStyle_IsValidatedSurvivesRestartAndOldDatabasesAreUpgraded()
+    {
+        // F-67: Würfelstil je Sitz, geprüft vom Server, in der Sicht für alle sichtbar, nach Neustart erhalten
+        Guid gameId;
+        string[] tokens;
+        await using (var c = await _factory.ConnectAsync())
+        {
+            var bad = await c.InvokeAsync<JsonElement>("CreateGame", new
+            {
+                seats = new object[] { new { name = "Anna", kind = "human", colorId = 1, dice = "solid red" }, new { name = "Ben", kind = "human", colorId = 2 } },
+            });
+            Assert.Equal(DiceStyle.Invalid, bad.GetProperty("errorCode").GetString());
+
+            var created = await c.InvokeAsync<JsonElement>("CreateGame", new
+            {
+                seats = new object[] { new { name = "Anna", kind = "human", colorId = 1, dice = "marble #2e6fb0" }, new { name = "Ben", kind = "human", colorId = 2 } },
+            });
+            gameId = created.GetProperty("gameId").GetGuid();
+            tokens = [.. created.GetProperty("tokens").EnumerateArray().Select(t => t.GetString()!)];
+        }
+
+        await using var restarted = new ConquerFactory(_factory.DatabasePath);
+        await using var c2 = await restarted.ConnectAsync();
+        var players = (await Hub.AttachAsync(c2, gameId, tokens)).GetProperty("view").GetProperty("players");
+        Assert.Equal("marble #2e6fb0", players[0].GetProperty("dice").GetString());
+        Assert.Equal(JsonValueKind.Null, players[1].GetProperty("dice").ValueKind);
+
+        // Datei aus der Zeit vor F-67: Spalte fehlt, der Start ergänzt sie, die Partie bleibt ladbar
+        await using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_factory.DatabasePath};Pooling=False"))
+        {
+            await db.OpenAsync();
+            await using var drop = db.CreateCommand();
+            drop.CommandText = "ALTER TABLE Seats DROP COLUMN DiceStyle";
+            await drop.ExecuteNonQueryAsync();
+        }
+
+        await using var upgraded = new ConquerFactory(_factory.DatabasePath);
+        await using var c3 = await upgraded.ConnectAsync();
+        Assert.True((await Hub.AttachAsync(c3, gameId, tokens)).GetProperty("ok").GetBoolean());
+    }
+
+    [Fact]
     public async Task CreateGame_AppliesTheSelectableRuleOptions()
     {
         // E-12: Siegbedingung, Kartenwerte und Joker sind im Setup wählbar; die Sicht nennt sie und die eigene Mission.

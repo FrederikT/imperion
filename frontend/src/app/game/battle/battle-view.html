@@ -32,7 +32,7 @@
             ><span class="num">{{ s.armies }}</span>
             {{ s.armies === 1 ? 'Einheit' : 'Einheiten' }}</span
           >
-          <span class="dice">
+          <span class="dice" [style.--face]="s.dice.face" [style.--pip]="s.dice.pip">
             @for (d of s.role === 'attacker' ? attackerDice() : defenderDice(); track $index) {
               <span
                 [class]="'die ' + d.state"

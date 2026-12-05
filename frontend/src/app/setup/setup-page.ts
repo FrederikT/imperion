@@ -10,6 +10,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
+import { DicePicker } from '../shared/dice-picker';
 import { GameOptions, MAP_NAMES, MapId, SeatKind, SeatRequest } from '../core/protocol';
 import { TokenStore } from '../core/token-store';
 import { APP_NAME } from '../core/app-name';
@@ -25,6 +26,7 @@ interface SeatForm {
   name: string;
   kind: SeatKind;
   colorId: number;
+  dice?: string | null;
 }
 
 /**
@@ -62,7 +64,7 @@ export function validateSeats(seats: SeatForm[]): string[] {
 /** Neue Hotseat-Partie (UI_DESIGN §1): Spieler, Farben, Mensch oder KI (E-20). */
 @Component({
   selector: 'app-setup-page',
-  imports: [RouterLink, TitleHead],
+  imports: [RouterLink, TitleHead, DicePicker],
   templateUrl: './setup-page.html',
   styleUrl: './setup-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

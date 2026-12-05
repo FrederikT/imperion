@@ -15,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { DieSpec } from './dice-3d';
+import { DiceLook, diceLook } from '../../core/dice-style';
 import { DEFENSE_SECONDS } from '../defense-dialog';
 import { MapData } from '../../core/map-data';
 import { PlayerSummary, PlayerView } from '../../core/protocol';
@@ -90,6 +91,7 @@ interface Side {
   color: string;
   onColor: string;
   armies: number;
+  dice: DiceLook;
 }
 
 /**
@@ -240,6 +242,10 @@ export class BattleView {
         color,
         onColor: onColor(color),
         armies: this.territory(id)?.armies ?? 0,
+        dice:
+          p && !isNeutral(p)
+            ? diceLook(p.dice, p.id, p.colorId)
+            : { pattern: 'solid', face: color, pip: onColor(color) },
       };
     };
     // Nach der Eroberung gehört das Ziel schon dem Angreifer: Verteidiger aus dem Protokoll bzw. vom Kampfbeginn,
@@ -317,22 +323,13 @@ export class BattleView {
       this.endRollingSoon();
       return;
     }
-    // Angriff Tusche mit Papier-Augen wie die 2D-Würfel; Verteidigung Magenta, weil die Kartenfarbe ohne Rand kaum
-    // vom Dialog absticht (1.4.11, Review #86)
-    const css = getComputedStyle(this.host.nativeElement);
-    const color = (name: string) => css.getPropertyValue(name).trim();
-    const [ink, paper] = [color('--ink'), color('--paper')];
-    const [magenta, onMagenta] = [color('--magenta'), color('--on-magenta')];
+    // Würfelstil des jeweiligen Besitzers (F-67); Standard ist Spielerfarbe mit Kartenmuster
+    const [attacker, defender] = this.sides().map((s) => s.dice);
     this.rolling3d.set(true);
     try {
       await dice3d.play([
-        ...roll.attacker.map((value) => ({ value, from: 'left' as const, face: ink, pip: paper })),
-        ...roll.defender.map((value) => ({
-          value,
-          from: 'right' as const,
-          face: magenta,
-          pip: onMagenta,
-        })),
+        ...roll.attacker.map((value) => ({ value, from: 'left' as const, ...attacker })),
+        ...roll.defender.map((value) => ({ value, from: 'right' as const, ...defender })),
       ]);
     } catch {
       // Darstellung fehlgeschlagen: Ergebnis wie ohne 3D zeigen

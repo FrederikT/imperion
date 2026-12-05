@@ -27,6 +27,8 @@ export interface PlayerSummary {
   armiesToPlace: number;
   /** GR-S-12: aufgegeben (passive Armee, kommt nicht mehr an die Reihe) */
   resigned: boolean;
+  /** Würfelstil (F-67), `null`/fehlend = Standard */
+  dice?: string | null;
 }
 
 export interface TerritoryView {
@@ -198,6 +200,7 @@ export interface SeatRequest {
   name: string;
   kind: SeatKind;
   colorId: number;
+  dice?: string | null;
 }
 
 export interface CreateGameResponse {

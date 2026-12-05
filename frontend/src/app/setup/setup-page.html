@@ -52,6 +52,13 @@
               <option value="ai" [selected]="seat.kind === 'ai'">KI (einfach)</option>
             </select>
           </label>
+          <app-dice-picker
+            [value]="seat.dice"
+            [seat]="i"
+            [colorId]="seat.colorId"
+            [label]="'Spieler ' + (i + 1)"
+            (changed)="update(i, { dice: $event })"
+          />
           <button type="button" (click)="removeSeat(i)" [disabled]="seats().length <= 2">
             Entfernen<span class="visually-hidden"> Spieler {{ i + 1 }}</span>
           </button>

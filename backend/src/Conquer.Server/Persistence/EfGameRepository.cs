@@ -27,7 +27,7 @@ internal sealed class EfGameRepository(IDbContextFactory<ConquerDbContext> facto
             UpdatedAt = now,
             Seats = [.. seats.Select(s => new SeatRecord
             {
-                GameId = gameId, SeatIndex = s.Seat, TokenHash = s.TokenHash, DisplayName = s.Name, Color = s.ColorId, Kind = s.Kind.ToString(),
+                GameId = gameId, SeatIndex = s.Seat, TokenHash = s.TokenHash, DisplayName = s.Name, Color = s.ColorId, Kind = s.Kind.ToString(), DiceStyle = s.Dice,
             })],
         });
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -101,7 +101,7 @@ internal sealed class EfGameRepository(IDbContextFactory<ConquerDbContext> facto
         }
 
         var seats = game.Seats.OrderBy(s => s.SeatIndex)
-            .Select(s => new SeatInfo(s.SeatIndex, s.DisplayName, Enum.Parse<SeatKind>(s.Kind), s.Color, s.TokenHash))
+            .Select(s => new SeatInfo(s.SeatIndex, s.DisplayName, Enum.Parse<SeatKind>(s.Kind), s.Color, s.TokenHash, s.DiceStyle))
             .ToImmutableArray();
         return (GameJson.DeserializeSnapshot(game.SnapshotJson), seats);
     }

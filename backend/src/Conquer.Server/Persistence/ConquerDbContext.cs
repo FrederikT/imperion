@@ -34,6 +34,9 @@ internal sealed class SeatRecord
     public int Color { get; set; }
 
     public string Kind { get; set; } = "";
+
+    /// <summary>Würfelstil (F-67), <c>null</c> = Standard.</summary>
+    public string? DiceStyle { get; set; }
 }
 
 /// <summary>Ereignisprotokoll: alle Ereignisse einer Version (vollständig, serverintern).</summary>
@@ -86,6 +89,7 @@ internal sealed class ConquerDbContext(DbContextOptions<ConquerDbContext> option
             e.Property(s => s.TokenHash).HasMaxLength(64);
             e.Property(s => s.DisplayName).HasMaxLength(32);
             e.Property(s => s.Kind).HasMaxLength(16);
+            e.Property(s => s.DiceStyle).HasMaxLength(16);
         });
         modelBuilder.Entity<GameEventRecord>(e =>
         {

@@ -77,6 +77,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<ConquerDbContext>>();
     await using var db = await factory.CreateDbContextAsync().ConfigureAwait(false);
     await db.Database.EnsureCreatedAsync().ConfigureAwait(false);
+    await SchemaUpgrade.ApplyAsync(db).ConfigureAwait(false);
 }
 
 app.MapGet("/health", () => Results.Ok(new HealthResponse("ok", ApplicationInfo.RulesModelVersion)));

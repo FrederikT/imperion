@@ -79,6 +79,20 @@ public sealed class LobbyTests
     }
 
     [Fact]
+    public async Task DiceStyleIsCheckedAndCarriedIntoTheGame()
+    {
+        var (id, code, anna) = Create();
+        var ben = _lobbies.Join(code, "Ben").Value.Token!;
+
+        Assert.Equal(DiceStyle.Invalid, _lobbies.SetDice(id, ben, "glitter #ffffff").Error!.Code);
+        Assert.Equal("dots #c2463b", _lobbies.SetDice(id, ben, "dots #c2463b").Value.Lobby.Seats[1].Dice);
+        _lobbies.SetReady(id, ben, true);
+
+        var gameId = (await _lobbies.StartAsync(id, anna, seed: 3)).Value.GameId!.Value;
+        Assert.Equal([null, "dots #c2463b"], (await _games.GetAsync(gameId))!.Dice);
+    }
+
+    [Fact]
     public void OnlyTheLeaderChangesOptionsAddsAisAndRemovesSeats()
     {
         var (id, code, leader) = Create();

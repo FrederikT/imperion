@@ -8,7 +8,7 @@ using Conquer.Engine.State;
 namespace Conquer.Application.Games;
 
 /// <summary>Sitz einer Partie: Anzeigename und Hash des Sitzungstokens (MULTIPLAYER §1). Nie an Clients serialisieren.</summary>
-public sealed record SeatInfo(int Seat, string Name, SeatKind Kind, int ColorId, string TokenHash);
+public sealed record SeatInfo(int Seat, string Name, SeatKind Kind, int ColorId, string TokenHash, string? Dice = null);
 
 /// <summary>Ergebnis einer eingereichten Aktion (ADR-0002).</summary>
 /// <param name="Events">
@@ -138,6 +138,8 @@ public sealed class GameSession : IDisposable
     }
 
     public IReadOnlyList<string> Names => [.. Seats.Select(s => s.Name)];
+
+    public IReadOnlyList<string?> Dice => [.. Seats.Select(s => s.Dice)];
 
     public async Task<SubmitResult> SubmitAsync(int seat, Guid actionId, long expectedVersion, GameAction action,
         AcceptedCallback? onAccepted = null, CancellationToken cancellationToken = default)

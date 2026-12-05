@@ -113,6 +113,8 @@ internal sealed class LobbyHub(LobbyService lobbies, LobbyConnections connection
 
     public Task<LobbyActionResponse> SetColor(Guid lobbyId, string token, int colorId) => Apply(lobbies.SetColor(lobbyId, token, colorId));
 
+    public Task<LobbyActionResponse> SetDice(Guid lobbyId, string token, string? dice) => Apply(lobbies.SetDice(lobbyId, token, dice));
+
     public Task<LobbyActionResponse> SetOptions(Guid lobbyId, string token, LobbyOptions lobbyOptions) =>
         Apply(lobbies.SetOptions(lobbyId, token, lobbyOptions));
 
