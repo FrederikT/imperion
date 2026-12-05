@@ -20,6 +20,7 @@ export interface View {
   placementQuota: number;
   territories: Territory[];
   occupation: { minArmies: number; maxArmies: number } | null;
+  pendingAttack?: { to: string; defenderId: number } | null;
   winner: number | null;
   hand: string[];
   turnOrder: number[];
@@ -200,6 +201,24 @@ export async function playToEnd(
     let actions = 0;
     let aiSince = { version: -1, at: 0 };
     while (!until(view) && view.phase !== 'gameOver') {
+      // E-50: Menschliche Verteidiger wählen auch am gemeinsamen Gerät; der Bot nimmt das Maximum
+      if (view.phase === 'awaitDefense' && view.pendingAttack) {
+        const { to, defenderId } = view.pendingAttack;
+        const armies = view.territories.find((t) => t.id === to)!.armies;
+        const result = await connection.invoke<{ accepted: boolean; errorCode: string | null }>(
+          'SubmitAction',
+          gameId,
+          defenderId,
+          randomUUID(),
+          view.version,
+          { type: 'chooseDefense', dice: Math.min(2, armies) },
+        );
+        if (!result.accepted) {
+          throw new Error(`Verteidigung abgelehnt: ${result.errorCode}`);
+        }
+        view = (await connection.invoke<View>('GetSnapshot', gameId))!;
+        continue;
+      }
       if (view.players.find((p) => p.id === view.currentPlayer)?.kind === 'ai') {
         // KI-Sitze spielt der Server (E-17); warten, bis wieder ein Mensch am Zug ist
         if (view.version !== aiSince.version) {

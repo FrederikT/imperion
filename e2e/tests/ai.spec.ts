@@ -11,9 +11,29 @@ const phase = async (page: Page) =>
 const current = async (page: Page) =>
   (await page.locator('header .current .p-name').textContent())!.trim();
 
-/** Wartet, bis der Mensch (Spieler 1) am Zug ist. */
+/** Verteidigt bei einem KI-Angriff mit 2 Würfeln (E-50: auch am gemeinsamen Gerät wählt der Mensch). */
+async function defendIfAttacked(page: Page): Promise<void> {
+  const dialog = page.getByRole('alertdialog', { name: 'Du wirst angegriffen' });
+  if (await dialog.isVisible()) {
+    await dialog
+      .getByRole('button', { name: /^Mit [12] Würfel/ })
+      .last()
+      .click()
+      .catch(() => undefined); // Dialog kann zwischen Prüfung und Klick verschwinden
+  }
+}
+
+/** Wartet, bis der Mensch (Spieler 1) am Zug ist; verteidigt unterwegs. */
 async function humanTurn(page: Page): Promise<void> {
-  await expect.poll(() => current(page), { timeout: 20_000 }).toBe('Spieler 1');
+  await expect
+    .poll(
+      async () => {
+        await defendIfAttacked(page);
+        return current(page);
+      },
+      { timeout: 60_000 },
+    )
+    .toBe('Spieler 1');
 }
 
 test('Ein Mensch gegen zwei KI-Sitze', async ({ page }) => {
@@ -77,10 +97,11 @@ test('Ein Mensch gegen zwei KI-Sitze', async ({ page }) => {
   // Die KI-Sitze ziehen von selbst; danach ist der Mensch im nächsten Zug wieder dran
   await expect
     .poll(
-      async () => Number((await page.locator('header .turn').textContent())!.replace(/\D/g, '')),
-      {
-        timeout: 30_000,
+      async () => {
+        await defendIfAttacked(page);
+        return Number((await page.locator('header .turn').textContent())!.replace(/\D/g, ''));
       },
+      { timeout: 60_000 },
     )
     .toBeGreaterThan(turn);
   await humanTurn(page);

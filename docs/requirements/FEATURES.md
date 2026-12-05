@@ -79,3 +79,5 @@
 | F-73 | Zurück zum Angriff | FERTIG | nach M6 | E-47; Knopf in der Bewegungsphase, solange nichts bewegt wurde |
 | F-74 | Theme-Schalter in der Partie | FERTIG | nach M6 | E-49; Knopf „Dunkel an/aus“ in der Kopfzeile, nur Modern |
 | F-75 | Gezogene Karte anzeigen | FERTIG | nach M6 | E-49; Knopf „Zug beenden und Karte ziehen“ nach Eroberung, Dialog mit der Karte (nicht bei mehreren Menschen am selben Gerät) |
+| F-76 | Verteidigerwahl am gemeinsamen Gerät | FERTIG | nach M6 | E-50; GR-A-08 auch im Hotseat, gegen KI und Menschen |
+| F-77 | Würfel fremder Kämpfe sichtbar | FERTIG | nach M6 | E-50; Wurfanzeige unten auf der Karte, 4 s |
