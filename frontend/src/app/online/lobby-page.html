@@ -77,6 +77,13 @@
               }
             </select>
           </label>
+          <app-dice-picker
+            [value]="m.dice"
+            [seat]="m.index"
+            [colorId]="m.colorId"
+            label="dir"
+            (changed)="setDice($event)"
+          />
           @if (!m.leader) {
             <button
               type="button"

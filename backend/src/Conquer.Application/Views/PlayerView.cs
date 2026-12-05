@@ -17,7 +17,8 @@ public sealed record PlayerSummary(
     int Armies,
     int Cards,
     int ArmiesToPlace,
-    bool Resigned = false);
+    bool Resigned = false,
+    string? Dice = null);
 
 /// <summary>Besitz und Truppen eines Landes (öffentlich).</summary>
 public sealed record TerritoryView(string Id, int Owner, int Armies);
@@ -95,7 +96,8 @@ public sealed record CardsTransferredRedacted(int FromPlayer, int ToPlayer, int 
 /// <summary>Erzeugt Sichten und filtert Ereignisse je Empfänger.</summary>
 public static class ViewFactory
 {
-    public static PlayerView Create(Guid gameId, MapDefinition map, GameState state, IReadOnlyList<string> names, int? viewer)
+    public static PlayerView Create(Guid gameId, MapDefinition map, GameState state, IReadOnlyList<string> names, int? viewer,
+        IReadOnlyList<string?>? dice = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
@@ -119,7 +121,7 @@ public static class ViewFactory
             PlacementQuota = state.PlacementQuota,
             Players = [.. state.Players.Select(p => new PlayerSummary(
                 p.Id, names[p.Id], p.Kind, p.ColorId, p.Eliminated, state.TerritoryCount(p.Id), state.ArmiesOnBoard(p.Id),
-                state.Hands[p.Id].Length, p.ArmiesToPlace, p.Resigned))],
+                state.Hands[p.Id].Length, p.ArmiesToPlace, p.Resigned, dice?.ElementAtOrDefault(p.Id)))],
             Territories = [.. state.Territories.Select(kv => new TerritoryView(kv.Key, kv.Value.Owner, kv.Value.Armies))],
             Occupation = state.Occupation,
             PendingAttack = state.PendingAttack,

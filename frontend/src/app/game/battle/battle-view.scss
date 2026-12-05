@@ -114,8 +114,8 @@
   width: var(--die-size);
   aspect-ratio: 1;
   padding: calc(var(--die-size) * 0.14);
-  color: var(--ink);
-  background: var(--card);
+  color: var(--pip, var(--ink));
+  background: var(--face, var(--card));
   border: 1.5px solid var(--ink);
   border-radius: 6px;
   transition:
@@ -140,11 +140,6 @@
     i:is(:nth-child(1), :nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(9)) {
     visibility: visible;
   }
-}
-
-.attacker .die {
-  color: var(--paper);
-  background: var(--ink);
 }
 
 .die.idle {

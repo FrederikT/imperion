@@ -1,3 +1,4 @@
+import { DicePicker } from '../shared/dice-picker';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,7 +26,7 @@ import { ChatPanel } from '../chat/chat-panel';
  */
 @Component({
   selector: 'app-lobby-page',
-  imports: [RouterLink, ChatPanel],
+  imports: [RouterLink, ChatPanel, DicePicker],
   templateUrl: './lobby-page.html',
   styleUrl: './online-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -136,6 +137,7 @@ export class LobbyPage implements OnInit {
     await this.run(() => this.client.setColor(+select.value));
     select.value = String(this.me()?.colorId ?? select.value);
   }
+  setDice = (dice: string | null) => this.run(() => this.client.setDice(dice));
   addAi = () => this.run(() => this.client.addAi());
   remove = (seat: LobbySeat) => this.run(() => this.client.removeSeat(seat.id));
 

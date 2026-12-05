@@ -36,6 +36,11 @@
     font-size: 1.1rem;
   }
 
+  app-dice-picker {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+
   input[type='text'] {
     width: 100%;
     min-width: 0;
@@ -106,5 +111,10 @@
 
   .seat {
     grid-template-columns: auto minmax(0, 1fr) auto;
+
+    app-dice-picker {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
   }
 }

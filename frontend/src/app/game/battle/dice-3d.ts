@@ -14,6 +14,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import type { DicePattern } from '../../core/dice-style';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 /**
@@ -66,6 +67,7 @@ export interface DieSpec {
   from: 'left' | 'right';
   face: string;
   pip: string;
+  pattern?: DicePattern;
 }
 
 interface Frame {
@@ -169,21 +171,123 @@ const PIPS: Record<number, [number, number][]> = {
   ],
 };
 
-function faceTexture(value: number, face: string, pip: string): CanvasTexture {
-  const size = 128;
+/** Augenfarbe (`#rrggbb`) halb durchsichtig: Muster heben sich auf hellen wie dunklen Flächen leicht ab. */
+function tint(pip: string, alpha: number): string {
+  const n = parseInt(pip.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
+/** Muster auf eine Fläche zeichnen; die Augen kommen danach mit Rand, damit sie auf jedem Muster lesbar bleiben. */
+function drawPattern(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  pattern: DicePattern,
+  pip: string,
+  value: number,
+) {
+  const step = size / 8;
+  ctx.strokeStyle = ctx.fillStyle = tint(pip, 0.22);
+  ctx.lineWidth = size / 40;
+  switch (pattern) {
+    case 'stripes':
+      for (let x = -size; x < size * 2; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + size, size);
+        ctx.stroke();
+      }
+      break;
+    case 'dots':
+      for (let y = step / 2; y < size; y += step) {
+        for (let x = step / 2; x < size; x += step) {
+          ctx.beginPath();
+          ctx.arc(x, y, size / 70, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      break;
+    case 'cross':
+      for (let x = -size; x < size * 2; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + size, size);
+        ctx.moveTo(x + size, 0);
+        ctx.lineTo(x, size);
+        ctx.stroke();
+      }
+      break;
+    case 'grid':
+      for (let x = step; x < size; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, size);
+        ctx.moveTo(0, x);
+        ctx.lineTo(size, x);
+        ctx.stroke();
+      }
+      break;
+    case 'wave':
+      for (let y = step / 2; y < size; y += step) {
+        ctx.beginPath();
+        for (let x = 0; x <= size; x += 4) {
+          ctx.lineTo(x, y + Math.sin((x / size) * Math.PI * 6) * step * 0.25);
+        }
+        ctx.stroke();
+      }
+      break;
+    case 'marble': {
+      // feste Adern je Augenzahl, damit jeder Wurf gleich aussieht
+      let seed = value * 7919;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      ctx.lineWidth = size / 90;
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        let x = rnd() * size;
+        let y = 0;
+        ctx.moveTo(x, y);
+        while (y < size) {
+          x += (rnd() - 0.5) * step;
+          y += step / 3;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'metal': {
+      const g = ctx.createLinearGradient(0, 0, size, size);
+      g.addColorStop(0, 'rgba(255,255,255,0.35)');
+      g.addColorStop(0.5, 'rgba(255,255,255,0)');
+      g.addColorStop(1, 'rgba(0,0,0,0.25)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      break;
+    }
+    case 'solid':
+      break;
+  }
+}
+
+function faceTexture(value: number, die: DieSpec, anisotropy: number): CanvasTexture {
+  const size = 512; // 128 px wirkten schon im Viertelfenster unscharf
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = face;
+  ctx.fillStyle = die.face;
   ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = pip;
+  drawPattern(ctx, size, die.pattern ?? 'solid', die.pip, value);
   for (const [cx, cy] of PIPS[value]) {
     ctx.beginPath();
     ctx.arc(size * (0.25 + cx * 0.25), size * (0.25 + cy * 0.25), size * 0.09, 0, Math.PI * 2);
+    ctx.fillStyle = die.pip;
     ctx.fill();
+    ctx.lineWidth = size / 64;
+    ctx.strokeStyle = die.face; // Rand trennt die Augen vom Muster
+    ctx.stroke();
   }
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = anisotropy;
   return texture;
 }
 
@@ -201,10 +305,12 @@ export class DiceScene {
   private meshes: Mesh[] = [];
   private frame = 0;
   private finish: (() => void) | undefined;
+  private readonly anisotropy: number;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 3));
+    this.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     this.renderer.shadowMap.enabled = true;
     this.camera.position.set(0, 16, 7);
     this.camera.lookAt(0, 0, 0);
@@ -238,7 +344,12 @@ export class DiceScene {
 
     this.meshes = dice.map((d, i) => {
       const materials = FACE_VALUES.map(
-        (v) => new MeshStandardMaterial({ map: faceTexture(v, d.face, d.pip), roughness: 0.45 }),
+        (v) =>
+          new MeshStandardMaterial({
+            map: faceTexture(v, d, this.anisotropy),
+            roughness: d.pattern === 'metal' ? 0.25 : 0.45,
+            metalness: d.pattern === 'metal' ? 0.5 : 0,
+          }),
       );
       const mesh = new Mesh(this.geometry, materials);
       mesh.castShadow = true;

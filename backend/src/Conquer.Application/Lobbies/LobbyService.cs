@@ -33,7 +33,7 @@ public sealed record LobbyOptions(
 /// Sitz einer Lobby, wie ihn alle Mitglieder sehen (ohne Token). <paramref name="Id"/> ist eine stabile, nicht geheime
 /// Kennung: Der Index verschiebt sich, wenn ein Sitz geht; an der Kennung erkennt ein Client seinen eigenen Sitz.
 /// </summary>
-public sealed record LobbySeatView(int Index, string Id, string Name, SeatKind Kind, int ColorId, bool Ready, bool Leader);
+public sealed record LobbySeatView(int Index, string Id, string Name, SeatKind Kind, int ColorId, bool Ready, bool Leader, string? Dice = null);
 
 /// <summary>
 /// Öffentliche Sicht einer Lobby. <paramref name="Version"/> steigt mit jeder Änderung (Clients verwerfen ältere Stände,
@@ -223,6 +223,19 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
             return Ok(lobby, seat);
         });
 
+    /// <summary>Eigener Würfelstil (F-67); <c>null</c> setzt ihn auf Spielerfarbe und Kartenmuster zurück.</summary>
+    public EngineResult<LobbyMembership> SetDice(Guid lobbyId, string token, string? dice) =>
+        WithMember(lobbyId, token, (lobby, seat) =>
+        {
+            if (!DiceStyle.IsValid(dice))
+            {
+                return Fail(DiceStyle.Invalid, "Unbekannter Würfelstil.");
+            }
+
+            lobby.Seats[seat].Dice = dice;
+            return Ok(lobby, seat);
+        });
+
     /// <summary>Nur der Leiter; jede Änderung nimmt die Bereitschaft der übrigen Menschen zurück.</summary>
     public EngineResult<LobbyMembership> SetOptions(Guid lobbyId, string token, LobbyOptions options) =>
         WithLeader(lobbyId, token, (lobby, seat) =>
@@ -364,7 +377,7 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
             }
 
             lobby.Starting = true; // zweiter Start während des Anlegens: abgelehnt
-            requests = [.. lobby.Seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId))];
+            requests = [.. lobby.Seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId, s.Dice))];
             hashes = [.. lobby.Seats.Select(s => s.TokenHash)];
             rules = lobby.Options.ToRuleSet();
             mapId = lobby.Options.Map;
@@ -510,7 +523,7 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
     }
 
     private static LobbyView View(Lobby lobby) => new(lobby.Id, lobby.Code, lobby.Public, lobby.Options,
-        [.. lobby.Seats.Select((s, i) => new LobbySeatView(i, s.Id, s.Name, s.Kind, s.ColorId, s.Ready, s.TokenHash == lobby.LeaderHash))],
+        [.. lobby.Seats.Select((s, i) => new LobbySeatView(i, s.Id, s.Name, s.Kind, s.ColorId, s.Ready, s.TokenHash == lobby.LeaderHash, s.Dice))],
         lobby.GameId, lobby.Version);
 
     private static EngineResult<LobbyMembership> Ok(Lobby lobby, int seat) =>
@@ -541,6 +554,7 @@ public sealed class LobbyService(GameService games, TimeProvider? clock = null)
         public string Name { get; } = name;
         public SeatKind Kind { get; } = kind;
         public int ColorId { get; set; } = colorId;
+        public string? Dice { get; set; }
         /// <summary>Hash des Mitgliedstokens; wird beim Start der Token-Hash des Sitzes in der Partie.</summary>
         public string TokenHash { get; } = tokenHash;
 

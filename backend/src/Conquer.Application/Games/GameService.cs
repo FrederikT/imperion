@@ -29,7 +29,7 @@ public interface IGameRepository
 }
 
 /// <summary>Sitzwunsch beim Anlegen einer Partie.</summary>
-public sealed record SeatRequest(string Name, SeatKind Kind, int ColorId);
+public sealed record SeatRequest(string Name, SeatKind Kind, int ColorId, string? Dice = null);
 
 /// <summary>Neu angelegte Partie mit den Klartext-Tokens je Sitz (nur einmal an den Ersteller ausgegeben).</summary>
 public sealed record CreatedGame(Guid GameId, ImmutableArray<string> Tokens);
@@ -131,6 +131,11 @@ public sealed class GameService
             return Conquer.Engine.EngineResult<CreatedGame>.Failure("game.invalidName", $"Namen sind Pflicht und höchstens {MaxNameLength} Zeichen lang (F-06).");
         }
 
+        if (seats.Any(s => !DiceStyle.IsValid(s.Dice)))
+        {
+            return Conquer.Engine.EngineResult<CreatedGame>.Failure(DiceStyle.Invalid, "Unbekannter Würfelstil.");
+        }
+
         // ADR-0006: ein eigener Token-Hash je Mensch (Mitgliedstoken der Lobby), keine doppelten
         if (tokenHashes is not null && !ValidTokenHashes(seats, tokenHashes))
         {
@@ -154,7 +159,7 @@ public sealed class GameService
         // nie herausgegebenen Tokens, damit niemand mit ihnen eine Sicht (Hand, Mission) erhält (Review #33).
         var tokens = seats.Select(s => s.Kind == SeatKind.Ai || tokenHashes is not null ? string.Empty : NewToken()).ToImmutableArray();
         var seatInfos = seats.Select((s, i) => new SeatInfo(i, s.Name.Trim(), s.Kind, s.ColorId,
-            s.Kind == SeatKind.Ai ? HashToken(NewToken()) : tokenHashes?[i] ?? HashToken(tokens[i]))).ToImmutableArray();
+            s.Kind == SeatKind.Ai ? HashToken(NewToken()) : tokenHashes?[i] ?? HashToken(tokens[i]), s.Dice)).ToImmutableArray();
 
         // GR-G-07: Die Engine legt bei neutraler Armee einen zusätzlichen Sitz an; er bekommt einen Namen, aber nie ein Token.
         seatInfos = seatInfos.AddRange(setup.Value.State.Players.Skip(seats.Count)

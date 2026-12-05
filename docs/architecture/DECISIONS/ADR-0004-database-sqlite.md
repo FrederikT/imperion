@@ -34,3 +34,9 @@ Stammdaten kommen aus `map.json`.
   (eigener PR); bis dahin wird eine lokale Datei bei Schemaänderungen gelöscht.
 - Paketversion `Microsoft.EntityFrameworkCore.Sqlite` 10.0.15: die Version 10.0.0 zieht eine SQLite-Bibliothek mit
   bekannter hoher Schwachstelle nach (GHSA-2m69-gcr7-jv3q) und wird von der Restore-Prüfung abgewiesen.
+
+## Nachtrag (05.12.2026, F-67)
+- Erste Schemaänderung mit Bestandsdaten beim Projektinhaber: neue Spalte `Seats.DiceStyle` (nullable). Statt die
+  lokale Datei zu löschen, ergänzt `SchemaUpgrade` beim Start fehlende Spalten per `ALTER TABLE … ADD COLUMN`.
+  Das gilt nur für additive, nullable Spalten. Vor einer Veröffentlichung bleibt die Umstellung auf EF-Core-Migrationen
+  offen (eigener PR).
