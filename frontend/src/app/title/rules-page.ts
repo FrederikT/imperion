@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /**
- * Spielregeln (F-02): eigene, kurze Fassung von `docs/requirements/GAME_RULES.md` statt der Hasbro-Anleitung (S-6).
+ * Spielregeln (F-02): eigene, kurze Fassung von `docs/requirements/GAME_RULES.md` statt einer externen Anleitung (S-6).
  * Werte in Klammern sind Optionen, die im Setup bzw. in der Lobby gewählt werden.
  */
 @Component({

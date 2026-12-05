@@ -1,38 +1,63 @@
-# Risiko - die bib Version
+# Imperion
 
-Neuentwicklung des Schulprojekts **VPR „CONQUER | All risk all fun“** als Browser-Strategiespiel
-mit Angular (Frontend), ASP.NET Core + SignalR (Server) und einer eigenständigen .NET-Spiel-Engine.
+Ein rundenbasiertes Strategiespiel um Länder, Kontinente und Reiche, gespielt im Browser: an einem Gerät
+(Hotseat), online mit Freunden oder gegen eine KI. Zwei Karten stehen zur Wahl: **Modern** mit heutigen
+Staatsgrenzen und **Antike** mit Reichen wie Roma, Byzantion, Sumer, dem Aztekenreich oder dem Mongolischen Reich.
 
-> Der Name „Risiko - die bib Version“ ist vom Projektinhaber festgelegt (E-8). Technische Bezeichner (`Conquer.*`,
-> Repo `conquer-rework`) bleiben. „Risiko“ ist eine Marke von Hasbro: Das Repository bleibt privat, und vor jeder
-> Veröffentlichung ist eine markenrechtliche Prüfung nötig. Offizielle Risiko-Logos und geschütztes Branding werden
-> nicht ungeprüft verwendet (NF-16).
+## Herkunft
 
-## Legacy-Referenz
+Imperion ist die Neuauflage von **[VPR „CONQUER | All risk all fun“](https://github.com/pbDS2h17a/VPR)**, einem
+Klassenprojekt der Klassen PBS2H17A und PBD2H17A am bib International College in Paderborn. Das Original war ein
+JavaFX-Desktopspiel. Diese Fassung übernimmt seine Spielidee, Regeln und Missionen, ist aber von Grund auf neu
+geschrieben: als Webspiel mit eigenem Server, eigener Spiel-Engine, Online-Modus, KI und Tests.
 
-| Merkmal | Wert |
+Laut Absprache des Projektinhabers mit den Mitwirkenden des Originalprojekts dürfen Inhalte, Design und Grafiken
+weiterverwendet werden. Code aus dem Original wird nicht kopiert. Bei einzelnen Klängen und Bildern ist die Herkunft
+noch ungeklärt; sie sind im Asset-Manifest markiert.
+
+### Warum ein neuer Name und neue Karten
+
+Das Original lehnte sich eng an ein bekanntes Brettspiel an: Name und Kartengeometrie stammten von dort. Für die
+Neuauflage wurde beides bewusst ersetzt.
+
+- **Eigene Identität.** „Imperion“ passt zu dem, worum es geht: Reiche aufbauen und verteidigen. Der Name trägt
+  auch die neue Antike-Karte, auf der wirklich Imperien gegeneinander antreten.
+- **Keine fremden Marken.** Spielregeln als solche sind frei, Namen und gezeichnete Spielbretter nicht unbedingt. Darum
+  enthält Imperion keine fremden Marken, Logos, Anleitungstexte oder Verweise darauf. Eine markenrechtliche Prüfung
+  des neuen Namens steht noch aus.
+- **Echte Geografie statt abgezeichneter Umrisse.** Beide Karten entstehen per Skript aus den gemeinfreien Daten von
+  [Natural Earth](https://www.naturalearthdata.com): Die Grenzen folgen echten Staats- und Provinzgrenzen
+  (Miller-Projektion). Die Karte „Modern“ bleibt dem Original in Gebieten je Kontinent, Nachbarschaften und Seewegen
+  treu, sieht aber wie eine echte Weltkarte aus.
+- **Eigene Texte.** Die Regelseite ist neu geschrieben, Missionstexte erzeugt das Spiel aus den Missionsdaten. Die
+  Kartendaten enthalten die alten Missionstexte noch als Referenz; sie werden vor einer Veröffentlichung entfernt.
+
+## Funktionen
+
+- Hotseat für 2–6 Spieler an einem Gerät mit verdeckter Übergabe, Online-Lobbys mit Einladungscode, KI-Gegner
+- Siegbedingung Weltherrschaft oder geheime Missionen, Karten tauschen mit steigenden Werten, neutrale Armee
+- Kartenwahl Modern oder Antike, Antike-Karte im Pergament-Stil
+- Kampfansicht mit 3D-Würfeln (three.js, cannon-es); die Augenzahlen bestimmt immer der Server
+- Pause, Zug-Timer, Chat, Wiederaufnahme gespeicherter Partien
+- Hell, Dunkel oder wie im System; per Tastatur bedienbar, Spieler zusätzlich zur Farbe an Symbol und Muster
+  erkennbar, reduzierte Bewegung wird respektiert
+
+## Technik
+
+| Teil | Technik |
 |---|---|
-| Repository | `pbDS2h17a/VPR` (nur lesen, wird nie verändert) |
-| Branch | `development` |
-| Referenz-Commit | `05d1969f6d7c87c249b1cac7330eb9b7453916c5` |
+| Spiel-Engine | .NET 10 (`backend/src/Conquer.Engine`), ohne Abhängigkeit auf Web oder Datenbank; alle Regeln laufen hier |
+| Server | ASP.NET Core mit SignalR, EF Core mit SQLite (`backend/src/Conquer.Server`) |
+| Client | Angular 22 (zoneless, Signals), keine Spielregeln im Client (`frontend/`) |
+| Kartendaten | Python-Skripte unter `tools/map-data`, Ergebnis unter `data/maps` |
+| Tests | xUnit (Engine, Architektur, Server), Vitest (Frontend), Playwright (E2E) |
 
-Es wird **kein Legacy-Code** übernommen. Fachliche Referenz sind
-[`docs/analysis/LEGACY_ANALYSIS.md`](docs/analysis/LEGACY_ANALYSIS.md),
-[`docs/analysis/ASSET_INVENTORY.md`](docs/analysis/ASSET_INVENTORY.md) und
-`docs/analysis/data/classic-map.legacy.json`.
+Der Server ist autoritativ: Clients senden Aktionen, der Server prüft sie in der Engine und verteilt die Ereignisse.
+Zufall kommt nur aus der injizierbaren Zufallsquelle der Engine; Tests laufen mit festem Seed.
 
-## Einstieg
+## Starten
 
-- Übergabe nach Phase 1: [`HANDOFF.md`](HANDOFF.md)
-- Arbeitsregeln für Menschen und Agents: `AGENTS.md` (ab Schritt 2)
-
-Nach dem Klonen einmalig den lokalen Schutz für `main` aktivieren:
-
-```bash
-git config core.hooksPath .githooks
-```
-
-## Starten (lokale Partie)
+Voraussetzungen: .NET SDK 10, Node.js 24 (wie in der CI).
 
 Entwicklung mit zwei Prozessen (Angular-Dev-Server mit Proxy auf den Server, Port 4200):
 
@@ -41,17 +66,15 @@ dotnet run --project backend/src/Conquer.Server --launch-profile http
 ```
 
 ```bash
+npm --prefix frontend ci
 npm --prefix frontend start
 ```
 
-Ein Prozess (NF-13): Frontend bauen, dann liefert der Server es selbst aus (`http://localhost:5021`).
-`Conquer:WebRoot` ist absolut oder relativ zum Projektordner des Servers; per Umgebungsvariable `Conquer__WebRoot`.
+Ein Prozess: Frontend bauen, dann liefert der Server es selbst aus (`http://localhost:5021`).
+`Conquer:WebRoot` ist absolut oder relativ zum Projektordner des Servers, per Umgebungsvariable `Conquer__WebRoot`.
 
 ```bash
 npm --prefix frontend run build
-```
-
-```bash
 dotnet run --project backend/src/Conquer.Server --launch-profile http --Conquer:WebRoot=../../../frontend/dist/frontend/browser
 ```
 
@@ -61,19 +84,46 @@ Umgebungsvariable `Conquer__…`): `CreateGamesPerMinute` (10), `CallsPerSecond`
 `AiMaxActionsPerRun` (20000). Die SQLite-Datei steht unter `ConnectionStrings:Conquer`
 (Standard `conquer.db` im Arbeitsverzeichnis).
 
-## E2E-Test
+## Tests
 
-Playwright startet den Server selbst (Port 5099, eigene SQLite-Datei, fester Seed erlaubt) und braucht das gebaute
-Frontend:
+```bash
+dotnet test backend/Conquer.slnx
+npm --prefix frontend test
+```
+
+E2E: Playwright startet den Server selbst (Port 5099, eigene SQLite-Datei) und braucht das gebaute Frontend.
 
 ```bash
 npm --prefix frontend run build
+cd e2e
+npm ci
+npx playwright install chromium
+npm test
 ```
 
-```bash
-npm --prefix e2e ci && npx --prefix e2e playwright install chromium
-```
+## Mitwirken
+
+Arbeitsregeln für Menschen und Coding-Agents stehen in [`AGENTS.md`](AGENTS.md): ein Thema je Branch und PR,
+Conventional Commits, Merge nur mit grüner CI und dokumentiertem Review. Nach dem Klonen einmalig den lokalen Schutz
+für `main` aktivieren:
 
 ```bash
-npm --prefix e2e test
+git config core.hooksPath .githooks
 ```
+
+Weitere Dokumentation: Regeln in [`docs/requirements/GAME_RULES.md`](docs/requirements/GAME_RULES.md), Funktionen in
+[`docs/requirements/FEATURES.md`](docs/requirements/FEATURES.md), Entscheidungen in
+[`docs/requirements/DECISIONS.md`](docs/requirements/DECISIONS.md), Architektur in
+[`docs/architecture/DECISIONS`](docs/architecture/DECISIONS), Analyse des Originals in
+[`docs/analysis/LEGACY_ANALYSIS.md`](docs/analysis/LEGACY_ANALYSIS.md).
+
+## Nennungen
+
+- Musik: Kevin MacLeod ([incompetech.com](https://incompetech.com)), CC BY 4.0
+- Schriften: Spectral, Barlow Semi Condensed, Uncial Antiqua, EB Garamond, jeweils SIL Open Font License 1.1
+- Kartendaten: [Natural Earth](https://www.naturalearthdata.com), gemeinfrei
+- Bibliotheken: Angular, ASP.NET Core, SignalR, EF Core, three.js, cannon-es (jeweils MIT)
+
+Alle übernommenen Dateien unter `assets/` sind mit Quelle und Lizenzstatus in
+[`assets/legacy/MANIFEST.json`](assets/legacy/MANIFEST.json) erfasst. Imperion steht in keiner Verbindung zu
+Herstellern anderer Brett- oder Computerspiele.

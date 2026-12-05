@@ -10,7 +10,7 @@
 > **Regel-IDs** haben das Präfix `GR-` (Regel) bzw. `AB-`/`KL-` (Abweichung), um Verwechslungen mit den
 > Legacy-Befund-IDs (A-1 … A-6, S-1 … S-6, D-1 … D-5 usw.) auszuschließen. Testnamen: `GR_A04_…`.
 >
-> **Referenz „klassisches Risiko“ (für §10):** die Grundregeln, die alle Hasbro-Classic-Ausgaben („Risiko“/„Risk“)
+> **Referenz „klassische Grundregeln“ (für §10):** die Grundregeln, die klassische Eroberungsspiele dieser Art
 > gemeinsam haben: Verstärkung `max(3, ⌊Länder/3⌋)` + Kontinentboni, Sets aus drei gleichen oder drei
 > verschiedenen Symbolen, +2 Einheiten für ein eigenes Land einer getauschten Karte, eine Karte je Zug mit Eroberung,
 > Tauschpflicht ab 5 Karten, Verteidiger mit bis zu 2 Würfeln, Gleichstand für den Verteidiger. Bei Punkten, in
