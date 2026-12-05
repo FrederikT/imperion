@@ -902,7 +902,7 @@
         .map(([v, label]) => `<label><input type="radio" name="${name}" value="${v}" ${v === value ? 'checked' : ''}><span>${label}</span></label>`)
         .join('')}</span>`;
     el.innerHTML = `<main class="setup">
-        <header class="setup-head"><h1 class="title"><span class="title-main">Risiko</span><span class="title-sub">die bib Version</span></h1></header>
+        <header class="setup-head"><h1 class="title"><span class="title-main">Imperion</span></h1></header>
         <form class="setup-form" onsubmit="return false">
           <h2>Neue Partie an diesem Gerät</h2>
           <ol class="seats">${S.players

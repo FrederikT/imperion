@@ -119,7 +119,7 @@ Spalte „Stand“ enthält Empfehlungen des Agenten, keine Entscheidungen):
 |---|---|---|
 | Name „Risiko - die bib Version“ | Wortmarke „Risiko“ | erledigt: umbenannt in „Imperion“ (E-37) |
 | Kartengeometrie (A-38 `stammdaten4.csv`, SVG-Pfade; Quelle vermutlich `risiko_karte.ai` aus der Historie) | könnte vom Spielbrett abgezeichnet sein; Herkunft unbelegt | im Spiel ersetzt durch eigene Karten aus Natural Earth (E-34); liegt aber noch in `assets/legacy/source`, `docs/analysis/data` und in der Git-Historie: vor einer Veröffentlichung entfernen |
-| Missionstexte der Legacy-Daten | ähneln den Missionskarten des Originals | nicht verwendet; Texte werden aus Daten neu erzeugt |
+| Missionstexte der Legacy-Daten | ähneln den Missionskarten des Originals | im Spiel nicht verwendet (Texte werden aus den Missionsdaten erzeugt); liegen aber noch als `legacyText` in `data/maps/*/map.json`: vor einer Veröffentlichung entfernen |
 | Regeltexte, Verweis auf die Hasbro-Anleitung | Text der Anleitung | nicht übernommen; Regelseite neu formuliert |
 | Spielmechanik (Länder, Kontinente, Würfel, Karten) | Spielregeln als solche sind nicht urheberrechtlich geschützt | unkritisch |
 

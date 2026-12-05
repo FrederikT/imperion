@@ -11,8 +11,9 @@ Klassenprojekt der Klassen PBS2H17A und PBD2H17A am bib International College in
 JavaFX-Desktopspiel. Diese Fassung übernimmt seine Spielidee, Regeln und Missionen, ist aber von Grund auf neu
 geschrieben: als Webspiel mit eigenem Server, eigener Spiel-Engine, Online-Modus, KI und Tests.
 
-Die Mitwirkenden des Originalprojekts haben der Weiterverwendung von Inhalten, Design und Grafiken zugestimmt. Code
-aus dem Original wird nicht kopiert.
+Laut Absprache des Projektinhabers mit den Mitwirkenden des Originalprojekts dürfen Inhalte, Design und Grafiken
+weiterverwendet werden. Code aus dem Original wird nicht kopiert. Bei einzelnen Klängen und Bildern ist die Herkunft
+noch ungeklärt; sie sind im Asset-Manifest markiert.
 
 ### Warum ein neuer Name und neue Karten
 
@@ -21,13 +22,15 @@ Neuauflage wurde beides bewusst ersetzt.
 
 - **Eigene Identität.** „Imperion“ passt zu dem, worum es geht: Reiche aufbauen und verteidigen. Der Name trägt
   auch die neue Antike-Karte, auf der wirklich Imperien gegeneinander antreten.
-- **Rechtlich sauber.** Spielregeln als solche sind frei, Namen und gezeichnete Spielbretter nicht unbedingt. Darum
-  enthält Imperion keine fremden Marken, Logos, Anleitungstexte oder Verweise darauf.
+- **Keine fremden Marken.** Spielregeln als solche sind frei, Namen und gezeichnete Spielbretter nicht unbedingt. Darum
+  enthält Imperion keine fremden Marken, Logos, Anleitungstexte oder Verweise darauf. Eine markenrechtliche Prüfung
+  des neuen Namens steht noch aus.
 - **Echte Geografie statt abgezeichneter Umrisse.** Beide Karten entstehen per Skript aus den gemeinfreien Daten von
   [Natural Earth](https://www.naturalearthdata.com): Die Grenzen folgen echten Staats- und Provinzgrenzen
   (Miller-Projektion). Die Karte „Modern“ bleibt dem Original in Gebieten je Kontinent, Nachbarschaften und Seewegen
   treu, sieht aber wie eine echte Weltkarte aus.
-- **Neue Texte.** Missionstexte und die Regelseite sind aus den Spieldaten neu formuliert.
+- **Eigene Texte.** Die Regelseite ist neu geschrieben, Missionstexte erzeugt das Spiel aus den Missionsdaten. Die
+  Kartendaten enthalten die alten Missionstexte noch als Referenz; sie werden vor einer Veröffentlichung entfernt.
 
 ## Funktionen
 
@@ -54,7 +57,7 @@ Zufall kommt nur aus der injizierbaren Zufallsquelle der Engine; Tests laufen mi
 
 ## Starten
 
-Voraussetzungen: .NET SDK 10, Node.js 22 oder neuer.
+Voraussetzungen: .NET SDK 10, Node.js 24 (wie in der CI).
 
 Entwicklung mit zwei Prozessen (Angular-Dev-Server mit Proxy auf den Server, Port 4200):
 
@@ -92,8 +95,10 @@ E2E: Playwright startet den Server selbst (Port 5099, eigene SQLite-Datei) und b
 
 ```bash
 npm --prefix frontend run build
-npm --prefix e2e ci && npx --prefix e2e playwright install chromium
-npm --prefix e2e test
+cd e2e
+npm ci
+npx playwright install chromium
+npm test
 ```
 
 ## Mitwirken
