@@ -27,6 +27,8 @@ test('Barrierefreiheit: Partie und Karte per Tastatur', async ({ page }) => {
   await page.getByRole('button', { name: 'Partie starten' }).click();
   await expect(page).toHaveURL(/\/game\/[0-9a-f-]{36}$/);
   await expect(page.locator('[data-territory]')).toHaveCount(42);
+  // E-45: Mit mehreren Menschen und Missionen zeigt schon die Startaufstellung die Übergabe (Mission je Sitz)
+  await page.getByRole('button', { name: /^Ich bin / }).click();
   await checkPage(page);
 
   // Karte per Tastatur: ein Tab-Stopp, Pfeiltasten wechseln das Land
