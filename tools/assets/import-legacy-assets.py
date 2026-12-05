@@ -6,7 +6,8 @@ veröffentlicht; keine Zugangsdaten/Secrets.
 
 Quellen:
 - docs/analysis/ASSET_INVENTORY.md §1 (Ressourcen A-01 … A-40 im Referenz-Commit, mit SHA-256-Präfix)
-- HISTORIC unten (Inventar §4: relevante Dateien, die nur in der Legacy-Historie liegen, mit vollem SHA-256)
+- HISTORIC unten (Inventar §4: Dateien, die nur in der Legacy-Historie liegen; seit E-40 nur noch Herkunftsnachweis,
+  nicht mehr übernommen)
 
 Dateien werden aus Git-Objekten gelesen (nie aus dem Arbeitsverzeichnis, AGENTS.md §1.2) und gegen den Hash geprüft.
 
@@ -41,6 +42,10 @@ EXCLUDED = {
 LICENSE_FREE = ("CC BY 4.0",)
 
 CC_BY = {"license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"}
+# Nach den Redesigns nutzt das Spiel nur diese Dateien; alles andere ist entfernt (E-40) und bleibt im Original-Repo.
+KEEP = {"A-22", "A-32"}
+UNUSED = "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
+
 ATTRIBUTION = {
     "A-22": {"title": "Final Battle of the Dark Wizards", "author": "Kevin MacLeod", "source": "https://incompetech.com", **CC_BY},
     "A-32": {"title": "Mechanolith", "author": "Kevin MacLeod", "source": "https://incompetech.com", **CC_BY},
@@ -144,21 +149,14 @@ def inventory_entry(row: dict) -> dict:
          "purpose": row["purpose"], "usedInLegacy": row["usedIn"], "origin": row["origin"],
          "licenseStatus": row["licenseStatus"]}
     m = _TARGET.search(row["target"])
-    if row["id"] in EXCLUDED or m is None:
-        e.update(included=False, reason=EXCLUDED.get(row["id"], "kein Asset-Ziel laut Inventar"))
+    if row["id"] in EXCLUDED or m is None or row["id"] not in KEEP:
+        e.update(included=False, reason=EXCLUDED.get(row["id"], "kein Asset-Ziel laut Inventar" if m is None else UNUSED))
         return e
     path = f"{m.group(1)}{row['file']}"
     e.update(included=True, path=path, sha256Prefix=row["sha256Prefix"], sha256=file_sha(path),
              conversion="unverändert", publishable=is_free(row["licenseStatus"]))
     if row["id"] in ATTRIBUTION:
         e["attribution"] = ATTRIBUTION[row["id"]]
-    return e
-
-
-def historic_entry(h: dict) -> dict:
-    e = {k: h[k] for k in ("id", "legacyPath", "legacyCommit", "purpose", "origin", "licenseStatus")}
-    e.update(included=True, path=h["path"], sha256=file_sha(h["path"]), conversion="unverändert",
-             publishable=is_free(h["licenseStatus"]))
     return e
 
 
@@ -173,7 +171,8 @@ def build_manifest() -> dict:
         "note": "Generiert. Jede Datei unter assets/ braucht hier einen Eintrag (AGENTS.md §1.7). "
                 "publishable=false: Rechte ungeklärt, nicht ungeprüft veröffentlichen (E-9, NF-12).",
         "assets": [inventory_entry(r) for r in read_inventory()]
-                  + [historic_entry(h) for h in HISTORIC]
+                  + [dict({k: h[k] for k in ("id", "legacyPath", "legacyCommit", "purpose", "origin", "licenseStatus")},
+                          included=False, reason=UNUSED) for h in HISTORIC]
                   + [dict(h, included=False) for h in HISTORIC_EXCLUDED],
     }
 
@@ -201,10 +200,6 @@ def check() -> int:
             problems.append(f"fehlt: {a['path']}")
         elif "sha256Prefix" in a and not a["sha256"].startswith(a["sha256Prefix"]):
             problems.append(f"Hash passt nicht zum Inventar: {a['path']}")
-    pinned = {h["path"]: h["sha256"] for h in HISTORIC}
-    for a in included:
-        if a["path"] in pinned and pinned[a["path"]] and a["sha256"] != pinned[a["path"]]:
-            problems.append(f"Hash passt nicht zum Import: {a['path']}")
     listed = {a["path"] for a in included} | {"assets/legacy/MANIFEST.json", "assets/legacy/CREDITS.md"}
     for f in sorted((ROOT / "assets").rglob("*")):
         rel = f.relative_to(ROOT).as_posix()
@@ -225,14 +220,6 @@ def import_all(legacy: Path) -> int:
         if not hashlib.sha256(data).hexdigest().startswith(row["sha256Prefix"]):
             raise SystemExit(f"Hash von {e['legacyPath']} weicht vom Inventar ab")
         write(e["path"], data)
-    for h in HISTORIC:
-        data = git_show(legacy, h["legacyCommit"], h["legacyPath"])
-        sha = hashlib.sha256(data).hexdigest()
-        if h["sha256"] and sha != h["sha256"]:
-            raise SystemExit(f"Hash von {h['legacyPath']} weicht vom festgehaltenen Wert ab")
-        if not h["sha256"]:
-            print(f"Hash festhalten in HISTORIC: {h['id']} {sha}")
-        write(h["path"], data)
     MANIFEST.write_bytes(dump(build_manifest()).encode("utf-8"))
     print("Manifest geschrieben")
     return 0

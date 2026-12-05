@@ -114,7 +114,7 @@ Die Karte hat links (x < 370), rechts (x > 1550) und unten (y > 930) freies Meer
    wurden aber nicht gemessen: bei der Umsetzung messen und im PR angeben.
 9. **Kein Legacy-Code, keine neuen Assets ohne Manifest.** Die Symbole für Infanterie, Kavallerie, Artillerie und
    Joker in `core.js` sind einfache Platzhalter-Pfade. Für die Umsetzung eigene SVG-Symbole zeichnen (als Code im
-   Template, kein Asset) oder die vorhandenen `assets/legacy/ui/game_icon_*.png` benutzen (Lizenzstatus `PRÜFEN`).
+   Template, kein Asset) oder die damaligen `assets/legacy/ui/game_icon_*.png` benutzen (seit E-40 entfernt).
 
 ## 4. Markup- und Klassenvertrag
 

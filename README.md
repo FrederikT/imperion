@@ -12,8 +12,9 @@ JavaFX-Desktopspiel. Diese Fassung übernimmt seine Spielidee, Regeln und Missio
 geschrieben: als Webspiel mit eigenem Server, eigener Spiel-Engine, Online-Modus, KI und Tests.
 
 Laut Absprache des Projektinhabers mit den Mitwirkenden des Originalprojekts dürfen Inhalte, Design und Grafiken
-weiterverwendet werden. Code aus dem Original wird nicht kopiert. Bei einzelnen Klängen und Bildern ist die Herkunft
-noch ungeklärt; sie sind im Asset-Manifest markiert.
+weiterverwendet werden. Code aus dem Original wird nicht kopiert. Übernommen sind nur noch
+die beiden Musikstücke (CC BY 4.0); die übrigen alten Grafiken und Klänge nutzt das Spiel nach den Redesigns nicht mehr,
+sie liegen nur im Original-Repository.
 
 ### Warum ein neuer Name und neue Karten
 

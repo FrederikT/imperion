@@ -37,12 +37,8 @@
       "usedInLegacy": "— (ungenutzt)",
       "origin": "Team (Vermutung)",
       "licenseStatus": "PRÜFEN; ungenutzt",
-      "included": true,
-      "path": "assets/legacy/images/benachrichtigung_bg.png",
-      "sha256Prefix": "0963e8354ea6f386",
-      "sha256": "0963e8354ea6f386884d94649b0bb3bef08b2e9fc652b5892fc1d56d32d842b4",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-04",
@@ -52,12 +48,8 @@
       "usedInLegacy": "MainApp (CSS-Hintergrund)",
       "origin": "Photoshop CC 2017 (XMP); Herkunft des Motivs unbekannt",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/images/bg.png",
-      "sha256Prefix": "6a08a9a8c706aee3",
-      "sha256": "6a08a9a8c706aee3e915b5b5c356e62cc6c0086f30b005f07626a9ca8ace6686",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-05",
@@ -67,12 +59,8 @@
       "usedInLegacy": "TitleFX",
       "origin": "Team; laut TODO auf Basis Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN (Ableitung unbelegt)",
-      "included": true,
-      "path": "assets/legacy/ui/btn_beitreten.png",
-      "sha256Prefix": "5b1d626b9789da71",
-      "sha256": "5b1d626b9789da714b3f38badc739ee51a6a5d08d715cb9c67a43c364ad37959",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-06",
@@ -82,12 +70,8 @@
       "usedInLegacy": "LobbyFX, MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_bereit.png",
-      "sha256Prefix": "71491df7fd3e01a0",
-      "sha256": "71491df7fd3e01a02920a0871211245cb58d92f04072f6ea4472bfaacb8e1708",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-07",
@@ -97,12 +81,8 @@
       "usedInLegacy": "— (ungenutzt)",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN; ungenutzt",
-      "included": true,
-      "path": "assets/legacy/ui/btn_close.png",
-      "sha256Prefix": "42708ff1936b7d69",
-      "sha256": "42708ff1936b7d69d6149214eea14171ea3e253bde39c263dc11766afaec0fac",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-08",
@@ -112,12 +92,8 @@
       "usedInLegacy": "LobbyFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_confirm.png",
-      "sha256Prefix": "fd1a50a833654039",
-      "sha256": "fd1a50a833654039cc11962f38aacec43e917d4e678fa444c5373daf9eb45d4e",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-09",
@@ -127,12 +103,8 @@
       "usedInLegacy": "— (ungenutzt)",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN; ungenutzt",
-      "included": true,
-      "path": "assets/legacy/ui/btn_einstellungen.png",
-      "sha256Prefix": "9c1b37a6707eeef7",
-      "sha256": "9c1b37a6707eeef77d0ab8bed8da5706dc125006cb3cd42a17dfd7a12d77e76a",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-10",
@@ -142,12 +114,8 @@
       "usedInLegacy": "TitleFX",
       "origin": "Team; laut TODO auf Basis Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN (Ableitung unbelegt)",
-      "included": true,
-      "path": "assets/legacy/ui/btn_erstellen.png",
-      "sha256Prefix": "e57a864a8cb8b3b9",
-      "sha256": "e57a864a8cb8b3b972927f3b5cecb08abe75910a552e27709114d3dd2d6f8741",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-11",
@@ -157,12 +125,8 @@
       "usedInLegacy": "— (ungenutzt)",
       "origin": "Team (Vermutung)",
       "licenseStatus": "PRÜFEN; ungenutzt",
-      "included": true,
-      "path": "assets/legacy/icons/btn_lobby_host.ico",
-      "sha256Prefix": "e5c34d76b2ffd427",
-      "sha256": "e5c34d76b2ffd427fca8a5b072a0050fb0cd781a0d716d98513e1926c9241c09",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-12",
@@ -172,12 +136,8 @@
       "usedInLegacy": "LobbyFX, MainApp, MediaPlayerFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_lobby_host.png",
-      "sha256Prefix": "ebd12c461a7e37e4",
-      "sha256": "ebd12c461a7e37e409d10a2dfb89c01abd5f10eea866327b56d42a5b75fb34df",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-13",
@@ -187,12 +147,8 @@
       "usedInLegacy": "LobbyFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_lobby_kick.png",
-      "sha256Prefix": "299267547b3a0271",
-      "sha256": "299267547b3a02711c2748dea4abf12b83541117a930170e085989be98c51821",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-14",
@@ -202,12 +158,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_phase_add.png",
-      "sha256Prefix": "4296aee1ccd22835",
-      "sha256": "4296aee1ccd228355e36646b31f59a96cad9fd815087601ee252046248768e6e",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-15",
@@ -217,12 +169,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_phase_battle.png",
-      "sha256Prefix": "2f3328608c845d7a",
-      "sha256": "2f3328608c845d7abe77948fd2ca742c7fceb2a5822aa7b7d84b3f80ae8fad3d",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-16",
@@ -232,12 +180,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_phase_end.png",
-      "sha256Prefix": "73bcf2fb5455a42b",
-      "sha256": "73bcf2fb5455a42b940e3e131a294511cdc7f49aca4f66e8ba2b999dfc8e67d3",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-17",
@@ -247,12 +191,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_phase_goal.png",
-      "sha256Prefix": "6bacf2b781e84c06",
-      "sha256": "6bacf2b781e84c06d5e7be393516328f59a89ae51d3c71e3b6efe3d785c8430e",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-18",
@@ -262,12 +202,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_phase_move.png",
-      "sha256Prefix": "41b6fdd4e86788f4",
-      "sha256": "41b6fdd4e86788f4abde63ccc0267ed0073edab6325b9ee09c80e9d6f1e82513",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-19",
@@ -277,12 +213,8 @@
       "usedInLegacy": "TitleFX",
       "origin": "Team; laut TODO auf Basis Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN (Ableitung unbelegt)",
-      "included": true,
-      "path": "assets/legacy/ui/btn_tutorial.png",
-      "sha256Prefix": "e161ad1e3b119f07",
-      "sha256": "e161ad1e3b119f07e24a404d19294ac7751069507ac5ba84a834ed444726140c",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-20",
@@ -292,12 +224,8 @@
       "usedInLegacy": "JoinFX, LobbyFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_zurueck.png",
-      "sha256Prefix": "80694b5b510c7210",
-      "sha256": "80694b5b510c72106ed0ef4a28c9c8869227a73810af7d5c6fdde26d161bd977",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-21",
@@ -307,12 +235,8 @@
       "usedInLegacy": "— (ungenutzt)",
       "origin": "Team / Kenney?",
       "licenseStatus": "PRÜFEN; ungenutzt",
-      "included": true,
-      "path": "assets/legacy/ui/color_check.png",
-      "sha256Prefix": "3c163581c031baf5",
-      "sha256": "3c163581c031baf5e97cd9bcd86c91769f41fbf4b5f970780d081602ee284643",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-22",
@@ -344,12 +268,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team (Vermutung)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/images/game_bg.png",
-      "sha256Prefix": "66c00a3175e32113",
-      "sha256": "66c00a3175e321135cd5e38084fd9256b87439e7fab303f111330c85937acb04",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-24",
@@ -359,12 +279,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/game_icon_card1.png",
-      "sha256Prefix": "aa534d1166e3667b",
-      "sha256": "aa534d1166e3667ba8d236a7a1dae98141266c9aa5ec1a7ef2b0ac12ad4a8017",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-25",
@@ -374,12 +290,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/game_icon_card2.png",
-      "sha256Prefix": "3685b0f022d221c5",
-      "sha256": "3685b0f022d221c573e6d558c27067041a60ad25c5036d0d03fcb366b7d96c68",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-26",
@@ -389,12 +301,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/game_icon_card3.png",
-      "sha256Prefix": "2ea7a456b62233ed",
-      "sha256": "2ea7a456b62233edec0ac8fd5783f1be0ae31e7bf9195439df7acae3a0292195",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-27",
@@ -404,12 +312,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/game_icon_lands.png",
-      "sha256Prefix": "ffd9698bd227a3ca",
-      "sha256": "ffd9698bd227a3ca42e419db3708317ed700d1387576b6d9b806353b063b5a4c",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-28",
@@ -419,12 +323,8 @@
       "usedInLegacy": "MatchFX",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/game_icon_units.png",
-      "sha256Prefix": "aec8bf702271fb89",
-      "sha256": "aec8bf702271fb892b63d82d4398ec307a6c34fed743097e54f36fd8fe2d06cc",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-29",
@@ -434,12 +334,8 @@
       "usedInLegacy": "LobbyFX",
       "origin": "Team (Vermutung)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/input_bg.png",
-      "sha256Prefix": "26f60f43aa4b5a79",
-      "sha256": "26f60f43aa4b5a7935b4cbf1d665497562d1a8e0edc0fa3bd2787e0e11cdea7f",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-30",
@@ -449,12 +345,8 @@
       "usedInLegacy": "LobbyFX",
       "origin": "Team (Vermutung)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/lobby_player_name.png",
-      "sha256Prefix": "035bbbde2fe4bb60",
-      "sha256": "035bbbde2fe4bb602ef0b031fc310e15f55ac58c903eca595aa6f4b84521b987",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-31",
@@ -464,12 +356,8 @@
       "usedInLegacy": "TitleFX",
       "origin": "Team (Vermutung)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/images/logo.png",
-      "sha256Prefix": "6c21135aefc62efd",
-      "sha256": "6c21135aefc62efdf760483d37e7f5deac6bc73e41e7b6fd154814a8f5a81cfd",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-32",
@@ -501,12 +389,8 @@
       "usedInLegacy": "MediaPlayerFX",
       "origin": "unbekannt (INFO-Chunk ohne Quelle)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/audio/menuClick.wav",
-      "sha256Prefix": "2c4605c29f51af08",
-      "sha256": "2c4605c29f51af0819c3e65609ea76abdac493550f947f1b1a1f1c335e5d62e9",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-34",
@@ -516,12 +400,8 @@
       "usedInLegacy": "MediaPlayerFX",
       "origin": "unbekannt",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/audio/menuHover.wav",
-      "sha256Prefix": "1b383a602c1e32c9",
-      "sha256": "1b383a602c1e32c928f4e6ff429b173272000888f2090e16f291db1d0346c239",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-35",
@@ -531,12 +411,8 @@
       "usedInLegacy": "— (ungenutzt)",
       "origin": "unbekannt",
       "licenseStatus": "PRÜFEN; ungenutzt",
-      "included": true,
-      "path": "assets/legacy/audio/menuHover2.wav",
-      "sha256Prefix": "811afe81261f3144",
-      "sha256": "811afe81261f3144ef306aca2108b0e426e79fc529a2ca5b9bfe00c353113e6e",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-36",
@@ -546,12 +422,8 @@
       "usedInLegacy": "— (ungenutzt)",
       "origin": "Team, erstellt 09.01.2019",
       "licenseStatus": "PRÜFEN; ungenutzt",
-      "included": true,
-      "path": "assets/legacy/ui/pause_button.png",
-      "sha256Prefix": "e2cf569b7b24c656",
-      "sha256": "e2cf569b7b24c65645ae392634d96e5484294f22b8b29875d65a1bb52cd874a8",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-37",
@@ -561,12 +433,8 @@
       "usedInLegacy": "MediaPlayerFX",
       "origin": "Team, erstellt 09.01.2019",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/play_button.png",
-      "sha256Prefix": "5cf5867d750647d4",
-      "sha256": "5cf5867d750647d4471803f5003965bd44ebb5092620c932d4fa66dff2694fa8",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-38",
@@ -587,12 +455,8 @@
       "usedInLegacy": "MediaPlayerFX",
       "origin": "Team, erstellt 09.01.2019",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/stop_button.png",
-      "sha256Prefix": "3a1de5fd894050be",
-      "sha256": "3a1de5fd894050bef6d8d2a1a5c08e7600acb93578e048695b3e22a8accb3e1e",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "A-40",
@@ -612,11 +476,8 @@
       "purpose": "Gesamtlayout aller Screens (Illustrator)",
       "origin": "Team (Vermutung)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/source/conquer_layout_1080p.ai",
-      "sha256": "bb62e6f744ad274c2799cfd9f3c267d5d82c73b20f6f67a4dc9092a68d67cda9",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-03",
@@ -625,11 +486,8 @@
       "purpose": "Hover-Zustand Hauptmenü-Button „Beitreten“",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_beitreten_hover.png",
-      "sha256": "8864d529d33118bb9c4583fa61bc075909112e3838b3f4fccf3a6570dee4ea05",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-04",
@@ -638,11 +496,8 @@
       "purpose": "Hover-Zustand Hauptmenü-Button „Erstellen“",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_erstellen_hover.png",
-      "sha256": "b98f5d56f26c561f2e5e22d33675cb171cc8cf79d30ed2ad3f93ade5b3e0dbfc",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-05",
@@ -651,11 +506,8 @@
       "purpose": "Hover-Zustand Hauptmenü-Button „Tutorial“",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_tutorial_hover.png",
-      "sha256": "6dd2d19035ebe1c88181436ab8823060bc51b16efc91b95c5b2e283bf99a1825",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-06",
@@ -664,11 +516,8 @@
       "purpose": "Hover-Zustand Einstellungen-Button",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_einstellungen_hover.png",
-      "sha256": "4d3dc6f512449f4f0b08f5f47f847c5efcbfb45a6c3a9def20b3cc2d2e6b686f",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-07",
@@ -677,11 +526,8 @@
       "purpose": "Hover-Zustand Button „Bereit“",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_bereit_hover.png",
-      "sha256": "62c31782871b7a99d2323776c75e63f55f21293b9c9d13ad2853c8829bdd9db7",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-08",
@@ -690,11 +536,8 @@
       "purpose": "Deaktivierter Zustand Button „Bereit“",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_bereit_empty.png",
-      "sha256": "4f9c5512a7175a306c274191b6aa2cdfadd775085f79235a7a6f3eeba41c7a14",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-09",
@@ -703,11 +546,8 @@
       "purpose": "Hover-Zustand Schließen-Button",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_close_hover.png",
-      "sha256": "667630b84ab6bad071fc31517f8b48d743973a75abb82958fb2ab811ce658727",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-10",
@@ -716,11 +556,8 @@
       "purpose": "Hover-Zustand Bestätigen-Button",
       "origin": "Team; ggf. Kenney UI Pack (CC0)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/btn_confirm_hover.png",
-      "sha256": "1faf6376d92ccd17a2a18b162f391755c515d6f0de189cb636516a8f4d103063",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-11",
@@ -729,11 +566,8 @@
       "purpose": "Leerer Spieler-Slot in der Lobby",
       "origin": "Team (Vermutung)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/lobby_player_name_empty.png",
-      "sha256": "f35d8119054817d449a2550e2fe580bd057833630435769bf0e19d610ac8fc7c",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-12",
@@ -742,11 +576,8 @@
       "purpose": "Leeres Farbfeld in der Lobby",
       "origin": "Team (Vermutung)",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/lobby_player_color_empty.png",
-      "sha256": "91f4d9bbe41b8c79744ff7010b59fb9c2619d544e8fa26806b72d06a0e8fb657",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-13",
@@ -755,11 +586,8 @@
       "purpose": "Weiterer Musiktitel „Black Vortex“ (im Referenz-Commit nicht mehr verwendet)",
       "origin": "Kevin MacLeod laut ID3-Tag (Titel, Künstler, Album „Royalty Free“, 2013)",
       "licenseStatus": "PRÜFEN (laut Inventar CC BY 4.0, Lizenz aber nicht im ID3-Tag belegt)",
-      "included": true,
-      "path": "assets/legacy/audio/Black_Vortex.mp3",
-      "sha256": "a00af27dc5d6daa2d6f00c417c921f077c9092a986ad279323ce457689b5cad8",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-14",
@@ -768,11 +596,8 @@
       "purpose": "Früher Button-Prototyp, gedrückt (190×45 px)",
       "origin": "vermutlich Kenney UI Pack (CC0): Name und Maße passen, Herkunft nicht belegt",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/blue_button_pressed.png",
-      "sha256": "9fe632c0117a57c0fa4b94a94530a6b301ea3be381b2df245b4b748e4ae0e65f",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-15",
@@ -781,11 +606,8 @@
       "purpose": "Früher Button-Prototyp, nicht gedrückt (190×49 px)",
       "origin": "vermutlich Kenney UI Pack (CC0): Name und Maße passen, Herkunft nicht belegt",
       "licenseStatus": "PRÜFEN",
-      "included": true,
-      "path": "assets/legacy/ui/blue_button_released.png",
-      "sha256": "0d0c8f3754309171cb31c32b9fc41054fea81b224357f6875d3fb47eb69bc165",
-      "conversion": "unverändert",
-      "publishable": false
+      "included": false,
+      "reason": "nach Redesign ungenutzt, entfernt (E-40); liegt weiter im Legacy-Repo"
     },
     {
       "id": "H-01",
