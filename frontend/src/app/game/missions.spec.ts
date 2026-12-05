@@ -1,7 +1,7 @@
 import { cardsWith, data } from '../../testing/map-fixture';
 import { cardLabel, describeEvent } from './event-text';
 import { isValidSet } from './interaction';
-import { missionText } from './missions';
+import { goalText, missionText } from './missions';
 
 describe('missionText', () => {
   it('describes continent missions with and without a free choice', () => {
@@ -56,5 +56,22 @@ describe('jokers in the client', () => {
         data,
       ),
     ).toContain('Ersatzauftrag');
+  });
+});
+
+describe('goalText (F-68)', () => {
+  it('describes every kind of mission goal', () => {
+    expect(goalText(data, { kind: 'continent', continentId: 'europe', have: 5, need: 7 })).toBe(
+      'Europa: 5 von 7 Ländern',
+    );
+    expect(
+      goalText(data, { kind: 'anyContinent', continentId: 'australia', have: 1, need: 4 }),
+    ).toBe('Weiterer Kontinent (am weitesten: Australien): 1 von 4 Ländern');
+    expect(goalText(data, { kind: 'territories', continentId: null, have: 20, need: 24 })).toBe(
+      'Länder: 20 von 24',
+    );
+    expect(goalText(data, { kind: 'eliminate', continentId: null, have: 1, need: 0 })).toBe(
+      'Der Gegner hält noch 1 Land.',
+    );
   });
 });

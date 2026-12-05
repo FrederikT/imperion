@@ -89,7 +89,24 @@
             <details class="mission panel" open>
               <summary>Deine geheime Mission</summary>
               <p>{{ mission }}</p>
+              @if (missionGoals().length > 0) {
+                <ul class="mission-goals" aria-label="Fortschritt der Mission">
+                  @for (g of missionGoals(); track $index) {
+                    <li [class.done]="g.done">
+                      <span>{{ g.done ? '✓ ' : '' }}{{ g.text }}</span>
+                      @if (g.bar) {
+                        <progress [value]="g.have" [max]="g.need" aria-hidden="true"></progress>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
             </details>
+          } @else if (noMissions()) {
+            <p class="hint mission-off">
+              Ohne geheime Missionen: Diese Partie gewinnt, wer alle Länder erobert. Missionen
+              lassen sich beim Anlegen der Partie als Siegbedingung wählen.
+            </p>
           }
           <app-hand-panel
             [view]="v"

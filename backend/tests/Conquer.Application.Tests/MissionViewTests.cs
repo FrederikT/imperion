@@ -25,6 +25,8 @@ public class MissionViewTests
         {
             var view = ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B", "C"], seat);
             Assert.Equal(state.Missions[seat], view.Mission);
+            Assert.Equal(MissionRules.Progress(TestGame.Map, state, seat).ToArray(), view.MissionProgress.ToArray()); // F-68
+            Assert.NotEmpty(view.MissionProgress);
             Assert.Empty(view.RevealedMissions);
             Assert.Equal(VictoryRule.Missions, view.Rules.Victory);
 
@@ -38,6 +40,7 @@ public class MissionViewTests
 
         var spectator = ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B", "C"], viewer: null);
         Assert.Null(spectator.Mission);
+        Assert.Empty(spectator.MissionProgress);
     }
 
     [Fact]
@@ -58,6 +61,7 @@ public class MissionViewTests
         var view = ViewFactory.Create(Guid.Empty, TestGame.Map, state, ["A", "B"], 0);
 
         Assert.Null(view.Mission);
+        Assert.Empty(view.MissionProgress);
         Assert.Empty(view.RevealedMissions);
         Assert.Equal(VictoryRule.WorldDomination, view.Rules.Victory);
     }

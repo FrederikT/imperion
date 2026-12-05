@@ -44,4 +44,9 @@
       }
     }
   </section>
+} @else if (view().viewer !== null && view().phase !== 'gameOver') {
+  <p class="hint hand-empty">
+    Noch keine Karten. Am Ende jedes Zuges, in dem du mindestens ein Land eroberst, bekommst du
+    eine.
+  </p>
 }

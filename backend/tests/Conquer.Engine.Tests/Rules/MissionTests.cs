@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Conquer.Engine.Actions;
 using Conquer.Engine.Events;
+using Conquer.Engine.Maps;
 using Conquer.Engine.Rules;
 using Conquer.Engine.Setup;
 using Conquer.Engine.State;
@@ -173,6 +174,52 @@ public sealed class MissionTests
         var state = InFirstTurn(M(12, fallback: true), M(1), M(5));
         Assert.False(MissionRules.IsFulfilled(Map, WithTerritories(state, 0, 23, 1, 1), 0));
         Assert.True(MissionRules.IsFulfilled(Map, WithTerritories(state, 0, 24, 1, 1), 0));
+    }
+
+    // ---------------------------------------------------------------- Fortschritt (F-68)
+
+    [Fact]
+    public void F68_ProgressListsContinentsAndTheBestOtherContinent()
+    {
+        // Mission 1: Europa und Australien plus ein beliebiger weiterer Kontinent
+        var state = InFirstTurn(M(1), M(4), M(5));
+        state = WithOwner(state, 1, state.Territories.Keys);
+        state = WithOwner(state, 0, Continent("europe").Concat(Continent("australia").Take(2)).Concat(Continent("south-america").Take(3)));
+
+        var progress = MissionRules.Progress(Map, state, 0);
+
+        Assert.Equal(
+            [
+                new MissionGoal(MissionGoalKind.Continent, "europe", 7, 7),
+                new MissionGoal(MissionGoalKind.Continent, "australia", 2, 4),
+                new MissionGoal(MissionGoalKind.AnyContinent, "south-america", 3, 4),
+            ],
+            progress.ToArray());
+        Assert.False(MissionRules.IsFulfilled(Map, state, 0));
+
+        state = WithOwner(state, 0, Continent("australia").Concat(Continent("south-america")));
+        Assert.All(MissionRules.Progress(Map, state, 0), g => Assert.Equal(g.Need, g.Have));
+        Assert.True(MissionRules.IsFulfilled(Map, state, 0));
+    }
+
+    [Fact]
+    public void F68_ProgressCountsTerritoriesWithEnoughArmiesAndRemainingTargetTerritories()
+    {
+        var territories = InFirstTurn(M(9), M(1), M(5));
+        Assert.Equal([new MissionGoal(MissionGoalKind.Territories, null, 17, 18)],
+            MissionRules.Progress(Map, WithTerritories(territories, 0, 17, 2, 1), 0).ToArray());
+
+        // Mission 10: Rot (Spieler 1) besiegen; Ziel 0 verbleibende Länder
+        var eliminate = WithTerritories(InFirstTurn(M(10), M(1), M(5)), 0, 30, 1, 1);
+        Assert.Equal([new MissionGoal(MissionGoalKind.Eliminate, null, eliminate.TerritoryCount(1), 0)],
+            MissionRules.Progress(Map, eliminate, 0).ToArray());
+
+        // Ersatzauftrag zählt Länder (GR-S-05)
+        var fallback = WithTerritories(InFirstTurn(M(12, fallback: true), M(1), M(5)), 0, 20, 1, 1);
+        Assert.Equal([new MissionGoal(MissionGoalKind.Territories, null, 20, 24)], MissionRules.Progress(Map, fallback, 0).ToArray());
+        Assert.Empty(MissionRules.Progress(Map, NewGame(3, 42, RuleSet.Classic), 0));
+        var resigned = fallback with { Players = fallback.Players.SetItem(0, fallback.Players[0] with { Resigned = true }) };
+        Assert.Empty(MissionRules.Progress(Map, resigned, 0)); // GR-S-12
     }
 
     // ---------------------------------------------------------------- Sieg im Spielablauf (GR-S-03, GR-S-08 … GR-S-10)

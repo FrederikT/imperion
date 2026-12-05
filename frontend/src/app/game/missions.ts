@@ -1,5 +1,5 @@
 import { MapData } from '../core/map-data';
-import { MissionAssignment } from '../core/protocol';
+import { MissionAssignment, MissionGoal } from '../core/protocol';
 
 /**
  * Deutscher Missionstext, erzeugt aus den strukturierten Daten in `map.json` (`logic.missions`). Die Legacy-Texte
@@ -37,4 +37,21 @@ function territoriesText(count: number, minArmies: number): string {
   return minArmies > 1
     ? `Besitze ${count} Länder mit jeweils mindestens ${minArmies} Einheiten.`
     : `Besitze ${count} Länder.`;
+}
+
+/** Stand eines Teilziels als kurzer Text (F-68), z. B. „Europa: 5 von 7 Ländern“. */
+export function goalText(data: MapData, goal: MissionGoal): string {
+  const of = `${goal.have} von ${goal.need} ${goal.need === 1 ? 'Land' : 'Ländern'}`;
+  switch (goal.kind) {
+    case 'continent':
+      return `${data.continentName(goal.continentId ?? '')}: ${of}`;
+    case 'anyContinent':
+      return `Weiterer Kontinent (am weitesten: ${data.continentName(goal.continentId ?? '')}): ${of}`;
+    case 'territories':
+      return `Länder: ${goal.have} von ${goal.need}`;
+    case 'eliminate':
+      return goal.have === 1
+        ? 'Der Gegner hält noch 1 Land.'
+        : `Der Gegner hält noch ${goal.have} Länder.`;
+  }
 }
