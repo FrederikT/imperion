@@ -103,8 +103,8 @@ h3 {
 }
 
 /*
- * Antike Karte (E-34): Pergament, Sepia-Tusche, Siegellackrot. Gesetzt von der Partie-Seite, solange eine Partie auf
- * der antiken Karte läuft; alle Komponenten nutzen die Variablen, daher genügt das Umschalten hier.
+ * Antike Karte (E-34): Pergament, Sepia-Tusche, Siegellackrot. Gesetzt vom SettingsService: Einstellung „Karte“ für
+ * die Menüs, die gezeigte Karte in Setup, Lobby und Partie (E-43); alle Komponenten nutzen die Variablen.
  */
 :root[data-map-style='antike'] {
   color-scheme: light; /* überschreibt das dunkle Design: Pergament bleibt hell */

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { AudioService } from '../core/audio';
 import { MotionSetting, SettingsService, ThemeSetting } from '../core/settings';
+import { MAP_NAMES, MapId } from '../core/protocol';
 
 /** Einstellungen (F-36): Musik, Klänge, Lautstärke, Animationen; gespeichert auf diesem Gerät. */
 @Component({
@@ -48,6 +49,26 @@ import { MotionSetting, SettingsService, ThemeSetting } from '../core/settings';
             <output>{{ volumePercent() }} %</output>
           </label>
           <p class="hint">Ton startet erst nach der ersten Bedienung der Seite.</p>
+        </fieldset>
+
+        <fieldset aria-describedby="map-hint">
+          <legend>Karte</legend>
+          @for (o of mapOptions; track o[0]) {
+            <label class="check">
+              <input
+                type="radio"
+                name="map"
+                [value]="o[0]"
+                [checked]="s().map === o[0]"
+                (change)="settings.update({ map: o[0] })"
+              />
+              {{ o[1] }}
+            </label>
+          }
+          <p id="map-hint" class="hint">
+            Bestimmt den Stil der Menüs und die Vorauswahl für neue Partien. Eine laufende Partie
+            zeigt immer den Stil ihrer Karte.
+          </p>
         </fieldset>
 
         <fieldset>
@@ -129,6 +150,8 @@ export class SettingsPage {
   readonly audio = inject(AudioService);
   readonly s = this.settings.settings;
   readonly volumePercent = computed(() => Math.round(this.s().volume * 100));
+
+  readonly mapOptions = Object.entries(MAP_NAMES) as [MapId, string][];
 
   readonly themeOptions: { value: ThemeSetting; label: string }[] = [
     { value: 'system', label: 'Wie im System eingestellt' },

@@ -25,6 +25,8 @@ describe('parseSettings (F-36)', () => {
   it('falls back to the defaults for missing or broken values', () => {
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings('kaputt')).toEqual(DEFAULT_SETTINGS);
+    expect(parseSettings('{"map":"mond"}').map).toBe('classic');
+    expect(parseSettings('{"map":"antike"}').map).toBe('antike');
     expect(parseSettings('{"music":"ja","volume":7,"motion":"wild","theme":"lila"}')).toEqual({
       ...DEFAULT_SETTINGS,
       volume: 1,
@@ -35,6 +37,7 @@ describe('parseSettings (F-36)', () => {
       volume: 0.2,
       motion: 'reduce',
       theme: 'system',
+      map: 'classic',
     });
     expect(parseSettings('{"music":false}').theme).toBe('system'); // Speicherstand vor F-65
     expect(parseSettings('{"theme":"dark"}').theme).toBe('dark');
@@ -47,6 +50,7 @@ describe('SettingsService', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('data-motion');
     document.documentElement.removeAttribute('data-theme');
+    delete document.documentElement.dataset['mapStyle'];
   });
 
   it('stores changes and marks reduced motion on the root element', () => {
@@ -61,6 +65,23 @@ describe('SettingsService', () => {
       motion: 'reduce',
       volume: 0.7,
     });
+  });
+
+  it('styles menus after the chosen map unless a page shows another map (E-43)', () => {
+    const service = TestBed.inject(SettingsService);
+    const root = document.documentElement;
+    service.update({ map: 'antike' });
+    TestBed.tick();
+    expect(root.dataset['mapStyle']).toBe('antike');
+
+    service.mapInView.set('classic'); // z. B. Partie auf der modernen Karte
+    TestBed.tick();
+    expect(root.dataset['mapStyle']).toBeUndefined();
+
+    service.mapInView.set(null);
+    service.update({ map: 'classic' });
+    TestBed.tick();
+    expect(root.dataset['mapStyle']).toBeUndefined();
   });
 
   it('follows the system color scheme unless light or dark is chosen', () => {

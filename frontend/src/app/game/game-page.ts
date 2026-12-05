@@ -17,7 +17,15 @@ import {
 import { RouterLink } from '@angular/router';
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
-import { GameAction, GameEvent, GamePhase, PlayerSummary, PlayerView } from '../core/protocol';
+import {
+  GameAction,
+  GameEvent,
+  GamePhase,
+  MapId,
+  PlayerSummary,
+  PlayerView,
+} from '../core/protocol';
+import { SettingsService } from '../core/settings';
 import { TokenStore } from '../core/token-store';
 import { PatternDefs } from '../map/pattern-defs';
 import { MapEffects, WorldMap, isNeutral, patternOf, symbolOf } from '../map/world-map';
@@ -135,6 +143,7 @@ export class GamePage implements OnInit, OnDestroy {
   protected readonly client = inject(GameClient);
   private readonly tokens = inject(TokenStore);
   private readonly maps = inject(MapDataService);
+  private readonly settingsService = inject(SettingsService);
 
   /** Routenparameter `:id` (withComponentInputBinding). */
   readonly id = input.required<string>();
@@ -215,12 +224,8 @@ export class GamePage implements OnInit, OnDestroy {
       const data = await this.maps.load(mapId);
       if (!this.destroyed) {
         this.mapData.set(data);
-        // Antike Karte: eigener Stil für die ganze Seite (E-34), wird beim Verlassen entfernt
-        if (data.map.id === 'antike') {
-          document.documentElement.dataset['mapStyle'] = 'antike';
-        } else {
-          delete document.documentElement.dataset['mapStyle'];
-        }
+        // Stil der Partie-Karte für die ganze Seite (E-34); beim Verlassen gilt wieder die Einstellung
+        this.settingsService.mapInView.set(data.map.id as MapId);
       }
     } catch {
       this.loadError.set('Die Karte der Partie konnte nicht geladen werden.');
@@ -229,7 +234,7 @@ export class GamePage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    delete document.documentElement.dataset['mapStyle'];
+    this.settingsService.mapInView.set(null);
     void this.client.disconnect();
   }
 
