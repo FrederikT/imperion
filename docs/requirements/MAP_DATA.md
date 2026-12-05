@@ -57,8 +57,7 @@
     // Kantenliste (jede Route muss eine Kante sein). Alaska–Kamtschatka hat keine Linie (Kartenrand).
     "seaRoutes": [ { "from": "brazil", "to": "north-africa", "points": [[x1, y1], [x2, y2]] } ]
   },
-  "i18n": { "de": { "continents": { "north-america": "Nordamerika" }, "territories": { "alaska": "Alaska" },
-                    "missions": { "1": "<Legacy-Text>" } } }
+  "i18n": { "de": { "continents": { "north-america": "Nordamerika" }, "territories": { "alaska": "Alaska" } } }
 }
 ```
 
@@ -68,7 +67,7 @@ Die Farb-IDs 1–6 entsprechen den Legacy-IDs; Missionen 10–15 verweisen darau
 Die Engine liest nur `logic` (`Conquer.Engine.Maps.MapLoader.Parse`) und validiert kartenunabhängig (ADR-0003).
 Seeweg-Punkte sind Canvas-Koordinaten ohne `seaRouteOffset`; `from`/`to` sind ordinal sortiert.
 
-Missionen werden **strukturiert** abgelegt (Typ + Parameter), der Legacy-Text bleibt im `i18n`-Teil.
+Missionen werden **strukturiert** abgelegt (Typ + Parameter). Die Texte erzeugt das Frontend (`frontend/src/app/game/missions.ts`); Legacy-Texte sind entfernt (E-39).
 
 ## 3. Invarianten (Engine-Tests)
 

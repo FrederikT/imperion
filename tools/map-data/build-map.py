@@ -93,7 +93,6 @@ PATH_BOUNDS = [0.04, 0.0, 1312.98, 863.91]
 MAP_TRANSLATE = [369.61, 151.19]
 
 
-
 def build(src: dict) -> tuple[dict, dict]:
     countries = sorted(src["countries"], key=lambda c: c["id"])
     by_id = {c["id"]: c for c in countries}

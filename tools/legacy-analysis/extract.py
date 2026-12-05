@@ -11,6 +11,7 @@ src=open(matchfx,encoding='utf-8').read()
 def arr(name):
     m=re.search(name+r'\s*=\s*new\s+\w+\[\]\[\]\s*\{(.*?)\};',src,re.S)
     return [[int(n) for n in re.findall(r'-?\d+',row)] for row in re.findall(r'\{([^{}]*)\}',m.group(1))]
+# Nur Plausibilitätsprüfung der Legacy-Quelle; Label-Koordinaten und Seewege werden nicht mehr ausgegeben (E-39)
 labels=arr('worldMapCoordinates'); sea=arr('seaRoutesCoordinates')
 assert len(labels)==42 and len(sea)==17
 cards={int(r[0]):int(r[1]) for r in blocks['KARTE']}

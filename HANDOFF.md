@@ -11,9 +11,9 @@
 |---|---|---|
 | Legacy-Analyse | `docs/analysis/LEGACY_ANALYSIS.md` | Funktionskatalog L-01…L-38, Regelkatalog R-xx, Stammdaten, DB-Schema, Multiplayer, Prüfung der 6 Vorab-Befunde, technische Befunde, offene Entscheidungen E-1…E-8 |
 | Asset-Inventar | `docs/analysis/ASSET_INVENTORY.md` | Alle 68 Dateien mit SHA-256, Nutzung, Lizenzstatus, Zielpfad; 13 nur in der Historie vorhandene Dateien mit Commit zum Wiederherstellen |
-| Kartendaten | `docs/analysis/data/classic-map.legacy.json` | 42 Länder (Name, Kontinent, Nachbarn, SVG-Pfad, Label-Position, Kartentyp), 6 Kontinente, 15 Missionen, 6 Farben, 17 Seewege, Render-Transformation |
-| Render-Gegenprobe | `docs/analysis/data/legacy-map-check.png` | Aus der JSON neu gerenderte Karte. Nachweis, dass Geometrie, Labels und Seewege konsistent sind |
-| Skripte | `tools/legacy-analysis/extract.py`, `render.js` | Reproduzieren JSON und PNG aus dem Legacy-Klon |
+| Kartendaten | `docs/analysis/data/classic-map.legacy.json` | 42 Länder (Name, Kontinent, Nachbarn, SVG-Pfad, Label-Position, Kartentyp), 6 Kontinente, 15 Missionen, 6 Farben, 17 Seewege, Render-Transformation. Seit E-39 ohne SVG-Pfade, Label-Positionen, Seewege und Missionstexte |
+| Render-Gegenprobe | entfernt (E-39), früher `docs/analysis/data/legacy-map-check.png` | Aus der JSON neu gerenderte Karte. Nachweis, dass Geometrie, Labels und Seewege konsistent sind |
+| Skripte | `tools/legacy-analysis/extract.py` (`render.js` entfernt, E-39) | Reproduzieren JSON und PNG aus dem Legacy-Klon |
 
 **Legacy-Referenz-Commit:** `05d1969f6d7c87c249b1cac7330eb9b7453916c5` (Branch `development`, Repo `pbDS2h17a/VPR`). Das Legacy-Repo wird **nie** verändert.
 
