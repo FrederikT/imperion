@@ -53,7 +53,8 @@ ATTRIBUTION = {
 
 _TARGET = re.compile(r"`(assets/legacy/[a-z]+/)`")
 
-# Inventar §4: nur in der Historie vorhandene Dateien. Volle SHA-256 beim ersten Import (14.11.2026) aus den Git-Objekten ermittelt.
+# Inventar §4: nur in der Historie vorhandene Dateien. Seit E-40 nicht mehr übernommen; `path` und `sha256` bleiben
+# als Herkunftsnachweis (früheres Ziel und Hash beim ersten Import). Volle SHA-256 beim ersten Import (14.11.2026) aus den Git-Objekten ermittelt.
 HISTORIC = [
     {"id": "H-02", "legacyPath": "src/resources/conquer_layout_1080p.ai", "legacyCommit": "8f84e8379e5cdbce277bfebf185e9e2906c47990",
      "sha256": "bb62e6f744ad274c2799cfd9f3c267d5d82c73b20f6f67a4dc9092a68d67cda9", "path": "assets/legacy/source/conquer_layout_1080p.ai",
@@ -167,7 +168,7 @@ def build_manifest() -> dict:
         "legacyCommit": LEGACY_COMMIT,
         "inventory": "docs/analysis/ASSET_INVENTORY.md",
         "generator": "tools/assets/import-legacy-assets.py",
-        "decision": "E-9 (14.11.2026)",
+        "decision": "E-9 (14.11.2026), E-40 (05.12.2026)",
         "note": "Generiert. Jede Datei unter assets/ braucht hier einen Eintrag (AGENTS.md §1.7). "
                 "publishable=false: Rechte ungeklärt, nicht ungeprüft veröffentlichen (E-9, NF-12).",
         "assets": [inventory_entry(r) for r in read_inventory()]

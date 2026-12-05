@@ -4,7 +4,7 @@
   "legacyCommit": "05d1969f6d7c87c249b1cac7330eb9b7453916c5",
   "inventory": "docs/analysis/ASSET_INVENTORY.md",
   "generator": "tools/assets/import-legacy-assets.py",
-  "decision": "E-9 (14.11.2026)",
+  "decision": "E-9 (14.11.2026), E-40 (05.12.2026)",
   "note": "Generiert. Jede Datei unter assets/ braucht hier einen Eintrag (AGENTS.md §1.7). publishable=false: Rechte ungeklärt, nicht ungeprüft veröffentlichen (E-9, NF-12).",
   "assets": [
     {
