@@ -74,7 +74,7 @@ class GamePage {
     await expect.poll(() => this.version()).toBeGreaterThan(before);
   }
 
-  button(name: string) {
+  button(name: string | RegExp) {
     return this.page.getByRole('button', { name, exact: true });
   }
 }
@@ -208,12 +208,15 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
         .sort()[0];
       await game.choose(mover.id);
       await game.choose(to);
-      await game.act(() => game.button('Bewegen und Zug beenden').click());
+      await game.act(() =>
+        game.button(/^Bewegen(, Zug beenden und Karte ziehen| und Zug beenden)$/).click(),
+      );
       lands = await game.lands();
       expect(lands.get(mover.id)!.armies).toBe(1);
       moves++;
     } else {
-      await game.act(() => game.button('Zug beenden').click());
+      // mit Eroberung im Zug: „Zug beenden und Karte ziehen“
+      await game.act(() => game.button(/^Zug beenden( und Karte ziehen)?$/).click());
     }
   }
   // Der feste Seed liefert mindestens eine Eroberung und eine Bewegung; ändert sich der Zufall, fällt das hier auf

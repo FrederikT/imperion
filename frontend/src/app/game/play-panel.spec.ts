@@ -100,6 +100,16 @@ describe('PlayPanel', () => {
     ]);
   });
 
+  it('announces the card draw after a conquest', async () => {
+    const view = makeView({ phase: 'fortify', conqueredThisTurn: true }, { argentina: 6 });
+    const { actions, click } = await render(view, { source: 'argentina', target: 'venezuela' });
+
+    await click('Bewegen, Zug beenden und Karte ziehen');
+    await click('Zug beenden und Karte ziehen');
+
+    expect(actions.map((a) => a.type)).toEqual(['fortify', 'endTurn']);
+  });
+
   it('blocks placing while 5 or more cards are held', async () => {
     const [i1, i2, i3, i4] = cardsWith('infantry');
     const [c1] = cardsWith('cavalry');

@@ -76,6 +76,18 @@
           {{ pauseEndedText() }}
         }
       </p>
+      @if (mapData()?.map?.id !== 'antike') {
+        <!-- Antike bleibt immer hell (E-34) -->
+        <button
+          type="button"
+          class="audio-inline"
+          [attr.aria-pressed]="dark()"
+          (click)="toggleTheme()"
+        >
+          <span aria-hidden="true">{{ dark() ? '☾' : '☀' }}</span> Dunkel
+          {{ dark() ? 'an' : 'aus' }}
+        </button>
+      }
       <app-audio-control [inline]="true" />
     </header>
 
@@ -384,6 +396,30 @@
           (occupy)="submit({ type: 'occupy', armies: $event })"
         />
       }
+    }
+
+    @if (drawnCard(); as card) {
+      <div class="scrim">
+        <div
+          class="handover drawn-card"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="drawn-card-title"
+          [style.--c]="colorOf(card.player)"
+        >
+          <h2 id="drawn-card-title">Du ziehst eine Karte</h2>
+          <app-card-icon class="drawn-icon" [symbol]="card.symbol" />
+          <p>
+            <strong>{{ card.land }}</strong>
+            @if (card.type) {
+              <br />{{ card.type }}
+            }
+          </p>
+          <button type="button" class="primary" (click)="drawnCard.set(null)" #drawnCardButton>
+            Weiter
+          </button>
+        </div>
+      </div>
     }
 
     @if (handoverTo(); as next) {

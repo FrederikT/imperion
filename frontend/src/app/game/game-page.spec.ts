@@ -510,6 +510,27 @@ describe('GamePage hotseat handover', () => {
     expect(page.banner()?.text).toContain('Bewegen');
   });
 
+  it('shows the own drawn card until confirmed, but not a redacted one', async () => {
+    const { fixture, element } = await render(makeView({ turn: 1, phase: 'fortify' }));
+    const page = fixture.componentInstance;
+    const events = TestBed.inject(GameClient).lastEvents as ReturnType<typeof signal<GameEvent[]>>;
+    page.confirmHandover();
+
+    events.set([{ type: 'cardDrawnRedacted', playerId: 1 }]);
+    await fixture.whenStable();
+    expect(page.drawnCard()).toBeNull();
+
+    events.set([{ type: 'cardDrawn', playerId: 0, cardId: 'brazil' }]);
+    await fixture.whenStable();
+    const dialog = element.querySelector('[aria-labelledby="drawn-card-title"]')!;
+    expect(dialog.textContent).toContain('Brasilien');
+    expect(page.blocked()).toBe(true);
+
+    (dialog.querySelector('button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(element.querySelector('[aria-labelledby="drawn-card-title"]')).toBeNull();
+  });
+
   it('shows the result as a dialog that can be hidden to look at the map (Schritt 10.5)', async () => {
     const { fixture, element } = await render(makeView({ turn: 9, phase: 'gameOver', winner: 0 }));
     const dialog = () => element.querySelector('section.gameover[role="dialog"]');

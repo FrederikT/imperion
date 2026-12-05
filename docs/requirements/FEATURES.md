@@ -77,3 +77,5 @@
 | F-71 | Mission ab der Startaufstellung, Sieg bei fremder Eliminierung | FERTIG | nach M6 | E-45; Hotseat mit einmaliger Übergabe je Sitz in der Startaufstellung |
 | F-72 | Startaufstellung in größeren Schritten | FERTIG | nach M6 | E-46; Option 1 (Regel), 3, 5 oder alle Einheiten je Schritt |
 | F-73 | Zurück zum Angriff | FERTIG | nach M6 | E-47; Knopf in der Bewegungsphase, solange nichts bewegt wurde |
+| F-74 | Theme-Schalter in der Partie | FERTIG | nach M6 | E-49; Knopf „Dunkel an/aus“ in der Kopfzeile, nur Modern |
+| F-75 | Gezogene Karte anzeigen | FERTIG | nach M6 | E-49; Knopf „Zug beenden und Karte ziehen“ nach Eroberung, Dialog mit der Karte (nicht bei mehreren Menschen am selben Gerät) |
