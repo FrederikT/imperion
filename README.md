@@ -120,6 +120,11 @@ Weitere Dokumentation: Regeln in [`docs/requirements/GAME_RULES.md`](docs/requir
 [`docs/architecture/DECISIONS`](docs/architecture/DECISIONS), Analyse des Originals in
 [`docs/analysis/LEGACY_ANALYSIS.md`](docs/analysis/LEGACY_ANALYSIS.md).
 
+## Lizenz
+
+Code und eigene Inhalte stehen unter der [MIT-Lizenz](LICENSE). Ausgenommen sind Dateien Dritter mit eigener Lizenz
+(siehe Nennungen): Musik CC BY 4.0, Schriften SIL Open Font License 1.1, Kartendaten Natural Earth (gemeinfrei).
+
 ## Nennungen
 
 - Musik: Kevin MacLeod ([incompetech.com](https://incompetech.com)), CC BY 4.0
