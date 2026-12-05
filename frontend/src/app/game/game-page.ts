@@ -358,6 +358,11 @@ export class GamePage implements OnInit, OnDestroy {
   private readonly drawnCardButton = viewChild<ElementRef<HTMLButtonElement>>('drawnCardButton');
   private readonly focusDrawnCard = effect(() => this.drawnCardButton()?.nativeElement.focus());
 
+  closeDrawnCard(): void {
+    this.drawnCard.set(null);
+    setTimeout(() => document.getElementById('panel-title')?.focus());
+  }
+
   private showDrawnCard(events: readonly GameEvent[]): void {
     const drawn = events.find((e) => e.type === 'cardDrawn');
     const data = this.mapData();

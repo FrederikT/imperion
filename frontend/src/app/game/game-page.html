@@ -415,7 +415,13 @@
               <br />{{ card.type }}
             }
           </p>
-          <button type="button" class="primary" (click)="drawnCard.set(null)" #drawnCardButton>
+          <button
+            type="button"
+            class="primary"
+            (click)="closeDrawnCard()"
+            (keydown.escape)="closeDrawnCard()"
+            #drawnCardButton
+          >
             Weiter
           </button>
         </div>

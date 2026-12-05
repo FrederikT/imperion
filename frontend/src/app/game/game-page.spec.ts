@@ -5,6 +5,7 @@ import { cardsWith, colorsJson, data, makeView, mapJson, player } from '../../te
 import { GameClient } from '../core/game-client';
 import { MapData, MapDataService } from '../core/map-data';
 import { GameEvent, PlayerView } from '../core/protocol';
+import { SettingsService } from '../core/settings';
 import { TokenStore } from '../core/token-store';
 import { GamePage, needsHandover } from './game-page';
 
@@ -510,6 +511,23 @@ describe('GamePage hotseat handover', () => {
     expect(page.banner()?.text).toContain('Bewegen');
   });
 
+  it('switches the theme from the header, but not on the ancient map (E-49)', async () => {
+    const { fixture, element } = await render(makeView({ turn: 1, phase: 'attack' }));
+    const settings = TestBed.inject(SettingsService);
+    settings.update({ theme: 'light' });
+    await fixture.whenStable();
+    const toggle = () =>
+      [...element.querySelectorAll('header button')].find((b) => b.textContent!.includes('Dunkel'));
+    toggle()!.dispatchEvent(new MouseEvent('click'));
+    await fixture.whenStable();
+    expect(settings.settings().theme).toBe('dark');
+    expect(toggle()!.getAttribute('aria-pressed')).toBe('true');
+
+    fixture.componentInstance.mapData.set(new MapData({ ...mapJson, id: 'antike' }, colorsJson));
+    await fixture.whenStable();
+    expect(toggle()).toBeUndefined();
+  });
+
   it('shows the own drawn card until confirmed, but not a redacted one', async () => {
     const { fixture, element } = await render(makeView({ turn: 1, phase: 'fortify' }));
     const page = fixture.componentInstance;
@@ -526,6 +544,7 @@ describe('GamePage hotseat handover', () => {
     expect(dialog.textContent).toContain('Brasilien');
     expect(page.blocked()).toBe(true);
 
+    expect(document.activeElement).toBe(dialog.querySelector('button'));
     (dialog.querySelector('button') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(element.querySelector('[aria-labelledby="drawn-card-title"]')).toBeNull();
