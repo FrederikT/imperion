@@ -101,6 +101,8 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
   // Sitz-Art wählbar (E-20), Standard Mensch
   await expect(page.getByLabel(/^Art von Spieler/)).toHaveCount(3);
   await expect(page.getByLabel('Art von Spieler 1')).toHaveValue('human');
+  // Standard ist Missionen (E-42); dieser Test spielt bis zur Weltherrschaft
+  await page.getByLabel('Siegbedingung').selectOption('worldDomination');
   await page.getByRole('button', { name: 'Partie starten' }).click();
   await expect(page).toHaveURL(/\/game\/[0-9a-f-]{36}$/);
   const gameId = page.url().split('/').pop()!;

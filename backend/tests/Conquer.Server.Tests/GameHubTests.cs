@@ -280,20 +280,20 @@ public sealed class GameHubTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task CreateGame_WithoutOptionsKeepsClassicAndRejectsOtherOptions()
+    public async Task CreateGame_WithoutOptionsUsesMissionsAndRejectsOtherOptions()
     {
         await using var c = await _factory.ConnectAsync();
         var (gameId, tokens) = await Hub.CreateAsync(c);
         var view = (await Hub.AttachAsync(c, gameId, tokens[0])).GetProperty("view");
-        Assert.Equal("worldDomination", view.GetProperty("rules").GetProperty("victory").GetString());
-        Assert.Equal(JsonValueKind.Null, view.GetProperty("mission").ValueKind);
+        Assert.Equal("missions", view.GetProperty("rules").GetProperty("victory").GetString());
+        Assert.Equal(JsonValueKind.Object, view.GetProperty("mission").ValueKind);
 
         // Nicht wählbare Optionen (z. B. manuelle Verteidigung) gibt es im Protokoll nicht: Bindung schlägt fehl
         await Assert.ThrowsAsync<HubException>(() => c.InvokeAsync<JsonElement>("CreateGame",
             new { seats = Hub.ThreeSeats, options = new { defenderDice = "manual" } }));
 
         // Gegenprobe: dieselbe Anfrage mit gültigen Optionen wird angenommen
-        var ok = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { victory = "missions" } });
+        var ok = await c.InvokeAsync<JsonElement>("CreateGame", new { seats = Hub.ThreeSeats, options = new { victory = "worldDomination" } });
         Assert.True(ok.GetProperty("ok").GetBoolean(), ok.ToString());
 
         // Zahlen außerhalb der Enum werden vom Aufbau abgelehnt, statt eine unspielbare Partie anzulegen

@@ -72,7 +72,7 @@ TERRITORY_IDS = {
 
 COLOR_KEYS = {"gelb": "yellow", "rot": "red", "grün": "green", "blau": "blue", "schwarz": "black", "rosa": "pink"}
 
-# Missionen (Inhalt wie im Original, eigene Struktur; die Legacy-Texte sind entfernt, E-39).
+# Missionen (Inhalt wie in VPR, eigene Struktur; die Legacy-Texte sind entfernt, E-39).
 # Farb-IDs wie playerColors: 1 gelb, 2 rot, 3 grün, 4 blau, 5 schwarz, 6 rosa.
 _EUROPE_PLUS = [("europe", "australia"), ("europe", "south-america"), ("europe", "africa")]
 _TWO = [("asia", "africa"), ("asia", "south-america"), ("north-america", "australia"), ("north-america", "africa")]
