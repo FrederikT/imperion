@@ -42,8 +42,8 @@ public static class MissionRules
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
-        // GR-S-12: Wer aufgegeben hat, kann seine Mission nicht mehr erfüllen.
-        if (state.Missions.IsDefaultOrEmpty || state.Players[player].Eliminated || state.Players[player].Resigned)
+        // GR-S-12: Wer aufgegeben hat, kann seine Mission nicht mehr erfüllen. Der neutrale Sitz (GR-G-07) hat keine.
+        if (state.Missions.IsDefaultOrEmpty || player >= state.Missions.Length || state.Players[player].Eliminated || state.Players[player].Resigned)
         {
             return false;
         }
@@ -71,7 +71,7 @@ public static class MissionRules
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(state);
         // GR-S-12: Ausgeschiedene und Aufgebende können die Mission nicht mehr erfüllen (wie IsFulfilled)
-        if (state.Missions.IsDefaultOrEmpty || state.Players[player].Eliminated || state.Players[player].Resigned)
+        if (state.Missions.IsDefaultOrEmpty || player >= state.Missions.Length || state.Players[player].Eliminated || state.Players[player].Resigned)
         {
             return [];
         }

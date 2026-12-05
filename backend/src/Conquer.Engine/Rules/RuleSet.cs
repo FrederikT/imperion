@@ -57,7 +57,6 @@ public enum TwoPlayerRule
 /// </summary>
 public sealed record RuleSet
 {
-    public const int MinInitialPlacementPerTurn = 1;
     /// <summary>Größer als jedes Startkontingent (höchstens 40, GR-G-04): „alle auf einmal“ (E-46).</summary>
     public const int MaxInitialPlacementPerTurn = 40;
 

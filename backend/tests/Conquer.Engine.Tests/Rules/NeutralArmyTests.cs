@@ -1,3 +1,4 @@
+using Conquer.Engine.Actions;
 using Conquer.Engine.Events;
 using Conquer.Engine.Rules;
 using Conquer.Engine.Setup;
@@ -81,5 +82,19 @@ public sealed class NeutralArmyTests
 
         Assert.Equal(2, state.Missions.Length);
         Assert.DoesNotContain(state.Missions, m => m.MissionId == 9); // E-16 bleibt: 2 Spieler
+    }
+
+    [Fact]
+    public void GR_G07_MissionCheckSkipsTheNeutralSeatWithoutMission()
+    {
+        // Review #98: Die Siegprüfung geht alle Sitze durch (E-45); der Neutrale hat keinen Eintrag in Missions.
+        var state = CompleteInitialPlacement(NewGame(2, 7, Neutral with { Victory = VictoryRule.Missions }));
+        var p = state.CurrentPlayer;
+
+        Assert.Equal(3, state.Players.Length);
+        Assert.False(MissionRules.IsFulfilled(Map, state, 2));
+        Assert.Empty(MissionRules.Progress(Map, state, 2));
+        var placed = Apply(state, p, new PlaceArmies(FirstOwned(state, p), state.PlacementQuota));
+        Assert.Equal(GamePhase.Attack, placed.State.Phase);
     }
 }

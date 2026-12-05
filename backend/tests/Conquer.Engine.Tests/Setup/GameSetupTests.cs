@@ -208,6 +208,7 @@ public class GameSetupTests
 
     [Theory]
     [InlineData(0)]
+    [InlineData(2)]
     [InlineData(41)]
     public void RuleSet_InitialPlacementOutOfRangeIsRejected(int perTurn)
     {

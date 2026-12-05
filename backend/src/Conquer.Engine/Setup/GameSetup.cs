@@ -205,10 +205,10 @@ public static class GameSetup
             return new EngineError(SetupErrors.UnsupportedRule, "Noch nicht implementierte Regeloption: " + string.Join(", ", unsupported));
         }
 
-        if (rules.InitialPlacementPerTurn is < RuleSet.MinInitialPlacementPerTurn or > RuleSet.MaxInitialPlacementPerTurn)
+        if (!RuleSet.InitialPlacementSteps.Contains(rules.InitialPlacementPerTurn))
         {
             return new EngineError(SetupErrors.InitialPlacement,
-                $"InitialPlacementPerTurn muss zwischen {RuleSet.MinInitialPlacementPerTurn} und {RuleSet.MaxInitialPlacementPerTurn} liegen.");
+                $"InitialPlacementPerTurn muss einer von {string.Join(", ", RuleSet.InitialPlacementSteps)} sein.");
         }
 
         if (!RuleSet.TurnTimeLimits.Contains(rules.TurnTimeLimitMinutes))
