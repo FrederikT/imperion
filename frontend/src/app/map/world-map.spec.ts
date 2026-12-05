@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { ColorsJson, MapData, MapJson } from '../core/map-data';
 import { PlayerSummary, TerritoryView } from '../core/protocol';
-import { WorldMap, neighborInDirection } from './world-map';
+import { WorldMap, defaultPatternName, neighborInDirection, playerPattern } from './world-map';
 import { NEUTRAL_HEX } from '../core/theme';
 
 /** Sucht `data/` vom Arbeitsverzeichnis aufwärts (Tests laufen aus `frontend/` oder dem Repo-Wurzelverzeichnis). */
@@ -61,6 +61,16 @@ const territories: TerritoryView[] = mapJson.logic.territories.map((t, i) => ({
 const labels = Object.fromEntries(
   Object.entries(mapJson.geometry.territories).map(([id, g]) => [id, g.labelPosition]),
 ) as Record<string, [number, number]>;
+
+describe('playerPattern (E-44)', () => {
+  it('uses the chosen pattern and otherwise the seat default', () => {
+    expect(playerPattern(0, 'wave')).toBe('p-wave');
+    expect(playerPattern(1, 'none')).toBe('p-none');
+    expect(playerPattern(1, null)).toBe('p-stripes');
+    expect(playerPattern(2, 'zebra')).toBe('p-dots');
+    expect(defaultPatternName(1)).toBe('Streifen');
+  });
+});
 
 describe('neighborInDirection', () => {
   it('finds plausible neighbors by direction', () => {

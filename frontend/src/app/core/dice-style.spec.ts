@@ -12,6 +12,13 @@ describe('Würfelstil (F-67)', () => {
     expect(diceLook(null, 5, 1).pattern).toBe('wave');
   });
 
+  it('follows the chosen map pattern of the seat (E-44)', () => {
+    expect(diceLook(null, 0, 2, 'grid').pattern).toBe('grid');
+    expect(diceLook(null, 1, 2, 'none').pattern).toBe('solid');
+    expect(diceLook(null, 1, 2, 'zebra').pattern).toBe('stripes');
+    expect(diceLook(diceStyle('metal', '#2e6fb0'), 1, 2, 'grid').pattern).toBe('metal');
+  });
+
   it('uses a stored style and falls back on invalid input', () => {
     expect(diceLook(diceStyle('marble', '#2e6fb0'), 0, 1)).toMatchObject({
       pattern: 'marble',

@@ -52,7 +52,7 @@ internal sealed partial class GameBroadcaster(IHubContext<GameHub> hub, Connecti
         {
             var viewer = GameHub.ViewerFor(state, seats);
             var message = new StateChangedMessage(result.Version, ViewFactory.EventsFor(result.Events, viewer),
-                ViewFactory.Create(session.Id, session.Map, state, session.Names, viewer, session.Dice));
+                ViewFactory.Create(session.Id, session.Map, state, session.Names, viewer, session.Dice, session.Patterns));
             Enqueue(connectionId, session.Id, result.Version, GameHub.StateChanged, message);
         }
 

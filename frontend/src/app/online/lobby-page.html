@@ -77,10 +77,22 @@
               }
             </select>
           </label>
+          <label>
+            Dein Kartenmuster
+            <select (change)="setPattern($any($event.target).value || null)">
+              <option value="" [selected]="!m.pattern">
+                Standard ({{ defaultPatternName(m.index) }})
+              </option>
+              @for (p of mapPatterns; track p[0]) {
+                <option [value]="p[0]" [selected]="m.pattern === p[0]">{{ p[1] }}</option>
+              }
+            </select>
+          </label>
           <app-dice-picker
             [value]="m.dice"
             [seat]="m.index"
             [colorId]="m.colorId"
+            [mapPattern]="m.pattern"
             label="dir"
             (changed)="setDice($event)"
           />

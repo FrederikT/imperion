@@ -35,12 +35,29 @@ export const symbolOf = (player: PlayerSummary | undefined) =>
 
 /** Muster-ID eines Spielers bzw. der Neutralen. */
 export const patternOf = (player: PlayerSummary | undefined) =>
-  player && !isNeutral(player) ? playerPattern(player.id) : 'p-none';
+  player && !isNeutral(player) ? playerPattern(player.id, player.pattern) : 'p-none';
 
 /** Symbol eines Sitzes (auch für Legenden außerhalb der Karte). */
 export const playerSymbol = (seat: number) => PLAYER_SYMBOLS[seat % PLAYER_SYMBOLS.length];
-/** Muster-ID eines Sitzes. */
-export const playerPattern = (seat: number) => PLAYER_PATTERNS[seat % PLAYER_PATTERNS.length];
+/** Muster-ID eines Sitzes: das gewählte Muster (E-44), sonst der Standard des Sitzes. */
+export const playerPattern = (seat: number, chosen?: string | null) =>
+  chosen && PLAYER_PATTERNS.includes(`p-${chosen}`)
+    ? `p-${chosen}`
+    : PLAYER_PATTERNS[seat % PLAYER_PATTERNS.length];
+
+/** Wählbare Kartenmuster (E-44); die Farbe bleibt das unterscheidende Merkmal. */
+export const MAP_PATTERNS = [
+  ['none', 'ohne Muster'],
+  ['stripes', 'Streifen'],
+  ['dots', 'Punkte'],
+  ['cross', 'Kreuze'],
+  ['grid', 'Gitter'],
+  ['wave', 'Wellen'],
+] as const;
+
+/** Name des Standardmusters eines Sitzes. */
+export const defaultPatternName = (seat: number) =>
+  MAP_PATTERNS.find((p) => `p-${p[0]}` === playerPattern(seat))?.[1] ?? '';
 
 export interface TerritoryModel {
   id: string;

@@ -1,4 +1,4 @@
-import { PLAYER_PATTERNS } from '../map/world-map';
+import { playerPattern } from '../map/world-map';
 import { onColor, playerColor } from './theme';
 
 /**
@@ -41,9 +41,9 @@ export interface DiceLook {
 
 const STYLE = /^(solid|stripes|dots|cross|grid|wave|marble|metal) (#[0-9a-f]{6})$/;
 
-/** Muster der Karte (`PLAYER_PATTERNS`) als Würfelmuster; `p-none` wird einfarbig. */
-const fromMap = (seat: number): DicePattern => {
-  const p = PLAYER_PATTERNS[seat % PLAYER_PATTERNS.length].slice(2);
+/** Muster der Karte (`playerPattern`, E-44) als Würfelmuster; `p-none` wird einfarbig. */
+const fromMap = (seat: number, mapPattern?: string | null): DicePattern => {
+  const p = playerPattern(seat, mapPattern).slice(2);
   return p === 'none' ? 'solid' : (p as DicePattern);
 };
 
@@ -52,10 +52,15 @@ export function diceLook(
   style: string | null | undefined,
   seat: number,
   colorId: number,
+  mapPattern?: string | null,
 ): DiceLook {
   const m = style ? STYLE.exec(style) : null;
   const face = m ? m[2] : playerColor(colorId).toLowerCase();
-  return { pattern: m ? (m[1] as DicePattern) : fromMap(seat), face, pip: onColor(face) };
+  return {
+    pattern: m ? (m[1] as DicePattern) : fromMap(seat, mapPattern),
+    face,
+    pip: onColor(face),
+  };
 }
 
 export const diceStyle = (pattern: DicePattern, face: string) => `${pattern} ${face}`;

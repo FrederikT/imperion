@@ -29,6 +29,8 @@ export interface PlayerSummary {
   resigned: boolean;
   /** Würfelstil (F-67), `null`/fehlend = Standard */
   dice?: string | null;
+  /** Kartenmuster (E-44), `null`/fehlend = Standard des Sitzes */
+  pattern?: string | null;
 }
 
 export interface TerritoryView {
@@ -211,6 +213,8 @@ export interface SeatRequest {
   kind: SeatKind;
   colorId: number;
   dice?: string | null;
+  /** Kartenmuster (E-44), `null`/fehlend = Standard des Sitzes */
+  pattern?: string | null;
 }
 
 export interface CreateGameResponse {

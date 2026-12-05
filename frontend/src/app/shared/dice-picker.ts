@@ -91,13 +91,17 @@ export class DicePicker {
   readonly value = input<string | null | undefined>(null);
   readonly seat = input.required<number>();
   readonly colorId = input.required<number>();
+  /** Kartenmuster des Sitzes (E-44) für „wie Karte“ */
+  readonly mapPattern = input<string | null | undefined>(null);
   /** Name für die Beschriftung der Auswahllisten. */
   readonly label = input.required<string>();
   readonly changed = output<string | null>();
 
   readonly colors = DICE_COLORS;
   readonly patterns = DICE_PATTERNS;
-  readonly look = computed(() => diceLook(this.value(), this.seat(), this.colorId()));
+  readonly look = computed(() =>
+    diceLook(this.value(), this.seat(), this.colorId(), this.mapPattern()),
+  );
   readonly custom = computed(() => !!this.value());
 
   setColor(face: string): void {

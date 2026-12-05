@@ -303,7 +303,7 @@ internal sealed partial class AiDriver(
 
                 var state = session.State;
                 var seat = state.CurrentPlayer;
-                var view = ViewFactory.Create(session.Id, session.Map, state, session.Names, seat, session.Dice);
+                var view = ViewFactory.Create(session.Id, session.Map, state, session.Names, seat, session.Dice, session.Patterns);
                 var action = CreateAi(Seed(gameId, seat, state.Version)).NextAction(session.Map, view);
                 var result = await Submit(session, seat, state.Version, action, stopping).ConfigureAwait(false);
                 if (!result.Accepted && result.ErrorCode != SessionErrors.StaleVersion)

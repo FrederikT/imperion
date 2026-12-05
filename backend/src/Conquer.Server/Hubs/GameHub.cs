@@ -75,7 +75,7 @@ public sealed class ConquerOptions
     public int MaintenanceIntervalMinutes { get; set; } = 60;
 }
 
-public sealed record SeatRequestDto(string Name, SeatKind Kind, int ColorId, string? Dice = null);
+public sealed record SeatRequestDto(string Name, SeatKind Kind, int ColorId, string? Dice = null, string? Pattern = null);
 
 /// <summary>
 /// Im Setup wählbare Regeloptionen (E-12, E-21, E-3): Siegbedingung, Kartenwerte, Joker, neutrale Armee bei 2 Spielern,
@@ -194,7 +194,7 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
 
         var seats = request.Seats.IsDefault ? [] : request.Seats;
         var gameOptions = request.Options ?? new GameOptionsDto();
-        var created = await games.CreateGameAsync([.. seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId, s.Dice))],
+        var created = await games.CreateGameAsync([.. seats.Select(s => new SeatRequest(s.Name, s.Kind, s.ColorId, s.Dice, s.Pattern))],
             rules: gameOptions.ToRuleSet(), seed: request.Seed, mapId: gameOptions.Map ?? string.Empty, cancellationToken: Context.ConnectionAborted).ConfigureAwait(false);
         if (!created.IsSuccess)
         {
@@ -343,7 +343,7 @@ internal sealed class GameHub(GameService games, ConnectionRegistry connections,
         seats.Contains(state.CurrentPlayer) ? state.CurrentPlayer : seats.Length == 1 ? seats[0] : null;
 
     private static PlayerView View(GameSession session, ImmutableArray<int> seats) =>
-        ViewFactory.Create(session.Id, session.Map, session.State, session.Names, ViewerFor(session.State, seats), session.Dice);
+        ViewFactory.Create(session.Id, session.Map, session.State, session.Names, ViewerFor(session.State, seats), session.Dice, session.Patterns);
 
     private async Task<(GameSession? Session, ImmutableArray<int> Seats)> Attached(Guid gameId)
     {

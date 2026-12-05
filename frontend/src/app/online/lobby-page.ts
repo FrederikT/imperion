@@ -18,7 +18,7 @@ import { GameOptions, MAP_NAMES, MapId } from '../core/protocol';
 import { onColor, playerColor } from '../core/theme';
 import { TokenStore } from '../core/token-store';
 import { SettingsService } from '../core/settings';
-import { playerSymbol } from '../map/world-map';
+import { MAP_PATTERNS, defaultPatternName, playerSymbol } from '../map/world-map';
 import { ChatPanel } from '../chat/chat-panel';
 
 /**
@@ -109,6 +109,9 @@ export class LobbyPage implements OnInit {
     }
   }
 
+  readonly mapPatterns = MAP_PATTERNS;
+  readonly defaultPatternName = defaultPatternName;
+
   colorName(colorId: number): string {
     return this.mapData()?.colorName(colorId) ?? `Farbe ${colorId}`;
   }
@@ -144,6 +147,7 @@ export class LobbyPage implements OnInit {
     select.value = String(this.me()?.colorId ?? select.value);
   }
   setDice = (dice: string | null) => this.run(() => this.client.setDice(dice));
+  setPattern = (pattern: string | null) => this.run(() => this.client.setPattern(pattern));
   addAi = () => this.run(() => this.client.addAi());
   remove = (seat: LobbySeat) => this.run(() => this.client.removeSeat(seat.id));
 
