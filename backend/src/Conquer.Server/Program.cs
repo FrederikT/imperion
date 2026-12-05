@@ -71,13 +71,12 @@ _ = app.Services.GetRequiredService<AbsenceWatcher>(); // abonniert die verteilt
 _ = app.Services.GetRequiredService<DefenseTimer>(); // abonniert die verteilten Aktionen (GR-A-08)
 _ = app.Services.GetRequiredService<TurnTimer>(); // abonniert die verteilten Aktionen (F-60)
 
-// Schema anlegen (M1 ohne Migrationen, siehe ADR-0004 Nachtrag).
+// Schema per EF-Core-Migrationen (ADR-0004 Nachtrag 2).
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<ConquerDbContext>>();
     await using var db = await factory.CreateDbContextAsync().ConfigureAwait(false);
-    await db.Database.EnsureCreatedAsync().ConfigureAwait(false);
-    await SchemaUpgrade.ApplyAsync(db).ConfigureAwait(false);
+    await DatabaseSetup.MigrateAsync(db).ConfigureAwait(false);
 }
 
 app.MapGet("/health", () => Results.Ok(new HealthResponse("ok", ApplicationInfo.RulesModelVersion)));

@@ -217,18 +217,26 @@ public sealed class GameHubTests : IAsyncDisposable
         Assert.Equal("marble #2e6fb0", players[0].GetProperty("dice").GetString());
         Assert.Equal(JsonValueKind.Null, players[1].GetProperty("dice").ValueKind);
 
-        // Datei aus der Zeit vor F-67: Spalte fehlt, der Start ergänzt sie, die Partie bleibt ladbar
+        // Datei aus der Zeit vor F-67 und vor den Migrationen (EnsureCreated): Spalte und Historie fehlen, der Start
+        // ergänzt die Spalte, trägt InitialCreate ein, und die Partie bleibt ladbar
         await using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_factory.DatabasePath};Pooling=False"))
         {
             await db.OpenAsync();
             await using var drop = db.CreateCommand();
-            drop.CommandText = "ALTER TABLE Seats DROP COLUMN DiceStyle";
+            drop.CommandText = "ALTER TABLE Seats DROP COLUMN DiceStyle; DROP TABLE __EFMigrationsHistory;";
             await drop.ExecuteNonQueryAsync();
         }
 
         await using var upgraded = new ConquerFactory(_factory.DatabasePath);
         await using var c3 = await upgraded.ConnectAsync();
         Assert.True((await Hub.AttachAsync(c3, gameId, tokens)).GetProperty("ok").GetBoolean());
+        await using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_factory.DatabasePath};Pooling=False"))
+        {
+            await db.OpenAsync();
+            await using var history = db.CreateCommand();
+            history.CommandText = "SELECT MigrationId FROM __EFMigrationsHistory";
+            Assert.EndsWith("_InitialCreate", (string)(await history.ExecuteScalarAsync())!);
+        }
     }
 
     [Fact]
