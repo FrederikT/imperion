@@ -122,15 +122,16 @@ Weitere Dokumentation: Regeln in [`docs/requirements/GAME_RULES.md`](docs/requir
 
 ## Lizenz
 
-Code und eigene Inhalte stehen unter der [MIT-Lizenz](LICENSE). Ausgenommen sind Dateien Dritter mit eigener Lizenz
+Code, Dokumentation und Kartendaten dieses Repositorys stehen unter der [MIT-Lizenz](LICENSE). Ausgenommen sind Dateien Dritter mit eigener Lizenz
 (siehe Nennungen): Musik CC BY 4.0, Schriften SIL Open Font License 1.1, Kartendaten Natural Earth (gemeinfrei).
 
 ## Nennungen
 
-- Musik: Kevin MacLeod ([incompetech.com](https://incompetech.com)), CC BY 4.0
+- Musik: „Final Battle of the Dark Wizards“ und „Mechanolith“, Kevin MacLeod ([incompetech.com](https://incompetech.com)),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Schriften: Spectral, Barlow Semi Condensed, Uncial Antiqua, EB Garamond, jeweils SIL Open Font License 1.1
 - Kartendaten: [Natural Earth](https://www.naturalearthdata.com), gemeinfrei
-- Bibliotheken: Angular, ASP.NET Core, SignalR, EF Core, three.js, cannon-es (jeweils MIT)
+- Bibliotheken: Angular, ASP.NET Core, SignalR, EF Core, three.js, cannon-es (jeweils MIT), RxJS (Apache 2.0), tslib (0BSD)
 
 Alle übernommenen Dateien unter `assets/` sind mit Quelle und Lizenzstatus in
 [`assets/legacy/MANIFEST.json`](assets/legacy/MANIFEST.json) erfasst. Imperion steht in keiner Verbindung zu
