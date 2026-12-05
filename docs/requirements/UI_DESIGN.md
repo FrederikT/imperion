@@ -4,7 +4,7 @@
 
 ## 1. Screens
 Titel → (Neue Partie: Hotseat-Setup | Online: Lobby erstellen/beitreten → Lobby) → Partie → Ergebnis. Dazu Regeln,
-Einstellungen, Credits. Anzeigename: „Risiko - die bib Version“ (E-8).
+Einstellungen, Credits. Anzeigename: „Imperion“ (E-37).
 - **Titel** (`/`, F-01, Schritt 13.1): Titelfeld mit Kartennetz wie im Setup, Schriftzug blendet ein (nicht bei
   `prefers-reduced-motion`); rechts das Hauptmenü „Neue Partie an diesem Gerät“ (`/new`), „Online spielen“,
   „Spielregeln“ (`/rules`), „Credits“ (`/credits`) und darunter „Deine Partien auf diesem Gerät“ mit „Fortsetzen“ und
@@ -55,7 +55,7 @@ Abweichungen in `docs/design/UI_ALTERNATIVEN.md`.
   aufgedeckten Missionen, „Neue Partie“ und „Karte ansehen“ (auch Escape); „Ergebnis zeigen“ unter der Karte holt ihn
   zurück.
 - Unter 1200 px Breite: Karte über die volle Breite, die Leisten darunter.
-- **Setup:** Titelfeld mit Kartennetz links („Risiko“ / „die bib Version“), Formular rechts mit Sitzen (Marke, Name,
+- **Setup:** Titelfeld mit Kartennetz links („Imperion“), Formular rechts mit Sitzen (Marke, Name,
   Farbe, Art), Regeln und „Partie starten“; unter 1000 px einspaltig.
 
 ## 3. Interaktion

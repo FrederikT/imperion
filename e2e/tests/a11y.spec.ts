@@ -8,8 +8,8 @@ import { axeViolations, checkPage, contrast, unnamed } from './a11y';
  */
 
 for (const [path, heading] of [
-  ['/', 'Risiko'],
-  ['/new', 'Risiko'],
+  ['/', 'Imperion'],
+  ['/new', 'Imperion'],
   ['/online', 'Online spielen'],
   ['/rules', 'Spielregeln'],
   ['/settings', 'Einstellungen'],

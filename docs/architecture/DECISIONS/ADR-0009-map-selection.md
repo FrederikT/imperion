@@ -1,6 +1,6 @@
 # ADR-0009: Wählbare Karten je Partie
 
-- Status: Vorgeschlagen (E-34; Branch `feat/own-map`, Merge erst nach Freigabe des Projektinhabers)
+- Status: Angenommen (E-34; vom Projektinhaber freigegeben, #84, 05.12.2026)
 - Datum: 2026-12-04
 
 ## Kontext

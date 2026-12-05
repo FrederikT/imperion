@@ -90,14 +90,14 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
 
   // --- Titel (F-01): Menü führt zum Setup
   await page.goto('/');
-  await expect(page).toHaveTitle('Risiko - die bib Version');
+  await expect(page).toHaveTitle('Imperion');
   await page.getByRole('link', { name: 'Neue Partie an diesem Gerät' }).click();
   await expect(page).toHaveURL(/\/new$/);
 
   // --- Aufbau: drei Menschen (Standard), fester Seed
   await page.goto(`/new?seed=${SEED}`);
-  await expect(page).toHaveTitle('Risiko - die bib Version – Neue Partie');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Risiko - die bib Version');
+  await expect(page).toHaveTitle('Imperion – Neue Partie');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Imperion');
   // Sitz-Art wählbar (E-20), Standard Mensch
   await expect(page.getByLabel(/^Art von Spieler/)).toHaveCount(3);
   await expect(page.getByLabel('Art von Spieler 1')).toHaveValue('human');

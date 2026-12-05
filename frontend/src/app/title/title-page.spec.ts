@@ -30,7 +30,7 @@ describe('TitlePage (F-01)', () => {
       ['Einstellungen', '/settings'],
       ['Credits', '/credits'],
     ]);
-    expect(element.querySelector('h1')?.textContent).toContain('Risiko');
+    expect(element.querySelector('h1')?.textContent).toContain('Imperion');
     expect(element.querySelector('.saved')).toBeNull();
   });
 

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { APP_NAME } from '../core/app-name';
 
 /**
- * Titelfeld mit Kartennetz (Seekarte, UI_DESIGN §2): „Risiko“ und darunter „die bib Version“ (E-8). Wird auf dem
+ * Titelfeld mit Kartennetz (Seekarte, UI_DESIGN §2): Spielname „Imperion“ (E-37), optional mit Untertitel. Wird auf dem
  * Titelbildschirm und im Setup links neben dem Inhalt gezeigt.
  */
 @Component({
