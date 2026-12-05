@@ -7,7 +7,7 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GameEvent, PlayerView } from '../core/protocol';
 import { SettingsService } from '../core/settings';
 import { TokenStore } from '../core/token-store';
-import { GamePage, needsHandover } from './game-page';
+import { GamePage, needsHandover, WATCHED_ROLL_MS } from './game-page';
 
 const GAME_ID = '2a9f7526-9638-4b8f-89e9-09dad83ed99a';
 const hand = cardsWith('infantry').slice(0, 2);
@@ -526,6 +526,61 @@ describe('GamePage hotseat handover', () => {
     fixture.componentInstance.mapData.set(new MapData({ ...mapJson, id: 'antike' }, colorsJson));
     await fixture.whenStable();
     expect(toggle()).toBeUndefined();
+  });
+
+  it('lets a defender on the same device choose while the attacker waits (E-50)', async () => {
+    const { fixture, element } = await render(
+      makeView({
+        turn: 1,
+        phase: 'awaitDefense',
+        pendingAttack: { from: 'brazil', to: 'north-africa', attackerDice: 3, defenderId: 1 },
+      }),
+    );
+    const page = fixture.componentInstance;
+    page.confirmHandover();
+    page.selection.set({ source: 'brazil', target: 'north-africa' });
+    page.openBattle();
+    await fixture.whenStable();
+
+    expect(page.defense()?.defenderId).toBe(1);
+    expect(page.battle()).toBeNull();
+    expect(element.querySelector('app-defense-dialog')).not.toBeNull();
+  });
+
+  it('shows dice of battles outside the own battle view for a while (E-50)', async () => {
+    const { fixture, element } = await render(makeView({ turn: 1, phase: 'attack' }));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const page = fixture.componentInstance;
+      const events = TestBed.inject(GameClient).lastEvents as ReturnType<
+        typeof signal<GameEvent[]>
+      >;
+      page.confirmHandover();
+      events.set([
+        {
+          type: 'diceRolled',
+          attackerId: 1,
+          defenderId: 0,
+          from: 'north-africa',
+          to: 'brazil',
+          attackerDice: [6, 3],
+          defenderDice: [5],
+          attackerLosses: 0,
+          defenderLosses: 1,
+        },
+      ]);
+      await fixture.whenStable();
+      const shown = element.querySelector('.watched-roll')!;
+      expect(shown.getAttribute('aria-hidden')).toBe('true');
+      expect(shown.textContent).toContain('⚅');
+      expect(shown.textContent).toContain('Brasilien');
+
+      vi.advanceTimersByTime(WATCHED_ROLL_MS);
+      await fixture.whenStable();
+      expect(element.querySelector('.watched-roll')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows the own drawn card until confirmed, but not a redacted one', async () => {

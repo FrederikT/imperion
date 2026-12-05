@@ -128,6 +128,9 @@ export const ERROR_TEXTS: Record<string, string> = {
   'pause.notVoter': 'Du kannst über die Pause nicht abstimmen.',
 };
 
+/** So lange bleibt ein beobachteter Wurf stehen; KI-Würfe kommen etwa alle 0,4 s und ersetzen ihn. */
+export const WATCHED_ROLL_MS = 4000;
+
 /** Partie-Seite (UI_DESIGN §2): Status, Karte, Aktionen, Kampf, Protokoll, Übergabebildschirm, Spielende. */
 @Component({
   selector: 'app-game-page',
@@ -336,6 +339,7 @@ export class GamePage implements OnInit, OnDestroy {
         return;
       }
       this.showDrawnCard(events);
+      this.showWatchedRoll(events);
       const result = effectsFromEvents(events, this.pendingConquest);
       this.pendingConquest = result.pending;
       if (result.effects.length > 0) {
@@ -393,7 +397,8 @@ export class GamePage implements OnInit, OnDestroy {
   /** Länder des Kampfes: beim Nachrücken aus der Sicht, sonst aus der Auswahl. */
   readonly battle = computed(() => {
     const v = this.view();
-    if (!v || !this.client.canAct() || this.handoverTo()) {
+    // Am gemeinsamen Gerät wählt erst der Verteidiger (E-50); sein Dialog liegt dann allein oben
+    if (!v || !this.client.canAct() || this.handoverTo() || this.defense()) {
       return null;
     }
     if (v.phase === 'occupy' && v.occupation) {
@@ -423,11 +428,11 @@ export class GamePage implements OnInit, OnDestroy {
     return e ? (e['defenderId'] as number) : null;
   });
 
-  /** GR-A-08: offener Angriff auf einen Sitz dieses Geräts, der nicht am Zug ist (online). */
+  /** GR-A-08: offener Angriff auf einen Sitz dieses Geräts (online oder am gemeinsamen Gerät, E-50). */
   readonly defense = computed(() => {
     const v = this.view();
     const a = v?.phase === 'awaitDefense' ? v.pendingAttack : null;
-    return a && this.client.seats().includes(a.defenderId) && !this.client.canAct() ? a : null;
+    return a && this.client.seats().includes(a.defenderId) ? a : null;
   });
 
   /** Uhr für den Zug-Timer (einmal je Sekunde, nur wenn ein Limit läuft). */
@@ -437,7 +442,52 @@ export class GamePage implements OnInit, OnDestroy {
       this.now.set(Date.now());
     }
   }, 1000);
-  private readonly stopClock = inject(DestroyRef).onDestroy(() => clearInterval(this.clockTick));
+  private readonly stopClock = inject(DestroyRef).onDestroy(() => {
+    clearInterval(this.clockTick);
+    clearTimeout(this.watchedRollTimer);
+  });
+
+  /**
+   * Letzter Wurf eines Kampfes, den dieses Gerät nicht in der eigenen Kampfansicht sieht (KI, andere Menschen,
+   * Verteidigung online; E-50). Rein visuell, das Protokoll sagt ihn an; verschwindet nach {@link WATCHED_ROLL_MS}.
+   */
+  readonly watchedRoll = signal<{
+    from: string;
+    to: string;
+    attacker: PlayerSummary | undefined;
+    defender: PlayerSummary | undefined;
+    attackerDice: number[];
+    defenderDice: number[];
+    attackerLosses: number;
+    defenderLosses: number;
+  } | null>(null);
+  private watchedRollTimer: ReturnType<typeof setTimeout> | undefined;
+
+  private showWatchedRoll(events: readonly GameEvent[]): void {
+    const roll = [...events].reverse().find((e) => e.type === 'diceRolled');
+    const b = this.battle();
+    if (!roll || (b && roll['from'] === b.from && roll['to'] === b.to)) {
+      return; // die eigene Kampfansicht zeigt ihn
+    }
+    const players = this.view()?.players ?? [];
+    this.watchedRoll.set({
+      from: String(roll['from']),
+      to: String(roll['to']),
+      attacker: players.find((p) => p.id === roll['attackerId']),
+      defender: players.find((p) => p.id === roll['defenderId']),
+      attackerDice: roll['attackerDice'] as number[],
+      defenderDice: roll['defenderDice'] as number[],
+      attackerLosses: roll['attackerLosses'] as number,
+      defenderLosses: roll['defenderLosses'] as number,
+    });
+    clearTimeout(this.watchedRollTimer);
+    this.watchedRollTimer = setTimeout(() => this.watchedRoll.set(null), WATCHED_ROLL_MS);
+  }
+
+  /** Würfelaugen als Zeichen ⚀–⚅. */
+  dieFace(value: number): string {
+    return String.fromCodePoint(0x267f + value);
+  }
 
   /** GR-S-14: Restzeit des laufenden Zugs in Sekunden, nur für den Zug, für den der Server sie gemeldet hat. */
   readonly turnTimeLeft = computed(() => {

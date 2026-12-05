@@ -60,7 +60,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 |---|---|
 | GR-A-01 | Angriff von einem eigenen Land mit mindestens 2 Einheiten auf ein benachbartes fremdes Land |
 | GR-A-02 | Der Angreifer wählt je Kampfrunde 1 bis `min(3, Einheiten − 1)` Würfel |
-| GR-A-03 | Der Verteidiger würfelt [**automatisch `min(2, Einheiten)`** / manuell] (E-6). Manuell gilt in Online-Partien immer, sonst automatisch (E-28, GR-A-08) |
+| GR-A-03 | Der Verteidiger würfelt [**automatisch `min(2, Einheiten)`** / manuell] (E-6). Manuell gilt online und am gemeinsamen Gerät (E-28, E-50, GR-A-08) |
 | GR-A-04 | Würfel werden absteigend sortiert und paarweise verglichen; höhere Zahl gewinnt, **Gleichstand gewinnt der Verteidiger**. Je verlorenem Vergleich verliert die Seite 1 Einheit |
 | GR-A-05 | Angriffe dürfen beliebig oft wiederholt werden, auch auf verschiedene Ziele |
 | GR-A-06 | Fällt das Ziel auf 0 Einheiten, ist es erobert. Der Angreifer muss mindestens so viele Einheiten nachziehen, wie er in der letzten Kampfrunde Würfel geworfen hat, und darf bis zu `Einheiten im Quellland − 1` nachziehen (freie Wahl). Bis das Nachziehen abgeschlossen ist, ist keine andere Aktion möglich |
@@ -143,7 +143,7 @@ durchlaufen; Angreifen und Bewegen dürfen übersprungen werden.
 | # | Klassisch | Hier | Begründung |
 |---|---|---|---|
 | KL-01 | 44 Karten inkl. 2 Joker | 42 Karten ohne Joker (§1, GR-K-01) | Legacy-Daten R-21 enthalten keine Joker; E-4. Option `Jokers = Classic` ab M2 (GR-K-06) |
-| KL-02 | Verteidiger wählt 1 oder 2 Würfel | Online wählt er wie im Classic, zusätzlich mit 30 s Zeitlimit (GR-A-08); im Hotseat automatisch `min(2, Einheiten)` (GR-A-03) | Hotseat: Verteidiger sitzt nicht am Gerät; E-6, E-28, ADR-0005 |
+| KL-02 | Verteidiger wählt 1 oder 2 Würfel | Er wählt wie im Classic, online und am gemeinsamen Gerät, zusätzlich mit 30 s Zeitlimit (GR-A-08) | Zeitlimit gegen Blockade; E-6, E-28, E-50 (Hotseat seit 05.12.2026 manuell), ADR-0005 |
 | KL-03 | 2 Spieler je nach Ausgabe mit neutraler Armee | 2 Spieler à 40 ohne Neutrale (GR-G-06) | Bewusste Abweichung (E-5), Legacy-Tabelle R-03. Option `TwoPlayer = NeutralArmy` ab M3 wählbar (GR-G-07, E-21) |
 | KL-04 | Missionskarten der jeweiligen Auflage | Die 15 Missionen der Legacy-Daten (R-22) | Daten sind maßgeblich (E-1); Texte vor Veröffentlichung neu formulieren (E-9) |
 | KL-05 | Startaufstellung teils durch Länderwahl reihum | Zufällige Verteilung (GR-G-03) | Legacy-Verhalten L-12, zügiger Start |

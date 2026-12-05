@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Net;
 using System.Text.Json;
 using Conquer.Application.Games;
+using Conquer.Engine.Rules;
 using Conquer.Engine.State;
 using Conquer.Server.Hubs;
 using Microsoft.AspNetCore.SignalR;
@@ -18,6 +19,13 @@ public sealed class GameHubTests : IAsyncDisposable
     {
         await _factory.DisposeAsync();
         TryDelete(_factory.DatabasePath);
+    }
+
+    [Fact]
+    public void HotseatDefenderChoosesDiceLikeOnline()
+    {
+        // E-50: auch am gemeinsamen Gerät wählt ein menschlicher Verteidiger selbst (GR-A-08)
+        Assert.Equal(DefenderDiceRule.Manual, new GameOptionsDto().ToRuleSet().DefenderDice);
     }
 
     [Fact]

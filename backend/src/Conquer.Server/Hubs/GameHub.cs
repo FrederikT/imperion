@@ -99,6 +99,7 @@ public sealed record GameOptionsDto(
         TwoPlayer = TwoPlayer,
         Fortify = Fortify,
         InitialPlacementPerTurn = InitialPlacementPerTurn, // E-46
+        DefenderDice = DefenderDiceRule.Manual, // E-50: auch am gemeinsamen Gerät wählt der Verteidiger (GR-A-08)
     };
 }
 

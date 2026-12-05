@@ -177,6 +177,16 @@ test('3-Spieler-Hotseat vom Aufbau bis zum Sieg', async ({ page, request, baseUR
         break;
       }
       await game.act(() => battle.getByRole('button', { name: /würfeln$/i }).click());
+      // E-50: Der Verteidiger am selben Gerät wählt (hier immer das Maximum)
+      const defense = page.getByRole('alertdialog', { name: 'Du wirst angegriffen' });
+      if (await defense.isVisible()) {
+        await game.act(() =>
+          defense
+            .getByRole('button', { name: /^Mit [12] Würfel/ })
+            .last()
+            .click(),
+        );
+      }
       await expect(battle).toContainText(/Verluste|erobert|nicht weiter angreifen/);
       if (i === 0) {
         await checkContent(page, 6); // Kampfdialog mit Würfelergebnis (F-57)
