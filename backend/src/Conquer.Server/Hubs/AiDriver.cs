@@ -291,7 +291,12 @@ internal sealed partial class AiDriver(
                 }
 
                 // E-53: im Kampf länger, damit der letzte Wurf zu Ende rollt, bevor der nächste kommt
-                var delay = o.AiActionDelayMs + (session.State.Phase is GamePhase.Attack or GamePhase.Occupy ? o.AiBattleDelayMs : 0);
+                var delay = o.AiActionDelayMs + session.State.Phase switch
+                {
+                    GamePhase.Attack or GamePhase.Occupy => o.AiBattleDelayMs,
+                    GamePhase.InitialPlacement or GamePhase.Reinforce => o.AiPlaceDelayMs, // E-54
+                    _ => 0,
+                };
                 if (delay > 0)
                 {
                     await Task.Delay(TimeSpan.FromMilliseconds(delay), clock, stopping).ConfigureAwait(false);

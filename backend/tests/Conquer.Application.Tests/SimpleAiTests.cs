@@ -221,6 +221,29 @@ public class SimpleAiTests
     }
 
     [Fact]
+    public void Reinforce_PlacesInChunksAndSpreadsOnceAFrontIsSecure()
+    {
+        // Südamerika und Nordafrika gehören uns. Einzige Südamerika-Front ist Venezuela (20) gegen Mittelamerika (1) und
+        // steht sicher; vorher bekam es wegen des Kontinentvorrangs jede Runde alles (Feedback 05.12.2026: „alles auf ein
+        // Land“). Jetzt setzt die KI höchstens 3 und an die andere Front Nordafrika (E-54).
+        var (state, me) = InPhase(GamePhase.Reinforce);
+        var other = 1 - me;
+        state = Arrange(state, [.. state.Territories.Keys.Select(id => (id, other, 1))]);
+        state = Arrange(state, ("venezuela", me, 20), ("brazil", me, 1), ("peru", me, 1), ("argentina", me, 1), ("north-africa", me, 1));
+        state = state with { PlacementQuota = 10, Players = state.Players.SetItem(me, state.Players[me] with { ArmiesToPlace = 10 }) };
+
+        var place = Assert.IsType<PlaceArmies>(Decide(state, me));
+        Assert.Equal(("north-africa", SimpleAi.PlacementChunk), (place.TerritoryId, place.Count));
+
+        // Solange Venezuela nicht sicher steht, behält es den Kontinentvorrang
+        Assert.Equal("venezuela", Assert.IsType<PlaceArmies>(Decide(Arrange(state, ("venezuela", me, 4)), me)).TerritoryId);
+        Assert.True(GameRules.Apply(TestGame.Map, state, me, place).IsSuccess);
+
+        // Kleines Restkontingent: alles auf einmal
+        Assert.Equal(2, Assert.IsType<PlaceArmies>(Decide(state with { PlacementQuota = 2 }, me)).Count);
+    }
+
+    [Fact]
     public void Reinforce_TradesFirstWhenHoldingFiveCardsAndAlsoInForcedTrade()
     {
         var (state, me) = InPhase(GamePhase.Reinforce);

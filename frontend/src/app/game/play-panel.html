@@ -13,15 +13,42 @@
     @switch (view().phase) {
       @case ('initialPlacement') {
         <p class="lead">
-          Startaufstellung: Setze {{ view().placementQuota }} Einheit(en) auf ein eigenes Land.
+          Startaufstellung: Setze
+          {{
+            view().placementQuota === 1
+              ? '1 Einheit auf ein eigenes Land.'
+              : view().placementQuota + ' Einheiten auf eigene Länder.'
+          }}
         </p>
         @if (selection().source) {
-          <p class="lead">
-            Ausgewählt: <strong>{{ name(selection().source) }}</strong>
-          </p>
-          <button type="button" class="primary" (click)="place()" [disabled]="busy()">
-            Hier setzen
-          </button>
+          <!-- Teilen auf mehrere Länder (Feedback 05.12.2026): der Rest bleibt im selben Schritt -->
+          <div class="row">
+            <span
+              >Auf <strong>{{ name(selection().source) }}</strong>:</span
+            >
+            @if (view().placementQuota > 1) {
+              <span class="stepper"
+                ><button
+                  type="button"
+                  (click)="step(count, -1, 1, maxCount())"
+                  aria-label="Eine weniger"
+                >
+                  −
+                </button>
+                <output aria-live="polite">{{ count() }}</output>
+                <button
+                  type="button"
+                  (click)="step(count, 1, 1, maxCount())"
+                  aria-label="Eine mehr"
+                >
+                  +
+                </button></span
+              >
+            }
+            <button type="button" class="primary" (click)="place()" [disabled]="busy()">
+              Hier setzen
+            </button>
+          </div>
         } @else {
           <p class="hint">Wähle ein eigenes Land auf der Karte.</p>
         }

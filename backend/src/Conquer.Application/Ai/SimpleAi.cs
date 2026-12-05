@@ -27,6 +27,9 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
     /// <summary>Mindestvorsprung für einen Angriff (AI.md: eigene Einheiten ≥ Ziel + 2).</summary>
     public const int AttackMargin = 2;
 
+    /// <summary>Einheiten je Setzaktion (E-54).</summary>
+    public const int PlacementChunk = 3;
+
     private readonly SeededRandomSource _random = new(seed);
     private MissionFocus _focus = MissionFocus.None;
 
@@ -46,7 +49,7 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
 
         return view.Phase switch
         {
-            GamePhase.InitialPlacement => new PlaceArmies(BestPlacement(board, me), view.PlacementQuota),
+            GamePhase.InitialPlacement => Place(board, view, me),
             GamePhase.Reinforce or GamePhase.ForcedTrade => Reinforce(map, board, view, me),
             GamePhase.Attack => Attack(board, me),
             GamePhase.Occupy => Occupy(board, view, me),
@@ -70,8 +73,15 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
             throw new InvalidOperationException("Pflichttausch ohne gültigen Satz.");
         }
 
-        return new PlaceArmies(BestPlacement(board, me), view.PlacementQuota);
+        return Place(board, view, me);
     }
+
+    /// <summary>
+    /// Höchstens <see cref="PlacementChunk"/> Einheiten je Aktion; danach wird neu bewertet. So verteilt sich ein großes
+    /// Kontingent auf mehrere Länder, und Mitspielende sehen jeden Schritt (Feedback 05.12.2026, E-54).
+    /// </summary>
+    private PlaceArmies Place(Board board, PlayerView view, int me) =>
+        new(BestPlacement(board, me), Math.Min(view.PlacementQuota, PlacementChunk));
 
     /// <summary>Erster gültiger Satz in Handreihenfolge (GR-K-01, GR-K-06).</summary>
     private static string[]? FindSet(MapDefinition map, IReadOnlyList<string> hand)
@@ -96,7 +106,8 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
 
     /// <summary>
     /// Frontland mit dem höchsten Wert: Bedrohung durch fremde Nachbarn, Vorrang für Kontinente mit mindestens 50 %
-    /// eigenem Besitz.
+    /// eigenem Besitz. Ein Land, das schon sicher steht (mindestens doppelte Bedrohung + 3), verliert Kontinent- und
+    /// Missionsvorrang, damit die KI nicht alles auf ein Land stapelt (E-54).
     /// </summary>
     private string BestPlacement(Board board, int me)
     {
@@ -112,7 +123,8 @@ public sealed class SimpleAi(ulong seed) : IAiPlayer
             var share = board.ContinentShare(board.ContinentOf(t), me);
             var mission = (_focus.Continents.Contains(board.ContinentOf(t)) ? 60 : 0)
                           + (_focus.TargetPlayer is { } target && board.ForeignNeighbors(t, me).Any(n => board.Owner(n) == target) ? 40 : 0);
-            return (share >= 0.5 ? 100 + (share * 100) : 0) + mission + threat - board.Armies(t) * 0.5;
+            var secure = board.Armies(t) >= (2 * threat) + 3;
+            return (secure ? 0 : (share >= 0.5 ? 100 + (share * 100) : 0) + mission) + threat - board.Armies(t) * 0.5;
         });
     }
 

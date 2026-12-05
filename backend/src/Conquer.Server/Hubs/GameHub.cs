@@ -29,6 +29,10 @@ public sealed class ConquerOptions
     [System.ComponentModel.DataAnnotations.Range(0, 10000)]
     public int AiBattleDelayMs { get; set; } = 2600;
 
+    /// <summary>E-54: zusätzliche Pause vor KI-Setzaktionen (Startaufstellung, Verstärken), damit man sieht, wohin die KI setzt (Tests: 0).</summary>
+    [System.ComponentModel.DataAnnotations.Range(0, 10000)]
+    public int AiPlaceDelayMs { get; set; } = 600;
+
     /// <summary>Schutzgrenze: höchstens so viele KI-Aktionen je Durchlauf (verhindert Endlosschleifen, Review #32).</summary>
     [System.ComponentModel.DataAnnotations.Range(1, 1_000_000)]
     public int AiMaxActionsPerRun { get; set; } = 20_000;
