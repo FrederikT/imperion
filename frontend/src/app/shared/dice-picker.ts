@@ -21,18 +21,22 @@ import { DICE_COLORS, DICE_PATTERNS, DicePattern, diceLook, diceStyle } from '..
       [attr.aria-label]="'Würfelfarbe von ' + label()"
       (change)="setColor($any($event.target).value)"
     >
-      <option value="" [selected]="!custom()">Würfel: Spielerfarbe</option>
+      <option value="" [selected]="!custom()">Würfelfarbe: wie Spieler</option>
       @for (c of colors; track c[0]) {
-        <option [value]="c[0]" [selected]="custom() && look().face === c[0]">{{ c[1] }}</option>
+        <option [value]="c[0]" [selected]="custom() && look().face === c[0]">
+          Würfelfarbe: {{ c[1] }}
+        </option>
       }
     </select>
     <select
       [attr.aria-label]="'Würfelmuster von ' + label()"
       (change)="setPattern($any($event.target).value)"
     >
-      <option value="" [selected]="!custom()">Muster wie Karte</option>
+      <option value="" [selected]="!custom()">Würfelmuster: wie Karte</option>
       @for (p of patterns; track p[0]) {
-        <option [value]="p[0]" [selected]="custom() && look().pattern === p[0]">{{ p[1] }}</option>
+        <option [value]="p[0]" [selected]="custom() && look().pattern === p[0]">
+          Würfelmuster: {{ p[1] }}
+        </option>
       }
     </select>
   `,

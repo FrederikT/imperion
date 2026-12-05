@@ -111,5 +111,10 @@
 
   .seat {
     grid-template-columns: auto minmax(0, 1fr) auto;
+
+    app-dice-picker {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
   }
 }
