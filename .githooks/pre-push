@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ersatz für die auf GitHub Free (privat) fehlende Branch Protection.
+# Lokale Vorstufe zum Ruleset `main-schutz` auf GitHub (AGENTS.md §3, E-59).
 # Verweigert jeden Push, der refs/heads/main auf dem Remote verändert.
 # Aktivieren: git config core.hooksPath .githooks
 while read -r local_ref local_sha remote_ref remote_sha; do
