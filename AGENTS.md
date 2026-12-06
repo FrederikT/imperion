@@ -46,7 +46,10 @@
 
 Seit das Repo öffentlich ist (E-58), schützt GitHub `main` mit dem Ruleset `main-schutz` (E-59): Änderungen nur per
 Pull Request und nur als Squash-Merge, Pflicht-Check `gitleaks`, kein Force-Push, kein Löschen, keine Ausnahmen (auch
-nicht für den Projektinhaber), kein Pflicht-Approval (§5.6). Zusätzlich gilt:
+nicht für den Projektinhaber), kein Pflicht-Approval (§5.6). Die übrigen Checks haben Pfadfilter und sind deshalb
+nicht Pflicht; grüne CI sichert weiter Punkt 2, Fehler auf `main` fängt Punkt 3 auf. Den Pflicht-Check kann ein PR
+über geänderte Workflow-Dateien selbst erfüllen: Bei PRs, die `.github/workflows/**` ändern, prüft das Review den
+Workflow-Diff ausdrücklich, und Workflows aus Forks werden erst nach dessen Sichtung freigegeben. Zusätzlich gilt:
 
 1. **Lokaler Schutz.** Nach jedem Klon: `git config core.hooksPath .githooks`. Der Hook
    `.githooks/pre-push` verweigert Pushes auf `refs/heads/main`, bevor der Server sie abweist. Er wird nie mit
