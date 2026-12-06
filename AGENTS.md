@@ -29,7 +29,8 @@
    Rechte des Teams sind seit E-23 geklärt; offen bleiben Hasbro-Rechte und Material Dritter mit unbekannter Herkunft.
    Im Baum liegen nur noch Dateien mit geklärter Lizenz (E-40); neue Dateien mit Status `PRÜFEN` kommen nicht mehr ins
    Repo, weil es öffentlich sein darf (E-58). Ein öffentliches Deployment oder öffentliche Builds brauchen weiterhin eine
-   eigene Entscheidung des Projektinhabers.
+   markenrechtliche Prüfung oder eine ausdrückliche Entscheidung des Projektinhabers, das Risiko zu
+   tragen (NF-16).
 
 ## 2. Branches und Commits
 

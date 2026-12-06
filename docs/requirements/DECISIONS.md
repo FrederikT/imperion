@@ -33,7 +33,7 @@
 | E-6 | Verteidigerwürfel | **ENTSCHIEDEN** (14.11.2026) | Standard: automatisch die maximal erlaubte Zahl, `min(2, Einheiten)`. Entscheidet die Engine über die Verteidigungsstrategie, **nie der angreifende Client**. Strategie erweiterbar (manuelle Wahl, KI-Strategien) | Schritt 7.3 (GR-A-03, ADR-0005) |
 | E-7 | Einseitige Nachbarschaften | **ENTSCHIEDEN** (14.11.2026) | Mittelamerika ↔ Venezuela und Ukraine ↔ Skandinavien korrigieren. Alle Verbindungen per Test auf Konsistenz, Vollständigkeit und Bidirektionalität prüfen | Schritt 6 (umgesetzt), Referenztest aller 83 Kanten |
 | E-8 | Name/Branding | **ABGELÖST durch E-37** (14.11.2026, Name geändert) | Name des Spiels: **„Risiko - die bib Version“**. Repo `conquer-rework` bleibt privat. Technische Bezeichner (`Conquer.*`, Repo-Name, Konfigurationsschlüssel `Conquer:*`) bleiben unverändert. Offizielle Risiko-Marken, Logos und geschütztes Branding nicht ungeprüft veröffentlichen; da der Name die Marke „Risiko“ (Hasbro) enthält, braucht jede Veröffentlichung vorher eine markenrechtliche Prüfung (NF-16) | Anzeigename im Frontend (Schritt 8.1), README, NF-16 |
-| E-9 | Assets | **ENTSCHIEDEN** (14.11.2026) | Vorhandene Assets möglichst vollständig erhalten. Manifest mit Herkunft, Lizenzstatus und Verwendungszweck. Ungeklärte Rechte bleiben markiert und werden nicht ungeprüft veröffentlicht. Keine Zugangsdaten/Secrets. Grafiken und SVG-Daten sind visuelle Grundlage, **nicht fest an die Engine gekoppelt** | Asset-PR (alle Ressourcen + relevante Historie), Engine liest nur `logic` (ADR-0003) |
+| E-9 | Assets | **ENTSCHIEDEN** (14.11.2026; für die Git-Historie eingeschränkt durch E-58) | Vorhandene Assets möglichst vollständig erhalten. Manifest mit Herkunft, Lizenzstatus und Verwendungszweck. Ungeklärte Rechte bleiben markiert und werden nicht ungeprüft veröffentlicht. Keine Zugangsdaten/Secrets. Grafiken und SVG-Daten sind visuelle Grundlage, **nicht fest an die Engine gekoppelt** | Asset-PR (alle Ressourcen + relevante Historie), Engine liest nur `logic` (ADR-0003) |
 | E-10 | Umfang M2 | **ENTSCHIEDEN** (14.11.2026) | M2 umfasst **Missionen, Joker und feste Tauschwerte**. Neutrale Armee bei 2 Spielern folgt **nach M3**, manuelle Verteidigerwahl **nach M4** (online) | M2 (Schritte 8.2 … 8.4) |
 | E-11 | Missionen | **ENTSCHIEDEN** (14.11.2026) | Im Missionsmodus gewinnt **auch die Weltherrschaft**. Bei Spielende werden **alle Missionen aufgedeckt** (Protokoll, Sieger-Anzeige). Im Hotseat erscheint die eigene Mission erst **nach der Übergabe**, wie die Handkarten | GR-S-03, GR-S-08 … GR-S-10 |
 | E-12 | Regeloptionen im Setup | **ENTSCHIEDEN** (14.11.2026; Standard-Siegbedingung seit E-42 Missionen) | Wählbar: **Siegbedingung, Kartenwerte, Joker**; Standard: Missionen (seit E-42, vorher Weltherrschaft), steigend, ohne Joker. Übrige Optionen bleiben fest, bis sie implementiert sind | Schritt 8.4 |
@@ -110,7 +110,7 @@ Eliminierung ab 6 Karten (GR-V-03, GR-K-05).
 **E-8.** Bis 14.11.2026 galt der Arbeitstitel „CONQUER“ (Legacy-Titel, Logo A-31). Der Projektinhaber hat den Namen
 „Risiko - die bib Version“ festgelegt. „Risiko“ ist eine eingetragene Marke von Hasbro. Eine rechtliche Einschätzung
 liegt nicht vor; deshalb bleibt alles privat, und vor jeder Veröffentlichung ist eine markenrechtliche Prüfung nötig
-(Veröffentlichung meint wie in AGENTS.md §1.7 jedes Deployment und jeden Build außerhalb des privaten Repos, auch eine Vorführung über das Internet). Technische Bezeichner bleiben, weil eine Umbenennung von Namespaces, Repo und Konfiguration keinen
+(Veröffentlichung meint jedes Deployment und jeden Build außerhalb des Repos, auch eine Vorführung über das Internet; das Repo selbst darf seit E-58 öffentlich sein). Technische Bezeichner bleiben, weil eine Umbenennung von Namespaces, Repo und Konfiguration keinen
 Nutzen bringt.
 
 **E-10.** Neutrale Armee und manuelle Verteidigung verändern den Ablauf (nicht gesteuerter Sitz bzw. Eingabe des
@@ -124,7 +124,8 @@ ersten Zug bekommt, praktisch immer bei Zugbeginn ohne eigene Aktion.
 Teamgrafiken, Klänge und SVG-Geometrie (Status `PRÜFEN`); vor einer Veröffentlichung ist Klärung oder Neuzeichnung
 nötig. Gleiches gilt für die Missionstexte der Legacy-Daten: vor Veröffentlichung neu formulieren. Nicht übernommen
 werden Code und Binärbibliotheken (JDBC-Treiber, `style.css`, Javadoc) und die Schrift aus der Historie (frisch aus
-offizieller Quelle beziehen). Für Code des Teams überholt durch E-23.
+offizieller Quelle beziehen). Für Code des Teams überholt durch E-23. Für die Git-Historie überholt durch E-58: Das
+entfernte Material bleibt dort ungeprüft abrufbar; das Risiko trägt der Projektinhaber.
 
 **E-22.** (Einschätzung des Agenten, nicht vom Projektinhaber begründet.) Zur Wahl standen drei Entwürfe (A Seekarte, B Lagezentrum, C Spielbrett), siehe UI_ALTERNATIVEN §2. A liegt
 am nächsten am Aufbau aus UI_DESIGN §2 und hat den geringsten Umsetzungsaufwand. Die offenen Fragen aus

@@ -138,7 +138,8 @@ Weitere Dokumentation: Regeln in [`docs/requirements/GAME_RULES.md`](docs/requir
 ## Lizenz
 
 Code, Dokumentation und Kartendaten dieses Repositorys stehen unter der [MIT-Lizenz](LICENSE). Ausgenommen sind Dateien Dritter mit eigener Lizenz
-(siehe Nennungen): Musik CC BY 4.0, Schriften SIL Open Font License 1.1, Kartendaten Natural Earth (gemeinfrei).
+(siehe Nennungen): Musik CC BY 4.0, Schriften SIL Open Font License 1.1, Kartendaten Natural Earth (gemeinfrei). Ältere Commits enthalten entferntes Material ungeklärter Herkunft (E-39, E-40,
+siehe [`assets/legacy/MANIFEST.json`](assets/legacy/MANIFEST.json)); es steht nicht unter der MIT-Lizenz.
 
 ## Nennungen
 
