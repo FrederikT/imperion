@@ -65,4 +65,20 @@ describe('DefenseDialog (GR-A-08)', () => {
     fixture.detectChanges();
     expect(element.querySelector('.time')?.textContent).toContain('automatisch getroffen');
   });
+
+  it('starts with the time left when it opens late and names the last round (E-55)', async () => {
+    const { fixture, element } = await render(
+      makeView({ phase: 'awaitDefense' }, { 'north-africa': 4 }),
+    );
+    fixture.componentRef.setInput('elapsed', 4);
+    fixture.componentRef.setInput('previous', {
+      attacker: [6, 4, 2],
+      defender: [5, 3],
+      attackerLosses: 1,
+      defenderLosses: 1,
+    });
+    fixture.detectChanges();
+    expect(element.querySelector('.time')?.textContent).toContain(`Noch ${DEFENSE_SECONDS - 4} s`);
+    expect(element.querySelector('.previous')?.textContent).toContain('6-4-2 gegen 5-3');
+  });
 });
