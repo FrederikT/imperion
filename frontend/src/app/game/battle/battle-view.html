@@ -63,6 +63,11 @@
             Verluste: Angriff <strong>{{ r.attackerLosses }}</strong>, Verteidigung
             <strong>{{ r.defenderLosses }}</strong>
           </p>
+          @if (watchedConquest()) {
+            <p class="result conquered-text">
+              <strong>{{ sides()[1].land }}</strong> ist erobert.
+            </p>
+          }
         }
         <div class="row">
           <button type="button" (click)="retreat.emit()">Schließen</button>

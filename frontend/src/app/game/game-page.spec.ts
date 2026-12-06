@@ -727,6 +727,40 @@ describe('GamePage hotseat handover', () => {
     }
   });
 
+  it('opens a defense dialog at once after a roll on another land (Review #107)', async () => {
+    const robo = { ...player(1, 'Robo'), kind: 'ai' as const };
+    const players = [player(0, 'Anna'), robo];
+    const { fixture, element, view } = await render(
+      makeView({ turn: 1, phase: 'attack', currentPlayer: 1, players }),
+    );
+    (TestBed.inject(GameClient).seats as ReturnType<typeof signal<number[]>>).set([0]);
+    (TestBed.inject(GameClient).lastEvents as ReturnType<typeof signal<GameEvent[]>>).set([
+      {
+        type: 'diceRolled',
+        attackerId: 1,
+        defenderId: 0,
+        from: 'north-africa',
+        to: 'brazil',
+        attackerDice: [6],
+        defenderDice: [5],
+        attackerLosses: 0,
+        defenderLosses: 1,
+      },
+    ]);
+    await fixture.whenStable();
+    view.set(
+      makeView({
+        turn: 1,
+        phase: 'awaitDefense',
+        currentPlayer: 1,
+        players,
+        pendingAttack: { from: 'central-america', to: 'venezuela', attackerDice: 2, defenderId: 0 },
+      }),
+    );
+    await fixture.whenStable();
+    expect(element.querySelector('app-defense-dialog')).not.toBeNull();
+  });
+
   it('shows the own drawn card until confirmed, but not a redacted one', async () => {
     const { fixture, element } = await render(makeView({ turn: 1, phase: 'fortify' }));
     const page = fixture.componentInstance;

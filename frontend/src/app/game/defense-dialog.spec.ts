@@ -80,5 +80,10 @@ describe('DefenseDialog (GR-A-08)', () => {
     fixture.detectChanges();
     expect(element.querySelector('.time')?.textContent).toContain(`Noch ${DEFENSE_SECONDS - 4} s`);
     expect(element.querySelector('.previous')?.textContent).toContain('6-4-2 gegen 5-3');
+    // Screenreader hören die letzte Runde beim Öffnen mit (Review #107)
+    expect(element.querySelector('[role="alertdialog"]')?.getAttribute('aria-describedby')).toBe(
+      'defense-previous defense-text',
+    );
+    expect(element.querySelector('#defense-previous')).not.toBeNull();
   });
 });

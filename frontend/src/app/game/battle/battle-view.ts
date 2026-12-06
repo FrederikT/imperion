@@ -240,6 +240,10 @@ export class BattleView {
   }
 
   readonly conquered = computed(() => this.view().phase === 'occupy' && !!this.view().occupation);
+  /** Zuschaumodus: Das Ziel gehört schon dem Angreifer (Review #105). */
+  readonly watchedConquest = computed(
+    () => this.watch() && this.territory(this.to())?.owner === this.territory(this.from())?.owner,
+  );
   readonly maxDice = computed(() => maxAttackDice(this.view(), this.from()));
   /** Die Quelle hat nur noch eine Einheit: kein weiterer Angriff möglich. */
   readonly exhausted = computed(() => !this.conquered() && this.maxDice() < 1);
@@ -284,7 +288,8 @@ export class BattleView {
       return '';
     }
     const [a, d] = this.sides();
-    return `${a.land} gegen ${d.land}: Verluste Angriff ${r.attackerLosses}, Verteidigung ${r.defenderLosses}`;
+    const taken = this.watchedConquest() ? ` ${d.land} ist erobert.` : '';
+    return `${a.land} gegen ${d.land}: Verluste Angriff ${r.attackerLosses}, Verteidigung ${r.defenderLosses}.${taken}`;
   });
 
   readonly attackerDice = computed(() => this.diceOf('attacker'));

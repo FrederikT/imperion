@@ -96,7 +96,7 @@ const MAP_WIDTH = 1250;
 
 /**
  * Pfeilteile von `a` nach `b`: eine Kurve, oder bei Nachbarn über den Kartenrand zwei (hinaus zum nächsten Rand,
- * vom anderen Rand wieder herein). Die Teile außerhalb schneidet das SVG ab; die Spitze gehört zum letzten Teil.
+ * vom anderen Rand wieder herein). Die Teile außerhalb schneidet `#map-view` ab; die Spitze gehört zum letzten Teil.
  */
 export function wrappedArrowPaths(
   a: readonly [number, number],
@@ -231,6 +231,7 @@ export class WorldMap {
   readonly floats = signal<readonly FloatText[]>([]);
 
   readonly viewBox = SEEKARTE_VIEWBOX;
+  readonly viewRect = SEEKARTE_VIEWBOX.split(' ').map(Number);
   readonly graticuleX = GRATICULE_X;
   /** Antike Karte (E-34): Pergament, Windrose, Kartusche und lateinische Meeresnamen. */
   readonly antique = computed(() => this.data().map.id === 'antike');
