@@ -117,11 +117,16 @@ export class DefenseDialog {
   readonly busy = input(false);
   /** Ergebnis der vorigen Runde desselben Angriffs (E-55); `null` beim ersten Angriff. */
   readonly previous = input<BattleRoll | null>(null);
+  /** Sekunden, die der Angriff schon offen war, bevor der Dialog erschien (E-55: Warten auf das letzte Ergebnis). */
+  readonly elapsed = input(0);
   readonly choose = output<number>();
 
   readonly seconds = DEFENSE_SECONDS;
   private readonly primary = viewChild<ElementRef<HTMLButtonElement>>('primary');
-  readonly secondsLeft = signal(DEFENSE_SECONDS);
+  private readonly ticks = signal(0);
+  readonly secondsLeft = computed(() =>
+    Math.max(0, DEFENSE_SECONDS - this.elapsed() - this.ticks()),
+  );
 
   readonly armies = computed(
     () => this.view().territories.find((t) => t.id === this.attack().to)?.armies ?? 1,
@@ -138,7 +143,7 @@ export class DefenseDialog {
   });
 
   constructor() {
-    const timer = setInterval(() => this.secondsLeft.update((s) => Math.max(0, s - 1)), 1000);
+    const timer = setInterval(() => this.ticks.update((t) => t + 1), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
     // Fokus auf die Empfehlung (Maximum), damit ein schnelles Enter nicht das Minimum wählt
     afterNextRender(() => this.primary()?.nativeElement.focus());

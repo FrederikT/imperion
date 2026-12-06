@@ -471,6 +471,23 @@ export class GamePage implements OnInit, OnDestroy {
   private readonly defenseHold = signal(false);
   private defenseHoldTimer: ReturnType<typeof setTimeout> | undefined;
   readonly visibleDefense = computed(() => (this.defenseHold() ? null : this.defense()));
+  /** Seit wann der Angriff auf dieses Gerät offen ist: Der Dialog zeigt die Restzeit ab dann (Review #107). */
+  private defenseSince = 0;
+  private readonly trackDefense = effect(() => {
+    const open = !!this.defense();
+    untracked(() => {
+      if (!open) {
+        this.defenseSince = 0;
+      } else if (!this.defenseSince) {
+        this.defenseSince = Date.now();
+      }
+    });
+  });
+  readonly defenseElapsed = computed(() =>
+    this.visibleDefense() && this.defenseSince
+      ? Math.floor((Date.now() - this.defenseSince) / 1000)
+      : 0,
+  );
 
   /** Zuschaumodus nur, wenn hier gerade kein eigener Zug, Kampf, Verteidigerdialog oder Übergabeschirm offen ist. */
   readonly watchedBattle = computed(() =>
