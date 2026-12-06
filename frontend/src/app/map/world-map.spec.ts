@@ -8,6 +8,7 @@ import {
   defaultPatternName,
   neighborInDirection,
   playerPattern,
+  SEEKARTE_VIEWBOX,
   wrappedArrowPaths,
 } from './world-map';
 import { NEUTRAL_HEX } from '../core/theme';
@@ -380,6 +381,12 @@ describe('WorldMap', () => {
     expect(endX(parts[0].getAttribute('d')!)).toBeLessThan(335);
     expect(parts[0].getAttribute('marker-end')).toBeNull();
     expect(parts[1].getAttribute('marker-end')).toBe('url(#map-arrowhead)');
+    // In breiten Fenstern endet der Pfeil am Kartenrand (Review #108)
+    expect(parts.every((p) => p.getAttribute('clip-path') === 'url(#map-view)')).toBe(true);
+    const clip = (fixture.nativeElement as HTMLElement).querySelector('#map-view rect')!;
+    expect(['x', 'y', 'width', 'height'].map((a) => clip.getAttribute(a)).join(' ')).toBe(
+      SEEKARTE_VIEWBOX,
+    );
   });
 
   it('keeps a single course up to half the map width', () => {
