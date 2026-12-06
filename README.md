@@ -54,7 +54,8 @@ Neuauflage wurde beides bewusst ersetzt.
 ![Kampf mit 3D-Würfeln](docs/images/kampf.png)
 
 Kampf mit 3D-Würfeln. Die Bilder stammen aus dem laufenden Spiel und lassen sich mit
-`node tools/scripts/readme-screenshots.cjs [baseURL]` neu erzeugen.
+`node tools/scripts/readme-screenshots.cjs [baseURL]` neu erzeugen (Voraussetzungen: laufender Server mit
+gebautem Frontend, `npm --prefix e2e ci`).
 
 ## Technik
 

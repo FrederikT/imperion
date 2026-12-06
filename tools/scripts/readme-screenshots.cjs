@@ -8,6 +8,11 @@ const { chromium } = require(
 );
 const base = process.argv[2] ?? "http://localhost:5021";
 const out = process.argv[3] ?? join(__dirname, "../../docs/images");
+// Fehlerbild außerhalb des Repos, damit es nie mit docs/images eingecheckt wird
+const failure = join(
+  require("node:os").tmpdir(),
+  "readme-screenshots-fehler.png",
+);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function newGame(page, map) {
@@ -70,15 +75,16 @@ async function placeAll(page) {
       .getByRole("button", { name: /^Setzen|^Hier setzen/ })
       .click({ timeout: 5000 });
   } catch (e) {
-    await page.screenshot({ path: out + "/fehler.png" });
+    await page.screenshot({ path: failure });
     console.log(await page.locator("app-play-panel").innerText(), id);
     throw e;
   }
   await sleep(1500);
 }
 
+let browser;
 (async () => {
-  const browser = await chromium.launch({
+  browser = await chromium.launch({
     args: [
       "--use-gl=angle",
       "--use-angle=swiftshader",
@@ -147,16 +153,17 @@ async function placeAll(page) {
     .getByRole("button", { name: "Kampf beginnen" })
     .click({ timeout: 8000 })
     .catch(async (e) => {
-      await page.screenshot({ path: out + "/fehler.png" });
+      await page.screenshot({ path: failure });
       throw e;
     });
   await sleep(800);
   await page.locator(".battle button.primary").first().click();
   await sleep(300);
   await page.screenshot({ path: out + "/kampf.png" });
-  await browser.close();
   console.log("ok", from, to);
-})().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+})()
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() => browser?.close());
