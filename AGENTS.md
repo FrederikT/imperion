@@ -18,15 +18,19 @@
    dort die Zeilenenden und damit die Hashes).
 3. **Keine Secrets.** Keine Zugangsdaten, Tokens oder Verbindungszeichenfolgen mit Passwort im Repo.
    Konfiguration über Umgebungsvariablen oder User Secrets. gitleaks läuft in der CI.
-4. **Keine Sichtbarkeitsänderung.** Das Repo bleibt privat. Kein Workaround für fehlende GitHub-Funktionen.
+4. **Sichtbarkeit nur nach Entscheidung.** Das Repo darf öffentlich sein (E-58, Projektinhaber trägt das Risiko der
+   fehlenden markenrechtlichen Prüfung, volle Git-Historie). Die Sichtbarkeit ändert nur der Projektinhaber oder ein
+   Agent auf dessen ausdrückliche Anweisung. Kein Workaround für fehlende GitHub-Funktionen.
 5. **Keine kostenpflichtige Infrastruktur.** CI schlank halten (Pfadfilter, Caching, keine Matrix ohne Grund).
 6. **Server-autoritativ.** Spielregeln laufen ausschließlich in `Conquer.Engine`. Clients senden Aktionen,
    der Server validiert und verteilt Ereignisse.
 7. **Assets mit Herkunft.** Jede Datei unter `assets/` hat einen Eintrag in `assets/legacy/MANIFEST.json`
    (Quelle, Legacy-Commit, SHA-256, Lizenzstatus). Konvertierte Dateien entstehen per Skript.
-   Dateien mit Lizenzstatus `PRÜFEN` dürfen ins private Repo (E-9, entschieden 14.11.2026). Rechte des Teams sind
-   seit E-23 geklärt; offen bleiben Hasbro-Rechte und Material Dritter mit unbekannter Herkunft. Deshalb bleibt alles
-   im Manifest markiert und wird nicht ungeprüft veröffentlicht (kein öffentliches Deployment, keine öffentlichen Builds).
+   Rechte des Teams sind seit E-23 geklärt; offen bleiben Hasbro-Rechte und Material Dritter mit unbekannter Herkunft.
+   Im Baum liegen nur noch Dateien mit geklärter Lizenz (E-40); neue Dateien mit Status `PRÜFEN` kommen nicht mehr ins
+   Repo, weil es öffentlich sein darf (E-58). Ein öffentliches Deployment oder öffentliche Builds brauchen weiterhin eine
+   markenrechtliche Prüfung oder eine ausdrückliche Entscheidung des Projektinhabers, das Risiko zu
+   tragen (NF-16).
 
 ## 2. Branches und Commits
 
