@@ -42,12 +42,15 @@
 | Commits | Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`, `ci:`), deutsch oder englisch, aussagekräftige Zwischen-Commits |
 | Gestapelte Branches | Erlaubt, wenn ein Schritt auf dem vorigen aufbaut. Der PR nennt die Basis. Ablauf beim Merge der Basis: (1) SHA der Basis notieren (`BASE=$(git rev-parse <basis-branch>)`). (2) **Vorher** den Folge-PR auf `main` umstellen (`gh pr edit <folge-nr> --base main`). GitHub **schließt** offene PRs, deren Basis-Branch per `--delete-branch` gelöscht wird, und ein geschlossener PR lässt sich nicht mehr umstellen (beobachtet bei #2). (3) Basis-PR mergen. (4) `git fetch && git rebase --onto origin/main $BASE <branch>`, `git push --force-with-lease` (nur auf den eigenen Feature-Branch). Zwischen (2) und (4) zeigt der Folge-PR auch die Commits der Basis, und das Umstellen allein startet keine CI. Gemergt wird er erst nach (4) und neuer grüner CI per Befehlsfolge aus §3; vorher prüfen, dass die Checks zur aktuellen Head-SHA gehören (`gh pr view <nr> --json headRefOid` gegen `git rev-parse HEAD`). Ändert der Rebase den Inhalt nicht, bleibt das Review gültig. Ist ein Folge-PR doch geschlossen worden: neuen PR öffnen, alten verlinken, Review-Kommentar übernehmen |
 
-## 3. Ersatz für die fehlende Branch Protection
+## 3. Schutz von `main`
 
-GitHub Free erzwingt für private Repos keine Branch-Regeln. Deshalb gilt:
+Seit das Repo öffentlich ist (E-58), schützt GitHub `main` mit dem Ruleset `main-schutz` (E-59): Änderungen nur per
+Pull Request und nur als Squash-Merge, Pflicht-Check `gitleaks`, kein Force-Push, kein Löschen, keine Ausnahmen (auch
+nicht für den Projektinhaber), kein Pflicht-Approval (§5.6). Zusätzlich gilt:
 
 1. **Lokaler Schutz.** Nach jedem Klon: `git config core.hooksPath .githooks`. Der Hook
-   `.githooks/pre-push` verweigert Pushes auf `refs/heads/main`. Er wird nie mit `--no-verify` umgangen.
+   `.githooks/pre-push` verweigert Pushes auf `refs/heads/main`, bevor der Server sie abweist. Er wird nie mit
+   `--no-verify` umgangen.
    Reihenfolge beim Bootstrap: (a) Bootstrap-Commit auf `main` pushen, (b) erst danach den Hook aktivieren,
    (c) als Nachweis einen Testpush auf `main` ausführen, der abgewiesen werden muss.
 2. **Merge nur per Befehlsfolge** (nie `--admin`, nie lokal mergen und pushen):
