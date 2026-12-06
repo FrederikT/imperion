@@ -365,13 +365,14 @@
       </app-pause-view>
     }
 
-    @if (defense() && !pause() && !pauseQuestion() && !handoverTo()) {
-      @let a = defense()!;
+    @if (visibleDefense() && !pause() && !pauseQuestion() && !handoverTo()) {
+      @let a = visibleDefense()!;
       @if (mapData(); as data) {
         <app-defense-dialog
           [view]="v"
           [data]="data"
           [attack]="a"
+          [previous]="previousDefense()"
           [busy]="busy()"
           (choose)="chooseDefense($event)"
         />

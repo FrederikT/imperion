@@ -7,7 +7,7 @@ import { MapData, MapDataService } from '../core/map-data';
 import { GameEvent, PlayerView } from '../core/protocol';
 import { SettingsService } from '../core/settings';
 import { TokenStore } from '../core/token-store';
-import { GamePage, needsHandover, WATCHED_ROLL_MS } from './game-page';
+import { DEFENSE_HOLD_MS, GamePage, needsHandover, WATCHED_ROLL_MS } from './game-page';
 
 const GAME_ID = '2a9f7526-9638-4b8f-89e9-09dad83ed99a';
 const hand = cardsWith('infantry').slice(0, 2);
@@ -671,6 +671,56 @@ describe('GamePage hotseat handover', () => {
       expect(element.querySelector('.scrim.watching')).not.toBeNull();
       vi.advanceTimersByTime(WATCHED_ROLL_MS);
       await fixture.whenStable();
+      expect(element.querySelector('.scrim.watching')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the last defended roll visible before the next defense dialog (E-55)', async () => {
+    const robo = { ...player(1, 'Robo'), kind: 'ai' as const };
+    const players = [player(0, 'Anna'), robo];
+    const { fixture, element, view } = await render(
+      makeView({ turn: 1, phase: 'attack', currentPlayer: 1, players }),
+    );
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const events = TestBed.inject(GameClient).lastEvents as ReturnType<
+        typeof signal<GameEvent[]>
+      >;
+      (TestBed.inject(GameClient).seats as ReturnType<typeof signal<number[]>>).set([0]);
+      events.set([
+        {
+          type: 'diceRolled',
+          attackerId: 1,
+          defenderId: 0,
+          from: 'north-africa',
+          to: 'brazil',
+          attackerDice: [6, 4, 2],
+          defenderDice: [5, 3],
+          attackerLosses: 1,
+          defenderLosses: 1,
+        },
+      ]);
+      await fixture.whenStable();
+      // Der nächste Angriff kommt, bevor das Ergebnis zu sehen war: erst die Würfel, dann der Dialog
+      view.set(
+        makeView({
+          turn: 1,
+          phase: 'awaitDefense',
+          currentPlayer: 1,
+          players,
+          pendingAttack: { from: 'north-africa', to: 'brazil', attackerDice: 3, defenderId: 0 },
+        }),
+      );
+      await fixture.whenStable();
+      expect(element.querySelector('app-defense-dialog')).toBeNull();
+      expect(element.querySelector('.scrim.watching')).not.toBeNull();
+
+      vi.advanceTimersByTime(DEFENSE_HOLD_MS);
+      await fixture.whenStable();
+      const dialog = element.querySelector('app-defense-dialog')!;
+      expect(dialog.textContent).toContain('Letzte Runde: 6-4-2 gegen 5-3');
       expect(element.querySelector('.scrim.watching')).toBeNull();
     } finally {
       vi.useRealTimers();

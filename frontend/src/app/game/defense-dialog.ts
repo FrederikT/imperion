@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { MapData } from '../core/map-data';
 import { PendingAttack, PlayerView } from '../core/protocol';
+import type { BattleRoll } from './battle/battle-view';
 
 /** GR-A-08: Zeitlimit der Verteidigerwahl; muss zu `Conquer:DefenseTimeoutSeconds` des Servers passen (Standard 30). */
 export const DEFENSE_SECONDS = 30;
@@ -38,6 +39,13 @@ const ANNOUNCE_AT = [10, 5];
         aria-describedby="defense-text"
       >
         <h2 id="defense-title">Du wirst angegriffen</h2>
+        @if (previous(); as r) {
+          <p class="previous">
+            Letzte Runde: {{ r.attacker.join('-') }} gegen {{ r.defender.join('-') }}. Verluste:
+            Angriff <strong>{{ r.attackerLosses }}</strong>, du
+            <strong>{{ r.defenderLosses }}</strong>.
+          </p>
+        }
         <p id="defense-text">
           <bdi>{{ attackerName() }}</bdi> greift <strong>{{ land(attack().to) }}</strong> (dort hast
           du {{ armies() }} Einheiten) von {{ land(attack().from) }} aus mit
@@ -107,6 +115,8 @@ export class DefenseDialog {
   readonly data = input.required<MapData>();
   readonly attack = input.required<PendingAttack>();
   readonly busy = input(false);
+  /** Ergebnis der vorigen Runde desselben Angriffs (E-55); `null` beim ersten Angriff. */
+  readonly previous = input<BattleRoll | null>(null);
   readonly choose = output<number>();
 
   readonly seconds = DEFENSE_SECONDS;

@@ -21,6 +21,7 @@ describe('event-text', () => {
       text({
         type: 'diceRolled',
         attackerId: 0,
+        defenderId: 1,
         from: 'brazil',
         to: 'north-africa',
         attackerDice: [6, 4, 1],
@@ -29,7 +30,7 @@ describe('event-text', () => {
         defenderLosses: 1,
       }),
     ).toBe(
-      'Anna greift Nordafrika von Brasilien an: 6-4-1 gegen 5-4. Verluste: Angreifer 1, Verteidiger 1.',
+      'Anna greift Nordafrika (Ben) von Brasilien an: 6-4-1 gegen 5-4. Verluste: Angreifer 1, Verteidiger 1.',
     );
   });
 

@@ -131,6 +131,9 @@ export const ERROR_TEXTS: Record<string, string> = {
 /** So lange bleibt ein beobachteter Kampf nach dem letzten Wurf offen (Rollen etwa 2 s, KI-Pause im Kampf 3 s). */
 export const WATCHED_ROLL_MS = 6000;
 
+/** So lange bleibt ein beobachteter Wurf vor dem nächsten Verteidigerdialog stehen (Rollen etwa 2 s, dann Ergebnis). */
+export const DEFENSE_HOLD_MS = 4500;
+
 /** Partie-Seite (UI_DESIGN §2): Status, Karte, Aktionen, Kampf, Protokoll, Übergabebildschirm, Spielende. */
 @Component({
   selector: 'app-game-page',
@@ -445,6 +448,7 @@ export class GamePage implements OnInit, OnDestroy {
   private readonly stopClock = inject(DestroyRef).onDestroy(() => {
     clearInterval(this.clockTick);
     clearTimeout(this.watchedRollTimer);
+    clearTimeout(this.defenseHoldTimer);
   });
 
   /**
@@ -460,16 +464,33 @@ export class GamePage implements OnInit, OnDestroy {
   } | null>(null);
   private watchedRollTimer: ReturnType<typeof setTimeout> | undefined;
 
+  /**
+   * Nach einem beobachteten Wurf wartet ein neuer Verteidigerdialog {@link DEFENSE_HOLD_MS}, damit Würfel und Verluste
+   * der letzten Runde sichtbar bleiben (Feedback 06.12.2026, E-55). Das Zeitlimit des Servers läuft weiter.
+   */
+  private readonly defenseHold = signal(false);
+  private defenseHoldTimer: ReturnType<typeof setTimeout> | undefined;
+  readonly visibleDefense = computed(() => (this.defenseHold() ? null : this.defense()));
+
   /** Zuschaumodus nur, wenn hier gerade kein eigener Zug, Kampf, Verteidigerdialog oder Übergabeschirm offen ist. */
   readonly watchedBattle = computed(() =>
-    this.client.canAct() || this.battle() || this.defense() || this.handoverTo()
+    this.client.canAct() || this.battle() || this.visibleDefense() || this.handoverTo()
       ? null
       : this.watchedRoll(),
   );
 
+  /** Letzte beobachtete Runde auf das Land, das gerade verteidigt wird (Text für den Verteidigerdialog). */
+  readonly previousDefense = computed(() => {
+    const a = this.defense();
+    const w = this.watchedRoll();
+    return a && w && w.to === a.to && w.from === a.from ? w.roll : null;
+  });
+
   closeWatchedRoll(): void {
     clearTimeout(this.watchedRollTimer);
+    clearTimeout(this.defenseHoldTimer);
     this.watchedRoll.set(null);
+    this.defenseHold.set(false);
   }
 
   private showWatchedRoll(events: readonly GameEvent[]): void {
@@ -496,6 +517,9 @@ export class GamePage implements OnInit, OnDestroy {
     });
     clearTimeout(this.watchedRollTimer);
     this.watchedRollTimer = setTimeout(() => this.watchedRoll.set(null), WATCHED_ROLL_MS);
+    clearTimeout(this.defenseHoldTimer);
+    this.defenseHold.set(true);
+    this.defenseHoldTimer = setTimeout(() => this.defenseHold.set(false), DEFENSE_HOLD_MS);
   }
 
   /** GR-S-14: Restzeit des laufenden Zugs in Sekunden, nur für den Zug, für den der Server sie gemeldet hat. */

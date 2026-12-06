@@ -39,7 +39,7 @@ export function describeEvent(
       const a = (event['attackerDice'] as number[]).join('-');
       const d = (event['defenderDice'] as number[]).join('-');
       return (
-        `${name(event['attackerId'])} greift ${land(event['to'])} von ${land(event['from'])} an: ${a} gegen ${d}. ` +
+        `${name(event['attackerId'])} greift ${land(event['to'])} (${name(event['defenderId'])}) von ${land(event['from'])} an: ${a} gegen ${d}. ` +
         `Verluste: Angreifer ${num('attackerLosses')}, Verteidiger ${num('defenderLosses')}.`
       );
     }
