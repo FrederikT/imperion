@@ -29,13 +29,13 @@ public sealed class TurnTimerTests : IAsyncDisposable
 
     private TurnTimer Timer => _factory.Services.GetRequiredService<TurnTimer>();
 
-    private async Task<GameSession> NewGameAsync(int minutes)
+    private async Task<GameSession> NewGameAsync(int minutes, int perTurn = 1)
     {
         _ = Timer;
         var games = _factory.Services.GetRequiredService<GameService>();
         var created = await games.CreateGameAsync(
             [new SeatRequest("Anna", SeatKind.Human, 1), new SeatRequest("Ben", SeatKind.Human, 2)],
-            RuleSet.Classic with { TurnTimeLimitMinutes = minutes }, 11);
+            RuleSet.Classic with { TurnTimeLimitMinutes = minutes, InitialPlacementPerTurn = perTurn }, 11);
         var session = (await games.GetAsync(created.Value.GameId))!;
         Timer.Watch(session.Id); // wie beim Anbinden
         return session;
@@ -101,6 +101,25 @@ public sealed class TurnTimerTests : IAsyncDisposable
         _clock.Advance(TimeSpan.FromSeconds(100)); // 200 s seit Start, aber nur 100 s im neuen Schritt
         await Task.Delay(150);
         Assert.Equal(version, session.State.Version);
+    }
+
+    [Fact]
+    public async Task APartialPlacementKeepsTheStepClockRunning()
+    {
+        var session = await NewGameAsync(2, perTurn: 3);
+        await ArmedAsync();
+        _clock.Advance(TimeSpan.FromSeconds(100));
+
+        var s = session.State;
+        var seat = s.CurrentPlayer;
+        await Submit(session, new PlaceArmies(s.Territories.First(t => t.Value.Owner == seat).Key, 1));
+        await Task.Delay(200);
+        var version = session.State.Version;
+        Assert.Equal(seat, session.State.CurrentPlayer);
+
+        _clock.Advance(TimeSpan.FromSeconds(20)); // 120 s im selben Setzschritt (E-57)
+        await UntilAsync(() => session.State.Version > version);
+        Assert.NotEqual(seat, session.State.CurrentPlayer);
     }
 
     [Fact]
