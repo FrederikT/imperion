@@ -205,8 +205,10 @@ internal sealed partial class TurnTimer : IDisposable
             return null;
         }
 
-        // In der Startaufstellung ist jeder Setzschritt ein eigener Zug (E-33); das Restkontingent sinkt je Schritt
-        return new Key(seat, state.Turn, state.Phase == GamePhase.InitialPlacement ? state.Players[seat].ArmiesToPlace : 0);
+        // In der Startaufstellung ist jeder Setzschritt ein eigener Zug (E-33). Rest minus Schrittquote bleibt beim
+        // Teilsetzen gleich (beide sinken) und sinkt erst mit dem nächsten Schritt; Teilsetzen startet die Uhr nicht neu (E-57)
+        return new Key(seat, state.Turn,
+            state.Phase == GamePhase.InitialPlacement ? state.Players[seat].ArmiesToPlace - state.PlacementQuota : 0);
     }
 
     /// <summary>Unter <c>_gate</c>: laufende Wartezeit abbrechen und entfernen.</summary>
