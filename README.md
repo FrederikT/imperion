@@ -42,6 +42,20 @@ Neuauflage wurde beides bewusst ersetzt.
 - Hell, Dunkel oder wie im System; per Tastatur bedienbar, Spieler zusätzlich zur Farbe an einem Symbol erkennbar,
   Kartenmuster je Spieler wählbar, reduzierte Bewegung wird respektiert
 
+## Bilder
+
+| | |
+|---|---|
+| ![Titelbildschirm](docs/images/titel.png) | ![Online-Lobby mit Einladungscode](docs/images/lobby.png) |
+| Titelbildschirm | Online-Lobby mit Einladungscode |
+| ![Karte Modern im Angriff](docs/images/karte-modern.png) | ![Karte Antike in der Startaufstellung](docs/images/karte-antike.png) |
+| Karte Modern | Karte Antike |
+
+![Kampf mit 3D-Würfeln](docs/images/kampf.png)
+
+Kampf mit 3D-Würfeln. Die Bilder stammen aus dem laufenden Spiel und lassen sich mit
+`node tools/scripts/readme-screenshots.cjs [baseURL]` neu erzeugen.
+
 ## Technik
 
 | Teil | Technik |
