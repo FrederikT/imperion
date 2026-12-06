@@ -90,6 +90,24 @@ export interface FloatText {
 
 /** Ausschnitt und Dekoration der Seekarte (Entwurf A, `docs/design/mockups/a-seekarte.html`). */
 export const SEEKARTE_VIEWBOX = '335 118 1250 838';
+
+/** Breite der Karte (viewBox): Wer weiter als die halbe Breite hätte, nimmt den Weg über den Rand. */
+const MAP_WIDTH = 1250;
+
+/**
+ * Pfeilteile von `a` nach `b`: eine Kurve, oder bei Nachbarn über den Kartenrand zwei (hinaus zum nächsten Rand,
+ * vom anderen Rand wieder herein). Die Teile außerhalb schneidet das SVG ab; die Spitze gehört zum letzten Teil.
+ */
+export function wrappedArrowPaths(
+  a: readonly [number, number],
+  b: readonly [number, number],
+): string[] {
+  if (Math.abs(a[0] - b[0]) <= MAP_WIDTH / 2) {
+    return [arrowPath(a, b)];
+  }
+  const shift = b[0] > a[0] ? -MAP_WIDTH : MAP_WIDTH;
+  return [arrowPath(a, [b[0] + shift, b[1]]), arrowPath([a[0] - shift, a[1]], b)];
+}
 const GRATICULE_X = Array.from({ length: 13 }, (_, i) => 240 + i * 121.5);
 const GRATICULE_Y = Array.from({ length: 9 }, (_, i) => 60 + i * 121.5);
 /**
@@ -252,19 +270,20 @@ export class WorldMap {
   /** Es gibt wählbare Länder: die übrigen treten zurück. */
   readonly hasHints = computed(() => this.targets().length > 0);
 
-  /** Kurslinie von der Auswahl zum gewählten Ziel; über den Kartenrand (Alaska–Kamtschatka) keine Linie. */
+  /**
+   * Kurslinie von der Auswahl zum gewählten Ziel. Über den Kartenrand (Alaska–Kamtschatka, Beringia–Hyperborea) läuft
+   * sie in zwei Teilen zum nächsten Rand hinaus und vom anderen wieder herein (Feedback 06.12.2026, E-56).
+   */
   readonly arrow = computed(() => {
     const from = this.selected();
     const to = this.chosenTarget();
     if (!from || !to || !this.labels()[from] || !this.labels()[to]) {
       return null;
     }
-    const a = this.badgePosition(from);
-    const b = this.badgePosition(to);
-    if (Math.abs(a[0] - b[0]) > 960) {
-      return null;
-    }
-    return { d: arrowPath(a, b), move: this.phase() === 'fortify' };
+    return {
+      paths: wrappedArrowPaths(this.badgePosition(from), this.badgePosition(to)),
+      move: this.phase() === 'fortify',
+    };
   });
 
   /** Timer je Land und Effekt (`kind:land`) bzw. je aufsteigender Zahl; abgelaufene werden entfernt. */

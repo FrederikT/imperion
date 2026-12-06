@@ -3,7 +3,13 @@ import { dirname, join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { ColorsJson, MapData, MapJson } from '../core/map-data';
 import { PlayerSummary, TerritoryView } from '../core/protocol';
-import { WorldMap, defaultPatternName, neighborInDirection, playerPattern } from './world-map';
+import {
+  WorldMap,
+  defaultPatternName,
+  neighborInDirection,
+  playerPattern,
+  wrappedArrowPaths,
+} from './world-map';
 import { NEUTRAL_HEX } from '../core/theme';
 
 /** Sucht `data/` vom Arbeitsverzeichnis aufwärts (Tests laufen aus `frontend/` oder dem Repo-Wurzelverzeichnis). */
@@ -362,11 +368,23 @@ describe('WorldMap', () => {
     expect(element.querySelector('.move-arrow')).not.toBeNull();
   });
 
-  it('draws no course across the map edge (Alaska–Kamchatka)', async () => {
+  it('runs the course out over the near edge and back in from the other (E-56)', async () => {
     const fixture = await render('alaska', ['kamchatka']);
     fixture.componentRef.setInput('chosenTarget', 'kamchatka');
+    fixture.componentRef.setInput('phase', 'attack');
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.attack-arrow')).toBeNull();
+    const parts = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.attack-arrow')];
+    expect(parts.length).toBe(2);
+    // Alaska liegt links: der erste Teil führt nach links hinaus, nur der zweite trägt die Spitze
+    const endX = (d: string) => Number(/Q[\d.-]+ [\d.-]+ ([\d.-]+)/.exec(d)![1]);
+    expect(endX(parts[0].getAttribute('d')!)).toBeLessThan(335);
+    expect(parts[0].getAttribute('marker-end')).toBeNull();
+    expect(parts[1].getAttribute('marker-end')).toBe('url(#map-arrowhead)');
+  });
+
+  it('keeps a single course between ordinary neighbours', () => {
+    expect(wrappedArrowPaths([500, 300], [900, 400])).toHaveLength(1);
+    expect(wrappedArrowPaths([400, 300], [1500, 300])).toHaveLength(2);
   });
 
   it('shows the antique decoration with Latin sea names only on the antike map (E-34)', async () => {
