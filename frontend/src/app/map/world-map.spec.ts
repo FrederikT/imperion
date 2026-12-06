@@ -382,9 +382,16 @@ describe('WorldMap', () => {
     expect(parts[1].getAttribute('marker-end')).toBe('url(#map-arrowhead)');
   });
 
-  it('keeps a single course between ordinary neighbours', () => {
+  it('keeps a single course up to half the map width', () => {
     expect(wrappedArrowPaths([500, 300], [900, 400])).toHaveLength(1);
-    expect(wrappedArrowPaths([400, 300], [1500, 300])).toHaveLength(2);
+    expect(wrappedArrowPaths([400, 300], [1025, 300])).toHaveLength(1);
+  });
+
+  it('leaves over the right edge when the source lies right (E-56)', () => {
+    const [out, back] = wrappedArrowPaths([1500, 300], [400, 300]);
+    const endX = (d: string) => Number(/Q[\d.-]+ [\d.-]+ ([\d.-]+)/.exec(d)![1]);
+    expect(endX(out)).toBeGreaterThan(1585);
+    expect(endX(back)).toBeCloseTo(366); // Ziel 400, um die Pfeilspitze (34) gekürzt
   });
 
   it('shows the antique decoration with Latin sea names only on the antike map (E-34)', async () => {
