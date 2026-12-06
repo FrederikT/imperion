@@ -36,11 +36,11 @@ const ANNOUNCE_AT = [10, 5];
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="defense-title"
-        aria-describedby="defense-text"
+        aria-describedby="defense-previous defense-text"
       >
         <h2 id="defense-title">Du wirst angegriffen</h2>
         @if (previous(); as r) {
-          <p class="previous">
+          <p class="previous" id="defense-previous">
             Letzte Runde: {{ r.attacker.join('-') }} gegen {{ r.defender.join('-') }}. Verluste:
             Angriff <strong>{{ r.attackerLosses }}</strong>, du
             <strong>{{ r.defenderLosses }}</strong>.

@@ -470,7 +470,12 @@ export class GamePage implements OnInit, OnDestroy {
    */
   private readonly defenseHold = signal(false);
   private defenseHoldTimer: ReturnType<typeof setTimeout> | undefined;
-  readonly visibleDefense = computed(() => (this.defenseHold() ? null : this.defense()));
+  readonly visibleDefense = computed(() => {
+    const d = this.defense();
+    const w = this.watchedRoll();
+    // Nur ein Wurf auf genau diesen Angriff hält den Dialog zurück (Review #107)
+    return this.defenseHold() && d && w && w.from === d.from && w.to === d.to ? null : d;
+  });
   /** Seit wann der Angriff auf dieses Gerät offen ist: Der Dialog zeigt die Restzeit ab dann (Review #107). */
   private defenseSince = 0;
   private readonly trackDefense = effect(() => {

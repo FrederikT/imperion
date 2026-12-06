@@ -80,6 +80,6 @@
 | F-74 | Theme-Schalter in der Partie | FERTIG | nach M6 | E-49; Knopf „Dunkel an/aus“ in der Kopfzeile, nur Modern |
 | F-75 | Gezogene Karte anzeigen | FERTIG | nach M6 | E-49; Knopf „Zug beenden und Karte ziehen“ nach Eroberung, Dialog mit der Karte (nicht bei mehreren Menschen am selben Gerät) |
 | F-76 | Verteidigerwahl am gemeinsamen Gerät | FERTIG | nach M6 | E-50; GR-A-08 auch im Hotseat, gegen KI und Menschen |
-| F-77 | Würfel fremder Kämpfe sichtbar | FERTIG | nach M6 | E-50, E-53; Kampfansicht im Zuschaumodus mit 3D-Würfeln, schließt 6 s nach dem letzten Wurf; KI pausiert im Kampf 3 s je Aktion; E-55: Ergebnis vor dem nächsten Verteidigerdialog 4,5 s sichtbar, Verteidiger im Protokoll |
+| F-77 | Würfel fremder Kämpfe sichtbar | FERTIG | nach M6 | E-50, E-53; Kampfansicht im Zuschaumodus mit 3D-Würfeln, schließt 6 s nach dem letzten Wurf; KI pausiert im Kampf 3 s je Aktion; E-55: Ergebnis vor dem nächsten Verteidigerdialog 4,5 s sichtbar, Verteidiger im Protokoll; Zuschauansicht meldet die Eroberung |
 | F-78 | Startaufstellung auf mehrere Länder verteilen, KI setzt verteilt und sichtbar | FERTIG | nach M6 | E-54 |
 | F-79 | Angriffspfeil über den Kartenrand | FERTIG | nach M6 | E-56 |

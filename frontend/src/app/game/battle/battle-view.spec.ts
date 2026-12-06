@@ -177,6 +177,20 @@ describe('BattleView', () => {
     await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
     expect(element.textContent).toContain('Verluste: Angriff 0, Verteidigung 1');
+    expect(element.textContent).not.toContain('ist erobert');
+
+    // Das Ziel gehört jetzt dem Angreifer: Die Zuschauansicht meldet die Eroberung (Review #105)
+    fixture.componentRef.setInput(
+      'view',
+      makeView({ phase: 'occupy', currentPlayer: 1 }, {}, { brazil: 1 }),
+    );
+    await fixture.whenStable();
+    expect(element.querySelector('.conquered-text')?.textContent).toContain(
+      'Brasilien ist erobert',
+    );
+    expect(element.querySelector('[role="status"]')?.textContent).toContain(
+      'Brasilien ist erobert',
+    );
 
     fixture.componentRef.setInput('roll', roll(4));
     await fixture.whenStable();
